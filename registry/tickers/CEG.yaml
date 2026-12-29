@@ -1,0 +1,10 @@
+name: "Constellation Energy Corporation"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CEG"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CEG"

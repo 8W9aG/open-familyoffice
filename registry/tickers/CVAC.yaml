@@ -1,0 +1,10 @@
+name: "CureVac N.V."
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CVAC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CVAC"

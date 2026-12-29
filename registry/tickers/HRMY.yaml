@@ -1,0 +1,10 @@
+name: "Harmony Biosciences Holdings Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HRMY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "HRMY"

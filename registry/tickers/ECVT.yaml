@@ -1,0 +1,10 @@
+name: "Ecovyst Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ECVT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ECVT"

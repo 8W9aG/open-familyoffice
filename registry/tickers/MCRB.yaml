@@ -1,0 +1,10 @@
+name: "Seres Therapeutics Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MCRB"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "MCRB"

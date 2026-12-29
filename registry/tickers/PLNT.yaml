@@ -1,0 +1,10 @@
+name: "Planet Fitness Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PLNT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PLNT"

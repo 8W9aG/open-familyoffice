@@ -1,0 +1,10 @@
+name: "Klarna Group plc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "KLAR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "KLAR"

@@ -1,0 +1,10 @@
+name: "Ferrari N.V."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RACE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RACE"

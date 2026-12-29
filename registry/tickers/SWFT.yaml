@@ -1,0 +1,10 @@
+name: "Swift Transportation Company"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SWFT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SWFT"

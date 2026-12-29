@@ -1,0 +1,10 @@
+name: "GFL Environmental Inc (Sub Voting)"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GFL"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "GFL"

@@ -1,0 +1,10 @@
+name: "Vista Outdoor Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VSTO"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "VSTO"

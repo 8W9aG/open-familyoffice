@@ -1,0 +1,10 @@
+name: "DocGo Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "DCGO"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "DCGO"

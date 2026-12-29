@@ -1,0 +1,10 @@
+name: "FTS International Inc Class A"
+market: equities
+venue: NYSE American
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FTSI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "FTSI"

@@ -1,0 +1,10 @@
+name: "Frontier Communications Parent Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FYBR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "FYBR"

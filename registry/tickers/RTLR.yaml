@@ -1,0 +1,10 @@
+name: "Rattler Midstream Lp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RTLR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RTLR"

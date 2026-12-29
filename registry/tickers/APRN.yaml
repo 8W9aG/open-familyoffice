@@ -8,3 +8,5 @@ sources:
     symbol: "APRN"
   - dataset: sec-edgar
     symbol: "1701114"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "APRN"

@@ -1,0 +1,10 @@
+name: "BETA Technologies Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BETA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BETA"

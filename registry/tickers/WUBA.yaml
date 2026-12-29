@@ -1,0 +1,10 @@
+name: "58.com Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WUBA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "WUBA"

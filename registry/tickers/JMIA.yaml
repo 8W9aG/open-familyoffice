@@ -1,0 +1,10 @@
+name: "Jumia Technologies Ag"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "JMIA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "JMIA"

@@ -1,0 +1,10 @@
+name: "AIRO Group Holdings Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AIRO"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AIRO"

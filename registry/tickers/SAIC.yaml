@@ -1,0 +1,10 @@
+name: "Science Applications International Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SAIC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SAIC"

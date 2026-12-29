@@ -1,0 +1,10 @@
+name: "Freescale Semiconductor Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FSL"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "FSL"

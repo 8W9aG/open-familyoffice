@@ -1,0 +1,10 @@
+name: "Aarons Company Inc (The)"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AAN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AAN"

@@ -1,0 +1,10 @@
+name: "At Home Group Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HOME"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "HOME"

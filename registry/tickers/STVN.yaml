@@ -1,0 +1,10 @@
+name: "Stevanato Group Spa"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "STVN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "STVN"

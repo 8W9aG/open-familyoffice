@@ -1,0 +1,10 @@
+name: "York Space Systems Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "YSS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "YSS"

@@ -1,0 +1,10 @@
+name: "Focus Financial Partners Inc - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FOCS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "FOCS"

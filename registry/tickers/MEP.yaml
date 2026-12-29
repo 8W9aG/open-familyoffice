@@ -1,0 +1,10 @@
+name: "Midcoast Energy Partners LP"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MEP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "MEP"

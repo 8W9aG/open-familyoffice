@@ -1,0 +1,10 @@
+name: "Antero Resources Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AR"

@@ -6,7 +6,7 @@ string, and no import. An unknown operator or field is a :class:`SpecError`. Eve
 a rule is the name of one of the strategy's parameters. So the ledger (#7) and the
 sensitivity tests (#11) see each number.
 
-A rule has four parts:
+Its four parts:
 - ``score``: a node, read for each of the strategy's tickers.
 - ``when``: a condition, optional. A ticker is held only where it is true.
 - ``sizing``: how the scores become shares (:func:`interpreter.size`).
@@ -26,9 +26,7 @@ months (:mod:`grammar.periods`, #2470). ``comps`` gives a ticker's value less th
 peers (:mod:`grammar.comps`, #2533). Each other node reads children at offset ``back``.
 :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
 :func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
-parameter's value are two trials of one family.
-
-To say something new, add an operator here, with tests, in its own PR. Avoid one-strategy modules.
+parameter's value are two trials of one family. To say something new, add an operator here.
 """
 
 from __future__ import annotations
@@ -74,6 +72,7 @@ PERIODS = ("period_first", "period_min")  # a child read in a block of calendar 
 COPIED = {"pick": "text", "least": "param", "hold": "param", "share": "param"}  # copy trading
 PANEL, WITHIN = ("from", "least", "step"), ("least", "open", "close", "weeks")
 OFFERING = ("wait", "least", "slots", "share", "samples", "few", "span", "fee")
+LISTING = ("until", "most", *OFFERING[2:])
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text", "dividends?": "text"},
     "ticker": {"id": "text"},  # another of the strategy's tickers' close (#1188)
@@ -120,10 +119,10 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "band": {"of": "node", "open": "param", "close": "param", "window": "param"},
     "nav": {"field": "text"},  # a closed-end fund's own net asset value (grammar/fund_reads.py)
     "kin": {"of": "node", "to": "nodes", "samples": "param", "least": "param", "span": "param"},
-    # The ticker's share in its group's book (grammar/peer_groups.py).
+    # The ticker's share in a book, of its group or of hedged shorts (grammar/).
     "within": {"of": "node", "by": "node", **dict.fromkeys(WITHIN, "param")},
-    # The ticker's share in a book of hedged shorts in rights offerings (grammar/offerings.py).
     "offering": {"of": "node", "to": "nodes", "where": "node", **dict.fromkeys(OFFERING, "param")},
+    "listing": {"of": "node", "to": "nodes", "where": "node", **dict.fromkeys(LISTING, "param")},
     **{op: {"of": "node", "months": "param"} for op in PERIODS},  # grammar/periods.py
     "gap": {"hours": "param", "hold": "param"},  # the change across a break in the bars
     "log_range": {},  # the log of the variance that the bar's high and low give (#2092)
@@ -158,6 +157,7 @@ CHECKS_FROM = {
     **dict.fromkeys(PERIODS, "grammar.periods"), "comps": "grammar.comps", "gap": "overnight.gaps",
     "copied": "grammar.copy_reads", "followed": "grammar.filer_reads",
     **dict.fromkeys(("kin", "within"), "grammar.peer_groups"), "offering": "grammar.offerings",
+    "listing": "grammar.listings",
 }  # fmt: skip
 
 

@@ -1,0 +1,10 @@
+name: "LogMeIn Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LOGM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "LOGM"

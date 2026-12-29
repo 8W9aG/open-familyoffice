@@ -1,0 +1,10 @@
+name: "CVR Refining LP"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CVRR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CVRR"

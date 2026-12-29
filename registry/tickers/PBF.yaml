@@ -1,0 +1,10 @@
+name: "PBF Energy Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PBF"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PBF"

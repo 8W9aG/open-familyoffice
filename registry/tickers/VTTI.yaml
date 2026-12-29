@@ -1,0 +1,10 @@
+name: "VTTI Energy Partners LP"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VTTI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "VTTI"

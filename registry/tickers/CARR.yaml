@@ -1,0 +1,10 @@
+name: "Carrier Global Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CARR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CARR"

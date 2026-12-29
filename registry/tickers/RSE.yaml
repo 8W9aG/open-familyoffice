@@ -1,0 +1,10 @@
+name: "Rouse Properties Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RSE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RSE"

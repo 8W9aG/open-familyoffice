@@ -1,0 +1,10 @@
+name: "Schneider National Inc - Class B"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SNDR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SNDR"

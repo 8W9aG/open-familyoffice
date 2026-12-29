@@ -1,0 +1,10 @@
+name: "Ladder Capital Corp - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LADR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "LADR"

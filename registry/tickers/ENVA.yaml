@@ -1,0 +1,10 @@
+name: "Enova International Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ENVA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ENVA"

@@ -1,0 +1,10 @@
+name: "Doma Holdings Inc - New"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "DOMA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "DOMA"

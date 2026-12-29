@@ -1,0 +1,10 @@
+name: "Ultragenyx Pharmaceutical Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RARE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RARE"

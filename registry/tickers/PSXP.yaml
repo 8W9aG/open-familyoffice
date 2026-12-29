@@ -1,0 +1,10 @@
+name: "Phillips 66 Partners LP"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PSXP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PSXP"

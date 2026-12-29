@@ -1,0 +1,10 @@
+name: "Ardagh Metal Packaging S.A."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AMBP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AMBP"

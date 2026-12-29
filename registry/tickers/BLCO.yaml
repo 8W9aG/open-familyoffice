@@ -1,0 +1,10 @@
+name: "Bausch + Lomb Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BLCO"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BLCO"

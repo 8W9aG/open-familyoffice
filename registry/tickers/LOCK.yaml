@@ -1,0 +1,10 @@
+name: "Lifelock Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LOCK"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "LOCK"

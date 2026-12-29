@@ -1,0 +1,10 @@
+name: "Marathon Petroleum Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MPC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "MPC"

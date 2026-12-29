@@ -1,0 +1,10 @@
+name: "Columbia Pipeline Group Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CPGX"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CPGX"

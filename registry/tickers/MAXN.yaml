@@ -1,0 +1,10 @@
+name: "Maxeon Solar Technologies Ltd"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MAXN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "MAXN"

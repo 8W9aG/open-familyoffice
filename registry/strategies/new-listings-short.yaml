@@ -1,0 +1,43 @@
+name: New stocks sold short in their second hundred days
+description: "A newly listed stock tends to fall from about day 100 to day 200. The rule sells it short at the close of the first session on or after day 100 from its listing, and buys it back at the close of the first weekday on or after day 200. It trades only a stock at USD 5 or more that trades USD 2 million a day, moves by 25% a year or more, and costs 20% a year or less to borrow. That fee comes from the prices of the stock's options on the session before. Each short is 5% of the capital, with at most 20 open. A regression of the stock's returns on IWM and QQQ sizes a long hedge for each."
+horizon: daily
+status: prelive
+basket: new-listings
+benchmark: cash
+leverage: 2
+datasets: []
+parameters:
+  until: 200
+  most: 0.20
+  slots: 20
+  share: 0.05
+  samples: 96
+  few: 56
+  span: 5
+  fee: 0.005
+  floor: 5
+  days: 20
+  traded: 2000000
+  window: 60
+  moves: 0.01575
+  gross: 2
+  buffer: 0.1
+rule:
+  score: >-
+    listing(price(all, reinvested), [ticker(IWM), ticker(QQQ)],
+    traded >= $floor and mean(volume(quote), days) >= $traded
+    and volatility(price, window) >= $moves,
+    until, most, slots, share, samples, few, span, fee)
+  sizing:
+    weights: share
+    side: sign
+    gross: gross
+    buffer: buffer
+wanted:
+  - dataset: stock-borrow-fees
+    provider: iBorrowDesk, from Interactive Brokers' daily list
+    access: paid
+    cost: USD 29 a month
+    adds: "The fee to borrow each share on each day since 2015, and how many shares could be borrowed."
+    expected: "A true cost for each short. Today the fee comes from the stock's options on one day, and one stock's fee can be far wrong."
+    impact: high

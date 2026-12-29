@@ -1,0 +1,10 @@
+name: "Reddit Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RDDT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RDDT"

@@ -1,0 +1,10 @@
+name: "ATAI Life Sciences N.V."
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ATAI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ATAI"

@@ -1,0 +1,10 @@
+name: "Sumisho Air Lease Corp - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AL"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AL"

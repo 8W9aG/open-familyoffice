@@ -1,0 +1,10 @@
+name: "Lionsgate Studios Corp - New"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LION"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "LION"

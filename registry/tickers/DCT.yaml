@@ -1,0 +1,10 @@
+name: "Duck Creek Technologies Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "DCT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "DCT"

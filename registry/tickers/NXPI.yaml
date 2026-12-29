@@ -1,0 +1,10 @@
+name: "NXP Semiconductors NV"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NXPI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "NXPI"

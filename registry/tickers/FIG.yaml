@@ -1,0 +1,10 @@
+name: "Figma Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FIG"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "FIG"

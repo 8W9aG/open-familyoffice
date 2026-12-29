@@ -1,0 +1,10 @@
+name: "Loma Negra Compania Industrial Argentina Sociedad Anonima"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LOMA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "LOMA"

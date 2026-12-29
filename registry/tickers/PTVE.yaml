@@ -1,0 +1,10 @@
+name: "Pactiv Evergreen Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PTVE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PTVE"

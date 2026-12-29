@@ -1,0 +1,10 @@
+name: "Leonardo DRS Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "DRS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "DRS"

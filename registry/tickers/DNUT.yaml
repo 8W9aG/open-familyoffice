@@ -1,0 +1,10 @@
+name: "Krispy Kreme Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "DNUT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "DNUT"

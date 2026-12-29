@@ -1,0 +1,10 @@
+name: "Tufin Software Technologies Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TUFN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TUFN"

@@ -1,0 +1,10 @@
+name: "Shell Midstream Partners L.P."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SHLX"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SHLX"

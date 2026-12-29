@@ -1,0 +1,10 @@
+name: "Venture Global Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VG"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "VG"

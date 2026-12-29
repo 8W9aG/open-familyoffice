@@ -1,0 +1,10 @@
+name: "Weber Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WEBR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "WEBR"

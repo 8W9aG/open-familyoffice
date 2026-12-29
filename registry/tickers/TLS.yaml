@@ -1,0 +1,10 @@
+name: "Telos Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TLS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TLS"

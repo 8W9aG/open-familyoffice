@@ -1,0 +1,10 @@
+name: "Antero Midstream Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AM"

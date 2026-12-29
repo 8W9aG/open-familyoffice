@@ -1,0 +1,10 @@
+name: "C&J Energy Services Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CJES"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CJES"

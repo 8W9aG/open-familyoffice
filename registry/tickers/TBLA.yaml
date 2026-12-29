@@ -1,0 +1,10 @@
+name: "Taboola.com Ltd"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TBLA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TBLA"

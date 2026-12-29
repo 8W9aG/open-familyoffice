@@ -1,0 +1,10 @@
+name: "Snap Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SNAP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SNAP"

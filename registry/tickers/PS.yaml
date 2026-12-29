@@ -1,0 +1,10 @@
+name: "Pershing Square Inc."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PS"

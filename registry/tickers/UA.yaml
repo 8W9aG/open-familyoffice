@@ -1,0 +1,10 @@
+name: "Under Armour Inc - Class C"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "UA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "UA"

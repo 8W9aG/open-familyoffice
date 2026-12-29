@@ -1,0 +1,10 @@
+name: "Controladora Vuela Cia De Aviacion"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VLRS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "VLRS"

@@ -1,0 +1,10 @@
+name: "Omada Health Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OMDA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "OMDA"

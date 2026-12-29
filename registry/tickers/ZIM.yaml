@@ -1,0 +1,10 @@
+name: "Zim Integrated Shipping Services Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ZIM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ZIM"

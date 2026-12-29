@@ -1,0 +1,10 @@
+name: "TerraForm Power Inc - Class A (New)"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TERP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TERP"

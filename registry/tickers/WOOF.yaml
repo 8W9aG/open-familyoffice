@@ -1,0 +1,10 @@
+name: "Petco Health and Wellness Co Inc - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WOOF"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "WOOF"

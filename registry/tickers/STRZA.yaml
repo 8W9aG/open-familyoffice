@@ -1,0 +1,10 @@
+name: "Starz"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "STRZA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "STRZA"

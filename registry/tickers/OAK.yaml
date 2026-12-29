@@ -1,0 +1,10 @@
+name: "Oaktree Capital Group LLC"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OAK"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "OAK"

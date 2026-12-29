@@ -1,0 +1,10 @@
+name: "Wingstop Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WING"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "WING"

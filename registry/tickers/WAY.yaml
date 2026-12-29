@@ -1,0 +1,10 @@
+name: "Waystar Holding Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WAY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "WAY"

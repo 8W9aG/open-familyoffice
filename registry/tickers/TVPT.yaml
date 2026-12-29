@@ -1,0 +1,10 @@
+name: "Travelport Worldwide Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TVPT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TVPT"

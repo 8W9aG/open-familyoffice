@@ -1,0 +1,10 @@
+name: "Paycor HCM Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PYCR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PYCR"

@@ -1,0 +1,10 @@
+name: "Pennant Group Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PNTG"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PNTG"

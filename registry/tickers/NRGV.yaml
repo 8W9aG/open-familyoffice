@@ -1,0 +1,10 @@
+name: "Energy Vault Holdings Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NRGV"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "NRGV"

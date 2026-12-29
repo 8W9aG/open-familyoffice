@@ -1,0 +1,10 @@
+name: "Elanco Animal Health Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ELAN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ELAN"

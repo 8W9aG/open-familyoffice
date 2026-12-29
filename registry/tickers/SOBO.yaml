@@ -1,0 +1,10 @@
+name: "South Bow Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SOBO"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SOBO"

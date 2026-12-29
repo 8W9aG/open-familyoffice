@@ -1,0 +1,10 @@
+name: "iSoftStone Holdings Ltd Foreign"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ISS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ISS"

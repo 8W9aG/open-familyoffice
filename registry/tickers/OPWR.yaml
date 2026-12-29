@@ -1,0 +1,10 @@
+name: "Online Power Supply"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OPWR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "OPWR"

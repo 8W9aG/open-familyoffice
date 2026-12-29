@@ -1,0 +1,10 @@
+name: "Bioverativ Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BIVV"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BIVV"

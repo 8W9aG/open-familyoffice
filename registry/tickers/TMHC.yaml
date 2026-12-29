@@ -1,0 +1,10 @@
+name: "Taylor Morrison Home Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TMHC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TMHC"

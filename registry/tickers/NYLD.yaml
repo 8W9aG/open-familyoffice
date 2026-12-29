@@ -1,0 +1,10 @@
+name: "NRG Yield Inc Class C"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NYLD"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "NYLD"

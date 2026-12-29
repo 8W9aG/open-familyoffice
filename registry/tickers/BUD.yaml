@@ -1,0 +1,10 @@
+name: "Anheuser-Busch InBev SA/NV"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BUD"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BUD"

@@ -1,0 +1,10 @@
+name: "HUYA Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HUYA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "HUYA"

@@ -1,0 +1,10 @@
+name: "Genius Sports Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GENI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "GENI"

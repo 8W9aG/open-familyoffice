@@ -1,0 +1,10 @@
+name: "Atlassian Corporation - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TEAM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TEAM"

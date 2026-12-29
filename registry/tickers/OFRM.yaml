@@ -1,0 +1,10 @@
+name: "Once Upon a Farm"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OFRM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "OFRM"

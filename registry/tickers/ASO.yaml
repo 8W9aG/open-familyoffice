@@ -1,0 +1,10 @@
+name: "Academy Sports and Outdoors Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ASO"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ASO"

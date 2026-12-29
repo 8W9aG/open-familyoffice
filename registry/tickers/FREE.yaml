@@ -1,0 +1,10 @@
+name: "Whole Earth Brands Inc - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FREE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "FREE"

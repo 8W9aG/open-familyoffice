@@ -1,0 +1,10 @@
+name: "Gemini Space Station Inc - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GEMI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "GEMI"

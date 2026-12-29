@@ -1,0 +1,36 @@
+# New stocks sold short in their second hundred days
+
+## The claim
+
+The price of a newly listed stock falls against small and growth stocks from about day 100 to day 200 after its listing.
+
+## The mechanism
+
+The buyers of a new stock pay for a hope. The first two or three reports come in the months after the listing, and many of them disappoint. The holders from before the listing also sell in this time. A trader who thinks that the price is too high must borrow the share, and a new share has few lenders. So the price can stay too high for months. The buyers of the first months pay the trader who is short.
+
+The end of the lock-up, near day 180, is not the cause. The study sold on a control date near day 120, and that date gained as much.
+
+## The sources
+
+- The rule comes from the study in the draft [#4487](https://github.com/8W9aG/open-familyoffice/pull/4487) (`docs/analyses/lock-up-expiry.md`, LU3), and not from a paper. So the spec names no source, and no date splits the record.
+- The listings come from Alpha Vantage's list of active and delisted symbols.
+- The dependency graph is not used. It has no series of new stocks.
+
+## The rule
+
+- **Units:** the 832 companies in the basket [`new-listings`](../baskets/new-listings.yaml). Each had options near day 100.
+- **Limits, at the session before the entry:** a price of USD 5 or more as it traded, a mean of USD 2 million a day over 20 sessions, and a volatility of 25% a year or more over 60 sessions. The fee to borrow is 20% a year or less.
+- **Entry:** sell short at the close of the first session on or after day 100 from the listing.
+- **Exit:** buy back at the close of the first weekday on or after day 200.
+- **Size:** 5% of the capital for each short, with at most 20 open. The gross exposure is at most 2.
+- **Hedge:** a long position in IWM and QQQ. One regression on overlapping weekly returns since the listing gives its size, and no weight is below 0.
+- **The fee to borrow:** each stock's own, from put-call parity in its options ([`alpha-vantage-listing-fees`](../datasets/alpha-vantage-listing-fees.yaml)), and at least 0.5% a year.
+- **Two changes from the study:** a position trades only when it is more than a tenth of its target away from it, where the study let it drift. The study also had no limit on the gross exposure.
+
+## What is expected, and what would refute it
+
+This part was committed before the harness ran the rule.
+
+- **Expected:** a monthly Sharpe ratio of about +0.9 since 2018, and about +0.65 since 2010. The study's own model gives +0.94 and +0.68. The harness gave less than the study for the rights offerings, so a lower number is likely here too.
+- **Refuted:** when the return over bills is not above 0 by two standard errors.
+- **It is the third trial of its idea.** The first sold for 11 sessions around the end of the lock-up, and failed. The second held from day 100 to day 200 at one mean fee for every stock, and failed. The days 100 to 200 were chosen after the first trial.

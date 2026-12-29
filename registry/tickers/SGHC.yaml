@@ -1,0 +1,10 @@
+name: "Super Group (SGHC) Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SGHC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SGHC"

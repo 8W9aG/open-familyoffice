@@ -1,0 +1,10 @@
+name: "Orion Office REIT Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ONL"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ONL"

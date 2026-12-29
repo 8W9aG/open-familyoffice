@@ -1,0 +1,10 @@
+name: "Westlake Chemical Partners LP"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WLKP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "WLKP"

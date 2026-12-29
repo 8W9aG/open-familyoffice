@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "KC=F"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "KC"
 contract:
   multiplier: 375
   months: [H, K, N, U, Z]

@@ -1,0 +1,10 @@
+name: "Adaptive Biotechnologies Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ADPT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ADPT"

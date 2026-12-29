@@ -1,0 +1,10 @@
+name: "Performance Food Group Company"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PFGC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PFGC"

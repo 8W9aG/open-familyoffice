@@ -1,0 +1,10 @@
+name: "Whiting Petroleum Corp (New)"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WLL"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "WLL"

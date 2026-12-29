@@ -1,0 +1,10 @@
+name: "Cenovus Energy Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CVE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CVE"

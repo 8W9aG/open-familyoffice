@@ -1,0 +1,10 @@
+name: "1life Healthcare Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ONEM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ONEM"

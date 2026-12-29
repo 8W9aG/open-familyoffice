@@ -1,0 +1,10 @@
+name: "Bullish"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BLSH"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BLSH"

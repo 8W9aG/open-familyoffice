@@ -1,0 +1,10 @@
+name: "Mentor Graphics Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MENT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "MENT"

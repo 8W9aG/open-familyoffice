@@ -1,0 +1,10 @@
+name: "Consensus Cloud Solutions Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CCSI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CCSI"

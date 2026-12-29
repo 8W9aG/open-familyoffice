@@ -1,0 +1,10 @@
+name: "Atlas Energy Solutions Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AESI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AESI"

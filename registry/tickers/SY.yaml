@@ -1,0 +1,10 @@
+name: "So-Young International Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SY"

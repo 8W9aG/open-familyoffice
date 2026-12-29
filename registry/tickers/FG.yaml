@@ -1,0 +1,10 @@
+name: "F&G Annuities & Life Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FG"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "FG"

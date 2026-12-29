@@ -1,0 +1,10 @@
+name: "ESAB Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ESAB"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ESAB"

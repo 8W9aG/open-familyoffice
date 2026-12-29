@@ -1,0 +1,10 @@
+name: "Black Rock Coffee Bar Inc - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BRCB"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BRCB"

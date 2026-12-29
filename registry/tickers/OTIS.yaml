@@ -1,0 +1,10 @@
+name: "Otis Worldwide Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OTIS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "OTIS"

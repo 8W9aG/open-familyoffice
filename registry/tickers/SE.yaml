@@ -1,0 +1,10 @@
+name: "Sea Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SE"

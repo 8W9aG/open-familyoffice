@@ -1,0 +1,10 @@
+name: "CNX Midstream Partners LP"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CNXM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CNXM"

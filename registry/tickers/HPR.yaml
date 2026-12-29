@@ -1,0 +1,10 @@
+name: "HighPoint Resources Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HPR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "HPR"

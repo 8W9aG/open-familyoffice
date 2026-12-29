@@ -1,0 +1,10 @@
+name: "Viavi Solutions Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VIAV"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "VIAV"

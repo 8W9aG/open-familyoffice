@@ -1,0 +1,10 @@
+name: "Payoneer Global Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PAYO"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PAYO"

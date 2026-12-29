@@ -1,0 +1,10 @@
+name: "Dell Technologies Inc. Class V"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "DVMT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "DVMT"

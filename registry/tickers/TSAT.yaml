@@ -1,0 +1,10 @@
+name: "Telesat Corp - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TSAT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TSAT"

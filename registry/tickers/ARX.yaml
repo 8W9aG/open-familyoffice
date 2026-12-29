@@ -1,0 +1,10 @@
+name: "Accelerant Holdings - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ARX"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ARX"

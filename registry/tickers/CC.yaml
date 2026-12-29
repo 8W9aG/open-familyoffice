@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "CC=F"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CC"
 contract:
   multiplier: 10
   months: [H, K, N, U, Z]

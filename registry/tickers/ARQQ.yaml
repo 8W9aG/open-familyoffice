@@ -1,0 +1,10 @@
+name: "Arqit Quantum Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ARQQ"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ARQQ"

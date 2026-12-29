@@ -1,0 +1,10 @@
+name: "Jasper Therapeutics Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "JSPR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "JSPR"

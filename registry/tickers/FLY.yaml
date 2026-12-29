@@ -1,0 +1,10 @@
+name: "Firefly Aerospace Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FLY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "FLY"

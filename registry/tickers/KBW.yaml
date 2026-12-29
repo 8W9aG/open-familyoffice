@@ -1,0 +1,10 @@
+name: "KBW Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "KBW"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "KBW"

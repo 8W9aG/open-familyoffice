@@ -1,0 +1,10 @@
+name: "Carmike Cinemas Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CKEC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CKEC"

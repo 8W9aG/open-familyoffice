@@ -1,0 +1,10 @@
+name: "Primerica Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PRI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PRI"

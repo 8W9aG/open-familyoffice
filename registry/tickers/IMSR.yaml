@@ -1,0 +1,10 @@
+name: "Terrestrial Energy Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "IMSR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "IMSR"

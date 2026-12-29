@@ -1,0 +1,10 @@
+name: "Solazyme Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SZYM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SZYM"

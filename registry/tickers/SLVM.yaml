@@ -1,0 +1,10 @@
+name: "Sylvamo Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SLVM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SLVM"

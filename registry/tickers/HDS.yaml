@@ -1,0 +1,10 @@
+name: "HD Supply Holdings Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HDS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "HDS"

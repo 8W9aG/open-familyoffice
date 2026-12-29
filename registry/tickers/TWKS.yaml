@@ -1,0 +1,10 @@
+name: "Thoughtworks Holding Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TWKS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TWKS"

@@ -1,0 +1,10 @@
+name: "Alexander & Baldwin Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ALEX"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ALEX"

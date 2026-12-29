@@ -1,0 +1,10 @@
+name: "Skullcandy Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SKUL"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SKUL"

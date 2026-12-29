@@ -1,0 +1,10 @@
+name: "Norwegian Cruise Line Holdings Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NCLH"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "NCLH"

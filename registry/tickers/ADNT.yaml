@@ -1,0 +1,10 @@
+name: "Adient plc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ADNT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ADNT"

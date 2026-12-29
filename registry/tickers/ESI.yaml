@@ -1,0 +1,10 @@
+name: "Element Solutions Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ESI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ESI"

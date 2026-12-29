@@ -1,0 +1,10 @@
+name: "Lyft Inc Cls A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LYFT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "LYFT"

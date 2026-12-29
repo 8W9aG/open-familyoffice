@@ -1,0 +1,10 @@
+name: "Primo Brands Corp - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PRMB"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PRMB"

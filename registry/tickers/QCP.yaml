@@ -1,0 +1,10 @@
+name: "Quality Care Properties Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "QCP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "QCP"

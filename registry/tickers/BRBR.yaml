@@ -1,0 +1,10 @@
+name: "Bellring Brands Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BRBR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BRBR"

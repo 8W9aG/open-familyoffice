@@ -39,6 +39,8 @@ if TYPE_CHECKING:  # the registry checks its rules with this module
     from open_familyoffice.units import Registry
 
 Read = Callable[[Node, Context, int], float]
+Sizer = Callable[[Mapping[str, Any], Context, int, Read], list[float] | None]
+Book = Callable[[Mapping[str, Any], Context, Read], dict[str, float]]
 DATASET = "sec-edgar"  # a ticker's source here has its issuer's CIK
 COUNTS = ("wait", "least", "slots", "samples", "few", "span")  # whole numbers, at least 1
 CLIP = 0.2  # the largest change of the stock that the regression reads, up or down
@@ -60,12 +62,25 @@ class Offer:
 
 
 def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: str) -> None:
-    """Check the numbers and the funds that an ``offering`` node names.
+    """Check the numbers and the funds that an ``offering`` node names (:func:`check_book`).
 
     Args:
         args: Its fields.
         parameters: The strategy's parameters.
         where: The node's place in the rule, for the error.
+    """
+    check_book(args, parameters, f"{where}.offering", COUNTS)
+
+
+def check_book(args: Mapping[str, Any], parameters: Mapping[str, Any], at: str,
+               counts: Sequence[str]) -> None:  # fmt: skip
+    """Check the numbers and the funds of a book of hedged shorts.
+
+    Args:
+        args: The node's fields.
+        parameters: The strategy's parameters.
+        at: The node's place in the rule, for the error.
+        counts: The fields that are whole numbers.
 
     Raises:
         SpecError: A count is not a whole number of at least 1. Or ``share`` isn't above 0 and
@@ -74,8 +89,7 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
     """
     from open_familyoffice.rules.spec import SpecError
 
-    at = f"{where}.offering"
-    for name in COUNTS:
+    for name in counts:
         number = float(parameters[args[name]])
         if not (number.is_integer() and number >= 1):
             raise SpecError(f"{at}.{name}: a whole number, at least 1")
@@ -248,9 +262,29 @@ def book(args: Mapping[str, Any], ctx: Context, read: Read) -> dict[str, float]:
     Returns:
         The shares of the open shorts, below 0, and of their funds, above 0.
     """
-    wait, least, slots = (int(ctx.number(args[k])) for k in ("wait", "least", "slots"))
-    plays = []
-    for offer in grouped(prospectuses(ctx), issuers(ctx.data.registry, ctx.tickers)):
+    wait, least = (int(ctx.number(args[k])) for k in ("wait", "least"))
+    offers = grouped(prospectuses(ctx), issuers(ctx.data.registry, ctx.tickers))
+    return played(args, ctx, read, offers, wait, least, hedge)
+
+
+def played(args: Mapping[str, Any], ctx: Context, read: Read, offers: Iterable[Offer], wait: int,
+           least: int, sizer: Sizer) -> dict[str, float]:  # fmt: skip
+    """The book after each offer is played, the oldest first.
+
+    Args:
+        args: The operator's fields. This reads ``slots``, ``share`` and ``to``.
+        ctx: The reading.
+        read: The interpreter's ``value``.
+        offers: The spans of the shorts, for each ticker one after the other.
+        wait: Which session after an offer is known opens its short.
+        least: The fewest weekdays that a short lasts.
+        sizer: Gives the sizes of a short's hedge, such as :func:`hedge`, or None to leave it out.
+
+    Returns:
+        The shares of the open shorts, below 0, and of their funds, above 0.
+    """
+    slots, plays = int(ctx.number(args["slots"])), []
+    for offer in offers:
         mine = replace(ctx, ticker=offer.ticker)
         stamps = mine.priced_stamps()
         today = acting(datetime.fromtimestamp(stamps[-1], UTC), ctx.now)
@@ -265,9 +299,9 @@ def book(args: Mapping[str, Any], ctx: Context, read: Read) -> dict[str, float]:
     for day, ticker, offer, mine, back, now in sorted(plays):
         if sum(weekdays(day, other.expiry) > 0 for other, _, _ in held) >= slots:
             continue
-        key = (hedge, id(args), ticker, day)
+        key = (played, id(args), ticker, day)
         if key not in kept:
-            kept[key] = hedge(args, mine, back, read)
+            kept[key] = sizer(args, mine, back, read)
         if kept[key] is not None:
             held.append((offer, kept[key], now))
     share, out = ctx.number(args["share"]), dict[str, float]()
@@ -291,7 +325,23 @@ def offering(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> fl
         read: The interpreter's ``value``.
 
     Returns:
-        The share: below 0 for an issuer with an open short, above 0 for a fund that hedges
+        The share (:func:`share_of`).
+    """
+    return share_of(book, args, ctx, back, read)
+
+
+def share_of(shorts: Book, args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> float:
+    """The signed share that the ticker has in a book, which is worked out once at a reading.
+
+    Args:
+        shorts: Works out the book, such as :func:`book`.
+        args: The operator's fields.
+        ctx: The reading.
+        back: The offset. Only 0, the newest bar, has a book.
+        read: The interpreter's ``value``.
+
+    Returns:
+        The share: below 0 for a ticker with an open short, above 0 for a fund that hedges
         one, and 0 when it isn't held.
 
     Raises:
@@ -299,8 +349,8 @@ def offering(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> fl
     """
     if back:
         raise Short
-    key: Any = (book, id(args))
+    key: Any = (shorts, id(args))
     found = ctx.arrays.get(key)  # pragma: no mutate, equivalent: a miss works it out again
     if found is None:
-        found = ctx.arrays[key] = book(args, ctx, read)
+        found = ctx.arrays[key] = shorts(args, ctx, read)
     return float(found.get(ctx.ticker, 0.0))

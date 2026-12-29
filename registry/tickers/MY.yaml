@@ -1,0 +1,10 @@
+name: "China Ming Yang Wind Power Group Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "MY"

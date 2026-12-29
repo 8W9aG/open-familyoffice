@@ -1,0 +1,10 @@
+name: "Ingram Micro Holding Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "INGM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "INGM"

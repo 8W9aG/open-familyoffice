@@ -1,0 +1,10 @@
+name: "Polestar Automotive Holding UK PLC"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PSNY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PSNY"

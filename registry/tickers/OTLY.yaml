@@ -1,0 +1,10 @@
+name: "Oatly Group AB"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OTLY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "OTLY"

@@ -1,0 +1,10 @@
+name: "PJT Partners Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PJT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PJT"

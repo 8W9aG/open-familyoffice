@@ -1,0 +1,10 @@
+name: "Agilon Health Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AGL"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AGL"

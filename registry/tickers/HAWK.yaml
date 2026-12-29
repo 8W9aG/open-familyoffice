@@ -1,0 +1,10 @@
+name: "HawkEye 360 Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HAWK"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "HAWK"

@@ -1,0 +1,10 @@
+name: "Wyndham Hotels & Resorts Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WH"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "WH"

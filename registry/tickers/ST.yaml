@@ -1,0 +1,10 @@
+name: "Sensata Technologies Holding Plc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ST"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ST"

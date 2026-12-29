@@ -1,0 +1,10 @@
+name: "Driven Brands Holdings Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "DRVN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "DRVN"

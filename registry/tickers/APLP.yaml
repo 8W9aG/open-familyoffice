@@ -1,0 +1,10 @@
+name: "Archrock Partners LP"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "APLP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "APLP"

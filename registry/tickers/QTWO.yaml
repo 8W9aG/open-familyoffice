@@ -1,0 +1,10 @@
+name: "Q2 Holdings Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "QTWO"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "QTWO"

@@ -1,0 +1,10 @@
+name: "KKR Financial Holdings LLC"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "KFN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "KFN"

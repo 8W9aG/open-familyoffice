@@ -1,0 +1,10 @@
+name: "Warrior Met Coal Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HCC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "HCC"

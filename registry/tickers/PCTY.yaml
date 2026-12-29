@@ -1,0 +1,10 @@
+name: "Paylocity Holding Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PCTY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PCTY"

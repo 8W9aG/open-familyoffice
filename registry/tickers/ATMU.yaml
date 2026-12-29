@@ -1,0 +1,10 @@
+name: "Atmus Filtration Technologies Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ATMU"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ATMU"

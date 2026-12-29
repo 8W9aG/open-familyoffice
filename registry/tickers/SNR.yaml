@@ -1,0 +1,10 @@
+name: "New Senior Investment Group Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SNR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SNR"

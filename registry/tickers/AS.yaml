@@ -1,0 +1,10 @@
+name: "Amer Sports Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AS"

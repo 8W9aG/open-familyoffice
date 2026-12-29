@@ -1,0 +1,10 @@
+name: "InterXion Holding NV"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "INXN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "INXN"

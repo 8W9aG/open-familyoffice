@@ -1,0 +1,10 @@
+name: "OneMain Holdings Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OMF"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "OMF"

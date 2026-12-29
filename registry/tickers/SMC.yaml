@@ -1,0 +1,10 @@
+name: "Summit Midstream Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SMC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SMC"

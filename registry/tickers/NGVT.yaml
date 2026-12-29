@@ -1,0 +1,10 @@
+name: "Ingevity Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NGVT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "NGVT"

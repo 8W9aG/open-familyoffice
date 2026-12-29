@@ -1,0 +1,10 @@
+name: "LiveRamp Holdings Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RAMP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RAMP"

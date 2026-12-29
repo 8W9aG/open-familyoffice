@@ -1,0 +1,10 @@
+name: "Theravance Biopharma Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TBPH"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TBPH"

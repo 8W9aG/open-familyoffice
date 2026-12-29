@@ -1,0 +1,10 @@
+name: "Galaxy Digital"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GLXY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "GLXY"

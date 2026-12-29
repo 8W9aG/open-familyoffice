@@ -1,0 +1,10 @@
+name: "KE Holdings Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BEKE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BEKE"

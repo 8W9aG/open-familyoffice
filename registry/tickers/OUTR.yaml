@@ -1,0 +1,10 @@
+name: "Outerwall Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OUTR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "OUTR"

@@ -1,0 +1,10 @@
+name: "Alon USA Partners LP"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ALDW"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ALDW"

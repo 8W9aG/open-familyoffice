@@ -1,0 +1,10 @@
+name: "Tradeweb Markets Inc Cls A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TW"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TW"

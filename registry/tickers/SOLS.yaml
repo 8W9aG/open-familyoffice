@@ -1,0 +1,10 @@
+name: "Solstice Advanced Materials Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SOLS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SOLS"

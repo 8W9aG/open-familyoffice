@@ -1,0 +1,10 @@
+name: "Rentech Nitrogen Partners LP"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RNF"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RNF"

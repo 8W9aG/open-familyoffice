@@ -1,0 +1,10 @@
+name: "OCI Partners LP"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OCIP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "OCIP"

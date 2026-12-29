@@ -1,0 +1,10 @@
+name: "Lithium Americas Corp (NewCo)"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LAC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "LAC"

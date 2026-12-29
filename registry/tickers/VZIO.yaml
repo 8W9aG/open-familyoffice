@@ -1,0 +1,10 @@
+name: "VIZIO Holding Corp - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VZIO"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "VZIO"

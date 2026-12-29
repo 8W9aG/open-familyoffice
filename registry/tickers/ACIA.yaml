@@ -1,0 +1,10 @@
+name: "Acacia Communications Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ACIA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ACIA"

@@ -1,0 +1,10 @@
+name: "Tri Pointe Homes Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TPH"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TPH"

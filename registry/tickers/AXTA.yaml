@@ -1,0 +1,10 @@
+name: "Axalta Coating Systems Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AXTA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AXTA"

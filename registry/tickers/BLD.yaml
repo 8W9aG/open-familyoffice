@@ -1,0 +1,10 @@
+name: "TopBuild Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BLD"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BLD"

@@ -1,0 +1,10 @@
+name: "XP Inc - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "XP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "XP"

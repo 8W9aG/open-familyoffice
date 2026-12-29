@@ -1,0 +1,10 @@
+name: "Qihoo 360 Technology Company Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "QIHU"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "QIHU"

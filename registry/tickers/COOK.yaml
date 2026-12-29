@@ -1,0 +1,10 @@
+name: "Traeger Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "COOK"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "COOK"

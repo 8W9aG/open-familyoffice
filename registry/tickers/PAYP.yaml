@@ -1,0 +1,10 @@
+name: "PayPay Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PAYP"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PAYP"

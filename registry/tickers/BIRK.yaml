@@ -1,0 +1,10 @@
+name: "Birkenstock Holding Plc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BIRK"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BIRK"

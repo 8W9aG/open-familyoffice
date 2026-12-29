@@ -1,0 +1,10 @@
+name: "RetailMeNot Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SALE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SALE"

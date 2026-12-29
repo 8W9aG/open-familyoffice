@@ -1,0 +1,10 @@
+name: "TPG Pace Beneficial Finance Corp - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TPGY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TPGY"

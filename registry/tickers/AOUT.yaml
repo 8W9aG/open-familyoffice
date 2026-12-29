@@ -1,0 +1,10 @@
+name: "American Outdoor Brands Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AOUT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AOUT"

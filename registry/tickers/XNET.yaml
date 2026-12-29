@@ -1,0 +1,10 @@
+name: "Xunlei Ltd"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "XNET"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "XNET"

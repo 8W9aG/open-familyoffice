@@ -1,0 +1,10 @@
+name: "Gold.com Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GOLD"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "GOLD"

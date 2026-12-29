@@ -1,0 +1,10 @@
+name: "GasLog Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GLOG"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "GLOG"

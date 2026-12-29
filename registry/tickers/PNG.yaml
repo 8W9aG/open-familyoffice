@@ -1,0 +1,10 @@
+name: "PAA Natural Gas Storage L.P."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PNG"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "PNG"

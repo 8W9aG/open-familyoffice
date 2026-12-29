@@ -1,0 +1,10 @@
+name: "RE/MAX Holdings Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RMAX"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RMAX"

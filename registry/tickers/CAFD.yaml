@@ -1,0 +1,10 @@
+name: "8point3 Energy Partners LP"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CAFD"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CAFD"

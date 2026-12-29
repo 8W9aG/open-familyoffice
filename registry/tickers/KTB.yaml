@@ -1,0 +1,10 @@
+name: "Kontoor Brands Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "KTB"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "KTB"

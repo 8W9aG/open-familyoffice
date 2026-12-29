@@ -1,0 +1,10 @@
+name: "Hayward Holdings Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HAYW"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "HAYW"

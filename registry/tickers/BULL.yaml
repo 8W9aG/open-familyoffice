@@ -1,0 +1,10 @@
+name: "Webull Corporation"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BULL"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BULL"

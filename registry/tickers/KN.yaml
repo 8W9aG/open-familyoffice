@@ -1,0 +1,10 @@
+name: "Knowles Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "KN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "KN"

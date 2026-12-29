@@ -1,0 +1,10 @@
+name: "Latham Group Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SWIM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SWIM"

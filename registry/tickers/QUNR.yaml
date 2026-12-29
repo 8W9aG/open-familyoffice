@@ -1,0 +1,10 @@
+name: "Qunar Cayman Islands Ltd"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "QUNR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "QUNR"

@@ -1,0 +1,10 @@
+name: "Fortinet Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FTNT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "FTNT"

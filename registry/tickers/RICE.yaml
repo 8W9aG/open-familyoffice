@@ -1,0 +1,10 @@
+name: "Rice Energy Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RICE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RICE"

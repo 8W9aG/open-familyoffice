@@ -1,0 +1,10 @@
+name: "Li Auto Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "LI"

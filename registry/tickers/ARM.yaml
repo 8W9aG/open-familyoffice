@@ -1,0 +1,10 @@
+name: "Arm Holdings plc."
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ARM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ARM"

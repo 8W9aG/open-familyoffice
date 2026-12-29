@@ -1,0 +1,10 @@
+name: "Sana Biotechnology Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SANA"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SANA"

@@ -1,0 +1,10 @@
+name: "Roundys Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RNDY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RNDY"

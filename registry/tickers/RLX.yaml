@@ -1,0 +1,10 @@
+name: "RLX Technology Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RLX"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RLX"

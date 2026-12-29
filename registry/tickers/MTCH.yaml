@@ -1,0 +1,10 @@
+name: "Match Group Inc - New"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MTCH"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "MTCH"

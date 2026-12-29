@@ -1,0 +1,10 @@
+name: "Innoviz Technologies Ltd"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "INVZ"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "INVZ"

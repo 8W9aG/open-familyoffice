@@ -1,0 +1,10 @@
+name: "Rayonier Advanced Materials Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RYAM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "RYAM"

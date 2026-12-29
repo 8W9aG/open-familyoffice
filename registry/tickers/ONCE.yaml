@@ -1,0 +1,10 @@
+name: "Spark Therapeutics Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ONCE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ONCE"

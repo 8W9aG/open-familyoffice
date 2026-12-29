@@ -1,0 +1,10 @@
+name: "Oak Street Health Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OSH"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "OSH"

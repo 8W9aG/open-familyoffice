@@ -1,0 +1,10 @@
+name: "Yatsen Holding Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "YSG"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "YSG"

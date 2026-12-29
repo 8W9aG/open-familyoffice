@@ -1,0 +1,10 @@
+name: "ZEEKR Intelligent Technology Holding Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ZK"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ZK"

@@ -1,0 +1,10 @@
+name: "Tencent Music Entertainment Group"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TME"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TME"

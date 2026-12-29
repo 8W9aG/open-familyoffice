@@ -1,0 +1,10 @@
+name: "Allison Transmission Holdings Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ALSN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ALSN"

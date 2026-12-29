@@ -1,0 +1,10 @@
+name: "Slide Insurance Holdings Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SLDE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SLDE"

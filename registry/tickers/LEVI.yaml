@@ -1,0 +1,10 @@
+name: "Levi Strauss & Co. Cls A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LEVI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "LEVI"

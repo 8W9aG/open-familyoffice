@@ -1,0 +1,10 @@
+name: "Model N Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MODN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "MODN"

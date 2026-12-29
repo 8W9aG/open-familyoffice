@@ -1,0 +1,10 @@
+name: "Northern Tier Energy LP"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NTI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "NTI"

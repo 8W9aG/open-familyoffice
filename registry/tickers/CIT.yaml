@@ -1,0 +1,10 @@
+name: "CIT Group Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CIT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CIT"

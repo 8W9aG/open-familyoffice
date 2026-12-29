@@ -1,0 +1,10 @@
+name: "Teladoc Health Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TDOC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "TDOC"

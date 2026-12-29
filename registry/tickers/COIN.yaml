@@ -1,0 +1,10 @@
+name: "Coinbase Global Inc - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "COIN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "COIN"

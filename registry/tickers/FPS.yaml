@@ -1,0 +1,10 @@
+name: "Forgent Power Solutions Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FPS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "FPS"

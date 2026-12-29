@@ -1,0 +1,10 @@
+name: "Garrett Motion Inc - New"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GTX"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "GTX"
