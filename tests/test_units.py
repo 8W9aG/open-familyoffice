@@ -1071,11 +1071,19 @@ def test_every_cik_sec_edgar_ticker_has_sec_insiders_pulled_daily():
     from open_familyoffice.units import Source
 
     reg = load()
+    # An issuer that sold rights names only its CIK, by which a rule finds its offers. AU also
+    # names the CIK of its offer in 2010, which it left in 2023 (#4813).
+    sold = {t for name in ("companies", "funds")
+            for t in reg.baskets[f"rights-offering-{name}"].members}  # fmt: skip
+    issuers = {(t, s.symbol) for t in sold for s in reg.tickers[t].sources
+               if Source("sec-insiders", s.symbol) not in reg.tickers[t].sources}  # fmt: skip
     cik_tickers = [
         (t.id, s.symbol)
         for t in reg.tickers.values()
         for s in t.sources
-        if s.dataset == "sec-edgar" and window(s.symbol)[0].isdigit()
+        if s.dataset == "sec-edgar"
+        and window(s.symbol)[0].isdigit()
+        and (t.id, s.symbol) not in issuers
     ]
     # 140 S&P 100, 17 departed (#1352), 12 extra CIKs (#2531, #2558, #4329), and 4 biotechs
     # (#3795). Also STX, WDC, PBR, LNG, SHEL, ASML, PWR, TSM, IBKR, AU, and TXT.
@@ -1083,6 +1091,7 @@ def test_every_cik_sec_edgar_ticker_has_sec_insiders_pulled_daily():
     for ticker, _cik in cik_tickers:
         sources = reg.tickers[ticker].sources
         edgar = {s.symbol for s in sources if s.dataset == "sec-edgar"}
+        edgar -= {cik for t, cik in issuers if t == ticker}
         assert {s.symbol for s in sources if s.dataset == "sec-insiders"} == edgar, ticker
     assert "sec-insiders" not in {s.dataset for s in reg.tickers["SPIN-OFFS"].sources}
     wanted = tick.needs(reg, [])
