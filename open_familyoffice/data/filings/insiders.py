@@ -10,9 +10,9 @@ give the filing date but not the time, so each bar is known from 00:00 UTC on th
 Its fields are sums over the day's filings. A trade that an earlier filing reported, and the
 cash-out of a takeover, are not counted (:mod:`storage.insider_trades`, #3904):
 
-- :data:`BUYS` and :data:`SELLS`: the shares bought on the open market (code P) and sold
-  (code S), in the non-derivative table. Grants, option exercises, gifts and other codes
-  are not counted.
+- :data:`BUYS` and :data:`SELLS`: the shares bought on the open market (code P, acquired)
+  and sold (code S, disposed), in the non-derivative table. Grants, option exercises, gifts,
+  equity swaps and rows whose code and acquired/disposed flag disagree are not counted (#4765).
 - :data:`BUY_VALUE` and :data:`SELL_VALUE`: those shares times their prices, where a price is
   given. A price in the wrong unit is corrected (:mod:`storage.trade_prices`, #4145).
 - :data:`FILINGS` and :data:`AMENDMENTS`: the filings, and the 4/As among them.
@@ -81,10 +81,13 @@ PLANNED = "planned"
 FIELDS = (BUYS, SELLS, BUY_VALUE, SELL_VALUE, FILINGS, AMENDMENTS, OFFICER, DIRECTOR,
           TEN_PERCENT, PLANNED)  # fmt: skip
 ROLES = {"Officer": OFFICER, "Director": DIRECTOR, "TenPercentOwner": TEN_PERCENT}
+OTHER = "Other"  # SEC quarterly TSVs glue "Other" onto the last role without a comma (#4765)
+TRUTHY = ("1", "true")  # SEC boolean values in TSV cells and Form 4 XML
 OWNER_PATH = "./reportingOwnerId/rptOwnerCik"  # within an owner's element, as RELATION
 RELATION = "./reportingOwnerRelationship"
 XML_ROLES = {"isOfficer": OFFICER, "isDirector": DIRECTOR, "isTenPercentOwner": TEN_PERCENT}
 TRADES = {"P": (BUYS, BUY_VALUE), "S": (SELLS, SELL_VALUE)}
+DIRECTIONS = {"P": "A", "S": "D"}  # a purchase must be acquired (A), a sale disposed (D) (#4765)
 INDIRECT = "I"  # the mark of shares held through another, such as a fund or a trust
 
 Issuers = dict[int, bytes]  # issuer CIK -> its filings, packed (:func:`pack`)
@@ -132,13 +135,10 @@ def _number(text: str) -> float:
 
 
 def _day(text: str) -> str:
-    """A date of the tables, such as "20-NOV-2013", as YYYY-MM-DD.
+    """A date of the tables, such as "20-NOV-2013", as YYYY-MM-DD, or "".
 
     Args:
         text: The cell.
-
-    Returns:
-        The date, or "" when the cell holds none.
     """
     try:
         return datetime.strptime(text, "%d-%b-%Y").date().isoformat()
@@ -147,13 +147,10 @@ def _day(text: str) -> str:
 
 
 def _after(text: str) -> float | None:
-    """The shares owned after a trade.
+    """The shares owned after a trade, or None when the cell is empty.
 
     Args:
         text: The cell.
-
-    Returns:
-        The number, or None when the cell is empty.
     """
     return _number(text) if text.strip() else None
 
@@ -177,21 +174,24 @@ def filings(data: bytes) -> dict[int, list[Filing]]:
             heads[accession] = (int(row["ISSUERCIK"]), filed, form)
             # Quarters before 2023 have no 10b5-1 column: no plan is stated there.
             plan = row.get("AFF10B5ONE", "")  # pragma: no mutate, equivalent: not "1" or "true"
-            fields[accession] = _counts(form, plan.lower() in ("1", "true"))
+            fields[accession] = _counts(form, plan.lower() in TRUTHY)
     owners: dict[str, list[tuple[int, tuple[str, ...]]]] = {}  # each owner's CIK and roles
     for row in _rows(archive, "REPORTINGOWNER.tsv"):
-        accession = row["ACCESSION_NUMBER"]
-        if accession not in heads:
+        if (accession := row["ACCESSION_NUMBER"]) not in heads:
             continue
-        roles = tuple(ROLES[r] for r in row["RPTOWNER_RELATIONSHIP"].split(",") if r in ROLES)
+        roles = tuple(ROLES[n] for r in row["RPTOWNER_RELATIONSHIP"].split(",")
+                      if (n := r.removesuffix(OTHER)) in ROLES)  # fmt: skip
         if row["RPTOWNERCIK"].strip().isdecimal():
             owners.setdefault(accession, []).append((int(row["RPTOWNERCIK"]), roles))
         fields[accession] |= dict.fromkeys(roles, 1.0)  # once in a filing, for any owner
     trades: dict[str, list[Trade]] = {}
     for row in _rows(archive, "NONDERIV_TRANS.tsv"):
-        if row["ACCESSION_NUMBER"] in heads and row["TRANS_CODE"] in TRADES:
+        code = row["TRANS_CODE"]
+        if (row["ACCESSION_NUMBER"] in heads and code in DIRECTIONS
+                and row["TRANS_ACQUIRED_DISP_CD"] == DIRECTIONS[code]
+                and row["EQUITY_SWAP_INVOLVED"].lower() not in TRUTHY):  # fmt: skip
             trades.setdefault(row["ACCESSION_NUMBER"], []).append(Trade(
-                row["TRANS_CODE"], _day(row["TRANS_DATE"]), _number(row["TRANS_SHARES"]),
+                code, _day(row["TRANS_DATE"]), _number(row["TRANS_SHARES"]),
                 _number(row["TRANS_PRICEPERSHARE"]), _after(row["SHRS_OWND_FOLWNG_TRANS"]),
                 row["DIRECT_INDIRECT_OWNERSHIP"] != INDIRECT,
                 row["SECURITY_TITLE"] or ""))  # fmt: skip
@@ -287,16 +287,13 @@ def quarter(get: Get, which: Quarter) -> Issuers | None:
 
 
 def _flag(node: ElementTree.Element, path: str) -> bool:
-    """Whether a Form 4 XML boolean element is true or 1.
+    """Whether a Form 4 XML boolean element is ``1`` or ``true`` (case-insensitive).
 
     Args:
         node: The parent XML element.
         path: The child element path.
-
-    Returns:
-        True when the element text is ``1`` or ``true`` (case-insensitive).
     """
-    return _text(node, path).lower() in ("1", "true")
+    return _text(node, path).lower() in TRUTHY
 
 
 def parse_filing(data: bytes, accession: str = "", filed: str = "",
@@ -330,38 +327,41 @@ def parse_filing(data: bytes, accession: str = "", filed: str = "",
         if (cik := _text(owner, OWNER_PATH)).isdecimal():
             owners.append((int(cik), roles))
     rows = root.findall("./nonDerivativeTable/nonDerivativeTransaction")
-    trades = tuple(t for t in map(_xml_trade, rows) if t.code in TRADES)
+    trades = tuple(t for row in rows if (t := _xml_trade(row)) is not None)
     return int(cik_text), Filing(accession, filed, known, form,
                                  tuple(cik for cik, _ in owners), fields[TEN_PERCENT] > 0,
                                  fields, trades, tuple(roles for _, roles in owners))  # fmt: skip
 
 
 def _text(node: ElementTree.Element, path: str) -> str:
-    """The text of a child element.
+    """The text of a child element without its outer spaces, or "" when absent.
 
     Args:
         node: The parent XML element.
         path: The child element path.
-
-    Returns:
-        The text without its outer spaces, or "" when there is none.
     """
     return (node.findtext(path) or "").strip()
 
 
-def _xml_trade(row: ElementTree.Element) -> Trade:
-    """One transaction of a Form 4's XML.
+def _xml_trade(row: ElementTree.Element) -> Trade | None:
+    """One open-market transaction of a Form 4's XML, or None when not counted.
 
     Args:
         row: Its element.
 
     Returns:
-        The trade, of any code.
+        The trade, or None when the code and acquired/disposed flag disagree or an equity swap
+        is involved (#4765).
     """
     text = functools.partial(_text, row)
+    code = text("./transactionCoding/transactionCode")
+    direction = text("./transactionAmounts/transactionAcquiredDisposedCode/value")
+    if (code not in DIRECTIONS or direction != DIRECTIONS[code]
+            or _flag(row, "./transactionCoding/equitySwapInvolved")):  # fmt: skip
+        return None
 
     return Trade(
-        text("./transactionCoding/transactionCode"),
+        code,
         text("./transactionDate/value")[:10],  # a date can carry a time zone
         _number(text("./transactionAmounts/transactionShares/value")),
         _number(text("./transactionAmounts/transactionPricePerShare/value")),
