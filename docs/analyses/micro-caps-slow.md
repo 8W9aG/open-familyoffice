@@ -21,6 +21,24 @@ The maintainer asked whether the smallest stocks give more than the most traded 
 - **A pass:** a t over 2.64 on monthly returns since 2011, the bar for six tests at 5%, and a Sharpe ratio of 0.5 or more since 2018, both after costs. A rule must also beat M0.
 - **Expected:** M3 and M4 at about +0.5, because investors overpay for risky small stocks and few can short them. M1 at about +0.3. M2 negative after costs.
 
+## Result: no rule passes after costs
+
+Run once, with a middle count of 1,110 stocks a month. Sharpe ratios are of monthly returns since 2011.
+
+| Rule | Before costs | t | After costs | t | After costs since 2018 | Mean cost of a trade |
+| --- | --- | --- | --- | --- | --- | --- |
+| M0, all | -0.01 | -0.0 | -0.41 | -1.6 | -0.64 | 0.84% |
+| M1, momentum | +0.44 | 1.8 | +0.07 | 0.3 | -0.04 | 0.83% |
+| M2, last month's losers | -0.38 | -1.5 | -1.17 | -4.7 | -1.25 | 1.03% |
+| M3, low volatility | +0.44 | 1.8 | +0.24 | 1.0 | -0.20 | 0.33% |
+| M4, no lottery tickets | +0.51 | 2.1 | -0.03 | -0.1 | -0.24 | 0.38% |
+| M5, near the high | +0.23 | 0.9 | -0.80 | -3.2 | -1.23 | 0.51% |
+| M6, 50 over 200 days | **+0.60** | 2.4 | +0.20 | 0.8 | +0.28 | 0.87% |
+
+- **There is some return before costs,** and none of it is proved at the bar of 2.64. The costs take most of it.
+- **The spread is an estimate** from daily prices, and it can be too high for a quiet stock. Limit orders could pay less. Daily bars can't show which of them would fill.
+- **The group has some funds in it,** because the price files don't tell a fund from a company. M3 and M4 can hold them, and their low costs suggest it.
+
 # VWAP over many days (2026-12-29)
 
 The maintainer asked whether VWAP must be inside a day. Over many days, it estimates the mean price that the holders paid. Grinblatt and Han (2005) find that stocks whose holders have a gain go on to do better. This test is fixed before it is run, and before the results of M1 to M6 were read.
