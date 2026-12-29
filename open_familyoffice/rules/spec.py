@@ -73,7 +73,7 @@ MONTH_DAYS = ("month_start", "month_end")  # a bar's place in its calendar month
 PERIODS = ("period_first", "period_min")  # a child read in a block of calendar months (#2470)
 COPIED = {"pick": "text", "least": "param", "hold": "param", "share": "param"}  # copy trading
 PANEL, WITHIN = ("from", "least", "step"), ("least", "open", "close", "weeks")
-OFFERING = ("wait", "least", "slots", "share", "samples", "few", "span")
+OFFERING = ("wait", "least", "slots", "share", "samples", "few", "span", "fee")
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text", "dividends?": "text"},
     "ticker": {"id": "text"},  # another of the strategy's tickers' close (#1188)

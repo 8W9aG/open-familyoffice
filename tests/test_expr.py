@@ -163,7 +163,7 @@ OPERATOR_CASES = [
         },
     ),
     (
-        "offering(price, [ticker(SPY)], price, n, few, many, fifth, many, few, w)",
+        "offering(price, [ticker(SPY)], price, n, few, many, fifth, many, few, w, cost)",
         {
             "offering": {
                 "of": {"price": {}},
@@ -176,6 +176,7 @@ OPERATOR_CASES = [
                 "samples": "many",
                 "few": "few",
                 "span": "w",
+                "fee": "cost",
             }
         },
     ),

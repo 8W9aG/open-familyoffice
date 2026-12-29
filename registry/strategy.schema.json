@@ -2269,6 +2269,10 @@
                 "span": {
                   "type": "string",
                   "minLength": 1
+                },
+                "fee": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "additionalProperties": false,
@@ -2282,7 +2286,8 @@
                 "share",
                 "samples",
                 "few",
-                "span"
+                "span",
+                "fee"
               ]
             }
           },

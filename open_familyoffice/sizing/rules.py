@@ -79,6 +79,8 @@ def _check_bounds(
     Raises:
         Exception: A sizing parameter lies outside its allowed range.
     """
+    if sizing["weights"] == "share" and (sizing["side"] != "sign" or "top" in sizing):
+        raise error("rule.sizing: weights: share needs side: sign, and no top")
     # Enforce strict positivity and upper-bound invariants on each declared sizing parameter.
     if "gross" in sizing and not 0 < float(parameters[sizing["gross"]]) <= MAX_LEVERAGE:
         raise error(f"rule.sizing.gross: {sizing['gross']} must be in (0, {MAX_LEVERAGE:g}]")
@@ -119,8 +121,6 @@ def check_sizing(sizing: Mapping[str, Any], parameters: Parameters, error: type[
     # Check side, numeric parameter bounds, and cross-field requirements.
     if sizing["side"] not in SIDES:
         raise error(f"rule.sizing.side: one of {', '.join(SIDES)}")
-    if sizing["weights"] == "share" and (sizing["side"] != "sign" or "top" in sizing):
-        raise error("rule.sizing: weights: share needs side: sign, and no top")
     _check_bounds(sizing, parameters, error)
     top = 1.0  # pragma: no mutate, equivalent: with no top, any whole default of at least 1 passes
     if "top" in sizing:

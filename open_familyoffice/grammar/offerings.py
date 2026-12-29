@@ -10,6 +10,9 @@ regression of the stock's returns on the funds' returns, on the bars before the 
 size is below 0. The hedge keeps those sizes until the short closes.
 
 The book holds at most ``slots`` shorts. An offer that opens while the book is full is left out.
+A share is hard to borrow while its issuer sells rights. So the harness charges each short the
+yearly ``fee`` in that time (:mod:`costs.offer_fees`). The rule itself doesn't read the fee.
+
 A rule has no memory, so the operator plays every offer again at each reading. It reads only
 what was filed by then. Each hedge is kept for the rest of the run, and worked out once.
 """
@@ -20,7 +23,7 @@ from bisect import bisect_left
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 from scipy.optimize import nnls
@@ -32,10 +35,16 @@ from open_familyoffice.rules.interpreter_context import Context, Node, Short
 from open_familyoffice.rules.tracks import _extend_track
 from open_familyoffice.storage.symbol_windows import symbols, window
 
+if TYPE_CHECKING:  # the registry checks its rules with this module
+    from open_familyoffice.units import Registry
+
 Read = Callable[[Node, Context, int], float]
 DATASET = "sec-edgar"  # a ticker's source here has its issuer's CIK
 COUNTS = ("wait", "least", "slots", "samples", "few", "span")  # whole numbers, at least 1
 CLIP = 0.2  # the largest change of the stock that the regression reads, up or down
+
+
+Terms = tuple[int, int, int, int]  # an issuer's CIK, and a filing's, a record and an expiry day
 
 
 @dataclass(frozen=True)
@@ -60,8 +69,8 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
 
     Raises:
         SpecError: A count is not a whole number of at least 1. Or ``share`` isn't above 0 and
-            at most 1, or ``few`` is over ``samples``. Or ``to`` holds a node other than
-            ``ticker``.
+            at most 1, ``fee`` isn't above 0, or ``few`` is over ``samples``. Or ``to`` holds a
+            node other than ``ticker``.
     """
     from open_familyoffice.rules.spec import SpecError
 
@@ -74,54 +83,60 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
         raise SpecError(f"{at}.share: above 0, and at most 1")
     if float(parameters[args["few"]]) > float(parameters[args["samples"]]):
         raise SpecError(f"{at}.few: at most samples")
+    if float(parameters[args["fee"]]) <= 0:
+        raise SpecError(f"{at}.fee: above 0")
     if any("ticker" not in fund for fund in args["to"]):
         raise SpecError(f"{at}.to: name each fund as ticker(ID)")
 
 
-def issuers(ctx: Context) -> dict[int, str]:
-    """The strategy's ticker of each issuer.
+def issuers(registry: Registry, tickers: Iterable[str]) -> dict[int, str]:
+    """The ticker of each issuer.
 
     Args:
-        ctx: The reading.
+        registry: The registry.
+        tickers: The tickers.
 
     Returns:
         The ticker, by the issuer's CIK: the symbol of the ticker's ``sec-edgar`` source.
     """
-    registered = ctx.data.registry.tickers
-    return {int(window(cik)[0]): ticker for ticker in ctx.tickers
-            for cik in symbols(registered[ticker], DATASET)}  # fmt: skip
+    return {int(window(cik)[0]): ticker for ticker in tickers
+            for cik in symbols(registry.tickers[ticker], DATASET)}  # fmt: skip
 
 
-def prospectuses(ctx: Context) -> list[tuple[int, int, int, int]]:
+def terms(time: str, values: Mapping[str, float]) -> Terms:
+    """What one prospectus says of its offer, with its days counted from 1 January 1970.
+
+    Args:
+        time: The prospectus's acceptance time, ISO 8601.
+        values: Its bar's fields.
+
+    Returns:
+        The issuer's CIK, the filing day, the record date and the expiry date.
+    """
+    filed = int(datetime.fromisoformat(time).timestamp() // DAY)
+    record, expiry = (int(values[k] // DAY)
+                      for k in (rights_offerings.RECORD, rights_offerings.EXPIRY))  # fmt: skip
+    return int(values[rights_offerings.FILER]), filed, record, expiry
+
+
+def prospectuses(ctx: Context) -> list[Terms]:
     """The prospectuses filed by the reading, each read once in a run.
 
     Args:
         ctx: The reading.
 
     Returns:
-        Each one's issuer (its CIK), filing day, record date and expiry date, in time order.
+        The :func:`terms` of each, in time order.
     """
-
-    def extract(bars: Sequence[Any]) -> list[Any]:
-        """The issuer and the days of some bars.
-
-        Args:
-            bars: The bars of the series.
-
-        Returns:
-            One row for each bar.
-        """
-        fields = (rights_offerings.RECORD, rights_offerings.EXPIRY)
-        return [(int(b.values[rights_offerings.FILER]),
-                 int(datetime.fromisoformat(b.time).timestamp() // DAY),
-                 *(int(b.values[k] // DAY) for k in fields)) for b in bars]  # fmt: skip
-
     bars = ctx._series_bars(DATASET, rights_offerings.SYMBOL)
-    found: Any = _extend_track(ctx.history, (DATASET, rights_offerings.SYMBOL), bars, extract)
-    return cast(list[tuple[int, int, int, int]], found)
+    found: Any = _extend_track(
+        ctx.history, (DATASET, rights_offerings.SYMBOL), bars,
+        lambda bs: cast(list[float], [terms(b.time, b.values) for b in bs]),
+    )  # fmt: skip
+    return cast(list[Terms], found)
 
 
-def grouped(filed: Iterable[tuple[int, int, int, int]], tickers: Mapping[int, str]) -> list[Offer]:
+def grouped(filed: Iterable[Terms], tickers: Mapping[int, str]) -> list[Offer]:
     """The offers that some prospectuses describe.
 
     A prospectus that comes while an offer of its issuer is open changes that offer's expiry. Any
@@ -233,7 +248,7 @@ def book(args: Mapping[str, Any], ctx: Context, read: Read) -> dict[str, float]:
     """
     wait, least, slots = (int(ctx.number(args[k])) for k in ("wait", "least", "slots"))
     plays = []
-    for offer in grouped(prospectuses(ctx), issuers(ctx)):
+    for offer in grouped(prospectuses(ctx), issuers(ctx.data.registry, ctx.tickers)):
         mine = replace(ctx, ticker=offer.ticker)
         stamps = mine.priced_stamps()
         today = acting(datetime.fromtimestamp(stamps[-1], UTC), ctx.now)

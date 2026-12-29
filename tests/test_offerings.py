@@ -20,9 +20,9 @@ DAY = timedelta(days=1)
 MON = datetime(2024, 1, 1, tzinfo=UTC)  # a Monday
 SPAN = [MON + k * DAY for k in range(120) if (MON + k * DAY).weekday() < 5]  # 24 weeks' sessions
 AT = 60  # the session, a Monday, on whose day the test's offers are filed
-P = {"wait": 2, "least": 3, "slots": 2, "share": 0.2, "samples": 8, "few": 6, "span": 5,
+P = {"wait": 2, "least": 3, "slots": 2, "share": 0.2, "samples": 8, "few": 6, "span": 5, "fee": 0.1,
      "one": 1, "zero": 0, "gross": 1.0, "low": 5}  # fmt: skip
-SOURCE = "offering(price, [ticker(SPY), ticker(HYG)], price > $low, wait, least, slots, share, samples, few, span)"  # fmt: skip  # noqa: E501
+SOURCE = "offering(price, [ticker(SPY), ticker(HYG)], price > $low, wait, least, slots, share, samples, few, span, fee)"  # fmt: skip  # noqa: E501
 NODE = expr.parse(SOURCE)
 RULE = {"score": NODE, "sizing": {"weights": "share", "side": "sign", "gross": "gross"}}
 
@@ -230,6 +230,7 @@ def test_a_run_reads_each_prospectus_and_each_hedge_once(monkeypatch):
         ({"share": 0}, "share: above 0, and at most 1"),
         ({"share": 1.01}, "share: above 0, and at most 1"),
         ({"few": 9}, "few: at most samples"),
+        ({"fee": 0}, "fee: above 0"),
     ],
 )
 def test_a_wrong_number_is_refused(change, message):
@@ -274,7 +275,7 @@ def test_the_rule_reads_the_offers_and_chooses_its_universe(root):  # noqa: F811
     ):
         _write(root, "strategies", name, "name: N\ndescription: D\nhorizon: daily\n"
                "status: prelive\ntickers: [AAA]\nparameters: {wait: 2, least: 3, slots: 5,"
-               " share: 0.2, samples: 50, few: 24, span: 5, low: 3}\n"
+               " share: 0.2, samples: 50, few: 24, span: 5, fee: 0.1, low: 3}\n"
                f'rule:\n  score: "{score}"\n'
                "  sizing: {weights: equal, side: long}\n")  # fmt: skip
     registry = load(root)
