@@ -10,6 +10,11 @@ A bar is in the block of the time that the rule acts on it. That time is the sta
 next bar, or ``now`` for the newest bar. That is the time that ``clock`` reads (#1235). So on
 the first tick of a year, the newest bar, from 31 December, is the first bar of the year's
 block.
+
+A currency pair's daily bars have no Friday since August 2010, and the bar dated Sunday holds
+Friday's session (:func:`bartime.session`). So a time on a weekend counts as that Friday (#4811).
+Else, in a month that ends on a Friday, the bar of its last Thursday would start the next
+month's block.
 """
 
 from __future__ import annotations
@@ -18,9 +23,11 @@ from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from typing import Any
 
+from open_familyoffice.rules.bartime import currency_pair, session
 from open_familyoffice.rules.interpreter_context import Context, Node, Short
 
 YEAR = 12  # a block's months must divide a year, so the blocks line up with January
+DAY = 86400  # seconds
 
 
 def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: str) -> None:
@@ -81,12 +88,29 @@ def first_offset(ctx: Context, back: int, months: int) -> int:
     i = len(stamps) - 1 - back
     if i < 0:
         raise Short
+    pair = currency_pair(ctx.data, ctx.ticker)
+
+    def of(stamp: float) -> int:
+        """The block of a time on the bars' grid. A pair's Sunday bar is its Friday.
+
+        Args:
+            stamp: The time, as POSIX seconds.
+
+        Returns:
+            The block's number.
+        """
+        if pair:
+            stamp = session(datetime.fromtimestamp(stamp, UTC)).timestamp()
+        return block(stamp, months)
+
     # The newest bar acts at now. Each older bar acts at the start of the bar after it.
     acts = stamps[i + 1] if i + 1 < len(stamps) else ctx.now.timestamp() if ctx.now else stamps[i]
-    own = block(acts, months)
+    if stamps[-1] % DAY == 0:  # daily bars: a tick some minutes after 00:00 acts on the day's bar
+        acts -= acts % DAY
+    own = of(acts)
     j = i
     # Bar j - 1 acts at stamps[j], so it is in the block when stamps[j] is.
-    while j > 0 and block(stamps[j], months) == own:
+    while j > 0 and of(stamps[j]) == own:
         j -= 1
     return i - j
 

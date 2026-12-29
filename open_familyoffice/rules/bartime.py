@@ -14,6 +14,8 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
+from open_familyoffice.costs.pairs import FX
+
 # Bars a year, by the longest gap between bars that each frequency has: hourly, daily, weekly
 # and monthly. A longer gap is quarterly.
 PER_YEAR = ((3 * 3600, 252 * 7), (5 * 86400, 252), (10 * 86400, 52), (45 * 86400, 12))
@@ -25,6 +27,7 @@ EVERY_DAY = ((3 * 3600, 365 * 24), (5 * 86400, 365))
 # A series trades every day when at least this share of its bars falls on a Saturday, in UTC.
 # Every day gives 1/7 of them, a weekday market none. An FX pair opens on Sunday, not Saturday.
 SATURDAYS = 1 / 14
+FRIDAY = 4  # datetime.weekday() of a Friday
 SATURDAY = 5  # datetime.weekday() of a Saturday
 HOUR = timedelta(hours=1)  # an hourly bar's length: it closes one hour after its start
 
@@ -82,7 +85,48 @@ def acting(newest: datetime, now: datetime | None) -> datetime:
     return newest + HOUR * ((now - newest) // HOUR)
 
 
-def month_days(time: str, *, weekdays: bool, end: bool) -> float:
+def currency_pair(data: Any, ticker: str) -> bool:
+    """Whether a ticker is a currency pair, whose daily bars have no Friday (:func:`session`).
+
+    Args:
+        data: The reading's data (``strategies.Data``). A reader without a registry knows no pair.
+        ticker: The ticker's id.
+
+    Returns:
+        True for a ticker in the registry's market :data:`costs.pairs.FX`.
+    """
+    registry = getattr(data, "registry", None)
+    known = registry.tickers.get(ticker) if registry is not None else None
+    return known is not None and known.market == FX
+
+
+def session(day: datetime) -> datetime:
+    """The weekday whose session a currency pair's daily bar holds (#4811).
+
+    Yahoo's daily bars of a pair are dated Sunday to Thursday since August 2010
+    (:mod:`data.markets.yahoo_fx`). The bar dated Sunday runs from the close of Thursday's bar,
+    at 00:00 UTC on Friday, to 00:00 UTC on Monday. So it holds Friday's session, and there is
+    no bar dated Friday.
+
+    Args:
+        day: The bar's time, in UTC.
+
+    Returns:
+        00:00 UTC on the Friday before, for 00:00 UTC on a Saturday or a Sunday. Any other time
+        itself. So an hourly bar of Sunday evening, which opens the next week, doesn't move.
+
+    Examples:
+        >>> session(datetime(2026, 11, 29, tzinfo=UTC)).date()  # a Sunday
+        datetime.date(2026, 11, 27)
+        >>> session(datetime(2026, 11, 30, tzinfo=UTC)).date()
+        datetime.date(2026, 11, 30)
+    """
+    if day.weekday() < SATURDAY or day.hour != 0:
+        return day
+    return day - timedelta(days=day.weekday() - FRIDAY)
+
+
+def month_days(time: str, *, weekdays: bool, end: bool, pair: bool = False) -> float:
     """A bar's place in its calendar month, from the calendar only (#1203).
 
     The count includes the bar's own day. The bar's day is its date in UTC, as for
@@ -96,6 +140,8 @@ def month_days(time: str, *, weekdays: bool, end: bool) -> float:
         weekdays: Count only Monday to Friday, else every day.
         end: Count the days from the bar's day to the month's last day, else the days from
             the month's first day to the bar's day.
+        pair: Whether the ticker is a currency pair (:func:`currency_pair`). Then ``weekdays``
+            counts a daily bar dated on a weekend as the Friday before it (:func:`session`).
 
     Returns:
         The count. With ``weekdays``, a weekend bar before the month's first weekday or after
@@ -108,8 +154,11 @@ def month_days(time: str, *, weekdays: bool, end: bool) -> float:
         2.0
         >>> month_days("2024-06-03T00:00:00+00:00", weekdays=True, end=False)  # 1 is a Sat
         1.0
+        >>> month_days("2026-11-29T00:00:00+00:00", weekdays=True, end=True, pair=True)  # Sun
+        2.0
     """
-    day = datetime.fromisoformat(time).astimezone(UTC).date()
+    at = datetime.fromisoformat(time).astimezone(UTC)
+    day = (session(at) if pair and weekdays else at).date()
     first = day.replace(day=1)
     following = (first + timedelta(days=32)).replace(day=1)  # the next month's first day
     start, stop = (day, following) if end else (first, day + timedelta(days=1))
