@@ -8,3 +8,9 @@ sources:
     symbol: "PRSP"
   - dataset: alpha-vantage-listing-fees
     symbol: "PRSP"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 9.72
+  since: 2018-06-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

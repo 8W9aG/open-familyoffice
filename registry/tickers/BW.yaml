@@ -10,3 +10,9 @@ sources:
     symbol: "1630805"
   - dataset: alpha-vantage-listing-fees
     symbol: "BW"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 33.21
+  since: 2015-07-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

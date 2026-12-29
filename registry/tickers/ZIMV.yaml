@@ -8,3 +8,9 @@ sources:
     symbol: "ZIMV"
   - dataset: alpha-vantage-listing-fees
     symbol: "ZIMV"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 30.22
+  since: 2022-03-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

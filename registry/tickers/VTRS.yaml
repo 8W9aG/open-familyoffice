@@ -8,3 +8,9 @@ sources:
     symbol: "VTRS"
   - dataset: alpha-vantage-listing-fees
     symbol: "VTRS"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 4.42
+  since: 2020-11-16
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

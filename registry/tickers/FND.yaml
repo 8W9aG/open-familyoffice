@@ -8,3 +8,9 @@ sources:
     symbol: "FND"
   - dataset: alpha-vantage-listing-fees
     symbol: "FND"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 11.57
+  since: 2017-04-27
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

@@ -8,3 +8,9 @@ sources:
     symbol: "STNE"
   - dataset: alpha-vantage-listing-fees
     symbol: "STNE"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 21.82
+  since: 2018-10-25
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

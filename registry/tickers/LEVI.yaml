@@ -8,3 +8,9 @@ sources:
     symbol: "LEVI"
   - dataset: alpha-vantage-listing-fees
     symbol: "LEVI"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 12.93
+  since: 2019-03-21
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

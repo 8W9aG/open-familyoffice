@@ -10,6 +10,9 @@ The bar also gives the fee to borrow the share that its options show. The operat
 stock whose fee is over ``most``, as a trader does who sees the fee before the trade. The harness
 charges each short its own fee, and at least ``fee`` a year (:mod:`costs.offer_fees`).
 
+With ``size: drift``, each position moves with its price after it opens, as in the study of
+#4487. With ``size: fixed``, the default, the rule trades it back to ``share``.
+
 The book, its places and its shares are those of ``offering`` (:func:`offerings.played`). The
 hedge differs, because a new stock has few bars: it reads changes that overlap.
 """
@@ -32,6 +35,8 @@ from open_familyoffice.storage.symbol_windows import symbols
 if TYPE_CHECKING:
     from open_familyoffice.units import Registry
 
+DRIFT = "drift"
+SIZES = ("fixed", DRIFT)  # what a position's share does after it opens
 COUNTS = ("until", "slots", "samples", "few", "span")  # whole numbers, at least 1
 
 
@@ -45,7 +50,7 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
 
     Raises:
         SpecError: A number breaks a limit of :func:`offerings.check_book`. Or ``until`` isn't
-            after day 100, or ``most`` isn't above 0.
+            after day 100, ``most`` isn't above 0, or ``size`` isn't one of :data:`SIZES`.
     """
     from open_familyoffice.rules.spec import SpecError
 
@@ -55,6 +60,8 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
         raise SpecError(f"{at}.until: after day {listing_fees.DAY}")
     if float(parameters[args["most"]]) <= 0:
         raise SpecError(f"{at}.most: above 0")
+    if args.get("size", SIZES[0]) not in SIZES:
+        raise SpecError(f"{at}.size: one of {', '.join(SIZES)}")
 
 
 def sources(registry: Registry, ticker: str) -> list[str]:
@@ -140,7 +147,7 @@ def book(args: Mapping[str, Any], ctx: Context, read: Read) -> dict[str, float]:
                 if bar.values[listing_fees.FEE] <= most:
                     seconds = datetime.fromisoformat(bar.time).timestamp()
                     offers.append(offer(ticker, seconds, bar.values, until))
-    return played(args, ctx, read, offers, 1, 1, hedge)
+    return played(args, ctx, read, offers, 1, 1, hedge, args.get("size") == DRIFT)
 
 
 def listing(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> float:

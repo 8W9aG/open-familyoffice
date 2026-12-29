@@ -268,7 +268,7 @@ def book(args: Mapping[str, Any], ctx: Context, read: Read) -> dict[str, float]:
 
 
 def played(args: Mapping[str, Any], ctx: Context, read: Read, offers: Iterable[Offer], wait: int,
-           least: int, sizer: Sizer) -> dict[str, float]:  # fmt: skip
+           least: int, sizer: Sizer, drift: bool = False) -> dict[str, float]:  # fmt: skip
     """The book after each offer is played, the oldest first.
 
     Args:
@@ -279,6 +279,8 @@ def played(args: Mapping[str, Any], ctx: Context, read: Read, offers: Iterable[O
         wait: Which session after an offer is known opens its short.
         least: The fewest weekdays that a short lasts.
         sizer: Gives the sizes of a short's hedge, such as :func:`hedge`, or None to leave it out.
+        drift: Whether each share moves with its price from the opening on, as a position does
+            that nobody trades. Otherwise each share stays the same.
 
     Returns:
         The shares of the open shorts, below 0, and of their funds, above 0.
@@ -294,24 +296,28 @@ def played(args: Mapping[str, Any], ctx: Context, read: Read, offers: Iterable[O
             plays.append((found[1], offer.ticker, offer, mine, len(stamps) - 1 - found[0], now))
     # A hedge depends only on the bars before the short opens, so the whole run can keep it.
     kept: Any = ctx.history
-    held: list[tuple[Offer, list[float], int]] = []
+    held: list[tuple[Offer, list[float], int, Context, int]] = []
     # An issuer's next offer opens after its last one ends, so no two plays tie.
     for day, ticker, offer, mine, back, now in sorted(plays):
-        if sum(weekdays(day, other.expiry) > 0 for other, _, _ in held) >= slots:
+        if sum(weekdays(day, other.expiry) > 0 for other, *_ in held) >= slots:
             continue
         key = (played, id(args), ticker, day)
         if key not in kept:
             kept[key] = sizer(args, mine, back, read)
         if kept[key] is not None:
-            held.append((offer, kept[key], now))
+            held.append((offer, kept[key], now, mine, back))
     share, out = ctx.number(args["share"]), dict[str, float]()
-    for offer, sizes, now in held:
+    for offer, sizes, now, mine, back in held:
         if weekdays(now, offer.expiry) > 0:
-            out[offer.ticker] = out.get(offer.ticker, 0.0) - share
-            # The sizes have one for each fund, so a mutant of strict is equivalent.
-            for fund, size in zip(args["to"], sizes, strict=True):  # pragma: no mutate
+            # The short opened at the close of the bar after offset back, when that bar is there.
+            grown = [read(node, mine, 0) / read(node, mine, max(back - 1, 0)) if drift else 1.0
+                     for node in (args["of"], *args["to"])]  # fmt: skip
+            out[offer.ticker] = out.get(offer.ticker, 0.0) - share * grown[0]
+            # Each fund has one size and one move, so a mutant of strict is equivalent.
+            legs = zip(args["to"], sizes, grown[1:], strict=True)  # pragma: no mutate
+            for fund, size, by in legs:
                 name = fund["ticker"]["id"]
-                out[name] = out.get(name, 0.0) + share * size
+                out[name] = out.get(name, 0.0) + share * size * by
     return out
 
 

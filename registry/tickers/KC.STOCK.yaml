@@ -9,3 +9,9 @@ sources:
     symbol: "KC"
   - dataset: alpha-vantage-listing-fees
     symbol: "KC"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 19.49
+  since: 2020-05-08
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

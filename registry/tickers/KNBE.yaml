@@ -8,3 +8,9 @@ sources:
     symbol: "KNBE"
   - dataset: alpha-vantage-listing-fees
     symbol: "KNBE"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 29.7
+  since: 2021-04-22
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

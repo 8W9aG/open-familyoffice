@@ -8,3 +8,9 @@ sources:
     symbol: "ST"
   - dataset: alpha-vantage-listing-fees
     symbol: "ST"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 21.27
+  since: 2010-03-11
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

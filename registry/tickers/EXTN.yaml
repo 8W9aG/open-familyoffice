@@ -8,3 +8,9 @@ sources:
     symbol: "EXTN"
   - dataset: alpha-vantage-listing-fees
     symbol: "EXTN"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 44.55
+  since: 2015-11-04
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

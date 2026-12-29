@@ -8,3 +8,9 @@ sources:
     symbol: "TPG"
   - dataset: alpha-vantage-listing-fees
     symbol: "TPG"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 19.9
+  since: 2022-01-13
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

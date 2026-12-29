@@ -8,3 +8,9 @@ sources:
     symbol: "ARQQ"
   - dataset: alpha-vantage-listing-fees
     symbol: "ARQQ"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 45.99
+  since: 2021-09-07
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

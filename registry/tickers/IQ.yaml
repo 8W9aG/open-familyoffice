@@ -8,3 +8,9 @@ sources:
     symbol: "IQ"
   - dataset: alpha-vantage-listing-fees
     symbol: "IQ"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 2.61
+  since: 2018-03-29
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

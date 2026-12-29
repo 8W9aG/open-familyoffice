@@ -8,3 +8,9 @@ sources:
     symbol: "MODN"
   - dataset: alpha-vantage-listing-fees
     symbol: "MODN"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 48.15
+  since: 2013-03-20
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

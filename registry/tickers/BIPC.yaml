@@ -8,3 +8,9 @@ sources:
     symbol: "BIPC"
   - dataset: alpha-vantage-listing-fees
     symbol: "BIPC"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 11.5
+  since: 2024-12-27
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

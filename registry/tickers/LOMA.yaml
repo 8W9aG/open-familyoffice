@@ -8,3 +8,9 @@ sources:
     symbol: "LOMA"
   - dataset: alpha-vantage-listing-fees
     symbol: "LOMA"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 18.99
+  since: 2017-11-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

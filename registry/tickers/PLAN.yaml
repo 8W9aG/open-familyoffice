@@ -8,3 +8,9 @@ sources:
     symbol: "PLAN"
   - dataset: alpha-vantage-listing-fees
     symbol: "PLAN"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 25.09
+  since: 2018-10-12
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

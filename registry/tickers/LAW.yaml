@@ -8,3 +8,9 @@ sources:
     symbol: "LAW"
   - dataset: alpha-vantage-listing-fees
     symbol: "LAW"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 30.88
+  since: 2021-07-21
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

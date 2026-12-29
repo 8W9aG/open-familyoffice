@@ -8,3 +8,9 @@ sources:
     symbol: "UNVR"
   - dataset: alpha-vantage-listing-fees
     symbol: "UNVR"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 17.92
+  since: 2015-06-18
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

@@ -8,3 +8,9 @@ sources:
     symbol: "TEM"
   - dataset: alpha-vantage-listing-fees
     symbol: "TEM"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 16.85
+  since: 2024-06-14
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

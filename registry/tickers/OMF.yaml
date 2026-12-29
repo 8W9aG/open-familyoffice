@@ -8,3 +8,9 @@ sources:
     symbol: "OMF"
   - dataset: alpha-vantage-listing-fees
     symbol: "OMF"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 14.02
+  since: 2015-11-27
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

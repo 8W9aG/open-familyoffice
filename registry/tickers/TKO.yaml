@@ -8,3 +8,9 @@ sources:
     symbol: "TKO"
   - dataset: alpha-vantage-listing-fees
     symbol: "TKO"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 5.81
+  since: 2023-09-12
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

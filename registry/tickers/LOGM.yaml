@@ -8,3 +8,9 @@ sources:
     symbol: "LOGM"
   - dataset: alpha-vantage-listing-fees
     symbol: "LOGM"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 42.41
+  since: 2009-07-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

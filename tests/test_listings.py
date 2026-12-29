@@ -87,6 +87,34 @@ def test_an_end_on_a_weekend_moves_to_monday():
     assert listings.offer("A", listed, at.values, 151).expiry == monday - 3  # the Friday
 
 
+def test_a_position_that_drifts_moves_with_its_price():
+    rule = RULE | {"score": expr.parse(SOURCE[:-1] + ", drift)")}
+    prices = _prices()
+    fees = {"A": _fee(70)}
+    opened = held(fees, 71, rule)
+    assert opened == pytest.approx(held(fees, 71))
+    # The short opens at the close of session 71, so its share moves from that close on.
+    assert held(fees, 72, rule) == pytest.approx(held(fees, 72))
+    for day in (73, 100):
+        now, fixed = held(fees, day, rule), held(fees, day)
+        assert set(now) == set(fixed) == {"A", "IWM", "QQQ"}
+        for name, share in fixed.items():
+            moved = prices[name][day - 1] / prices[name][71]
+            assert moved != pytest.approx(1)
+            assert now[name] == pytest.approx(share * moved)
+
+
+def test_a_position_stays_at_its_share_with_a_fixed_size():
+    rule = RULE | {"score": expr.parse(SOURCE[:-1] + ", fixed)")}
+    assert held({"A": _fee(70)}, 100, rule) == held({"A": _fee(70)}, 100)
+
+
+def test_a_size_that_is_not_known_is_refused():
+    node = expr.parse(SOURCE[:-1] + ", grown)")
+    with pytest.raises(spec.SpecError, match=r"^r\.listing\.size: one of fixed, drift$"):
+        spec.node(node, P, "r")
+
+
 def test_a_fee_over_the_limit_leaves_the_stock_out():
     assert "A" in held({"A": _fee(70, 0.2)}, 80)
     assert held({"A": _fee(70, 0.21)}, 80) == {}

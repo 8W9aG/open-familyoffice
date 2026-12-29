@@ -8,3 +8,9 @@ sources:
     symbol: "TAL"
   - dataset: alpha-vantage-listing-fees
     symbol: "TAL"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 35.81
+  since: 2010-10-20
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

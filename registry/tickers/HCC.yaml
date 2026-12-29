@@ -8,3 +8,9 @@ sources:
     symbol: "HCC"
   - dataset: alpha-vantage-listing-fees
     symbol: "HCC"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 19.79
+  since: 2017-04-10
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

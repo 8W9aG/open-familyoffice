@@ -8,3 +8,9 @@ sources:
     symbol: "DVMT"
   - dataset: alpha-vantage-listing-fees
     symbol: "DVMT"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 5.28
+  since: 2016-08-17
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

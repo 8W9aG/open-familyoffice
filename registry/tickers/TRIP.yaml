@@ -8,3 +8,9 @@ sources:
     symbol: "TRIP"
   - dataset: alpha-vantage-listing-fees
     symbol: "TRIP"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 11.25
+  since: 2011-12-07
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

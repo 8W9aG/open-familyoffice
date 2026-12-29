@@ -8,3 +8,9 @@ sources:
     symbol: "NMRK"
   - dataset: alpha-vantage-listing-fees
     symbol: "NMRK"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 13.6
+  since: 2017-12-15
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

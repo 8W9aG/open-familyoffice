@@ -2367,6 +2367,13 @@
                 "fee": {
                   "type": "string",
                   "minLength": 1
+                },
+                "size": {
+                  "type": "string",
+                  "enum": [
+                    "fixed",
+                    "drift"
+                  ]
                 }
               },
               "additionalProperties": false,

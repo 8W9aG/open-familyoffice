@@ -72,7 +72,7 @@ PERIODS = ("period_first", "period_min")  # a child read in a block of calendar 
 COPIED = {"pick": "text", "least": "param", "hold": "param", "share": "param"}  # copy trading
 PANEL, WITHIN = ("from", "least", "step"), ("least", "open", "close", "weeks")
 OFFERING = ("wait", "least", "slots", "share", "samples", "few", "span", "fee")
-LISTING = ("until", "most", *OFFERING[2:])
+LISTING = {**dict.fromkeys(("until", "most", *OFFERING[2:]), "param"), "size?": "text"}
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text", "dividends?": "text"},
     "ticker": {"id": "text"},  # another of the strategy's tickers' close (#1188)
@@ -122,7 +122,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     # The ticker's share in a book, of its group or of hedged shorts (grammar/).
     "within": {"of": "node", "by": "node", **dict.fromkeys(WITHIN, "param")},
     "offering": {"of": "node", "to": "nodes", "where": "node", **dict.fromkeys(OFFERING, "param")},
-    "listing": {"of": "node", "to": "nodes", "where": "node", **dict.fromkeys(LISTING, "param")},
+    "listing": {"of": "node", "to": "nodes", "where": "node", **LISTING},
     **{op: {"of": "node", "months": "param"} for op in PERIODS},  # grammar/periods.py
     "gap": {"hours": "param", "hold": "param"},  # the change across a break in the bars
     "log_range": {},  # the log of the variance that the bar's high and low give (#2092)

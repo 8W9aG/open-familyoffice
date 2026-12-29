@@ -8,3 +8,9 @@ sources:
     symbol: "HHH"
   - dataset: alpha-vantage-listing-fees
     symbol: "HHH"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 22.52
+  since: 2010-11-05
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

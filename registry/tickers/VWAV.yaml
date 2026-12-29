@@ -8,3 +8,9 @@ sources:
     symbol: "VWAV"
   - dataset: alpha-vantage-listing-fees
     symbol: "VWAV"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 197.5
+  since: 2025-07-15
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

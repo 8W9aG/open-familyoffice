@@ -8,3 +8,9 @@ sources:
     symbol: "PTHN"
   - dataset: alpha-vantage-listing-fees
     symbol: "PTHN"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 17.28
+  since: 2016-07-21
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

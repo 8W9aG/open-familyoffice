@@ -8,3 +8,9 @@ sources:
     symbol: "ALAB"
   - dataset: alpha-vantage-listing-fees
     symbol: "ALAB"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 9.85
+  since: 2024-03-20
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

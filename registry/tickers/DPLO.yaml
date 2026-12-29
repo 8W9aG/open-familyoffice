@@ -8,3 +8,9 @@ sources:
     symbol: "DPLO"
   - dataset: alpha-vantage-listing-fees
     symbol: "DPLO"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 25.88
+  since: 2014-10-10
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30
