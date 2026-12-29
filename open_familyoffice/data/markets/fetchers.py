@@ -334,9 +334,7 @@ def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     if symbol == rights_offerings.SYMBOL:
         start = _start(last)
         first = date.fromisoformat(start) if start else rights_offerings.FIRST
-        return rights_offerings.bars(
-            spinoffs.retried(spinoffs.paced(_sec)), first, datetime.now(UTC).date()
-        )
+        return rights_offerings.bars(spinoffs.paced(_sec), first, datetime.now(UTC).date())
     return edgar_events(json.loads(_sec(EDGAR_URL.format(cik=int(symbol)))))
 
 

@@ -284,3 +284,38 @@ def test_a_filing_that_no_page_lists_is_left_out():
     sec = Sec({"a.htm": COMPANY_TEXT}, None, pages)
     assert rights.offers(7, {ACCESSION: "a.htm"}, sec) == []
     assert len(sec.asked) == 2
+
+
+def test_a_failed_search_is_asked_again_soon_and_a_failed_file_later(monkeypatch):
+    pauses = []
+    monkeypatch.setattr(spinoffs.time, "sleep", pauses.append)
+    retried = spinoffs.retried
+    monkeypatch.setattr(spinoffs, "retried", lambda *a: retried(*a, sleep=pauses.append))
+    sec = Sec({"a.htm": COMPANY_TEXT}, lambda query: [_hit(ACCESSION, "a.htm")],
+              _filer([(ACCESSION, "2024-06-04T20:05:00.000Z", "424B3")]))  # fmt: skip
+    failed = set()
+
+    def get(url):
+        """Fails once for the search and once for the file."""
+        kind = url.startswith(spinoffs.EFTS_URL)
+        if kind not in failed:
+            failed.add(kind)
+            raise urllib.error.HTTPError(url, 500, "error", None, None)
+        return sec(url)
+
+    assert len(rights.bars(get, FILED, FILED)) == 1
+    assert pauses == [rights.SEARCH_WAIT, spinoffs.WAIT]
+
+
+def test_a_search_that_keeps_failing_stops_the_pull(monkeypatch):
+    asked = []
+    retried = spinoffs.retried
+    monkeypatch.setattr(spinoffs, "retried", lambda *a: retried(*a, sleep=lambda _: None))
+
+    def get(url):
+        asked.append(url)
+        raise urllib.error.HTTPError(url, 500, "error", None, None)
+
+    with pytest.raises(urllib.error.HTTPError):
+        rights.bars(get, FILED, FILED)
+    assert len(asked) == rights.SEARCH_TRIES

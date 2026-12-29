@@ -55,6 +55,8 @@ QUERIES = (
     '"non-transferable subscription rights"',
     '"transferable subscription rights"',
 )
+# The search answers about one request in four with a server error, and the next one well.
+SEARCH_TRIES, SEARCH_WAIT = 10, 0.5
 MAX_DOC_BYTES = 1_500_000  # a prospectus states its terms at its start
 MAX_WORDS = 200_000  # how much of the text to read, in characters
 EXPIRES_WITHIN = 90  # days from the filing to the expiry, at most
@@ -161,7 +163,7 @@ def _window(get: Get, query: str, form: str, start: date, end: date) -> set[tupl
         asked = {"q": query, "forms": form, "dateRange": "custom", "startdt": start.isoformat(),
                  "enddt": end.isoformat(), "from": offset}  # fmt: skip
         url = f"{spinoffs.EFTS_URL}?{urllib.parse.urlencode(asked)}"
-        block = json.loads(spinoffs._efts_get(get, url))["hits"]
+        block = json.loads(get(url))["hits"]
         total = int(block["total"]["value"])
         if total >= spinoffs.EFTS_CAP and start < end:
             middle = date.fromordinal((start.toordinal() + end.toordinal()) // 2)
@@ -242,7 +244,7 @@ def bars(get: Get, start: date, end: date) -> list[Bar]:
     """The prospectuses of rights offerings from ``start``, as bars at acceptance time.
 
     Args:
-        get: Reads one URL of the SEC's.
+        get: Reads one URL of the SEC's, and doesn't ask again after an error.
         start: The first day of filings to keep.
         end: The last day of filings to search.
 
@@ -250,7 +252,8 @@ def bars(get: Get, start: date, end: date) -> list[Bar]:
         One bar for each prospectus, in time order. Two with the same acceptance time are a
         microsecond apart, so neither overwrites the other.
     """
-    found = discover(get, start, end)
+    found = discover(spinoffs.retried(get, SEARCH_TRIES, SEARCH_WAIT), start, end)
+    get = spinoffs.retried(get)
     events: dict[datetime, dict[str, float]] = {}
     progress = Progress("candidate rights-offering filers read", len(found))
     for cik in sorted(found):
