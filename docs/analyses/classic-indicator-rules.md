@@ -58,3 +58,16 @@ Run once. Sharpe ratios are of monthly returns over the bills, after costs.
 - **Trend:** the crossovers earned before 2018 and lost after it. The channels never earned after costs.
 - **RSI(2):** it has the best return before costs, and trades take half of it. Even before costs, it isn't proved.
 - None goes to the harness.
+
+# The same rules on single stocks (2026-12-29)
+
+The maintainer asked for single stocks as well. This part is fixed before it is run. The fund test above had been seen.
+
+- **Stocks:** the prices of `shapes-that-predict.md`, about 9,200 US stocks since 2010, with those that have left the market. Each day has the 1,000 with the highest mean dollar volume of the past 60 days, at USD 5 or more and with 252 days of prices.
+- **The hedge:** each book is long and short the same amount, 50% of the capital a side. So the market's rise doesn't count.
+- **TS, trend:** the mean position of S1, S2, D1 and D2 for each stock, less the mean of all the stocks. It is sized on the last session of each week.
+- **RS, RSI(2):** long the stocks with RSI(2) under 10 and a price above the 200-day mean, until the close is above the 5-day mean. Short those with RSI(2) over 90 and a price under the 200-day mean, until the close is below the 5-day mean. Equal weights on each side. A stock is at most 2% of the capital.
+- **RL, RSI(2) long only:** the long side of RS, with a short of the same size in all 1,000 stocks.
+- **Time and costs:** a signal at the close of day t trades at the close of day t+1. A trade costs 5 basis points one way. Shorts pay 0.5% a year.
+- **A pass:** a t above 2.4 on monthly returns since 2011, the bar for three tests at 5%, and a monthly Sharpe ratio of 0.5 or more since 2018.
+- **Expected:** TS near 0. RS above 0 before costs, because short-term reversal is known, and near 0 after them.
