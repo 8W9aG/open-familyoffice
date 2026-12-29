@@ -91,3 +91,16 @@ Most of the gain over other junk bonds came in 2016 (13.9%) and 2020 (6.3%). The
 - **The data was repaired twice.** The first run gave +0.74 from 2018. It had prices that belonged to other companies, such as Loews in place of Liberty Media, and offers of Imperial Oil in Canadian dollars. The second run still had two offers of Imperial Oil, and gave +0.60. The rule didn't change. Each repair lowered the result.
 - **Before any return was computed,** the first reader of final prices was found to take the top of the range from the standard text. It was replaced by one that needs a sentence saying that the shares were bought at that price.
 - **139 offers have no price that fits,** and 80 symbols are missing at the provider. Offers of small companies can have larger premiums, so the true figure may be higher. No free source for them was found.
+
+## E1: funds with an end date, fixed before the test (2026-12-29)
+
+No return of this rule was computed before this section was committed. Only the price and NAV files were pulled, to see that they exist.
+
+- **Who pays:** a holder who sells below NAV, although the fund plans to pay the NAV on a known date.
+- **Funds:** 41 US closed-end funds with an end date in their name or their first filings. The list includes funds that have closed, and funds whose holders later voted to drop the date. A fund with no NAV on Alpha Vantage is left out, and the result names it.
+- **Buy:** on a week's last session, a fund with 0.1 to 3 years left, when its discount divided by the years left is 1.5% a year or more. The trade fills at the next close. Each purchase is 15% of the capital, and all purchases together are at most 100%.
+- **Sell:** at the fund's last listed close, or at the first stated end date when the fund still trades. No fund is bought twice.
+- **Hedge:** short IEF, HYG and MUB. The sizes come from a regression of the NAV's weekly returns on theirs over the last 504 sessions, with no negative size. They are set at each purchase and each month.
+- **Costs:** 15 bp for each fund trade, 2 bp for each ETF trade, and a borrow fee of 0.5% a year on IEF and 1% on HYG and MUB. Double fund costs are the stress.
+- **Pass:** a monthly Sharpe ratio from 2018 of +0.6 or more, a t-statistic of 2 or more on the whole sample, and a ratio above 0 from 2023. A pass adds it to P18 with the same past-only sizes.
+- **Weak point, known now:** few funds are held at one time, and most of them hold high-yield or municipal bonds.
