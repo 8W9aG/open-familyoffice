@@ -1,13 +1,13 @@
 """Find a portfolio whose sleeve disagrees with its strategy's own record (#4880).
 
 A portfolio's record holds each strategy's returns alone (``members``), and the strategy has its
-own record. When only one of the two is rerun, on corrected data or with a changed harness,
-nothing else says so: the fingerprint and the context read the spec and the costs. This compares
-the two by day, from the committed records, and no backtest runs. It has two measures:
+own record. A PR can rerun only one of the two, on corrected data or with a changed harness. The
+fingerprint and the context don't show it, because they read only the spec and the costs. This
+compares the two records by day, and no backtest runs. It has two measures:
 
 - **Opposite days.** One side is in bills and the other isn't, and their returns differ. A rule
-  can trade one day apart on the two clocks, so the side in bills must also be in bills on the
-  shared day before and the one after.
+  can trade one day apart on the two clocks. So the side in bills must also be in bills on the
+  shared day before and on the one after.
 - **Differing days.** The two returns differ, whatever each side holds.
 
 A sleeve over a limit fails, unless ``portfolio_members.yaml`` lists it with its reason. A listed

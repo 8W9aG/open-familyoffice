@@ -1,6 +1,6 @@
 """``scripts/check_portfolio_members.py``: a sleeve against its strategy's own record (#4880)."""
 
-# Reads data: backtests, units
+# Reads data: backtests, scripts/portfolio_members.yaml, units
 
 import json
 import sys
