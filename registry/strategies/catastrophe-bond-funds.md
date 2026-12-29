@@ -1,5 +1,11 @@
 # Two funds of catastrophe bonds
 
+## In brief
+
+- **Claim:** investors are paid more than the expected loss to insure hurricanes and earthquakes.
+- **Rule:** it holds two funds of catastrophe bonds in equal weights.
+- **Result:** Sharpe +0.85 and 5.7% a year against bills' 1.9% from 2013 to 2026, with a drawdown of 13.2%; candidate.
+
 ## The claim
 
 Investors are paid more than the expected loss to insure hurricanes and earthquakes. So a fund of catastrophe bonds should earn more than Treasury bills, and its return should have little to do with stocks.
@@ -31,3 +37,21 @@ This part was committed before the harness ran the rule.
 - **Refuted:** when the return over bills is not above 0 by two standard errors.
 - **The years are not new.** The study in the draft [#4487](https://github.com/8W9aG/open-familyoffice/pull/4487) tested the same funds first, and the rule passed there. So a pass here confirms the arithmetic and the costs. It is not fresh evidence for the idea.
 - **The funds are those that still exist in 2026.** A fund that lost too much money and closed is not here. So the past figures are too good.
+
+## The result
+
+The harness ran the rule once. The verdict is **candidate**.
+
+| Monthly, over the bills | From the first position | t | From 2018 | t | From July 2021 | From 2023 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sharpe ratio | +0.71 | 2.6 | +0.69 | 2.1 | +0.70 | +2.96 |
+
+**The thesis is not refuted, but the ratio is under the one expected.** The study expected +0.90.
+
+- **Tax makes the difference.** The harness takes 15% from each payment of a US fund, which is the tax that the US withholds from a UK holder. The study didn't. The gap falls in the months of the payments, and has their size.
+
+## What weakens it
+
+- **A few very good years.** The ratio from 2023 is +2.96, after losses in 2017 and 2022. The price of this insurance rose after 2022, and it can fall again.
+- **One fund until May 2023.** Before CBYYX's first price here, all of the capital is in SHRIX.
+- **The price of a rare event.** Thirteen years can miss the worst storm.
