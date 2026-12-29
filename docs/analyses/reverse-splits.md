@@ -27,3 +27,27 @@ A company whose price has fallen too low joins several shares into one, so that 
 
 - **The options of a split stock are odd for some weeks.** Old contracts deliver a changed number of shares. The strikes near the new price are mostly new contracts, but some fees can be wrong.
 - **The fee can rise,** and the lender can call the shares back.
+
+## The result of RS1: it fails (2026-12-30)
+
+It ran once. Of 386 events, 122 have a fee, and 111 of those are 20% a year or less.
+
+| | From 2010 | 2010 to 2017 | From 2018 | From 2023 |
+|---|---|---|---|---|
+| **RS1** | -0.15 (t -0.6) | +0.66 | **-0.48** | **-0.70** |
+| Twice the fees | -0.22 | +0.61 | -0.56 | -0.79 |
+| Twice the spreads | -0.17 | +0.64 | -0.50 | -0.72 |
+| LU3's equal size | -0.22 | +0.64 | -0.43 | -0.54 |
+
+The stocks left out tell more than the stocks traded.
+
+| Group | Events | Mean gain of the short, before costs and fees |
+|---|---|---|
+| Fee of 20% or less | 111 | -3.8% (se 8.3%) |
+| No fee, almost all with no options | 264 | **+41.0%** (se 3.3%) |
+| Fee over 20% | 11 | +31.2% (se 10.3%) |
+
+- **The shares that can be sold short cheaply don't fall.** A few of them multiply: AGL and NKTR each cost more than five times the size of the short.
+- **The shares with no options fall by 41% in 100 days.** Their fee isn't known here. This is what Kim, Klein and Rosenfeld found: the fall is there where the short is hard.
+- **A daily record of the broker's fees would decide it.** At a fee of 100% a year, 100 days cost about 27%, so some gain could be left. Such a record is the `stock-borrow-fees` dataset that `new-listings-short` lists as wanted.
+- **The gain above can't be earned as it stands.** It assumes a share that can be borrowed, at no fee.
