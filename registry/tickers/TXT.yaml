@@ -1,0 +1,19 @@
+name: "Textron Inc."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+# U.S. domestic S&P 500 issuer (CIK 217346); aerospace, defense, and industrial
+# manufacturer spanning Textron Aviation, Bell, Textron Systems, and Industrial
+# (agreed to divest Industrial in November 2026 to become pure-play A&D).
+sources:
+  - dataset: yahoo-finance
+    symbol: TXT
+  - dataset: sec-edgar
+    symbol: "217346"
+  - dataset: sec-xbrl
+    symbol: "217346"
+  - dataset: sec-insiders
+    symbol: "217346"
+wikipedia: "Textron"
+aliases: ["textron", "textron inc"]
