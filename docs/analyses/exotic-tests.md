@@ -1,0 +1,48 @@
+# Tests of five exotic ideas (2026-12-30)
+
+`exotic-ideas.md` ranks six ideas, and the maintainer asked for all of them. This page fixes five rules. No return of any of them was computed before this section was committed. The sixth, parent companies in Korea and Japan, has no permitted source of prices yet: Yahoo's terms forbid automated collection.
+
+## Shared rules
+
+- **Hedge, unless a rule names another:** IWM and SPY, as in `filing-events.md`.
+- **Costs for shares:** half of the fitted spread, plus 5 basis points a trade.
+- **Pass:** from 2018, a monthly Sharpe ratio of +0.6 or more after costs, a t-statistic of **2.6** or more, because five ideas run at once, and a ratio above 0 from 2023. One run each.
+- **Then:** a pass joins the pool at a risk of 0.75% a year, and is built in the harness.
+
+## TH1 and TH2: savings banks that convert
+
+- **List:** each company with a prospectus (424B3) that the SEC's search finds for "subscription offering" with "plan of conversion" or "mutual holding company", from 2007. Insurers and others that aren't banks or savings banks are left out.
+- **Start:** the first trading day after the prospectus, or for a bank that already traded, the first day at least 30 days after it.
+- **TH1:** buy at the close of day 5. Hold 252 sessions.
+- **TH2:** a bank can be bought by another only after three years. So buy 756 sessions after the start. Hold 504 sessions, or to the last price.
+- **Hedge:** KRE, the fund of regional banks, with the beta of the last 252 sessions, or 0.5 before 60 sessions exist.
+- **Size:** 1/20 of the capital each, or equal shares of 100% when there are more than 20.
+
+## BK1: bankrupt companies sold short
+
+- **Event:** the first form 8-K with item 1.03 of each company, with a close of USD 0.50 or more and a median dollar volume over 5 days of USD 100,000 or more.
+- **Trade:** short at the close of the first session after the filing. Hold 126 sessions, or to the last price.
+- **Size:** 2% each. **Borrow fee:** 50% a year. The result at 0%, 100% and 200% is also reported.
+
+## MO1: puts sold on agreed cash takeovers
+
+- **Deal:** the first definitive proxy (DEFM14A) or tender offer (SC TO-T) of a company, from 2010. It counts as cash when the daily returns of sessions 1 to 5 after the filing have a standard deviation below 0.6%.
+- **Trade:** at the close of session 5, sell one put with the highest strike at or below 95% of the price, and the nearest expiry 20 to 65 days away. Sell at the bid, which must be USD 0.05 or more. Hold to expiry. The commission is USD 0.65 a contract.
+- **Payoff:** from the share's close at expiry, or its last price when the deal closes first.
+- **Size:** the strike of each put is 5% of the capital, with at most 20 open.
+
+## ES1: options bought just before earnings
+
+- **Events:** a random 2,000 reports from 2018 (seed 1), of the 150 stocks with the highest dollar volume on the day.
+- **Trade:** at the close three sessions before the filing's date, buy the call and the put nearest the price, with the nearest expiry at least 10 days after the filing. Sell at the close of the first session after the filing's date.
+- **Costs:** buy at the ask, sell at the bid, and USD 0.65 a contract. The result at the middle price is also reported.
+- **Size:** 1% of the capital in premium each.
+- **Limit:** the report's real date is used. Companies announce it one to four weeks ahead.
+
+## BC1: companies that hold crypto
+
+- **Companies:** those whose crypto assets in their accounts are 50% or more of their market value, from the date the accounts are filed. Funds are left out.
+- **Premium:** market value over the crypto assets, both marked with the coin's own price since the quarter's end.
+- **Trade, each month:** sell short those with a premium above 1.5, and buy those below 0.9, in equal weights. At most 10% of the capital each.
+- **Hedge:** bitcoin through IBIT, with the beta of the last 60 sessions. **Borrow fee:** 10% a year.
+- **Limit known before the test:** the tag exists only from late 2024. Two years can't reach the t-statistic unless the ratio is over 1.8. A good result is a reason to watch it, and not a pass.
