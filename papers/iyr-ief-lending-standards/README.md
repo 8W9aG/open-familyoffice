@@ -203,7 +203,7 @@ The rule beats property shares and its benchmark from 2002 to 2026, and it passe
 
 **What could make it fail.** Capacity and crowding are small concerns, since the rule trades two large funds at most four times a year. The larger risks are in the signal. The Fed could change the survey's panel or questions. A shock could come from rates, as in 2022, so that property and Treasuries fall together. Banks could also tighten only after prices fall. The result that would refute the claim is a fall of `IYR` by more than 30% that starts with tighter bank credit, while the rule holds `IYR`.
 
-**What paper trading must show.** The [paper on paper-trading length](../paper-trading-length/README.md) gives the length of a one-sided test at 5% with 80% power as $6.18/S^2$ years for a yearly ratio $S$. At the measured 0.69 over bills that is 12.8 years. At half of it, to allow for decay after the backtest, it is 51 years. Showing a lead over the benchmark needs 17 years at the measured gap, and a lead over the mean mix needs 44. So a paper trade cannot confirm this rule in a useful time. It can confirm that the survey arrives and is read on time, and that the costs are as modelled. We recommend that the rule does not go live on its Sharpe ratio. The useful evidence is a test on building loans (#4897), and what the rule does in the next squeeze that begins in the banks.
+**What paper trading must show.** The [paper on paper-trading length](../paper-trading-length/README.md) gives the length of a one-sided test at 5% with 80% power as $6.18/S^2$ years for a yearly ratio $S$. At the measured 0.69 over bills that is 12.8 years. At half of it, to allow for decay after the backtest, it is 51 years. Showing a lead over the benchmark needs 17 years at the measured gap, and a lead over the mean mix needs 44. So a paper trade cannot settle the rule's ratio in a useful time. It can show that the survey arrives and is read on time, and that the costs are as modelled. We recommend that the rule does not go live on its Sharpe ratio. The useful evidence is a test on building loans (#4897), and what the rule does in the next squeeze that starts in the banks.
 
 ## References
 
@@ -231,7 +231,7 @@ uv run python scripts/paper_figures.py
 uv run pytest tests/test_iyr_lending.py tests/test_paper_figures.py tests/test_unit_papers.py
 ```
 
-The study stops if a day of the rule or of its benchmark differs from the record by more than $10^{-6}$. It also stops if the surveys do not give the rule's state in some quarter. The random orders use seed 0. The code is in [`scripts/iyr_lending_study.py`](../../scripts/iyr_lending_study.py) and [`scripts/iyr_lending_figures.py`](../../scripts/iyr_lending_figures.py), and the results are in [`results.jsonl`](results.jsonl).
+The study stops if a day of the rule or of its benchmark differs from the record by more than $10^{-6}$. It also stops if the surveys do not give the rule's state in some quarter. The random orders use seed 0. The code is in [`scripts/iyr_lending_study.py`](../../scripts/iyr_lending_study.py), [`scripts/iyr_lending_measures.py`](../../scripts/iyr_lending_measures.py) and [`scripts/iyr_lending_figures.py`](../../scripts/iyr_lending_figures.py), and the results are in [`results.jsonl`](results.jsonl).
 
 ### Appendix B: Each calendar year
 

@@ -68,7 +68,7 @@ def _panels(fig: Figure, curves: dict[str, Any]) -> tuple[Panel, Panel]:
     return top, low
 
 
-def wealth(lines: list[dict[str, Any]]) -> str:
+def wealth(lines: list[dict[str, Any]]) -> str:  # long-function: two animated panels
     """Figure 1, animated: wealth and drawdown of the rule, ``IYR`` and the equal shares.
 
     Args:
@@ -157,8 +157,8 @@ def spells(lines: list[dict[str, Any]]) -> str:
         fig.text(panel.x(x), below + 16, row["start"][:7], "small", "middle")
         fig.text(panel.x(x), below + 30, f"{row['quarters']} q", "small", "middle")
     panel.horizontal(0, "dip")
-    fig.legend(panel.top + panel.height + 54,
-               [("fc1", "The crisis and the pandemic"), ("fneutral", "Every other spell")])  # fmt: skip
+    keys = [("fc1", "The crisis and the pandemic"), ("fneutral", "Every other spell")]
+    fig.legend(panel.top + panel.height + 54, keys)
     fig.bottom = panel.top + panel.height + 22
     return fig.render()
 
@@ -210,7 +210,7 @@ def states(lines: list[dict[str, Any]]) -> str:
     return fig.render()
 
 
-def timing(lines: list[dict[str, Any]]) -> str:
+def timing(lines: list[dict[str, Any]]) -> str:  # long-function: two histograms
     """Figure 4: the rule among its shifted timings, with and without the two episodes.
 
     Args:
@@ -248,8 +248,8 @@ def timing(lines: list[dict[str, Any]]) -> str:
     )  # fmt: skip
     panels = columns(fig, 2, 60, fig.body_top + 28, 200, (low, low + bins * BIN), (0, tall + 3),
                      gap=40)  # fmt: skip
-    for panel, line, head in zip(panels, (whole, quiet),
-                                 ("All quarters", "Without the two episodes"), strict=True):  # fmt: skip
+    heads = ("All quarters", "Without the two episodes")
+    for panel, line, head in zip(panels, (whole, quiet), heads, strict=True):
         panel.grid_y(list(range(0, tall + 3, 5)), 0)
         panel.head(f"{head}: shifts, count")
         for i, c in enumerate(counts(line)):
