@@ -19,3 +19,20 @@ No return after an insider's purchase was computed before this section was commi
 - **Pass, all needed:** a monthly Sharpe ratio from 2018 of +0.6 or more, a t-statistic of 2 or more on the whole sample, and a ratio above 0 from 2023.
 - **Reported, but never a pass:** two insiders in place of three, a hold of 21 or 126 sessions, and the half of the stocks with the lower dollar volume.
 - **Then:** if it passes, it joins the pool at a risk of 0.75% a year, and is built in the harness.
+
+## Result of IN1: fails
+
+| Monthly, after costs | From April 2008 | t | From 2018 | t | From 2023 |
+| --- | --- | --- | --- | --- | --- |
+| **IN1** | **+0.15** | **0.7** | **-0.15** | **-0.4** | **+0.25** |
+| The half with the lower dollar volume | +0.56 | 2.4 | +0.21 | 0.6 | +0.53 |
+| The half with the higher dollar volume | -0.12 | -0.5 | -0.20 | -0.6 | -0.28 |
+| Hold of 21 sessions | -0.01 | 0.0 | -0.21 | -0.6 | +0.29 |
+| Hold of 126 sessions | +0.24 | 1.1 | -0.08 | -0.3 | -0.18 |
+| Two insiders | +0.10 | 0.4 | +0.00 | 0.0 | +0.42 |
+
+- **Two of the three conditions fail.** The rule traded 2,909 times, so the test had enough events.
+- **Costs aren't the reason.** Before costs, the ratio from 2018 is +0.02.
+- **The effect was strong once.** 2009 gave 40% of the capital, when insiders bought after the crash. From 2011 to 2015 the rule lost each year.
+- **It is in the smaller stocks, as published,** but too small there too: +0.21 from 2018. The split was at the median of the whole sample, which isn't known in advance.
+- **About half of the symbols have no prices.** Most of them are very small, traded over the counter, or written in another way in the filings.
