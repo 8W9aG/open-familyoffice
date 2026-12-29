@@ -115,3 +115,20 @@ The list has 1,119 filings, and only 133 of them gave a trade. In 631 there was 
 ## What the five tests say together
 
 None of the five passes. The nearest, TH2, relies on banks that hardly trade. Both option rules have something at the middle price, and nothing at prices that a buyer or seller can get.
+
+## PS1 and PS2: American parents of listed companies
+
+These rules were fixed after the five results above, and before any return of a pair was computed. Market values, trading and filings were read to make the list.
+
+- **Pairs:** the SEC's quarterly indexes from 2007 name each filing under every company in it. A schedule 13D or 13G that names two companies with a ticker gives an owner, a subsidiary and a stake. Fund managers and others with more than 25 such partners are left out.
+- **A pair qualifies on a day** when all of these hold:
+  - the last filing of at most three years ago gives a stake of 20% or more;
+  - the stake is worth 0.25 to 3 times the owner's market value;
+  - each share costs USD 2 or more, and has a median dollar volume over 20 days of USD 1 million or more.
+- **Left out by hand, from public facts:** Fifth Third and Standard Register (a trustee), Time Warner Cable, BGC and Newmark, and GE HealthCare (the stake was already given away). VMware leaves on 2021-11-01, for the same reason. Two pairs with the owner and the subsidiary the wrong way round also leave (Eidos and BridgeBio, CrossAmerica and CST).
+- **The trade of a pair:** buy the owner at 5% of the capital, and sell short the subsidiary at that amount times the value ratio, at most 1.5. What is left is hedged with IWM and SPY.
+- **PS1, a wide gap:** take the log of the owner's price over the subsidiary's, both adjusted. When it is 2 standard deviations below its mean of the last 252 sessions, open the trade at the next close. When it is 2 above, open the opposite trade. Close at the mean, after 126 sessions, or at the last price of either share.
+- **PS2, a closing event:** open the trade at the next close after the owner's 8-K names the subsidiary and a "spin-off", "split-off", "pro rata distribution" or "agreement and plan of merger". One event a year for each pair. Hold 252 sessions, or to the last price of either share.
+- **Costs:** as in the shared rules, plus a fee of 2% a year on each short share.
+- **Pass:** as in the shared rules, with a t-statistic of 2.6 or more.
+- **Limit known before the test:** 5 to 14 pairs qualify at a time, and 219 pairs have no prices.
