@@ -298,7 +298,8 @@ def _gap(levels: Floats, month: int) -> str:
     Returns:
         A text that names the first missing rent. "" when the month has every rent, or none.
     """
-    missing = [name for name, path in zip(NAMES, levels, strict=True)
+    rows = zip(NAMES, levels, strict=True)  # pragma: no mutate, equivalent: one length
+    missing = [name for name, path in rows
                if not np.isfinite(path[month : month + 1]).all()]  # fmt: skip
     if not missing or len(missing) == len(NAMES):
         return ""
@@ -323,7 +324,7 @@ def rents(root: Path, get: Get) -> list[Bar]:
     """
     last = _last(root, RENTS)
     month, have, out = _month(last.time), kept(root, ONS_RENTS), []
-    gap = ""
+    gap = ""  # pragma: no mutate, equivalent: only whether it is empty counts
     with np.load(root / FOLDER / PATHS) as paths:
         weights = paths["pairs"] / paths["pairs"].sum()  # as in the first history
     new = {d: p for d, p in _editions(get).items() if _known(d) > last.values[KNOWN]}

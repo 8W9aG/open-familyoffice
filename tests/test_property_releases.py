@@ -500,3 +500,18 @@ def test_the_months_before_a_gap_are_kept(root, web):
     with pytest.raises(FetchSkipped, match=f"^{PARTIAL}the rents of November 2015 lack 1") as why:
         releases.rents(root, web)
     assert _ends(why.value.bars) == ["2015-10-31"]
+
+
+def test_each_rent_is_in_the_row_of_its_region_and_type():
+    levels = files.rent_levels(made.rents(242), 242)
+    want = [made.RENT + 10 * cell for cell in range(len(files.CELLS))]
+    assert levels[:, 240].tolist() == pytest.approx(want)
+
+
+def test_a_gap_is_of_one_month_only():
+    levels = np.ones((40, 5))
+    levels[3, 2] = levels[5, 3] = np.nan
+    levels[:, 4] = np.nan
+    assert releases._gap(levels, 1) == releases._gap(levels, 4) == releases._gap(levels, 5) == ""
+    assert releases._gap(levels, 2) == (
+        f"the rents of March 1995 lack 1 of 40, such as {files.NAMES[3]}")  # fmt: skip

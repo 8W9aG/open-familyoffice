@@ -121,6 +121,9 @@ def test_a_call_that_was_cut_off_waits_because_it_can_be_paid(tmp_path, why):  #
     with pytest.raises(FetchSkipped, match=f"{SECOND}: no reading, asked again from"):
         _pull(tmp_path, model)
     assert model.asked == ["first", "second"]
+    # By its name in the folder, because a file system can ignore the case.
+    assert {p.name for p in _mark(tmp_path).parent.iterdir()} == {
+        f"{FIRST}.json", f"{SECOND}.failed"}  # fmt: skip
 
 
 def test_the_time_is_written_before_the_model_is_asked(tmp_path):

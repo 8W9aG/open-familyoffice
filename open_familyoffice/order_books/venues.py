@@ -25,7 +25,8 @@ import math
 import urllib.error
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from datetime import UTC, datetime
-from typing import Any, ParamSpec
+from functools import partial
+from typing import Any
 
 from labinacan.progress import Progress
 
@@ -45,7 +46,6 @@ Row = dict[str, Any]
 Read = Iterator[tuple[str, Row | None | Exception]]  # each book's symbol, and its row or error
 # What a reply of another form raises. A failed request is an OSError, which ends the snapshot.
 MALFORMED = (ArithmeticError, AttributeError, LookupError, TypeError, ValueError)
-P = ParamSpec("P")
 
 
 def _row(symbol: str, read: datetime, at: str | None, bids: Iterable[Level],
@@ -88,21 +88,17 @@ def _one(url: str, read: Get) -> Any:
     return None
 
 
-def _tried(
-    make: Callable[P, Row | None], *args: P.args, **kwargs: P.kwargs
-) -> Row | None | Exception:
+def _tried(make: Callable[[], Row | None]) -> Row | None | Exception:
     """A book's row, or why it can't be read.
 
     Args:
         make: Makes the row.
-        args: Its arguments.
-        kwargs: Its named arguments.
 
     Returns:
         What ``make`` returns, or its error when that is one of :data:`MALFORMED`.
     """
     try:
-        return make(*args, **kwargs)
+        return make()
     except MALFORMED as error:
         return error
 
@@ -177,7 +173,7 @@ def coinbase_books(products: Sequence[str], read: Get, clock: Clock) -> Read:
 
     for product in listed:
         progress.step()
-        yield product, _tried(one, product)
+        yield product, _tried(partial(one, product))
 
 
 def _kalshi_row(ticker: str, book: Any, now: datetime) -> Row | None:
@@ -219,7 +215,7 @@ def kalshi_books(series: Sequence[str], read: Get, clock: Clock) -> Read:
         found = raw_books(part, read)
         now = clock()
         for ticker in part:
-            yield ticker, _tried(_kalshi_row, ticker, found.get(ticker), now)
+            yield ticker, _tried(partial(_kalshi_row, ticker, found.get(ticker), now))
 
 
 def polymarket_books(series: Sequence[str], read: Get, clock: Clock) -> Read:
@@ -266,4 +262,4 @@ def polymarket_books(series: Sequence[str], read: Get, clock: Clock) -> Read:
 
     for market in records:
         progress.step()
-        yield market, _tried(one, market)
+        yield market, _tried(partial(one, market))
