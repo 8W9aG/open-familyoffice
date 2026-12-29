@@ -45,3 +45,20 @@ The correlation with the parent rule is +0.32. The year 2020 gave +21.7%, of 6.4
 - **The funds that left:** American Capital, American Capital Senior Floating, MCG, THL Credit, Alcentra, Garrison, Full Circle, Harvest, Oaktree Strategic Income, Solar Senior, MVC, NGP/OHA, Corporate Capital Trust, Harris & Harris, Keating/Crossroads, and Medallion while it was a BDC (to April 2018). Medley, Capitala, KCAP, Triangle, Fifth Street and TICC live on under new names.
 - **The rule, the costs and the conditions are BD1's,** with no change. The years from 2010 to June 2019 were not seen.
 - **One more condition:** the ratio before July 2019 must be above 0.
+
+## The full test: BD1 fails, by a little (2026-12-30)
+
+It ran once, on 67 funds and about 31 at a time. The reader took a value from 2,803 of 2,838 filings. Where the structured data has the same period, 86% of the values are equal and 89% are within 3%. Three of the funds that left have no prices (Alcentra, THL Credit and Solar Senior), and Harris & Harris has another fund's.
+
+| | From June 2010 | t | 2010 to June 2019 | From 2018 | From July 2021 | From 2023 |
+|---|---|---|---|---|---|---|
+| **BD1** | +0.48 | **1.96** | +0.22 | +0.64 | +0.66 | +0.33 |
+| Before costs | +1.06 | 4.3 | +0.76 | +1.23 | +1.33 | +0.94 |
+| Fee of 6% a year | +0.22 | 0.9 | -0.02 | +0.36 | +0.32 | +0.01 |
+| Twice the spreads | +0.15 | 0.6 | -0.09 | +0.29 | +0.30 | +0.03 |
+
+- **It misses one condition.** The t from 2010 is 1.96, and the bar is 2. The bar does not move after the test.
+- **The first look was flattered.** On the funds alive in late 2022 with restated values, the ratio was +1.12. On all funds, with the values as filed, it is +0.64 from 2018.
+- **The effect is real before costs,** with a t of 4.3. The costs take more than half of it.
+- **It would not help the pool.** Its correlation with the pool is +0.21 from 2018. With it, an estimate of the pool goes from 1.75 to 1.73 from 2018, and from 1.73 to 1.53 from 2023.
+- **What would change this:** a true fee for each fund, and trades inside the spread.
