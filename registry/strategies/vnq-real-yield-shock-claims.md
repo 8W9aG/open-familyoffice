@@ -2,6 +2,12 @@
 
 Draw `draw-1229071313`: a revise draw for a daily strategy in the real estate market. It revises `vnq-real-yield-unpaid-rise`, and it is trial 4 in the `vnq-real-yield` family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A real-yield shock hurts REITs only when the labor market is softening, measured by rising initial jobless claims rather than `VNQ`'s price.
+- **Rule:** Each day, hold VNQ, but hold bills while a 126-bar 0.5-point `DFII10` shock band is active and 4-week `ICSA` exceeds 26-week `ICSA`.
+- **Result:** Sharpe +0.56 against VNQ's +0.37 from 2004 to 2026, with a drawdown of 42% against 73%; rejected.
+
 ## What failed in `vnq-real-yield-unpaid-rise`
 
 Three trials in the `vnq-real-yield` family have been rejected:
@@ -69,3 +75,89 @@ Refuted if any of these holds:
 - Net Sharpe ratio after costs and tax is at or below buy-and-hold `VNQ`.
 - `VNQ` beats bills in half or more of the spells in bills.
 - The rule stays in `VNQ` through major real-yield shocks (such as 2022) because claims lag, leaving drawdown or post-2018 performance no better than buy-and-hold `VNQ`.
+
+## The result
+
+The test: `scripts/backtest.py vnq-real-yield-shock-claims --family`, on Yahoo Finance's daily bars of `VNQ` from 2004-10-01 to 2026-12-28 (5,595 periods). It read `DFII10` and `ICSA` as known at each time from ALFRED vintages. Idle cash earned FRED's three-month bill rate (`DTB3`).
+
+**Verdict label: rejected.** Two checks that decide the verdict failed:
+
+- The deflated Sharpe ratio is 0.806 against the level 0.95, over 4 trials.
+- After costs and UK tax, the monthly Sharpe ratio over bills beats that of `VNQ` by 0.0464 over 267 months, with a one-sided p-value of 0.1360 against the 0.10 threshold (mean excess +0.0065% a period).
+
+The other checks passed: StepM rejects zero alpha at a 10% family-wise error rate, maximum drawdown is 42.5% (under the 50% cap), and the rule qualifies as a shared pool candidate (5,180 in-market periods, null p = 0.004, in-market return +0.049%, in-market PSR 0.996).
+
+The returns, Sharpe ratios, and drawdowns in this table are net of costs and before UK tax.
+
+| Metric | Strategy | VNQ bought and held |
+| --- | ---: | ---: |
+| Total | +952.3% | +339.3% |
+| A year | +11.2% | +6.9% |
+| Volatility | 23.5% | 28.1% |
+| Sharpe ratio | +0.56 | +0.37 |
+| Sortino ratio | +0.81 | +0.52 |
+| Max drawdown | −42.5% | −73.5% |
+
+- **Time in REITs:** 92.6% of the days (5,180 of 5,595 periods), inside the 80% to 95% expected.
+- **Costs:** 3% of the Sharpe ratio before costs (total costs 35.2%, daily turnover 0.45%), well within Carver's limit of a third.
+- **Chance:** against the exposure-matched random null, the rule is at the 99.7th percentile (p = 0.004). That null does not adjust for the hindsight in choosing the shock band from Trial 2.
+- **Factors:** FF5 plus momentum alpha is +3.5% a year (SE 3.5%), and Carhart alpha is +4.0% a year (SE 3.5%).
+- **After the source:** before the publication of Reid (2018) on 2018-04-25 (3,415 periods), the rule's Sharpe ratio was +0.69 against `VNQ`'s +0.45. After 2018-04-25 (2,180 periods), it was +0.57 against +0.44, with mean excess +0.008% a period. The `after the source` check passed.
+
+## The spells in bills
+
+The rule exited to bills in 12 spells totaling 415 trading days.
+
+| Spell | Days | VNQ | Bills |
+| --- | ---: | ---: | ---: |
+| 2006-05-08 to 2006-09-29 | 102 | +10.9% | +2.0% |
+| 2007-06-25 to 2007-07-31 | 26 | −8.8% | +0.5% |
+| 2008-09-04 to 2009-02-04 | 106 | −51.2% | +0.2% |
+| 2013-07-15 to 2013-07-19 | 5 | +1.6% | +0.0% |
+| 2013-10-28 to 2013-11-29 | 24 | −7.8% | +0.0% |
+| 2013-12-23 to 2014-01-14 | 15 | +2.3% | +0.0% |
+| 2015-12-29 to 2016-02-04 | 26 | −3.6% | +0.0% |
+| 2016-12-20 to 2017-01-06 | 12 | +2.7% | +0.0% |
+| 2017-04-03 to 2017-04-17 | 10 | +3.3% | +0.0% |
+| 2022-05-31 to 2022-09-23 | 81 | −15.6% | +0.7% |
+| 2022-12-12 to 2022-12-16 | 5 | −2.0% | +0.1% |
+| 2025-04-16 to 2025-04-21 | 3 | −0.7% | +0.1% |
+
+`VNQ` beat bills in 5 of the 12 spells (lost to bills in 7 of 12), reversing Trial 2 (8 of 14) and Trial 3 (17 of 20). The jobless-claims filter removed Trial 2's losing expansion exits in 2005, 2018 (+9.5%), and 2023–2024 (+7.2%), while still catching the 2008–2009 crash (−51.2%) and the May–September 2022 leg (−15.6%).
+
+The next table reports annualized Sharpe ratios over bills after leaving out whole calendar years.
+
+| Years | Strategy | VNQ |
+| --- | ---: | ---: |
+| All | 0.49 | 0.31 |
+| Without 2022 | 0.54 | 0.38 |
+| Without 2008 and 2009 | 0.47 | 0.42 |
+| Without 2008, 2009 and 2022 | 0.53 | 0.53 |
+| To 2014 | 0.66 | 0.38 |
+| From 2015 | 0.31 | 0.24 |
+
+## Did the thesis hold?
+
+**In direction, yes, but not strongly enough to pass statistical thresholds.** None of the three pre-test refutation conditions triggered: net Sharpe (+0.56 vs +0.37) beat buy-and-hold, `VNQ` beat bills in fewer than half of the spells (5 of 12), drawdown fell from 73.5% to 42.5%, and post-2018 Sharpe held up (+0.57 vs +0.44). Replacing Trial 3's price trend with weekly initial jobless claims kept `VNQ` invested 92.6% of the time (up from 76.7% in Trial 2), tightened the monthly excess p-value from 0.21 to 0.1360, and matched Trial 2's annual return (+11.2% vs +11.1%).
+
+Yet the family remains **rejected** for two reasons:
+
+1. **Sample concentration:** leaving out 2008–2009 and 2022 eliminates the entire Sharpe gap (0.53 vs 0.53). As `docs/tickers/DFII10.md` notes, much of the autumn 2008 spike in `DFII10` came from TIPS illiquidity rather than a higher real rate, leaving 2022 as the main clean real-rate shock.
+2. **Multiple-testing drag:** over 4 trials in the `vnq-real-yield` family, a 0.56 Sharpe ratio produces DSR 0.806 (below 0.95) and monthly Sharpe excess p = 0.1360 (above 0.10). Two decades of daily `VNQ` data contain too few independent real-yield shocks to establish statistical significance at the family level.
+
+## What it did without
+
+- **Pre-2004 history:** `DFII10` starts in 2003 and `VNQ` in 2004, leaving only two major rate-and-recession shocks in the entire test.
+- **Direct commercial rent growth:** weekly initial jobless claims are a broad labor-market proxy rather than a point-in-time measure of property rent growth and occupancy. The `wanted` list records a commercial rent growth index alongside quoted `VNQ` bid/ask spreads.
+
+## The family
+
+This trial raises the `vnq-real-yield` family count to four. All four members were rerun together with `--family` through 2026-12-28. Every earlier member stays `rejected`, with its 4-trial DSR updated:
+
+- `vnq-real-yield`: DSR 0.005 to 0.003 (Sharpe −0.20, DD −70.0%, rejected).
+- `vnq-real-yield-shock-band`: DSR 0.877 to 0.825 (Sharpe +0.58, DD −42.5%, rejected).
+- `vnq-real-yield-unpaid-rise`: DSR 0.409 to 0.332 (Sharpe +0.28, DD −49.4%, rejected).
+
+## Literature issues
+
+None opened. All cited sources are already covered by `docs/literature/reits-rising-falling-rates.md` (Pierzak 2025), `docs/literature/reit-interest-rate-risk.md` (Banati et al. 2015), and open literature issue #4747 (Reid 2018).

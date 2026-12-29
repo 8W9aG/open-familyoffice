@@ -1,0 +1,59 @@
+name: REITs out only during a real-yield shock while jobless claims rise
+description: "Revision of vnq-real-yield-unpaid-rise, trial 4 in the vnq-real-yield family. Trial 2 left VNQ on any 126-bar rise of more than 0.5 points in the 10-year TIPS yield (DFII10), and trial 3 replaced the shock band with a VNQ price downtrend that exited late. This rule keeps trial 2's shock band (open 0.5, close 0, memory 126) and moves to bills only while the 4-week average of US initial jobless claims (FRED ICSA, real-time ALFRED vintages) is also above its 26-week average. The benchmark is VNQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: vnq-real-yield
+tickers: [VNQ]
+benchmark: VNQ
+datasets:
+  - {dataset: fred, symbol: DFII10}
+  - {dataset: fred, symbol: ICSA}
+parameters:
+  lookback: 126
+  shock: 0.5
+  passed: 0
+  memory: 126
+  zero: 0
+  claims_short: 4
+  claims_long: 26
+rule:
+  score:
+    price: {}
+  when:
+    not:
+      of:
+        and:
+          of:
+            - gt:
+                a:
+                  band:
+                    of:
+                      difference:
+                        a: {series: {dataset: fred, symbol: DFII10}}
+                        b: {lag: {of: {series: {dataset: fred, symbol: DFII10}}, bars: lookback}}
+                    open: shock
+                    close: passed
+                    window: memory
+                b: {value: {name: zero}}
+            - gt:
+                a: {mean: {of: {series: {dataset: fred, symbol: ICSA}}, window: claims_short}}
+                b: {mean: {of: {series: {dataset: fred, symbol: ICSA}}, window: claims_long}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Reid (2018)
+  published: 2018-04-25
+wanted:
+  - dataset: VNQ quoted bid/ask spreads
+    provider: Polygon.io
+    access: paid
+    adds: "VNQ's daily quoted bid/ask spread from 2004, in place of the harness's estimate from daily ranges, which is mostly the bar's volatility."
+    expected: "A truer cost of each switch. This rule trades far less than vnq-real-yield, so the spread matters less to its verdict."
+    impact: low
+  - dataset: US commercial real estate rent growth index
+    provider: CoStar / CBRE Econometric Advisors
+    access: paid
+    adds: "Point-in-time quarterly US commercial rent growth and occupancy rates across office, industrial, retail, and multifamily sectors."
+    expected: "Tests Reid (2018)'s mechanism directly against property cash-flow growth rather than proxying tenant demand with weekly initial jobless claims."
+    impact: medium
