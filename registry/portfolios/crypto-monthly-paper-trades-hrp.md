@@ -106,3 +106,21 @@ None. Its outside sources, López de Prado (2016) and DeMiguel, Garlappi and Upp
 ## Note, 2026-12-19: each member decides at its own horizon
 
 Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.72 to +0.71, the maximum drawdown from 21% to 17%, and the turnover from 0.42% to 0.41% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
+
+## Rerun on the present series (2026-12-30, #4885)
+
+#4329 and #4333 moved Merck (`MRK`) to windowed `sec-xbrl` symbols (`64978@..2009-11-02` and `310158@filed-2009-11-03..`). The 2026-12-27 portfolio rerun read a store without those files, so its `accruals-sp100` sleeve never scored `MRK`. It missed `MRK` in the two rebalance years `MRK` made the top 10: April 2011 to March 2012 (holding `XRX` instead) and April 2024 to March 2025 (holding `WMT` instead).
+
+This rerun uses the same run time (`2026-12-16`) on the strategies' present series. The `accruals-sp100` sleeve changed on those 447 days (171 in 2011, 58 in 2012, 160 in 2024 and 58 in 2025) and now agrees with a replay on the portfolio's clock. `platinum-cheap-against-gold` moved on one day (`2026-12-15`). No other sleeve moved by more than 0.02 points on any day, including the four crypto sleeves.
+
+| Metric | Before | After |
+| --- | --- | --- |
+| Verdict | candidate | candidate |
+| Return a year, net | +7.80% | +7.79% |
+| Volatility a year | 4.09% | 4.09% |
+| Sharpe ratio, net | +0.707 | +0.705 |
+| Maximum drawdown | −17.5% | −17.5% |
+| Turnover a period | 0.416% | 0.416% |
+| Deflated Sharpe ratio | 1.000 | 1.000 |
+
+Over the all-eight-live span (`2016-02-02` to `2026-12-15`, 3,970 periods), the book's net Sharpe ratio moves from +0.97 to +0.96 (+9.4% a year, 7.2% volatility, −17.1% max drawdown). `accruals-sp100` moves from +1.04 to +1.03, and `platinum-cheap-against-gold` moves from +0.27 to +0.29. The verdict stays "candidate", and the thesis stays refuted.

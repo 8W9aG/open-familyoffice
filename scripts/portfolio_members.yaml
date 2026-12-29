@@ -49,6 +49,13 @@
   reason: >-
     GLD lists in mid-November 2004, after the clock's decision for that month. So the sleeve buys
     it at the first bar of December. Replayed.
+- strategy: accruals-sp100
+  portfolios: [crypto-monthly-paper-trades-hrp]
+  opposite: 0
+  differing: 0.06
+  reason: >-
+    The clock has crypto's weekend bars from 2016 on, so quarterly rebalances can fall on another
+    bar. Replayed after #4885.
 
 # The sleeve's capital isn't the strategy's when it trades, so its costs and cut fills differ.
 - strategy: vnq-real-yield
@@ -92,28 +99,23 @@
   differing: 0.65
   reason: >-
     The sleeve has 14 times the capital in 2016, so the volume cap cuts more fills. The clock has
-    other markets' bars too. A replay leaves 84 days, and #4885 reruns the portfolio.
+    other markets' bars too. The rerun in #4885 gave the same sleeve returns on every day.
 - strategy: crypto-low-volatility-monthly
   portfolios: [crypto-monthly-paper-trades-hrp]
   opposite: 0
   differing: 0.56
   reason: >-
     The sleeve has 14 times the capital in 2016, so the volume cap cuts more fills. The clock has
-    other markets' bars too. A replay leaves 190 days, and #4885 reruns the portfolio.
+    other markets' bars too. The rerun in #4885 gave the same sleeve returns on every day.
 - strategy: crypto-beat-bitcoin-quarterly
   portfolios: [crypto-monthly-paper-trades-hrp]
   opposite: 0
   differing: 0.36
   reason: >-
     The sleeve has 14 times the capital in 2016, so the volume cap cuts more fills. The clock has
-    other markets' bars too. A replay leaves 79 days, and #4885 reruns the portfolio.
+    other markets' bars too. The rerun in #4885 gave the same sleeve returns on every day.
 
 # One of the two records is stale, and an issue reruns it.
-- strategy: accruals-sp100
-  portfolios: [crypto-monthly-paper-trades-hrp]
-  opposite: 0
-  differing: 0.16
-  reason: "The portfolio is stale: it read other filings in 2011 and 2024 (#4885)."
 - strategy: insider-open-market-buyers
   portfolios: [equities-weekly-four-sources-minvar]
   opposite: 0
