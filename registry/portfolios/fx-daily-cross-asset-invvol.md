@@ -111,3 +111,7 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Deflated Sharpe ratio | 0.927 | 0.926 |
 
 The verdict does not change.
+
+## Note, 2026-12-29: the yen sleeve is back (#4821)
+
+The record from protocol 18's rerun (#4517) had the yen sleeve in bills on days when `yen-stress-trend-exit` holds USDJPY, such as 26 January 1998. The strategy's own record holds the pair on those days, as did this portfolio's record before #4517. The rerun for #4821 holds it again. The sleeve's mean weight goes from 8% to 23%, and the Sharpe ratio from +0.23 to +0.25. The verdict stays "rejected".
