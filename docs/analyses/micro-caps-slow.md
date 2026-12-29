@@ -20,3 +20,15 @@ The maintainer asked whether the smallest stocks give more than the most traded 
 - **Costs, one way:** half the spread of each stock, plus 10 basis points for its impact. The spread is the estimate of Abdi and Ranaldo (2017) from the daily high, low and close of the past 60 days, and at least 20 basis points.
 - **A pass:** a t over 2.64 on monthly returns since 2011, the bar for six tests at 5%, and a Sharpe ratio of 0.5 or more since 2018, both after costs. A rule must also beat M0.
 - **Expected:** M3 and M4 at about +0.5, because investors overpay for risky small stocks and few can short them. M1 at about +0.3. M2 negative after costs.
+
+# VWAP over many days (2026-12-29)
+
+The maintainer asked whether VWAP must be inside a day. Over many days, it estimates the mean price that the holders paid. Grinblatt and Han (2005) find that stocks whose holders have a gain go on to do better. This test is fixed before it is run, and before the results of M1 to M6 were read.
+
+- **W1:** the 50 stocks with the highest ratio of the close to the VWAP of the past 252 days.
+- **W2:** the same over 60 days.
+- The VWAP is the sum of each day's adjusted close times its volume, over the sum of the volume. The volume is on the same share basis as the close: the day's dollar volume over the adjusted close.
+- **Two groups of stocks:** the micro-caps above, and the 1,000 with the highest dollar volume at USD 5 or more.
+- **All else is as above:** the monthly trade, the band of 100, the hedge and the costs. The large stocks have the same formula, with a least spread of 2 basis points and an impact of 2.
+- **A pass:** a t over 2.5, the bar for four tests, and a Sharpe ratio of 0.5 since 2018, after costs.
+- **Is it only momentum?** M1 runs on both groups beside them. W must have a t over 2 on its months after a regression on M1's.
