@@ -22,3 +22,19 @@ No return after a filing of these kinds was computed before this section was com
 
 - The filing's own reaction isn't earned, because the trade comes a session later.
 - Many types are routine, such as quarterly reports. They show what the method gives with no news.
+
+## Result of FE1: nothing goes on
+
+8,315 companies have a list of filings, and 7,457 symbols have prices. 99 types had 200 events in the discovery years, which gave 290 tests. **None reached the t-statistic of 3.5.** The best three were these:
+
+| Type | Hold | Direction | Events | Mean before costs | t after costs |
+| --- | --- | --- | --- | --- | --- |
+| Annual report to holders (ARS) | 63 | buy | 7,685 | +0.7% | 2.3 |
+| Statement of changes in holdings (5) | 63 | buy | 4,487 | +1.3% | 2.1 |
+| Prospectus supplement (424B7) | 21 | buy | 901 | +0.9% | 1.9 |
+
+- **So the confirmation wasn't run,** and the returns from 2018 weren't read.
+- **Two tests of 290 have a t over 2.** Chance alone gives more than that before costs. The costs explain why there are so few.
+- **Most types rise a little.** The two hedges leave a part of the return of small companies, so the routine reports gain too. A type must beat that to mean something.
+- **What it doesn't rule out:** the reaction on the day of the filing, effects that need the filing's text, and stocks under USD 1 million a day.
+- **What it means for the search:** the kind of a filing isn't enough. The two rules that pay use its terms: the dates and the price of a rights offering, and the age and the fee of a new stock.
