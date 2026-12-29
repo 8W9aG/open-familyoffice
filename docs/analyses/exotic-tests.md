@@ -1,6 +1,6 @@
 # Tests of five exotic ideas (2026-12-30)
 
-`exotic-ideas.md` ranks six ideas, and the maintainer asked for all of them. This page fixes five rules. No return of any of them was computed before this section was committed. The sixth, parent companies in Korea and Japan, has no permitted source of prices yet: Yahoo's terms forbid automated collection.
+`exotic-ideas.md` ranks six ideas, and the maintainer asked for all of them. This page fixes five rules. No return of any of them was computed before this section was committed. The sixth, parent companies in Korea and Japan, has no permitted source of prices. Yahoo's terms forbid automated collection, and Alpha Vantage doesn't list Tokyo or Korea. Parent companies in the United States take its place, with rules of their own.
 
 ## Shared rules
 
@@ -85,3 +85,33 @@ From September 2024 to December 2026, the ratio is **-0.97** after costs (t -1.5
 - **The premium that the idea wanted to sell is mostly gone.** From December 2025, the rule rarely had more than four companies to sell short.
 - **Limits of the data:** the number of shares is the last one filed, so it misses new shares sold since then. That makes some companies look cheaper than they are. Coins other than bitcoin and ether are marked with bitcoin's price.
 - **What it means:** a gap to a known value isn't enough. Closed-end funds have fixed assets and a way back to their value. These companies sell new shares and spend the money.
+
+## Result of MO1: fails
+
+The list has 1,119 filings, and only 133 of them gave a trade. In 631 there was no put with a bid of USD 0.05, 230 had no option quotes, and in 125 the quotes didn't match the price.
+
+| Price of the sale | From 2018 | t | From 2023 | Worst month |
+| --- | --- | --- | --- | --- |
+| **At the bid** | **-0.02** | **-0.0** | +0.87 | -1.7% |
+| At the middle | +0.44 | 1.3 | +0.99 | -1.6% |
+
+- **The premium is too small.** The median trade earns 0.21% of the strike. The offer for TherapeuticsMD failed in July 2022, and that one trade lost 34% of the strike.
+- **The gap between bid and ask takes the rest.** The mean bid is USD 0.33 and the mean ask is USD 0.96.
+- **A limit of the list:** it takes in a few filings that aren't cash offers for the whole company. Pegasystems was a buyer in 2010, and the offer for SunPower was for a part. Both lost money, and both came before 2018.
+
+## Result of ES1: fails
+
+1,970 of the 2,000 reports gave a trade.
+
+| Price | From 2018 | t | From 2023 | Mean trade |
+| --- | --- | --- | --- | --- |
+| **Buy at the ask, sell at the bid** | **-2.21** | **-6.5** | **-3.41** | -8.7% of the premium |
+| At the middle | +0.78 | 2.3 | +0.12 | +2.5% of the premium |
+
+- **The gap between bid and ask is the whole story.** It averages 11% of the premium, and the edge at the middle price is 2.5%.
+- **The opposite trade doesn't work either.** A seller loses 2.5% a trade at the middle price, before any cost.
+- **The edge at the middle price is almost gone from 2023.**
+
+## What the five tests say together
+
+None of the five passes. The nearest, TH2, relies on banks that hardly trade. Both option rules have something at the middle price, and nothing at prices that a buyer or seller can get.
