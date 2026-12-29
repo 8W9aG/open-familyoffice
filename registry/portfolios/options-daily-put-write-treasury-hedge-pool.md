@@ -90,7 +90,7 @@ The test: `scripts/backtest_portfolios.py --only options-daily-put-write-treasur
 
 **The record starts in 1993, before either rule can trade.** The hedge rule lists `SPY` so that it can read its price. So the record starts at `SPY`'s first bar, and the benchmark holds `SPY` too, beside `CBOE-PUT` and `IEF`. The book sat in bills until 2003. The claim is therefore judged from 2007-12-07, as the thesis set.
 
-**Did the thesis hold? No. Each of the three points failed on its Sharpe ratio, so the thesis is refuted.** Only the smaller drawdowns came true.
+**Did the thesis hold? No. Each of the three points failed on its Sharpe ratio, so the thesis is refuted.** Only the smaller drawdowns came true. The failures of points 1 and 2 rest on an estimated spread, as the paragraph on costs below shows.
 
 | Point, from 2007-12-07 | Needed | Result |
 | --- | --- | --- |
@@ -121,7 +121,21 @@ The table is on the claim's span, from 2007-12-07 to 2026-12-28 (4,793 periods).
 | The put rule alone | −0.01 | −0.33 to +0.32 |
 | The hedge rule alone | +0.30 | −0.15 to +0.75 |
 
-**Costs took most of the gap to fixed halves.** The pool paid 0.99% of capital a year, twice the parent's 0.49%. Now the hedge rule is in on most days. So each time the VIX curve crosses, the pool sells or buys half of the book in both funds. The parent more often moved between one rule and bills. Before trading costs the pool's Sharpe ratio was +0.73, and that of fixed halves was +0.76. So lending would not have paid even with free trades.
+**Costs took most of the gap to fixed halves, and they are probably too high.** The pool paid 0.99% of capital a year, twice the parent's 0.49%.
+
+- **Why the pool trades more than fixed halves.** Each time the VIX curve crosses while the hedge rule is in, the pool moves half of the book from one fund to the other. It traded `IEF` worth 6.6 times its capital a year, and fixed halves 0.4 times.
+- **Why each trade costs so much.** `IEF` has no registered spread, so the harness estimates one from daily price ranges. The fills in `IEF` cost about 10 bp of the value traded. Those in `TLT`, which has a registered spread of 1 bp, cost the parent about 2 bp. Issue #1838 gives iShares' quoted spread for `IEF`, also 1 bp, and plans the reruns of every unit that holds the fund.
+
+So I ran the pool and fixed halves again with `TLT`'s registered spread on `IEF`. I did this after I saw the result, and it changes no record and no verdict:
+
+| From 2007-12-07 | Sharpe, as recorded | Sharpe with 1 bp on `IEF` | Sharpe before trading costs |
+| --- | ---: | ---: | ---: |
+| **The pool** | **+0.57** | **+0.65** | **+0.73** |
+| Fixed halves | +0.67 | +0.68 | +0.76 |
+| The parent, which holds no `IEF` | +0.59 | +0.59 | +0.64 |
+| The put rule alone, which holds no `IEF` | +0.58 | +0.58 | |
+
+With that spread, the pool's costs are 0.48% a year and its drawdown is 14.1%. Then points 1 and 2 would hold as estimates, by gaps far inside the error. Point 3 would still fail, by 0.03, with a 95% interval from −0.18 to +0.12. It fails before all trading costs too. So the thesis is refuted at each spread, but the failures of points 1 and 2 rest on the estimated spread.
 
 **What each state earned.** The returns are over bills, as a mean times 252 days, with standard errors that treat each day as independent.
 
@@ -150,10 +164,11 @@ After the source was published, on 2017-09-05, the hedge rule earned less than b
 
 The expectations came true in size: a Sharpe ratio between +0.50 and +0.75, a volatility between 5% and 8%, and a drawdown between 14% and 20%. This is the second pool in this line in which lending did not beat fixed halves. That agrees with `docs/analyses/shared-pool.md`: a shared pool is a choice of size, and not a source of return.
 
-**What could come next.** The two results point away from the shared pool for these two risks. A trading buffer would cut the costs, but the ratio before costs is not above fixed halves either. I did not run it.
+**What could come next.** Rerun this portfolio when #1838 registers the spread of `IEF`. The two results point away from the shared pool for these two risks. A trading buffer would cut the costs, but the ratio before costs is not above fixed halves either. I did not run one.
 
 ## What it had to do without
 
+- **A quoted spread for `IEF` (#1838).** The recorded costs use an estimate that is several times the fund's quoted spread.
 - **The VIX curve before December 2007.** The three-month index starts then on FRED, so the span has three crashes and one inflation shock. `put-write-vix-curve` lists the longer data under `wanted`.
 - **More changes of the correlation's sign.** `IEF` starts in 2002, and the hedge rule had few spells out of the market. `ief-stock-bond-hedge` lists the older Treasury returns under `wanted`.
 - **A family for portfolios (#1554).** The deflated Sharpe ratio counts 1 trial. This is the second of its line, so the true count is 2.
