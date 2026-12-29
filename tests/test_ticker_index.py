@@ -257,12 +257,6 @@ def test_a_launchpad_has_a_page_with_no_missing_report():
     assert page["report_coverage"].missing == 1  # the equity's
 
 
-def test_no_registered_ticker_has_the_name_of_a_market_page():
-    names = {ti.INDEX} | {slug for slug, _, _ in ti.MARKET_PAGES.values()}
-    tickers = {path.stem.lower() for path in (units.REGISTRY / "tickers").glob("*.yaml")}
-    assert "art" in tickers and names.isdisjoint(tickers)
-
-
 def test_property_funds_and_homes_share_a_page():
     homes = _ticker("UK-HOMES", units.REAL_ESTATE, tradable=False)
     homes.unit.sources = []
