@@ -103,3 +103,28 @@ Before costs, the mean trade is +8.0% (t = 5.0). The same trade 60 and 120 sessi
 P20 is P19 with RO3 at the same 0.75% risk and past-only sizes: +2.09 from 2018, +1.85 from July 2021 and +2.01 from 2023.
 
 **This isn't the final figure.** The first list of fund offers missed some, and the figure fell when they were added. So the search for companies is run again with four other wordings: "non-transferable subscription rights", "transferable subscription rights", "basic subscription right", and "rights offering" with "subscription agent". Each new offer that fits RO3 is added, with the same limits and costs, whatever it does to the result. The figure with all offers is the one that counts. This was fixed before the second search.
+
+## Final result of RO3 and P20 (2026-12-29)
+
+**The check for missed offers.** The four other wordings gave 405 new filings, and two new offers with terms and a symbol. The first search had also reached its limit of 300 results for form 424B5 from 2017. Those years were searched again in slices of two months: 1,212 new filings, and no new offer. Neither of the two new offers passes the limits on price and volume, so RO3 keeps its 45 trades and its result.
+
+| P20, monthly, after costs, past-only sizes | From 2018 | From July 2021 | From 2023 | Without 2020 |
+| --- | --- | --- | --- | --- |
+| **As fixed: fees of 10% (funds) and 20% (companies)** | **+2.09** | **+1.85** | **+2.01** | **+2.01** |
+| Fee of 50% for companies | +2.05 | +1.82 | +1.99 | +1.96 |
+| Both fees doubled | +1.94 | +1.71 | +1.88 | +1.84 |
+| Both fees doubled, and spreads doubled | +1.87 | +1.63 | +1.82 | +1.76 |
+| P19 | +1.96 | +1.75 | +1.95 | +1.87 |
+| P18 | +1.79 | +1.69 | +1.74 | +1.68 |
+
+P20 earns 6.4% a year over bills, with a volatility of 3.1% and a largest loss of 3.3%. Its time to proof is 1.4 years.
+
+**P20 reaches the target of 2.0 in this search's own model.** These points stand against it:
+
+- **It isn't confirmed by the harness.** An earlier portfolio had +2.02 in this model, and +1.76 with the harness's record of one member.
+- **The range is wide.** A bootstrap with blocks of six months gives +1.52 to +2.83 (5% to 95%), and 37% of the draws are under 2.0.
+- **Many sources were tried.** This search tested dozens of rules and kept the ones that passed. The past figures of such a portfolio are better than its future ones will be.
+- **From July 2021 it is +1.85.**
+- **The borrow fees are assumed.** With both doubled, the result is under 2.0. Whether the shares could be borrowed isn't known.
+- **RO2 was chosen after its first result was seen,** and its unseen offers from 2018 lost money. RO3 was fixed before its test.
+- **28 companies have no prices,** and about 35 offers have no symbol. Most of these companies have left the market.
