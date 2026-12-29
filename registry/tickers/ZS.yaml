@@ -6,8 +6,6 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "ZS=F"
-  - dataset: alpha-vantage-listing-fees
-    symbol: "ZS"
 contract:
   multiplier: 50
   months: [F, H, K, N, Q, U, X]

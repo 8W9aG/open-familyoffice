@@ -1,0 +1,11 @@
+# KC is a future here, so the stock has its own id (#4865).
+name: "Kingsoft Cloud Holdings Ltd"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "KC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "KC"

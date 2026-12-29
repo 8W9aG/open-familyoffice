@@ -1,0 +1,11 @@
+# LE is a future here, so the stock has its own id (#4865).
+name: "Lands' End Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LE"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "LE"

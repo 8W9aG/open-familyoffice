@@ -1,0 +1,11 @@
+# CC is a future here, so the stock has its own id (#4865).
+name: "Chemours Company"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "CC"

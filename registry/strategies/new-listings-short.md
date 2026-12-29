@@ -34,3 +34,5 @@ This part was committed before the harness ran the rule.
 - **Expected:** a monthly Sharpe ratio of about +0.9 since 2018, and about +0.65 since 2010. The study's own model gives +0.94 and +0.68. The harness gave less than the study for the rights offerings, so a lower number is likely here too.
 - **Refuted:** when the return over bills is not above 0 by two standard errors.
 - **It is the third trial of its idea.** The first sold for 11 sessions around the end of the lock-up, and failed. The second held from day 100 to day 200 at one mean fee for every stock, and failed. The days 100 to 200 were chosen after the first trial.
+
+- **A repair before the first result.** The first run named four futures in place of stocks with the same symbols: CC, KC, LE and ZS. It was stopped, and its result was not read. The stocks now have the ids `CC.STOCK`, `KC.STOCK`, `LE.STOCK` and `ZS.STOCK`.

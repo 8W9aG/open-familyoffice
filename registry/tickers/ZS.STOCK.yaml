@@ -1,0 +1,11 @@
+# ZS is a future here, so the stock has its own id (#4865).
+name: "Zscaler Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ZS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ZS"
