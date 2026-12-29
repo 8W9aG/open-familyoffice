@@ -85,3 +85,14 @@ Run once. Sharpe ratios are of monthly returns since 2011.
 - **RS** earns 5.6% a year before the costs of its trades and its borrowing. It pays for itself only when a trade costs under about 3.6 basis points. The test assumes 5.
 - **No rule passes.** None goes to the harness, and the same rules aren't run on futures or crypto. Three crossover rules on futures have records already, and a trade in a coin costs 90 basis points here.
 - **A small fault:** a filter to save memory left out the stocks that never traded USD 20 million a day. The 1,000th stock traded USD 15 million a day in 2010. So a few small stocks are missing in the first years.
+
+# ATR bands on the 41 funds (2026-12-29)
+
+The maintainer asked about the average true range (ATR). It has no direction, so it can only size a trade or place a band. The sizes here already use volatility. This test places the bands, and is fixed before it is run. The fund results above had been seen.
+
+- **K1, SuperTrend (10, 3):** the bands are the middle of the day's range, plus and minus 3 ATR of 10 days. A lower band only rises while the close stays above it, and an upper band only falls. Long after a close above the upper band, short after a close below the lower one.
+- **K2, Keltner channel (20, 2):** the 20-day exponential mean of the close, plus and minus 2 ATR of 10 days. Enter on a close outside, long or short. Leave when the close crosses the mean.
+- The ATR is Wilder's mean of the true range. The high and low are scaled by the day's adjustment for distributions.
+- The markets, the sizes, the delay and the costs are those of the first fund test.
+- **A pass:** a t over 2.24, the bar for two tests, and a Sharpe ratio of 0.5 since 2018, after costs.
+- **Expected:** near 0 since 2018, because the plain trend rules lost.
