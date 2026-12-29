@@ -142,3 +142,20 @@ No return of this rule was computed before this section was committed. The fund 
 - **It misses the bar of +0.6 from 2018.** It holds funds for seven weeks a year.
 - **P18 already earns it.** In T1's own months, its correlation with C4 is +0.61, and with P18 it is +0.72. P18 with T1 at the same risk is +1.79, and +1.79 without. It isn't added.
 - **The funds are ones that still existed in 2026,** which makes the result look better than it was.
+
+# Rank 5: rights offerings of funds
+
+A fund sells new shares to its own holders at a discount, through rights with a short life. Holders who don't use the rights lose value to those who do. Many who do use them sell shares, or sell short, to pay for the new ones. So the price tends to fall until the rights expire, and may recover after that.
+
+## RO1, fixed before the test (2026-12-29)
+
+No price around these events was read before this section was committed. The list of offers was still being read from filings.
+
+- **Offers:** each final prospectus (forms 497 and 424B) of a closed-end fund or a business development company since 2003, for a rights offering with a record date and an expiry date within 90 days. The symbol comes from the SEC's list, or from the filing for a closed fund.
+- **Short leg:** sell the fund short at the close of the second session after the later of the filing date and the record date. Buy it back at the close of the expiry date. An offer with fewer than 3 sessions between them has no short leg. The sale comes after the record date, because a short seller must hand over the rights when the shares lose them, and free prices don't show that cost.
+- **Long leg:** buy the fund at the close of the session after the expiry date, and sell it 21 sessions later.
+- **Hedge:** SPY, MUB, HYG and LQD, on the other side. The sizes come from a regression of the fund's weekly returns on theirs over the 252 sessions before the trade, with no negative size.
+- **Size:** 20% of the capital for each position, with at most five positions at a time, first come first served.
+- **Costs:** 20 bp for each fund trade, 2 bp for each ETF trade, 10% a year to borrow a fund, because such funds are in demand, and 1% a year to borrow an ETF.
+- **Pass, all needed:** a monthly Sharpe ratio from 2018 of +0.6 or more, a t-statistic of 2 or more on the whole sample, and a ratio above 0 from 2023. Each leg is also reported alone, but neither can pass alone.
+- **Then:** if it passes, its correlation with C4 decides whether it adds to P18, because C4 also trades these funds.
