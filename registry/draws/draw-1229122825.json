@@ -1,0 +1,17 @@
+{
+  "id": "draw-1229122825",
+  "drawn_at": "2026-12-29T12:28:25.338964+00:00",
+  "seed": 338964,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "daily",
+  "unit": "crypto-range-breakout-channel",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 0.30151134457776363,
+  "branch": "experiment/draw-1229122825"
+}

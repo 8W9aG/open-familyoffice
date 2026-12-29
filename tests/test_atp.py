@@ -337,7 +337,8 @@ def test_the_command_pulls_into_the_store(tmp_path, monkeypatch):
     assert seen == [(tmp_path, [2023, 2024])]
 
 
-def test_the_registry_has_the_atp_ticker_and_a_sports_draw_suggests_it():
+def test_the_registry_has_the_atp_ticker_and_a_sports_draw_suggests_it(monkeypatch):
+    monkeypatch.setattr(d, "SUGGESTIONS", 100)  # more tickers than the market has
     registry = units.load()
     ticker = registry.tickers["ATP"]
     assert ticker.market == betting.MARKET and ticker.currency == "USD"

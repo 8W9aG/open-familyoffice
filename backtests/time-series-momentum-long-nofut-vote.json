@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.509 against the level 0.95, over 40 trial(s)"
+      "reason": "DSR 0.504 against the level 0.95, over 40 trial(s)"
     },
     {
       "name": "StepM",
@@ -117,12 +117,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5973 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 18 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5972 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 18 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7808 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 18 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7807 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 18 times revised"
     },
     {
       "name": "bad tick",
@@ -1387,7 +1387,7 @@
     "mean gross exposure": 0.697158750349,
     "time in market": 0.957462686567,
     "capital efficiency": 0.0534800012165,
-    "dsr": 0.508633661599,
+    "dsr": 0.504059389721,
     "sharpe": 0.0516259436345,
     "sharpe, excess": 0.0307925435661,
     "autocorrelation": -0.0228107072472,

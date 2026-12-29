@@ -6,7 +6,7 @@ Draw `draw-1227060141`: an explore draw for a weekly strategy in the fx market. 
 
 - **Claim:** The dollar keeps moving the way that the two-year Treasury yield moved over the last year.
 - **Rule:** Each week, hold seven currencies short against the dollar after the yield rose by over 0.25 points in a year, long after it fell by as much, else bills.
-- **Result:** +3.6% a year against bills' +2.3% from 1996 to 2026, with a Sharpe ratio of +0.19 and a drawdown of 22%; rejected.
+- **Result:** +3.6% a year against bills' +2.3% from 1996 to 2026, with a Sharpe ratio of +0.20 and a drawdown of 22%; rejected.
 
 ## The claim
 
