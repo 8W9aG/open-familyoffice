@@ -1,0 +1,10 @@
+name: Two calm-market currency rules and a stress-market Treasury rule, daily, under hierarchical risk parity
+description: "Three strategies that draw-1229050558 suggested: cad-out-in-turbulent (CADUSD in the two calmest market conditions, daily), fx-liquidity-spread-stock-uptrend (AUDUSD and NZDUSD against the yen and the franc while US stocks are above their level a year ago, monthly) and govt-vix-stress-flight-to-safety (GOVT while the VIX is above 20 and the fund is rising, monthly). Hierarchical risk parity (López de Prado, 2016) over 252 daily returns sets the weights each day, and a held weight stays while its target is within 10% of it. A member in bills gets weight 0. The claim is that the members earn in different states of the market, so the mix has a higher Sharpe ratio over bills than each member alone."
+status: prelive
+weighting: hrp
+window: 252
+buffer: 0.1
+strategies:
+  - strategy: cad-out-in-turbulent
+  - strategy: fx-liquidity-spread-stock-uptrend
+  - strategy: govt-vix-stress-flight-to-safety
