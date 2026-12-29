@@ -96,3 +96,14 @@ The maintainer asked about the average true range (ATR). It has no direction, so
 - The markets, the sizes, the delay and the costs are those of the first fund test.
 - **A pass:** a t over 2.24, the bar for two tests, and a Sharpe ratio of 0.5 since 2018, after costs.
 - **Expected:** near 0 since 2018, because the plain trend rules lost.
+
+## Result: both fail
+
+Run once. Sharpe ratios are of monthly returns, since 2007.
+
+| Rule | Before costs | After costs | t | Since 2018 | Since July 2021 | Beats this share of shifted copies |
+| --- | --- | --- | --- | --- | --- | --- |
+| K1, SuperTrend | +0.04 | -0.19 | -0.8 | -0.31 | -0.61 | 17% |
+| K2, Keltner | -0.10 | -0.33 | -1.5 | -0.47 | -1.05 | 4% |
+
+The bands earn about nothing before costs. So ATR joins the other trend rules on these funds: the failure is in the signal, and not only in the cost.
