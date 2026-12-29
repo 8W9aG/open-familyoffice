@@ -1,0 +1,8 @@
+name: Put-writing, with Treasuries while they hedge stocks, in one shared pool
+description: "Two rules in one shared pool. put-write-vix-curve holds the Cboe PutWrite index (CBOE-PUT) each day while the VIX is below the three-month index. ief-stock-bond-hedge holds the 7-10 year Treasury fund (IEF) in each quarter that starts with a negative one-year correlation between IEF and SPY. Each asks for all of the capital while it is in the market. When both ask, each gets half, and when one asks, it gets everything. When neither asks, the book holds three-month Treasury bills. It revises options-daily-put-write-treasury-fear-pool, which bought long Treasuries only after the VIX rose. The claim is a higher Sharpe ratio over bills and a smaller drawdown than that portfolio and than the put rule alone, and a higher Sharpe ratio than fixed halves. The hedge rule was chosen with knowledge of its results. It is prelive: it trades nothing until promoted."
+status: prelive
+chosen_by_results: 2026-12-29
+weighting: shared_pool
+strategies:
+  - strategy: put-write-vix-curve
+  - strategy: ief-stock-bond-hedge
