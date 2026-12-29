@@ -11,7 +11,7 @@ from datetime import timedelta
 
 from open_familyoffice.costs import fxcarry
 from open_familyoffice.data.filings import earnings as pead
-from open_familyoffice.data.filings import filings, narrative, xbrl
+from open_familyoffice.data.filings import filings, narrative, rights_offerings, xbrl
 from open_familyoffice.data.macro import (
     cot,
     gdelt,
@@ -161,6 +161,8 @@ def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
         found += [Source(cups.DATASET, cups.slug(n)) for n in teams]
     if uses(strategy.rule, "nav"):  # each fund's net asset value (#4585)
         found += [Source(fund_reads.DATASET, fund_reads.symbol(t)) for t in strategy.tickers]
+    if uses(strategy.rule, "offering"):  # every issuer's rights offerings (#4813)
+        found.append(Source(EDGAR, rights_offerings.SYMBOL))
     if uses(strategy.rule, "carry"):
         found += fxcarry.sources(registry, strategy.tickers)
     if reports := sorted(cot.reports_in(strategy.rule)):

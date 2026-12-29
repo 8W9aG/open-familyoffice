@@ -32,7 +32,7 @@ SIZING: dict[str, str] = {
     "sprt_mode?": "text",
     "sprt_start?": "text",
 }
-WEIGHTS = ("equal", "score", "inverse_volatility", "forecast")
+WEIGHTS = ("equal", "score", "inverse_volatility", "forecast", "share")
 SIDES = ("long", "long_short", "sign", "balanced")
 SCALERS = ("target_volatility", "target_variance", "kelly")
 MAX_LEVERAGE = 10.0  # upper bound on a strategy's declared gross exposure cap (#962)
@@ -119,6 +119,8 @@ def check_sizing(sizing: Mapping[str, Any], parameters: Parameters, error: type[
     # Check side, numeric parameter bounds, and cross-field requirements.
     if sizing["side"] not in SIDES:
         raise error(f"rule.sizing.side: one of {', '.join(SIDES)}")
+    if sizing["weights"] == "share" and (sizing["side"] != "sign" or "top" in sizing):
+        raise error("rule.sizing: weights: share needs side: sign, and no top")
     _check_bounds(sizing, parameters, error)
     top = 1.0  # pragma: no mutate, equivalent: with no top, any whole default of at least 1 passes
     if "top" in sizing:

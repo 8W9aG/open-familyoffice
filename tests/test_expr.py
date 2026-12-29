@@ -163,6 +163,23 @@ OPERATOR_CASES = [
         },
     ),
     (
+        "offering(price, [ticker(SPY)], price, n, few, many, fifth, many, few, w)",
+        {
+            "offering": {
+                "of": {"price": {}},
+                "to": [{"ticker": {"id": "SPY"}}],
+                "where": {"price": {}},
+                "wait": "n",
+                "least": "few",
+                "slots": "many",
+                "share": "fifth",
+                "samples": "many",
+                "few": "few",
+                "span": "w",
+            }
+        },
+    ),
+    (
         "band(price, calm, n, w)",
         {"band": {"of": {"price": {}}, "open": "calm", "close": "n", "window": "w"}},
     ),
