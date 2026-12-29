@@ -1,2 +1,0 @@
-- Onboard `PPA` with HMRC non-reporting status and Modal Volume history, and add three defense-finance literature reviews.
-- Add `docs/tickers/PPA.md`, ten backtested `ppa-*` strategies, and the post-test deep-dive post.

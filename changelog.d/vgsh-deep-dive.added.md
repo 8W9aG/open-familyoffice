@@ -1,1 +1,0 @@
-- Onboard `VGSH` with HMRC reporting-fund status, three Treasury literature reviews, quarterly report, ten backtested `vgsh-*` strategies, and post-test analysis post.
