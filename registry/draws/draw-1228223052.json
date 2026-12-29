@@ -1,0 +1,15 @@
+{
+  "id": "draw-1228223052",
+  "drawn_at": "2026-12-28T22:30:52.237689+00:00",
+  "seed": 237689,
+  "kind": "research",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "",
+  "unit": "PNI",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "need": null,
+  "branch": "experiment/draw-1228223052"
+}
