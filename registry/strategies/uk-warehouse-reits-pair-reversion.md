@@ -2,6 +2,12 @@
 
 Draw `draw-1229145737`: an explore draw for a weekly strategy in real estate. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The price ratio of the UK's two large warehouse companies comes back to its mean of the last year.
+- **Rule:** Each week, buy the cheap one of `SGRO.L` and `BBOX.L` and sell the dear one short when their spread is two standard deviations out, else hold bills.
+- **Result:** A return of -2.1% a year against bills' +2.2% from 2014 to 2026, with a drawdown of 35%; rejected.
+
 ## The claim
 
 Segro (`SGRO.L`) and Tritax Big Box (`BBOX.L`) are the two large listed owners of UK warehouses. When their price ratio moves far from its mean of the last year, it comes back. So a rule that buys the cheap one, and sells short the dear one for the same amount, earns more than Treasury bills after costs.
@@ -55,3 +61,61 @@ The thesis is refuted if one of these is true:
 
 - The net Sharpe ratio over bills is at or below 0.
 - Fewer than half of the round trips close at the mean. The others end at the time limit.
+
+## The result
+
+The harness says **rejected**. It ran on 2014-12-09 to 2026-12-24, 3,044 daily periods, as the first trial of its family. The figures are in US dollars, net of costs and before UK tax. The tax rules here don't cover short positions.
+
+| Metric | Strategy, net | Treasury bills |
+| --- | --- | --- |
+| Total | -22.3% | +29.5% |
+| A year | -2.1% | +2.2% |
+| Volatility | 7.3% | 0.2% |
+| Sharpe ratio | -0.56 | none |
+| Max drawdown | -35.5% | 0.0% |
+
+Three deciding checks failed:
+
+- **Deflated Sharpe ratio:** 0.026, against the level of 0.95.
+- **StepM:** it does not reject zero alpha at a family-wise error of 10%.
+- **Excess after costs:** the monthly Sharpe ratio over bills is -0.20, with a one-sided p of 0.99.
+
+The book was neutral, as planned: its beta to the market is 0.01. It had a position 67% of the time. The costs sum to 19% of the starting capital over the 12 years.
+
+### The spread came back, and the money did not
+
+A scratch script read the z-score at the start and end of each trade. There were 14 completed round trips, and one that is still open.
+
+| How it ended | Trades | Gained, net | Lost, net |
+| --- | --- | --- | --- |
+| The z-score crossed 0 | 13 | 7 | 6 |
+| The limit of 126 bars | 1 | 0 | 1 |
+| Still open on 2026-12-24 | 1 | 0 | 1 |
+
+- **The mean moved to the price.** The z-score crossed 0 in 13 of 14 trades, but 6 of those 13 lost money. In a long trade, the last year's mean drifts to the new ratio. The z-score then goes to 0 with no return of the prices. Segro's price was 3.1 times Tritax's in December 2013, and 6.5 times in December 2026.
+- **The two long trades that crossed 0 lost most.** Each bought Tritax and sold Segro short. The one from December 2016 to October 2018 lost 11.6%. The one from December 2018 to August 2020 lost 5.9%.
+- **The short trades gained a little.** The seven trades from June 2022 to July 2024 each gained between 0.9% and 3.3%.
+- **The open trade lost 13.0%.** It was short of Segro on 24 June 2026, when Segro rose 17% in one day and Tritax rose 6%. I didn't look for the news behind that day. Without this trade the result is still a loss: the total to 2 June 2026 is -10.8%.
+
+### Whether the thesis held
+
+**The thesis is refuted,** by the first of its two conditions:
+
+- **The Sharpe ratio over bills** is below 0.
+- **The round trips** did mostly close at the mean, so the second condition does not refute it. But that condition was a weak test. It counted the return of the z-score, and not the return of the prices.
+
+I expected one to two round trips a year, and there were about 1.2. I expected a position half of the time, and it was 67%.
+
+All of the test is after the source's data end in June 2009. The harness's check after the source fails, with a mean excess over bills of -0.016% a day.
+
+A rule that keeps the mean fixed from the open of the trade, as the papers do, would close fewer losing trades as if they had come back. I found that after the test, so it would be a second trial in this family. I haven't tested whether it earns more.
+
+## What it had to do without
+
+- **More pairs.** The papers spread the risk over 20 pairs or more. One pair in one sector can't show whether the rule works in general.
+- **A fixed mean.** The grammar's z-score reads a moving year. The papers set the mean before the trade and keep it.
+- **Dividends in the spread.** The grammar's `ticker` reads prices only. The harness does pay and charge the dividends.
+- **The true borrow fee.** The short leg pays a default of 0.20% a year.
+- **The news.** The rule can't tell a move by one seller from a move with news behind it.
+
+I opened no literature issue, because both sources are already in `docs/literature/`.
