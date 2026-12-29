@@ -1,0 +1,130 @@
+# Sleeves that may disagree with their strategy's own record (#4880). check_portfolio_members.py
+# reads this list. Each entry has its own limits: the most opposite days, and the most differing
+# days as a share of the shared days. Its reason says why neither record is stale, or names the
+# issue that reruns the stale one. "Replayed" means that the strategy was run again on its own
+# store, as its own backtest and on the portfolio's clock, and both gave the committed records.
+
+# The portfolio's clock has other markets' bars, so the rule acts or fills at another bar.
+- strategy: crypto-real-yield-or-trend
+  portfolios: [crypto-hourly-vol-real-yield-pool]
+  opposite: 0
+  differing: 0.19
+  reason: The pool is hourly, so this monthly rule fills at an hourly bar's close. Replayed.
+- strategy: time-series-momentum-futures-long
+  portfolios: [futures-monthly-trend-crypto-equity-invvol]
+  opposite: 0
+  differing: 0.06
+  reason: The clock has weekend bars, so the rule's decision can come at another bar. Replayed.
+- strategy: time-series-momentum-futures-slots
+  portfolios: [futures-monthly-trend-sides-equal]
+  opposite: 0
+  differing: 0.06
+  reason: The clock has weekend bars, so the rule's decision can come at another bar. Replayed.
+- strategy: commodity-momentum-tsmom
+  portfolios: [futures-quarterly-trend-crypto-equity-equal]
+  opposite: 1
+  differing: 0.06
+  reason: The clock has weekend bars, so the rule's decision can come at another bar. Replayed.
+- strategy: platinum-cheap-against-gold
+  portfolios: [futures-monthly-earning-families-hrp]
+  opposite: 10
+  differing: 0.03
+  reason: >-
+    The clock has other markets' bars, so a decision can come at another bar. The sleeve also
+    has 1.25 times the capital in 2004. Replayed.
+- strategy: fx-liquidity-spread-stock-uptrend
+  portfolios: [fx-daily-calm-stress-bond-hrp]
+  opposite: 20
+  differing: 0.02
+  reason: The clock has other markets' bars, so a decision can read another SPY close. Replayed.
+- strategy: cad-follows-crude-eia-reaction
+  portfolios: [fx-hourly-event-clock-invvol]
+  opposite: 2
+  differing: 0.08
+  reason: The clock has other pairs' bars, so a hold of a few hours can end at another bar. Replayed.
+- strategy: passive-gld
+  portfolios: [options-weekly-put-write-gold-bond-trend-buffer]
+  opposite: 7
+  differing: 0.01
+  reason: >-
+    GLD lists in mid-November 2004, after the clock's decision for that month. So the sleeve buys
+    it at the first bar of December. Replayed.
+
+# The sleeve's capital isn't the strategy's when it trades, so its costs and cut fills differ.
+- strategy: vnq-real-yield
+  portfolios: [equities-daily-four-rules-hrp]
+  opposite: 26
+  differing: 0.07
+  reason: >-
+    The sleeve has 12 times the capital when VNQ lists in 2004, so the volume cap cuts 181 fills,
+    not 14. The strategy run with that capital gives the sleeve on every day.
+- strategy: tlt-auction-intraday-pressure
+  portfolios: [bonds-hourly-events-credit-equal, bonds-hourly-events-credit-minvar]
+  opposite: 0
+  differing: 0.08
+  reason: >-
+    The sleeve has 4 times the capital in 2002, so the volume cap cuts 77 fills, not 19. The
+    strategy run with that capital differs from the sleeve on 24 days. Replayed.
+- strategy: platinum-cheap-against-gold
+  portfolios: [crypto-monthly-paper-trades-hrp]
+  opposite: 31
+  differing: 0.09
+  reason: >-
+    The sleeve has 12 times the capital in 2004, and the clock has crypto's weekend bars. Replayed.
+- strategy: equity-etf-overnight
+  portfolios:
+    - equities-hourly-clock-hrp
+    - equities-hourly-three-rules-equal
+    - equities-hourly-two-rules-equal
+  opposite: 0
+  differing: 0.18
+  reason: >-
+    Both sides lose over 96% of their capital by 2022. The minimum commission is then a large
+    share of what is left, and that share differs. Replayed.
+- strategy: spy-vol-target-hourly
+  portfolios: [equities-hourly-vol-target-fomc-pool]
+  opposite: 0
+  differing: 0.08
+  reason: The rule trades only outside a buffer, so a small gap can move a later trade. Replayed.
+- strategy: crypto-low-skewness-quarterly
+  portfolios: [crypto-monthly-paper-trades-hrp]
+  opposite: 0
+  differing: 0.65
+  reason: >-
+    The sleeve has 14 times the capital in 2016, so the volume cap cuts more fills. The clock has
+    other markets' bars too. A replay leaves 84 days, and #4885 reruns the portfolio.
+- strategy: crypto-low-volatility-monthly
+  portfolios: [crypto-monthly-paper-trades-hrp]
+  opposite: 0
+  differing: 0.56
+  reason: >-
+    The sleeve has 14 times the capital in 2016, so the volume cap cuts more fills. The clock has
+    other markets' bars too. A replay leaves 190 days, and #4885 reruns the portfolio.
+
+# One of the two records is stale, and an issue reruns it.
+- strategy: accruals-sp100
+  portfolios: [crypto-monthly-paper-trades-hrp]
+  opposite: 0
+  differing: 0.16
+  reason: "The portfolio is stale: it read other filings in 2011 and 2024 (#4885)."
+- strategy: insider-open-market-buyers
+  portfolios: [equities-weekly-four-sources-minvar]
+  opposite: 0
+  differing: 0.07
+  reason: "The portfolio is stale: it predates the corrected Form 4 history (#4884)."
+- strategy: crypto-52-week-high-monthly
+  portfolios: [crypto-monthly-founders-invvol, crypto-weekly-founders-hrp]
+  opposite: 0
+  differing: 0.13
+  reason: "The strategy's record is stale: it predates the purchase budget of #4243 (#4883)."
+- strategy: crypto-beat-bitcoin-quarterly
+  portfolios: [crypto-weekly-founders-hrp]
+  opposite: 0
+  differing: 0.26
+  reason: "The strategy's record is stale: it predates the purchase budget of #4243 (#4883)."
+- strategy: crypto-beat-bitcoin-quarterly
+  portfolios: [crypto-monthly-paper-trades-hrp]
+  opposite: 0
+  differing: 0.33
+  reason: >-
+    The strategy's record is stale (#4883), and the sleeve has 14 times the capital in 2016.
