@@ -249,8 +249,9 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
     """A windowed operator over the child's last ``window`` bars.
 
     ``return`` is the change over the window. ``volatility`` is the standard deviation of the
-    child's one-bar changes over the window. ``skewness`` is their moment coefficient of
-    skewness (#2029). ``efficiency`` is Kaufman's efficiency ratio (#1302).
+    child's one-bar changes over the window, and ``downside`` their downside deviation at 0
+    (#4907). ``skewness`` is their moment coefficient of skewness (#2029).
+    ``efficiency`` is Kaufman's efficiency ratio (#1302).
 
     Args:
         op: One of :data:`WINDOWED`.
