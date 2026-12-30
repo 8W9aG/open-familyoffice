@@ -101,6 +101,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Kalshi petrol and mortgage rates against public prices | Both fail | `kalshi-lagging-prices.md` |
 | Kalshi daily temperatures, two rules | -1.35 and -1.53 over all years | `kalshi-temperature-markets.md` |
 | Favourites in Kalshi's political markets | +0.08 over 27 months; -2.2% a bet in 2026 | `political-favourites.md` |
+| Kalshi football contracts below the bookmakers' average | 24 bets in 19 months at -31.7%; tested on `main` before this search | `football-odds-dispersion-kalshi` |
 
 ## Other ways to build the portfolio
 
@@ -119,6 +120,6 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **In progress:** sports prices on Kalshi against bookmakers' prices.
-- **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; the wording of annual reports; short interest; customers and suppliers.
+- **In progress:** the wording of annual reports.
+- **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; short interest; customers and suppliers.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
