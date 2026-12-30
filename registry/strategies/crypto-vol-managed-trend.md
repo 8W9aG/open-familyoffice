@@ -109,3 +109,7 @@ Nothing that a new dataset would fix. The lag comes from the rule's horizon, not
 ## Literature issues opened
 
 One: #2224, for Baur and Dimpfl (2018). Harvey et al. (2018) is reviewed already.
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 4 of 4,001 days change by more than 0.02 points, and the largest change is 0.11 points. The Sharpe ratio stays +0.787, the return a year goes from 27.2% to 27.3%, and the largest drawdown stays 63.3%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

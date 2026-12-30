@@ -6,7 +6,7 @@ Draw `draw-1211032016`: a revise draw for a daily strategy in the crypto market,
 
 - **Claim:** A gate on Filecoin's efficiency ratio keeps the book out of the coin's noisy rallies that fade.
 - **Rule:** Each day, hold FIL-USD while BTC-USD and FIL-USD close above their 50-day means and FIL-USD's 50-day efficiency ratio is above 0.28, else bills.
-- **Result:** Sharpe +0.05 against FIL-USD's -0.11 from 2021 to 2026, with a drawdown of 69.1% against 99.8%; rejected.
+- **Result:** Sharpe +0.05 against FIL-USD's -0.11 from 2021 to 2026, with a drawdown of 68.9% against 99.8%; rejected.
 
 ## The claim
 
@@ -81,3 +81,7 @@ Refuted if the rule's Sharpe ratio after costs isn't above both FIL-USD's and `f
 ## Literature issues opened
 
 None. Kaufman (2019) has a review in `docs/literature/kaufman-trading-systems.md`, Detzel et al. (2021) is #1064, and Liu, Tsyvinski and Wu (2022) has a review in `docs/literature/crypto-risk-factors.md`.
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 16 of 2,146 days change by more than 0.02 points, and the largest change is 0.07 points. The Sharpe ratio goes from +0.049 to +0.052, the return a year goes from −1.5% to −1.3%, and the largest drawdown goes from 69.1% to 68.9%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

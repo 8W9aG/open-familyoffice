@@ -92,3 +92,7 @@ Baker and Wurgler's case, that a taste for speculative assets comes before low r
 ## Literature
 
 The thesis cites Menzly and Ozbas (2010) and Baker and Wurgler (2006). Both have a page in `docs/literature/`, so no literature issue is opened. This run was unattended and made no web search (#1528).
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 15 of 3,774 days change by more than 0.02 points, and the largest change is 0.04 points. The Sharpe ratio goes from +0.280 to +0.282, the return a year stays 3.4%, and the largest drawdown stays 83.6%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.
