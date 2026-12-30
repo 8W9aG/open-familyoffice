@@ -3,7 +3,7 @@
  * The chart is a finished static SVG in a <figure data-sweep="...">, which
  * open_familyoffice/charts/path_sweep.py draws. With no script, with reduced motion and in
  * print, that static chart shows. Otherwise this script does the following, once, when the
- * chart scrolls into view, and again on the Replay button:
+ * right half scrolls into view, and again on the Replay button:
  *
  * - It uncovers the paths ("mc-sweep") with a clip that grows to the right.
  * - It draws a dashed line at the front, with a dot on each path and one on the median.
@@ -15,7 +15,7 @@
   var NS = "http://www.w3.org/2000/svg";
   var SWEEP_MS = 4500;
   var PULSE_MS = 900;
-  var SEEN = 0.4;  // the share of the figure in view that starts the sweep
+  var SEEN = 0.4;  // the share of the right half in view that starts the sweep
   var BUTTON = "mt-2 rounded border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900";
 
   function el(name, attrs, parent) {
@@ -124,13 +124,16 @@
     figure.appendChild(replay);
     window.addEventListener("beforeprint", function () { played = true; finish(); });
 
-    // The first sight of the chart sets it to the start, so the end doesn't flash before the sweep.
+    // Watch the right half, not the figure: on a phone the chart scrolls sideways, and the sweep
+    // must not run out of sight. An empty box stands for it, because its lines can be flat.
+    var half = el("rect", {x: L, y: T, width: W, height: H, fill: "none"}, svg);
+    // The first sight of it sets the chart to the start, so the end doesn't flash before the sweep.
     var watch = new IntersectionObserver(function (entries) {
       var seen = entries[entries.length - 1];
       if (played) { watch.disconnect(); return; }
       if (seen.intersectionRatio >= SEEN) { watch.disconnect(); play(); } else if (seen.isIntersecting) { show(0); }
     }, {threshold: [0, SEEN]});
-    watch.observe(figure);
+    watch.observe(half);
   }
 
   function init() {
