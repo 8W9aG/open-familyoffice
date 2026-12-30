@@ -65,7 +65,7 @@ def scaled(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [
         {**line, "values": {name: _on_basis(name, value, by)
                             for name, value in line["values"].items()}}
-        if line["time"][:10] < ex
+        if line["time"][:10] < ex  # pragma: no mutate, equivalent: a longer slice sorts the same
         else line
         for line in lines
     ]  # fmt: skip

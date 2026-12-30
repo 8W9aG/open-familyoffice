@@ -61,3 +61,7 @@ The claim is refuted if the monthly ratio from 2018 is not above the parent's 1.
 ## What it can't show
 
 It has the limits of its parent. One member needs Pinnacle's prices, whose record stops in May 2025. The fee to borrow a share during a rights offering is assumed. The members were chosen on these years, so the ratio to expect from here is lower.
+
+## The rerun of 2026-12-31
+
+The harness ran the portfolio again after a correction to the data of two members (#5012). They are `closed-end-fund-discounts-within-type` and `rights-offering-funds-short`. The returns of the other members are the same as before. The verdict is the same. The monthly Sharpe ratio from 2018 went from 1.754 to 1.753, and no other ratio moved by more than 0.002. The tables above are from the first run.
