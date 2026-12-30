@@ -6,7 +6,7 @@ Draw `draw-1230003837`: a revise draw for [`vnq-tlt-rotation-spy-volatility-hour
 
 - **Claim:** A calm that is measured against a crisis year can be false, and a falling REIT price shows that it is.
 - **Rule:** Each hour, hold VNQ while SPY is calm, unless the year is unusually volatile and VNQ is falling; else TLT if it hedges stocks, or bills.
-- **Result:** Sharpe +0.45 against buy and hold's +0.30 from 2005 to 2026, with a drawdown of 33% against 38%; candidate.
+- **Result:** Sharpe +0.50 against buy and hold's +0.29 from 2005 to 2026, with a drawdown of 31% against 38%; candidate.
 
 ## What failed in `vnq-tlt-rotation-spy-volatility-hourly`
 
@@ -125,3 +125,18 @@ The new unit is behind the old one in each span of years after 2006, and level w
 ## Literature issues opened
 
 None. Each source has its page in `docs/literature/`.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +8.72% | +9.69% |
+| Sharpe ratio, net | +0.454 | +0.504 |
+| Maximum drawdown | -33.3% | -30.8% |
+| Costs, of capital | 108.1% | 56.3% |
+| Deflated Sharpe ratio | 0.976 | 0.988 |
+
+The verdict does not change.

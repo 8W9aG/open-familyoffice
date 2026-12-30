@@ -6,6 +6,11 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: VNQ
+spread:
+  bps: 1
+  since: 2004-09-23
+  source: https://investor.vanguard.com/investment-products/etfs/profile/vnq
+  checked: 2026-12-30
 hourly:
   dataset: alpha-vantage-intraday
   symbol: VNQ

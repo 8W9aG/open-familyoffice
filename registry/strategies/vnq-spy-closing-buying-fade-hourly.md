@@ -6,7 +6,7 @@ Draw `draw-1230052216`: a revise draw for an hourly strategy in the real estate 
 
 - **Claim:** Steady buying of one fund into the close, REITs or stocks, pushes its price too high, and it lags the other until the buying ends.
 - **Rule:** Hold VNQ and SPY in equal shares with half of the book, but leave the one that has clearly won the last 40 closing half-hours.
-- **Result:** Sharpe +0.48 against buy and hold's +0.41 from 2004 to 2026, with a drawdown of 32% against 64%; rejected.
+- **Result:** Sharpe +0.50 against buy and hold's +0.41 from 2004 to 2026, with a drawdown of 32% against 64%; rejected.
 
 ## What failed in `equity-etf-closing-half-hour-periodicity`
 
@@ -127,3 +127,18 @@ The thesis expected about 0.5. Three things show that the gap is not evidence of
 ## Literature issues
 
 None opened. Both papers have their pages in `docs/literature/`.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +6.13% | +6.32% |
+| Sharpe ratio, net | +0.485 | +0.503 |
+| Maximum drawdown | -32.0% | -31.6% |
+| Costs, of capital | 10.5% | 3.3% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

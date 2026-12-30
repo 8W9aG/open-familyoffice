@@ -6,7 +6,7 @@ Draw `draw-1201220726`: an explore draw for an hourly strategy in the equities m
 
 - **Claim:** The day's move to 15:30 predicts the last half-hour, so trading it beats bills after costs.
 - **Rule:** At 15:30 New York time, hold VNQ, SMH and SPYD long or short by the sign of the return since the last close, until 16:00, else bills.
-- **Result:** Sharpe -17.38 and -99.1% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -17.40 and -99.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 
@@ -104,3 +104,18 @@ The gate at 14:30 now enters at 15:30 and holds to 16:00, as this write-up says.
 | The start of the bar the rule acts on (now) | `rejected`, net Sharpe ratio -8.30, net total -58.0%, before costs +8.5%, DSR 0.00 |
 
 Both runs used one store and the same bars. The only change between them is #1235. Before costs is the net total plus the costs, as shares of capital.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -99.14% | -99.01% |
+| Sharpe ratio, net | -17.380 | -17.402 |
+| Maximum drawdown | -100.0% | -100.0% |
+| Costs, of capital | 87.4% | 87.4% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

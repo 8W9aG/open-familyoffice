@@ -6,7 +6,7 @@ Draw `draw-1228175032`: a revise draw for a daily portfolio in the real estate m
 
 - **Claim:** A REIT rule and two stock calendar rules, each at a fixed share, beat each rule alone and earn an alpha to both funds.
 - **Rule:** Hold VNQ with half of the capital except after a real-yield shock, and SPY with a quarter for each of two calendar rules; the rest stays in bills.
-- **Result:** Sharpe +0.57 against buy and hold's +0.46 from 1993 to 2026, with a drawdown of 26% against 64%; candidate.
+- **Result:** Sharpe +0.59 against buy and hold's +0.46 from 1993 to 2026, with a drawdown of 26% against 63%; candidate.
 
 ## What failed in `equities-daily-four-rules-hrp`
 
@@ -147,3 +147,17 @@ The turn-of-month rule adds nothing here. With no costs of the mix itself, half 
 ## Literature issues opened
 
 None. The sources above have reviews. The `SPY` rules' sources are in open issues: Cieslak, Morse and Vissing-Jorgensen (2019) in #1298, Lakonishok and Smidt (1988) in #1313, and McConnell and Xu (2008) in #1314.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This portfolio holds a strategy that trades `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +8.00% | +8.14% |
+| Sharpe ratio, net | +0.575 | +0.588 |
+| Maximum drawdown | -26.3% | -25.5% |
+| Costs, of capital | 91.3% | 65.0% |
+
+The verdict does not change.

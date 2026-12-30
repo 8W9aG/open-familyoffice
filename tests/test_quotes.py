@@ -58,8 +58,15 @@ def test_the_funds_of_1175_have_their_quoted_spreads_from_2024():
     assert {t: q.bps for t, q in quotes.items()} == {
         "GLD": 1.0, "SLV": 2.0, "HYG": 1.0, "SPYD": 2.0}  # fmt: skip
     assert {q.since for q in quotes.values()} == {date(2024, 1, 1)}
-    for ticker in ("SMH", "VNQ"):
-        assert reg.tickers[ticker].spread is None  # no published figure was readable
+    assert reg.tickers["SMH"].spread is None  # no published figure was readable
+
+
+def test_vnq_has_its_quoted_spread_from_inception():
+    quote = units.load().tickers["VNQ"].spread
+    assert quote is not None
+    assert quote.bps == 1.0
+    assert quote.since == date(2004, 9, 23)
+    assert urlsplit(quote.source).hostname == "investor.vanguard.com"
 
 
 def test_the_commodity_funds_of_4485_have_a_spread_from_2024():

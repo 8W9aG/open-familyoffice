@@ -6,7 +6,7 @@ Draw `draw-1218051925`: an explore draw for an hourly strategy in the equities m
 
 - **Claim:** An equity ETF's return over the last half-hour of the session repeats in that half-hour on later days.
 - **Rule:** Hold SPY, IWM, EEM, SMH, VNQ and SPYD long or short from 15:30 to 16:00 by the sign of their compounded closing half-hour return over the last 20 days.
-- **Result:** Sharpe −15.59 against 1/N's +0.23 from 2000 to 2026, with a drawdown of 100% against 64%; rejected.
+- **Result:** Sharpe −15.46 against 1/N's +0.23 from 2000 to 2026, with a drawdown of 100% against 64%; rejected.
 
 ## The claim
 
@@ -88,3 +88,18 @@ Five of the six are positive, but only SMH passes t = 2, and the pool's t is 1.3
 - Early closes. The harness counts 7 bars a day, so after an early close the score reads the wrong bar for 20 days, and the gate holds a bar of the next morning. The gross table counts days and has no such error.
 
 **Literature issues.** None opened. The one source, Heston, Korajczyk and Sadka (2010), is reviewed in `docs/literature/intraday-periodicity.md` (#405). That review's verdict, that the pattern pays for timing trades and not as a standalone strategy, held here too, for ETFs in the half-hour where the source finds the largest effect.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -98.14% | -97.95% |
+| Sharpe ratio, net | -15.591 | -15.460 |
+| Maximum drawdown | -100.0% | -100.0% |
+| Costs, of capital | 102.0% | 102.1% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

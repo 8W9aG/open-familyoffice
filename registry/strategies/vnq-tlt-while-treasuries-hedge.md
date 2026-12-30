@@ -6,7 +6,7 @@ Draw `draw-1228184130`: a revise draw for a monthly real estate strategy. It rev
 
 - **Claim:** Long Treasuries are worth holding beside property only while the two move apart.
 - **Rule:** Each month, hold half `VNQ`, and half `TLT` while their three-month correlation is below zero, else bills in its place.
-- **Result:** Sharpe +0.35 against `1/N`'s +0.32 from 2005 to 2026, with a drawdown of 38.4% against 37.9%; rejected.
+- **Result:** Sharpe +0.35 against `1/N`'s +0.34 from 2005 to 2026, with a drawdown of 37.9% against 37.6%; rejected.
 
 ## The claim
 
@@ -112,3 +112,18 @@ I made these cuts after the test. They describe the result and test nothing.
 ## Literature issues opened
 
 None. Each source has a review in `docs/literature/`. No new source was read: this was an unattended run.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +5.18% | +5.27% |
+| Sharpe ratio, net | +0.346 | +0.353 |
+| Maximum drawdown | -38.4% | -37.9% |
+| Costs, of capital | 3.9% | 1.0% |
+| Deflated Sharpe ratio | 0.896 | 0.915 |
+
+The verdict does not change.

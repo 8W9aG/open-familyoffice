@@ -4,7 +4,7 @@
 
 - **Claim:** US equity REITs rise in the 24 hours before each scheduled FOMC statement, as broad equities do.
 - **Rule:** Hold VNQ from 24 hours before each scheduled FOMC statement to 2 hours before it, else bills.
-- **Result:** +1.5% a year against bills' +1.8% from 2004 to 2026, Sharpe -0.10, with a drawdown of 20.4%; rejected.
+- **Result:** +2.7% a year against bills' +1.9% from 2004 to 2026, Sharpe +0.26, with a drawdown of 13.6%; rejected.
 
 ## The claim
 
@@ -84,3 +84,18 @@ Recorded under `wanted` in `registry/strategies/vnq-pre-fomc-hourly.yaml`:
 ## Literature issues
 
 None opened. Both cited sources already have literature reviews in `docs/literature/`: Lucca and Moench (2015) in `docs/literature/pre-fomc-drift.md` and Banati, van Hofwegen, Wander, and Tremblay (2015) in `docs/literature/reit-interest-rate-risk.md`.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.45% | +2.66% |
+| Sharpe ratio, net | -0.099 | +0.257 |
+| Maximum drawdown | -20.4% | -13.6% |
+| Costs, of capital | 50.9% | 19.4% |
+| Deflated Sharpe ratio | 0.320 | 0.887 |
+
+The verdict does not change.

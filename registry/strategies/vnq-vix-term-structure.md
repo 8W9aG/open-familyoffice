@@ -6,7 +6,7 @@ Draw `draw-1229111704`: a revise draw for a weekly strategy in real estate, revi
 
 - **Claim:** Holding `VNQ` while the VIX curve slopes upward (`VIXCLS < VXVCLS`) and bills when inverted beats buy-and-hold `VNQ`.
 - **Rule:** Each week, hold 100% `VNQ` when `VIXCLS < VXVCLS`, else three-month Treasury bills.
-- **Result:** Sharpe +0.36 against `VNQ`'s +0.33 from 2007 to 2026, with a drawdown of 49% against 68%; rejected.
+- **Result:** Sharpe +0.47 against `VNQ`'s +0.33 from 2007 to 2026, with a drawdown of 42% against 68%; rejected.
 
 ## Claim
 
@@ -117,3 +117,18 @@ Across all three trials of `vnq-vix-calm-regime-trend`, VIX-based weekly timing 
 ### Literature
 
 No new literature issue is needed: Moreira and Muir (2017), Cederburg et al. (2020), Moskowitz, Ooi and Pedersen (2012), and Pierzak (2025) already have pages in `docs/literature/`, and Simon and Campasano (2014) is tracked in open issue `#4095`.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +6.28% | +8.58% |
+| Sharpe ratio, net | +0.360 | +0.474 |
+| Maximum drawdown | -49.3% | -42.1% |
+| Costs, of capital | 69.2% | 9.8% |
+| Deflated Sharpe ratio | 0.860 | 0.939 |
+
+The verdict does not change.

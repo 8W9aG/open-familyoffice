@@ -6,7 +6,7 @@ Draw `draw-1228041826`: a revise draw for a weekly strategy in the real estate m
 
 - **Claim:** REITs keep their premium and avoid credit crashes if you leave only while the Baa spread is wide and still widening.
 - **Rule:** Each week, hold VNQ, except while the smoothed Baa spread is above its one-year mean and wider than a month ago, else bills.
-- **Result:** Sharpe +0.20 against VNQ's +0.36 from 2004 to 2026, with a drawdown of 57% against 73%; rejected.
+- **Result:** Sharpe +0.26 against VNQ's +0.36 from 2004 to 2026, with a drawdown of 55% against 73%; rejected.
 
 ## What failed in `vnq-credit-spread-regime-trend`
 
@@ -132,3 +132,18 @@ The revision fixed the faults of the first rule: it has 22 years of data, two cr
 The rule had to do without a long high-yield spread. The spec's `wanted` entry names it. A faster series could leave earlier, but this result gives no evidence that it would.
 
 No new literature issue was opened. Pierzak (2025) has a page, and this thesis cites no other paper.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +3.46% | +4.51% |
+| Sharpe ratio, net | +0.201 | +0.259 |
+| Maximum drawdown | -57.2% | -54.8% |
+| Costs, of capital | 40.7% | 5.0% |
+| Deflated Sharpe ratio | 0.305 | 0.497 |
+
+The verdict does not change.

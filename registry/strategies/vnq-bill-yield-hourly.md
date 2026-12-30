@@ -4,7 +4,7 @@
 
 - **Claim:** VNQ does worse in the days after the three-month bill yield rises, so stepping out of it then raises its Sharpe ratio.
 - **Rule:** Each hour, hold VNQ unless the three-month Treasury yield is above its level four daily values before, else bills.
-- **Result:** Sharpe −0.08 against VNQ's +0.31 from 2004 to 2026, with a drawdown of 63% against 75%; rejected.
+- **Result:** Sharpe +0.14 against VNQ's +0.31 from 2004 to 2026, with a drawdown of 59% against 75%; rejected.
 
 ## The claim
 
@@ -80,3 +80,18 @@ The harness ran the spec with `scripts/backtest.py vnq-bill-yield-hourly`, on 38
 ## Literature issues opened
 
 None. The thesis cites only the dependency graph's build and this repo's own `vnq-real-yield`. The run was unattended, so no new source was read.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -1.54% | +2.86% |
+| Sharpe ratio, net | -0.081 | +0.144 |
+| Maximum drawdown | -63.4% | -59.0% |
+| Costs, of capital | 132.2% | 73.4% |
+| Deflated Sharpe ratio | 0.043 | 0.201 |
+
+The verdict does not change.

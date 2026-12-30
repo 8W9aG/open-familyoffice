@@ -4,7 +4,7 @@
 
 - **Claim:** Selling `VNQ` only when the VIX is high and its own trend is down beats holding it all the time.
 - **Rule:** Each week, hold `VNQ` in full while `VIXCLS < 25` or its 126-day return is above 0, else bills.
-- **Result:** Sharpe +0.24 against `VNQ`'s +0.36 from 2005 to 2026, with a drawdown of 50% against 73%; rejected.
+- **Result:** Sharpe +0.30 against `VNQ`'s +0.36 from 2005 to 2026, with a drawdown of 47% against 73%; rejected.
 
 ## Claim
 
@@ -99,3 +99,18 @@ The result does suggest the opposite rule: hold *more* `VNQ` when both warnings 
 No new literature issue is needed: each paper cited has a page in `docs/literature/`.
 
 **2026-12-29:** a third trial of this family, [`vnq-vix-term-structure`](vnq-vix-term-structure.md), replaces the fixed VIX cap and 126-day return with the VIX term structure (`VIXCLS < VXVCLS`). It raises Sharpe to `+0.36` and cuts drawdown to `49.3%`, but is rejected (`p = 0.4448`, DSR `0.860`). With three trials counted, this rule's DSR falls from `0.862` to `0.811`. Its verdict doesn't change.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.50% | +5.50% |
+| Sharpe ratio, net | +0.241 | +0.297 |
+| Maximum drawdown | -50.5% | -47.2% |
+| Costs, of capital | 39.9% | 4.6% |
+| Deflated Sharpe ratio | 0.811 | 0.858 |
+
+The verdict does not change.
