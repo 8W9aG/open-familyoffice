@@ -130,6 +130,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | The market near a new moon, short near a full moon | -0.09 from 2018 | `popular-data-sources.md` |
 | Unused margin credit as a warning | -0.32 from 2018, from 2015 only | `popular-data-sources.md` |
 | Favourites in Kalshi's sports markets | -1.21 over 20 months; favourites are too dear | `sports-favourites.md` |
+| Property and credit companies sold short when they first list | +0.38 from 2018, -0.31 before | `first-listing-funds.md` |
 | The Empire State factory survey | -0.37 from 2018 | `popular-data-sources.md` |
 
 ## Two pages that aren't tests
@@ -141,6 +142,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 - **Next:** odds far from the average in other sports. It needs The Odds API's past prices, which are paid, so the maintainer decides.
 - **Dropped without a test:** bond funds that trade under their NAV in a stress. The junk-bond fund `JNK` closed 1% or more under its NAV on only 11 days from 2018, in 2020 and 2022. Two events can't prove a rule. The terms of BlackRock's site also forbid automated downloads.
+- **Dropped without a test:** the market on days with large dividend payments. A discussant of the paper puts the gain at about 1.5% a year. The market moves by about 7% a year on a fifth of its days, so the ratio can't pass about 0.2. Pay dates also start only in about 2020 in our data.
 - **From a web search on 30 December:** property and credit funds when they first list; the market on days with large dividend payments; spread positions in commodity futures; exchange-traded notes far above their value. Coins before a release of tokens need dates that cost USD 300 a month.
 - **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; short interest; customers and suppliers.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
