@@ -4,7 +4,7 @@
 
 - **Claim:** emerging-market stocks' last session predicts silver's next hour, with the same sign.
 - **Rule:** each hour, hold SLV long when EEM rose over the last 7 hourly bars, and short when it fell.
-- **Result:** Sharpe -7.11 against SLV's +0.26 from 2006 to 2026, with a drawdown of 100% against 77%; rejected.
+- **Result:** Sharpe -7.12 against SLV's +0.26 from 2006 to 2026, with a drawdown of 100% against 77%; rejected.
 
 ## Thesis
 
@@ -59,3 +59,7 @@
 **Wanted data.** Recorded under `wanted` in the YAML: SLV's quoted spreads from 2006 to 2023. The impact is low, because the edge was gone after 2020 before costs.
 
 **Literature issues opened.** None. The mechanism cites Lo and MacKinlay (1990), which `docs/literature/contrarian-profits-overreaction.md` already covers. The main source is the repo's own dependency graph.
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 5 of 36,317 hourly periods change by more than 0.02 points, and the largest change is 0.62 points. The Sharpe ratio goes from −7.115 to −7.116, the return a year stays −95.0%, and the largest drawdown stays 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

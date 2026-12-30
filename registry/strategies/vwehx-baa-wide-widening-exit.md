@@ -6,7 +6,7 @@ Draw `draw-1223181248`: a revise draw for a quarterly strategy in the bonds mark
 
 - **Claim:** High yield keeps its premium and avoids its worst falls when you leave only while the Baa spread is wide and still widening.
 - **Rule:** Each quarter, hold VWEHX unless the Baa spread is above its 5-year mean and wider than a quarter ago, else bills.
-- **Result:** Sharpe +0.48 against VWEHX's +0.47 from 1991 to 2026, with a drawdown of 20% against 31%; rejected.
+- **Result:** Sharpe +0.48 against VWEHX's +0.46 from 1991 to 2026, with a drawdown of 20% against 31%; rejected.
 
 ## What failed in `hyg-baa-spread-value`
 

@@ -91,3 +91,7 @@ A revision could trade the same calendar through `BITO`, whose fills pay a stock
 
 - #2309: Blasco, Corredor and Satrústegui (2023), *Is there an expiration effect in the bitcoin market?*
 - #2310: the study of Deribit's expiries in *Finance Research Letters* (2026).
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 40 of 2,511 days change by more than 0.02 points, and the largest change is 0.04 points. The Sharpe ratio goes from +0.108 to +0.113, the return a year goes from −6.9% to −6.7%, and the largest drawdown goes from 88.6% to 88.5%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.
