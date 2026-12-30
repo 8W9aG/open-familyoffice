@@ -1,6 +1,6 @@
 # Favourites in Kalshi's single-game sports markets
 
-**Status:** rule `KS1` was written on 2026-12-30, before any outcome was read. It ran once and fails. Rule `KS2` was written after that result, and uses other games.
+**Status:** rule `KS1` was written on 2026-12-30, before any outcome was read. It ran once and fails. Rule `KS2` was written after that result, and uses other games. It ran once on 2026-12-31, and fails too.
 
 ## Idea
 
@@ -53,3 +53,17 @@ The result above suggests the other side of the bet in 2026. That is a view form
 - **Size, exit and costs:** as in `KS1`.
 - **Pass, all needed:** a monthly Sharpe ratio of +0.76 or more, and a mean net return above 0 with a t-statistic of 2 or more.
 - **Known now:** in 2025 the favourites were priced about right, so underdogs lost after fees that year. A pass would rest on 2026 alone. One run.
+
+## Result of KS2: fails
+
+28,788 markets on games of 2026 gave 1,311 bets. The monthly Sharpe ratio is **-1.62** over 12 months.
+
+| | Bets | Won | Price paid | Before fees | After fees | t |
+| --- | --- | --- | --- | --- | --- | --- |
+| All | 1,311 | 18.8% | 19.1% | -5.6% | -11.2% | -1.7 |
+| 5c to 10c | 230 | 4.3% | 7.5% | -43.9% | -50.4% | -2.8 |
+| 10c to 30c | 1,081 | 21.9% | 21.5% | +2.6% | -2.9% | not computed |
+
+- **The result of `KS1` for 2026 was luck.** On new games, underdogs win about as often as their price says.
+- **The cheapest contracts are too dear,** as Bürgi, Deng and Whelan say.
+- **A buyer who takes the offer loses on both sides.** The fee and the spread are the whole loss.
