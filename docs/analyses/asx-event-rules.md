@@ -48,3 +48,23 @@ A pass here is only a first pass. It would need a repeat with closed companies.
 ## A pass
 
 The bars of `shanghai-event-rules.md`: +0.6 from 2018, a t-statistic of 3 over all years, and a ratio above 0 before 2018 and from 2023. The mean return before costs must also be more than twice the comparison's.
+
+## The results: all three fail
+
+The prices run from June 2000 to 30 December 2026, and the results count from 2001.
+
+| Measure | AR1 | IN1 | DR1 | Bar |
+| --- | --- | --- | --- | --- |
+| Sharpe ratio from 2018 | -0.31 | -0.11 | -0.46 | +0.6 |
+| t-statistic, all years | -2.2 | 0.3 | -1.1 | 3 |
+| Sharpe ratio before 2018 | -0.49 | +0.11 | -0.03 | above 0 |
+| Sharpe ratio from 2023 | -1.21 | -0.03 | -0.34 | above 0 |
+| Mean return before costs | +0.07% a day | +0.75% a trade | +0.18% a trade | |
+| The comparison | +0.04% a day | -0.30% a trade | +0.07% a trade | under half |
+| Trades | 277 | 104 | 4,380 | |
+
+- **AR1:** the session before a decision gains 0.07% (standard error 0.06%). One purchase and sale costs 0.20%. From 2008 the gain is only 0.03%.
+- **IN1:** the gain a trade has a standard error of 0.71%, so it isn't clear of zero.
+- **DR1:** the run-up exists before costs, with a t-statistic of 3.0 over all years. It is too small for its costs. Before costs, its ratio fell from +0.81 before 2018 to +0.34 after.
+
+**A repair after the first run:** the adjusted prices of `TAH` show false jumps at most of its dividends, and `FGX` has three. The table leaves both out. The first run, with both, also failed all three rules: -0.31, -0.11 and -0.50 from 2018. A move of more than 50% in one day counts as zero.
