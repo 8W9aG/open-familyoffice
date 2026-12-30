@@ -144,15 +144,17 @@ def data(panel: Panel, times: Sequence[str], ours: Sequence[float], theirs: Sequ
     }
 
 
-def write(output_dir: str | Path) -> None:
-    """Copy the script to the site, at :data:`SERVED`.
+def write(output_dir: str | Path, script: Path = SCRIPT, served: str = SERVED) -> None:
+    """Copy a chart's script to the site.
 
     Args:
         output_dir: The site's folder.
+        script: The script, in the package.
+        served: Where the site serves it, from its root.
     """
-    target = Path(output_dir) / SERVED
+    target = Path(output_dir) / served
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SCRIPT, target)
+    shutil.copyfile(script, target)
 
 
 def section(render: Any) -> None:
