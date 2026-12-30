@@ -1,0 +1,119 @@
+# Every idea tried in the search for a Sharpe ratio of 2.0
+
+This page lists each idea of the search from 27 December 2026, with its result and its page. Read it before a new test. The figure is the monthly Sharpe ratio after costs from 2018, unless the row says otherwise. A figure that isn't from the project's harness is an estimate from a study.
+
+**The goal is not met.** The best portfolio in the harness, `fifteen-sources-new-listings`, has 1.85 from 2018.
+
+## In the portfolio because of this search
+
+| Idea | Result | Page |
+| --- | --- | --- |
+| Football: odds far from the average, on 22 divisions | Holds in ten divisions it had not seen: +11.8% a bet | `football-dispersion-held-out.md` |
+| Football: bets above Pinnacle's fair price, all outcomes | Lifts the study's portfolio from 1.87 to 1.99 | `pinnacle-value-all-outcomes.md` |
+| Closed-end funds, cheap against dear within a type | +1.74 in the study, less at real costs | `closed-end-fund-discounts.md` |
+| Catastrophe-bond funds | Passes with corrected prices | `fund-risk-premiums.md` |
+| Convertible-arbitrage funds | +0.77 | `fund-risk-premiums.md` |
+| Funds sold short in their rights offering | +0.92 | `rights-offerings.md` |
+| Companies sold short in their rights offering | +0.71 | `rights-offerings.md` |
+| New listings sold short, day 100 to day 200 | +0.94, only with a known borrow fee | `lock-up-expiry.md` |
+
+## Tried, and failed
+
+### Company events
+
+| Idea | Result | Page |
+| --- | --- | --- |
+| Earnings, news and peers on 1,000 liquid stocks, ten rules | The best gave +0.91 to 2017, then +0.20 | `liquid-stock-news.md` |
+| 99 types of SEC filing, 290 tests | None reached the bar; from 2018 not read | `filing-events.md` |
+| Share sales by discount, size, seller and need for cash | None of 32 reached the bar; from 2018 not read | `share-sales.md` |
+| Several insiders buy | -0.15 | `insider-clusters.md` |
+| Buy before the dividend | +0.08 | `before-the-dividend.md` |
+| Stocks dropped from an S&P index | +0.28, with a t of 0.8 | `index-deletions.md` |
+| Short after the lock-up ends | +0.44; the lock-up isn't the cause | `lock-up-expiry.md` |
+| Short after a reverse split | -0.48 | `reverse-splits.md` |
+| Short after a SPAC merger | +0.63, nearly all from 2021; -0.32 from 2023 | `shell-mergers.md` |
+| SPAC shares under their trust value | +0.58, but t of 1.7 | `spac-trust-discount.md` |
+| Small holders in tender offers (odd lots) | +0.39, about six trades a year | `who-pays-us.md` |
+| Bankrupt companies sold short | -0.76 | `exotic-tests.md` |
+| Puts sold on agreed cash takeovers | -0.02 | `exotic-tests.md` |
+| Options bought before earnings | -2.21 | `exotic-tests.md` |
+| Savings banks after they list, first year | -0.03 | `exotic-tests.md` |
+| Savings banks after three years | +0.74, but the banks hardly trade | `exotic-tests.md` |
+| Parent against listed subsidiary, wide gap | +0.34 | `exotic-tests.md` |
+| Parent against listed subsidiary, closing event | -0.02 | `exotic-tests.md` |
+| Companies that hold crypto, against their coins | -0.97 from September 2024 | `exotic-tests.md` |
+
+### Stock prices, patterns and indicators
+
+| Idea | Result | Page |
+| --- | --- | --- |
+| Shapes in prices: 150, then 4,000, then a stock's own past, then large moves | None can be traded | `shapes-that-predict.md` |
+| A pattern in one stock's indicator leads another's, 11 indicators | None predicts a return | `indicator-patterns-between-stocks.md` |
+| The same on 37 futures | None of 132 | `indicator-patterns-between-stocks.md` |
+| Moving-average crossovers and Donchian channels, 41 funds | -0.16 for all four together | `classic-indicator-rules.md` |
+| RSI on funds, 2 days and 14 days | None proved | `classic-indicator-rules.md` |
+| RSI on 1,000 stocks | t of 2.7 before costs, -0.29 after | `classic-indicator-rules.md` |
+| ATR: SuperTrend and Keltner channels | -0.31 and -0.47 | `classic-indicator-rules.md` |
+| VWAP inside the day: funds, index futures, 50 stocks | Large before costs, below 0 or unproved after | `vwap-shapes.md` |
+| VWAP over 60 and 252 days | Mostly momentum | `micro-caps-slow.md` |
+| Micro-caps: six slow rules | None passes; the best has +0.28 | `micro-caps-slow.md` |
+| Five known effects on 1,000 stocks | -0.08 | `wide-stock-composite.md` |
+| Option prices lead stocks | -0.42 | `option-prices-lead-stocks.md` |
+
+### Funds and bonds
+
+| Idea | Result | Page |
+| --- | --- | --- |
+| Closed-end funds with equal risk for each type | +1.73, against +1.74 for the rule in use | `closed-end-fund-discounts.md` |
+| Business development companies, cheap against dear | +0.64, but t of 1.96 and no help to the pool | `bdc-discounts.md` |
+| Closed-end funds after an activist's filing | +0.58, but t of 1.6 from 2010 | `activist-filings.md` |
+| Funds that buy back their shares | -0.51 | `fund-tender-offers.md` |
+| Funds with an end date | +0.11 | `who-pays-us.md` |
+| Funds sold for tax in December | +0.44; the pool already earns it | `who-pays-us.md` |
+| Trend in bond funds with stale prices | +0.69 from 2016 before a 1% fee, -0.12 after | `stale-nav-trend.md` |
+| Merger-arbitrage funds | +0.20 | `fund-risk-premiums.md` |
+| Trend funds, market-neutral funds | +0.21 and +0.45, unproved | `fund-risk-premiums.md` |
+| Junk bonds that were once investment grade ("fallen angels") | +0.01 | `who-pays-us.md` |
+| Four hedged credit premiums | All below 0 | `credit-premiums-hedged.md` |
+| Preferred shares of one company | -1.41 at real spreads and fees | `preferred-share-pairs.md` |
+| Twin shares, and sibling preferred shares | Twins fail; preferred shares fail at real fees | `relative-value-twins.md` |
+
+### Macro, futures and crypto
+
+| Idea | Result | Page |
+| --- | --- | --- |
+| Trade ahead of balanced funds' rebalancing | +0.10 | `rebalancing-flow.md` |
+| Roll cost of commodity funds | +0.12 | `commodity-fund-roll.md` |
+| VIX futures basis | -0.44; worked until 2014 | `vix-basis-and-extra-leagues.md` |
+| Hedged crypto carry, four rules | Best +0.46 over all years, below 0 after the paper | `crypto-carry-screen.md` |
+
+### Betting and prediction markets
+
+| Idea | Result | Page |
+| --- | --- | --- |
+| Football goals, handicaps and tennis against Pinnacle | +0.44 and +0.12 | `pinnacle-value-other-markets.md` |
+| Sixteen extra football leagues | -30.5% a bet from 2018 | `vix-basis-and-extra-leagues.md` |
+| Locked profits across bookmakers | Large in the past; live prices hold none | `football-dispersion-held-out.md` |
+| Horse races at Betfair's starting price | None reached the bar; from 2018 not read | `betfair-starting-prices.md` |
+| Kalshi petrol and mortgage rates against public prices | Both fail | `kalshi-lagging-prices.md` |
+| Kalshi daily temperatures, two rules | -1.35 and -1.53 over all years | `kalshi-temperature-markets.md` |
+
+## Other ways to build the portfolio
+
+| Idea | Result | Page |
+| --- | --- | --- |
+| Add strategies from `main` that look good on past data | Lowers the ratio | `new-strategies-screen.md` |
+| Serve members in order when capital is short | 1.67 to 1.75 in the harness; in use | #4859 |
+| Add new listings sold short | 1.75 to 1.85 in the harness; in use | #4865 |
+| Five property funds, added on 30 December | +0.25 on paper; chosen from 472 after the fact, so not added | `closed-end-fund-discounts.md` |
+
+## Two pages that aren't tests
+
+- `out-of-sample-proof.md` measures how much of the ratio is out of sample.
+- `exotic-ideas.md` ranks the exotic ideas, and lists those that were ruled out before a test.
+
+## In progress or waiting
+
+- **In progress:** favourites in Kalshi's political markets.
+- **Waiting:** trades by members of Congress; activists in ordinary companies; buyout offers; changes in dividends and buybacks; rules on company accounts; the wording of annual reports; short interest; customers and suppliers; spin-offs.
+- **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
