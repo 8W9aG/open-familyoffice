@@ -1,6 +1,6 @@
 # Four popular signals: the moon, margin debt, a factory survey and dealer gamma
 
-**Status:** the rules were written on 2026-12-30, before any return was read for these tests. `MO1`, `MC1` and `ES1` ran once on the same day, and all three fail. `GX1` waits for its data.
+**Status:** the rules were written on 2026-12-30, before any return was read for these tests. Each ran once on the same day, and all four fail.
 
 ## Idea
 
@@ -56,3 +56,19 @@ The Sharpe ratios are monthly, after costs, to 30 October 2026. The market's own
 - **The moon:** the ratio is -0.02 from 2007, the years after the paper. Over a century it is +0.09.
 - **Margin credit:** FINRA's table gives this column only from February 2010. With 60 months to start the trend, the test starts in 2015. The paper uses a longer history from the New York exchange, and divides by GDP. So this test is short, and isn't a copy of the paper's.
 - **Empire State:** the values are today's, with past revisions, which can only help the rule. It loses all the same.
+
+## Result of GX1: fails
+
+4,778 sessions from January 2008. Dealers' gamma is below 0 on 56% of the days, by this measure.
+
+| Days before which gamma is | Period | Trades | Before costs, a trade | After costs, a trade | Sharpe ratio |
+| --- | --- | --- | --- | --- | --- |
+| **Negative (the rule)** | 2008 to 2017 | 1,564 | +4.75 bp (t = +4.1) | +3.25 bp (t = +2.8) | +0.67 |
+| **Negative (the rule)** | **from 2018** | 1,105 | +1.00 bp (t = +0.8) | -0.50 bp (t = -0.4) | **-0.11** |
+| Negative (the rule) | from 2023 | 512 | -1.75 bp (t = -1.5) | -3.25 bp (t = -2.8) | -1.42 |
+| Positive (not judged) | 2008 to 2017 | 943 | -0.07 bp | -1.57 bp | -0.62 |
+| Positive (not judged) | from 2018 | 1,150 | +0.16 bp | -1.34 bp | -0.84 |
+
+- **The paper was right for its time.** Before 2018 the day's move went on in the last half-hour, and only when gamma was negative.
+- **The gain is gone.** From 2018 it is smaller than the cost of the trade. From 2023 the move tends to turn back, but by less than the cost.
+- **Options that end the same day** now make up much of the trading in `SPY`. Yesterday's open interest doesn't show them. That may be one reason, and it isn't tested here.
