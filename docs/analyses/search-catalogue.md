@@ -123,6 +123,14 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Five property funds, added on 30 December | +0.25 on paper; chosen from 472 after the fact, so not added | `closed-end-fund-discounts.md` |
 | One basket of 37 ideas that failed alone, weighted on past returns | +0.16; lowers the portfolio | `basket-of-tried-ideas.md` |
 
+## Popular data sources
+
+| Idea | Result | Page |
+| --- | --- | --- |
+| The market near a new moon, short near a full moon | -0.09 from 2018 | `popular-data-sources.md` |
+| Unused margin credit as a warning | -0.32 from 2018, from 2015 only | `popular-data-sources.md` |
+| The Empire State factory survey | -0.37 from 2018 | `popular-data-sources.md` |
+
 ## Two pages that aren't tests
 
 - `out-of-sample-proof.md` measures how much of the ratio is out of sample.

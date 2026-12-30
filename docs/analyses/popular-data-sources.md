@@ -1,6 +1,6 @@
 # Four popular signals: the moon, margin debt, a factory survey and dealer gamma
 
-**Status:** the rules were written on 2026-12-30, before any return was read for these tests.
+**Status:** the rules were written on 2026-12-30, before any return was read for these tests. `MO1`, `MC1` and `ES1` ran once on the same day, and all three fail. `GX1` waits for its data.
 
 ## Idea
 
@@ -42,3 +42,17 @@ Baltussen, Da, Lammers and Martens (2021) find that the day's move goes on in th
 - **Gamma:** for each contract, its gamma times its open interest. Add the calls, and subtract the puts. This assumes that dealers own the calls and owe the puts.
 - **Rule:** if the sum at the last trading day's close is below 0, trade at 15:30. Buy after a rise from the last close to 15:30, and sell short after a fall. Close the trade at 16:00.
 - **Also shown, not judged:** the same trade on days with positive gamma.
+
+## Result of MO1, MC1 and ES1: all fail
+
+The Sharpe ratios are monthly, after costs, to 30 October 2026. The market's own ratio from 2018 is +0.75.
+
+| Rule | From | Before 2018 | From 2018 | From 2023 | A year from 2018 |
+| --- | --- | --- | --- | --- | --- |
+| `MO1`, the moon | July 1926 | +0.11 | -0.09 | -0.66 | -1.7% |
+| `MC1`, margin credit | March 2015 | -0.17 | -0.32 | +0.57 | -4.2% |
+| `ES1`, Empire State | October 2001 | +0.20 | -0.37 | -0.20 | -7.2% |
+
+- **The moon:** the ratio is -0.02 from 2007, the years after the paper. Over a century it is +0.09.
+- **Margin credit:** FINRA's table gives this column only from February 2010. With 60 months to start the trend, the test starts in 2015. The paper uses a longer history from the New York exchange, and divides by GDP. So this test is short, and isn't a copy of the paper's.
+- **Empire State:** the values are today's, with past revisions, which can only help the rule. It loses all the same.
