@@ -4,7 +4,7 @@
 
 - **Claim:** Bitcoin's returns are higher on Mondays than on the other days, so holding it only on Mondays beats holding it all week.
 - **Rule:** It holds BTC-USD from Sunday's close to Monday's close each week, UTC, and three-month bills on the other six days.
-- **Result:** Sharpe -3.22 and -54.2% a year, against BTC-USD's +1.01 and +55.9% a year, from 2015 to 2026, with a drawdown of 100.0% against 83.8%; rejected.
+- **Result:** Sharpe -3.20 and -53.9% a year, against BTC-USD's +1.01 and +55.9% a year, from 2015 to 2026, with a drawdown of 100.0% against 83.8%; rejected.
 
 ## The claim
 
@@ -75,3 +75,7 @@ Monday's mean is 0.33 points above the other days' mean, a t-statistic of 1.57, 
 ## Literature
 
 - Caporale and Plastun (2017): #1969, already open. A comment there gives this result.
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 156 of 4,165 days change by more than 0.02 points, and the largest change is 0.06 points. The Sharpe ratio goes from −3.223 to −3.203, the return a year goes from −54.2% to −53.9%, and the largest drawdown stays 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

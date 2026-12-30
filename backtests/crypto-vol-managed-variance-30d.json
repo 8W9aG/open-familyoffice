@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.982 against the level 0.95, over 7 trial(s)"
+      "reason": "DSR 0.984 against the level 0.95, over 7 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.3250, one-sided p 0.1824 over 135 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.048992 (#2948), and its mean excess over the benchmark is 0.001046"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.3278, one-sided p 0.1824 over 135 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.049603 (#2948), and its mean excess over the benchmark is 0.001057"
     },
     {
       "name": "maximum drawdown",
@@ -42,7 +42,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (4,093 in-market periods, null p=0.286 vs 0.05, in-market return +0.123%, in-market PSR 1.000 vs 0.95)"
+      "reason": "does not qualify for the shared pool (4,093 in-market periods, null p=0.281 vs 0.05, in-market return +0.123%, in-market PSR 1.000 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -82,7 +82,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over BTC-USD is -0.000781 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over BTC-USD is -0.000769 a period"
     },
     {
       "name": "data quality",
@@ -502,7 +502,7 @@
     "mean gross exposure": 0.529429649164,
     "time in market": 1.0,
     "capital efficiency": 0.847565224144,
-    "dsr": 0.982035494784,
+    "dsr": 0.983782423862,
     "sharpe": 0.0617909608998,
     "sharpe, excess": 0.0587788389742,
     "autocorrelation": -0.0264500430023,
@@ -511,10 +511,10 @@
     "beta, market": 0.470604117822,
     "beta, market down": 0.548551684278,
     "beta, market up": 0.384983200779,
-    "excess over competitor": -0.000780554202931,
-    "excess over exposure-matched buy and hold": 4.57174063509e-05,
-    "exposure null percentile": 0.715,
-    "exposure null p-value": 0.285714285714,
+    "excess over competitor": -0.000769237549559,
+    "excess over exposure-matched buy and hold": 5.70695120464e-05,
+    "exposure null percentile": 0.72,
+    "exposure null p-value": 0.280719280719,
     "in-market periods": 4093.0,
     "in-market return": 0.00122824511069,
     "in-market excess over benchmark": 0.00122824511069,
@@ -604,11 +604,11 @@
       0.0156442
     ],
     "psr": 0.999944,
-    "null_percentile": 0.715,
-    "null_p_value": 0.285714,
+    "null_percentile": 0.72,
+    "null_p_value": 0.280719,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (4,093 in-market periods, null p=0.286 vs 0.05, in-market return +0.123%, in-market PSR 1.000 vs 0.95)"
+      "reason": "does not qualify for the shared pool (4,093 in-market periods, null p=0.281 vs 0.05, in-market return +0.123%, in-market PSR 1.000 vs 0.95)"
     }
   },
   "out of sample": {

@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.200 against the level 0.95, over 5 trial(s)"
+      "reason": "DSR 0.202 against the level 0.95, over 5 trial(s)"
     },
     {
       "name": "StepM",
@@ -1790,6 +1790,11 @@
       "reason": "a warning that doesn't change the verdict (#439): OXT-USD bar 2026-12-04T00:00:00+00:00 moved -14.87% (4.8\u03c3, over 4\u03c3)"
     },
     {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD (read, not held), 4173 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
+    },
+    {
       "name": "after the source",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1342): 2181 periods after the sample end of Dobrynskaya (2023), 2020-12-31: Sharpe ratio +0.24 against the benchmark's +0.34, mean excess -0.047% a period"
@@ -1822,7 +1827,7 @@
     "mean gross exposure": 0.205579610341,
     "time in market": 0.488085886358,
     "capital efficiency": 0.204939861864,
-    "dsr": 0.200212764689,
+    "dsr": 0.201586715433,
     "sharpe": 0.0129180936341,
     "sharpe, excess": 0.00816504447957,
     "autocorrelation": 0.0115084174249,
