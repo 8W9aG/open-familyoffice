@@ -13,7 +13,7 @@ comes from the record, and not from the time.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 
@@ -44,6 +44,28 @@ class Choice:
     old: Evaluation | None
     protocol: int | None
     repo: int | None
+
+    def without_rows(self) -> Choice:
+        """The choice with each evaluation's summary only (:func:`without_rows`)."""
+        return replace(self, record=without_rows(self.record), old=without_rows(self.old))
+
+
+def without_rows(record: Evaluation | None) -> Evaluation | None:
+    """An evaluation without the values that it has for each period (#5018).
+
+    These values are almost all of a record's memory. The site's build holds one record for
+    each unit, so with them it held 2.8 GiB for the strategies alone.
+
+    Args:
+        record: The evaluation, or None.
+
+    Returns:
+        The evaluation with its metrics, checks and verdict, and with no series, bills,
+        members' returns, trades or exposures. None for None.
+    """
+    if record is None:
+        return None
+    return replace(record, series=(), bills=(), members={}, trades=(), exposures=())
 
 
 def applied(version: int, registry: Any, unit: Any) -> int:

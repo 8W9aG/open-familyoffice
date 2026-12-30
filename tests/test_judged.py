@@ -124,6 +124,17 @@ def test_a_portfolio_s_record_names_its_protocol(root):  # noqa: F811
     assert judged.choose(old_eval, v16, registry, chosen) == judged.Choice(None, old_eval, 15, 16)
 
 
+def test_a_choice_without_rows_keeps_the_summary_and_drops_each_period_s_values():
+    found = replace(_evaluation(14), bills=(0.0,) * 4, members={"a": (0.1,) * 4},
+                    trades=((0, 1),), exposures=(1.0,) * 4)  # fmt: skip
+    brief = judged.Choice(found, None, 14, 13).without_rows()
+    empty = {"series": (), "bills": (), "members": {}, "trades": (), "exposures": ()}
+    assert brief == judged.Choice(replace(found, **empty), None, 14, 13)
+    assert brief.record.metrics == found.metrics and found.series  # the original keeps its rows
+    assert judged.Choice(None, found, 13, 14).without_rows() == judged.Choice(
+        None, replace(found, **empty), 13, 14)  # fmt: skip
+
+
 # The guard
 
 

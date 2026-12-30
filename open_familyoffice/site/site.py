@@ -121,6 +121,7 @@ def units_section(  # long-function: one pass over the facts writes the units an
         found = site_graph.nodes(registry, graph(registry))
         edges = merged(_builds(store, NAME, now))[1]
         links = site_graph.by_ticker(found, site_graph.usable(edges, found))
+        del edges  # about 1 GiB, and only the links are read from here on (#5018)
         loaded_reports = ticker_reports.load(reports or root.parent / ticker_reports.REPORTS)
         prof_ctx = (
             profile.context(registry, Store(store), as_of, links)  # pragma: no mutate, equivalent
