@@ -1,0 +1,29 @@
+{
+  "id": "draw-1230205807",
+  "drawn_at": "2026-12-30T20:58:07.793195+00:00",
+  "seed": 793195,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in prediction markets has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "arcc-short-term-reversal",
+      "football-pi-ratings",
+      "futures-risk-parity-unlevered",
+      "fx-dollar-funding",
+      "kalshi-payrolls-base-rate",
+      "vgt-credit-spread-regime"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "need": null,
+  "branch": "experiment/draw-1230205807"
+}
