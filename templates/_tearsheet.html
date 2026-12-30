@@ -245,7 +245,8 @@
 <section class="mt-10">
   <h2 class="text-lg font-semibold">Monte Carlo</h2>
   <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">Circular-block-bootstrapped paths from the backtest's returns ({{ "{:,}".format(monte_carlo.reps) }} paths, block length {{ monte_carlo.block }} by Politis &amp; White's rule, seed {{ monte_carlo.seed }}).</p>
-  <figure class="mt-4 overflow-x-auto">{{ monte_carlo.fan }}</figure>
+  <figure class="mt-4 overflow-x-auto" data-sweep='{{ monte_carlo.sweep | tojson }}'>{{ monte_carlo.fan }}</figure>
+  <script src="{{ root }}{{ monte_carlo.script }}" defer></script>
   <figure class="mt-4 overflow-x-auto">{{ monte_carlo.histogram }}</figure>
   <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
     {% for t in monte_carlo.tiles %}
