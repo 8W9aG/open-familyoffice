@@ -1,0 +1,10 @@
+name: Two central banks and a month-end fix, in one shared currency pool
+description: "Three hourly currency rules that hold a dollar pair only around scheduled events, and bills otherwise: eurusd-post-ecb-drift-buffered (EURUSD for five days after each ECB decision, on the side of its reaction), fomc-eurusd-dollar-short (EURUSD long around each FOMC statement) and month-end-fix-gbp-spy-hour (GBPUSD in the hour before the month-end London fix, on the sign of SPY's month). Each hour, each member asks for the gross exposure of its targets, and the requests are scaled down pro rata when they sum to more than 1. The members were chosen by their own results. The claim is that the pool's excess return over bills is above that of each member alone."
+status: prelive
+weighting: shared_pool
+buffer: 0.10
+chosen_by_results: 2026-12-30
+strategies:
+  - strategy: eurusd-post-ecb-drift-buffered
+  - strategy: fomc-eurusd-dollar-short
+  - strategy: month-end-fix-gbp-spy-hour

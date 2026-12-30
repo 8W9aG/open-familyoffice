@@ -1,0 +1,26 @@
+{
+  "id": "draw-1230085519",
+  "drawn_at": "2026-12-30T08:55:19.691833+00:00",
+  "seed": 691833,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "eurusd-real-value-band",
+      "hyg-financial-conditions-easing",
+      "sphd-schd-yield-quality-duel"
+    ],
+    "weighting": [
+      "shrunk_min_variance"
+    ]
+  },
+  "need": null,
+  "branch": "experiment/draw-1230085519"
+}
