@@ -23,7 +23,7 @@ import numpy as np
 
 from open_familyoffice.rules.interpreter_context import Context, Node, Short
 
-READ = ("price", "volume", "clock")  # the inputs that it reads
+READ = ("price", "ticker", "volume", "clock")  # the inputs that it reads
 COMPARED: dict[str, Callable[[Any, Any], Any]] = {
     "gt": np.greater, "lt": np.less, "ge": np.greater_equal, "le": np.less_equal,
 }  # fmt: skip
