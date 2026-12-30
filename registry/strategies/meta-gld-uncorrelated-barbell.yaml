@@ -1,0 +1,22 @@
+name: META and GLD uncorrelated inverse-volatility barbell
+description: "Monthly trend-filtered inverse-volatility barbell pairing Meta Platforms (META) with SPDR Gold Shares (GLD), grounded in Moskowitz, Ooi, and Pedersen (2012), Moreira and Muir (2017), and docs/tickers/META.md. Over 2012 to 2026, META exhibits a 0.043 daily correlation with GLD while compounding at 22.36% a year with a 76.74% maximum drawdown. Each month it holds each qualifying ticker whose trailing 200-day return is positive, weighted inversely by trailing 63-day volatility and scaled to a 15% annualized volatility target, holding three-month Treasury bills for excluded sleeves. The benchmark is 1/N of META and GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [META, GLD]
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moskowitz, Ooi, and Pedersen (2012); Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

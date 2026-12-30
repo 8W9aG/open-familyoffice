@@ -6,7 +6,7 @@ Draw `draw-1209065328`: an explore draw for a daily strategy in the crypto marke
 
 - **Claim:** Bitcoin's trend reads the crypto market's, so gating an altcoin on it beats holding the altcoin.
 - **Rule:** Each day, hold FIL-USD while BTC-USD closes above its 50-day mean, else bills.
-- **Result:** Sharpe +0.03 against FIL-USD's -0.11 from 2021 to 2026, with a drawdown of 99% against 99.8%; rejected.
+- **Result:** Sharpe +0.04 against FIL-USD's -0.11 from 2021 to 2026, with a drawdown of 99% against 99.8%; rejected.
 
 ## The claim
 
@@ -68,3 +68,7 @@ Refuted if the rule's Sharpe ratio after costs isn't above FIL-USD's, or if its 
 ## Literature issues opened
 
 None. Detzel et al. (2021) is #1064, and Liu, Tsyvinski and Wu (2022) has a review in `docs/literature/crypto-risk-factors.md`.
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 78 of 2,147 days change by more than 0.02 points, and the largest change is 0.11 points. The Sharpe ratio goes from +0.031 to +0.037, the return a year goes from −23.7% to −23.3%, and the largest drawdown stays 98.9%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

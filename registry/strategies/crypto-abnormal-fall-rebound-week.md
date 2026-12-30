@@ -6,7 +6,7 @@ Draw `draw-1203092804`: a revise draw for a daily strategy in the crypto market,
 
 - **Claim:** After an abnormally low day, a coin rebounds over the next week.
 - **Rule:** Hold BTC-USD and ETH-USD long for the 7 days after a daily return below −2 z-scores, else bills.
-- **Result:** Sharpe −0.83 against the 1/N book's +0.96 from 2016 to 2026, with a drawdown of 99% against 89%; rejected.
+- **Result:** Sharpe −0.82 against the 1/N book's +0.96 from 2016 to 2026, with a drawdown of 99% against 89%; rejected.
 
 ## The claim
 
@@ -84,3 +84,7 @@ The costs are still large. The rule buys on the most volatile days, when the ran
 - Issue #1633: Chevapatrakul and Mascia, *Finance Research Letters*.
 
 **2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2016-07-27, not 2015-09-25. The Sharpe ratio went from -0.63 to -0.68. The verdict doesn't change: rejected.
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 65 of 3,794 days change by more than 0.02 points, and the largest change is 0.13 points. The Sharpe ratio goes from −0.832 to −0.824, the return a year goes from −31.7% to −31.5%, and the largest drawdown goes from 98.7% to 98.6%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.
