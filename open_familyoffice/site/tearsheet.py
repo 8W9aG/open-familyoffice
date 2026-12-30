@@ -20,6 +20,7 @@ from labinacan.figures.svg import Figure, Panel
 from markupsafe import Markup
 
 from open_familyoffice.autocorrelation import lag1
+from open_familyoffice.charts import thin
 from open_familyoffice.charts import trades as trade_marks
 from open_familyoffice.charts import zoom as chart_zoom
 from open_familyoffice.charts.time_axis import draw_time_axis, span_prefix
@@ -177,6 +178,18 @@ def _wealth(returns: Sequence[float]) -> list[float]:
     return wealth
 
 
+def _logs(wealth: Sequence[float]) -> list[float]:
+    """The log10 of each growth of 1, with a floor for one of 0 or less.
+
+    Args:
+        wealth: The growth of 1.
+
+    Returns:
+        One value for each.
+    """
+    return [math.log10(max(w, 1e-12)) for w in wealth]
+
+
 def _equity_alt(title: str, ours: Sequence[float], theirs: float, ends: Mapping[str, float],
                 trades: Sequence[tuple[int, int]]) -> str:  # fmt: skip
     """The equity chart's alt text.
@@ -222,7 +235,8 @@ def equity(  # long-function: draws every layer of one chart
     Returns:
         The SVG document, and the data that makes it interactive
         (:func:`charts.zoom.data`). The SVG puts its marks in the groups that the site's
-        script finds (:mod:`charts.zoom`).
+        script finds (:mod:`charts.zoom`). Its size has a bound for a number of lines,
+        whatever the number of periods and trades (:mod:`charts.thin`, #5002).
     """
     ours, theirs = _wealth(returns), _wealth(benchmark)
     shown = trade_marks.shown(trades, len(returns))
@@ -248,15 +262,13 @@ def equity(  # long-function: draws every layer of one chart
         draw_time_axis(panel, times)
     with chart_zoom.group(fig, chart_zoom.PLOT):
         trade_marks.draw(panel, shown, ours)  # behind every line
-        xs = list(range(len(ours)))
-        panel.curve(xs, [math.log10(max(w, 1e-12)) for w in theirs], "line sneutral")
+        fine = thin.density(2 + len(grown))
+        thin.curve(panel, _logs(theirs), "line sneutral", fine)
         # Grey members first, so that the coloured ones and the portfolio draw over them.
         for sid in sorted(grown, key=lambda k: lines[k] != GREY):
-            panel.curve(
-                xs, [math.log10(max(w, 1e-12)) for w in grown[sid]], f"line member {lines[sid]}"
-            )
+            thin.curve(panel, _logs(grown[sid]), f"line member {lines[sid]}", fine)
         strong = " strong" if grown else ""
-        panel.curve(xs, [math.log10(max(w, 1e-12)) for w in ours], "line sc1" + strong)
+        thin.curve(panel, _logs(ours), "line sc1" + strong, fine)
         trade_marks.mark(panel, shown, ours)  # over the unit's line
     for i, row in enumerate(rows):
         fig.legend(fig.body_top + 12 + 18 * i, row)
@@ -289,7 +301,7 @@ def underwater_chart(returns: Sequence[float], times: Sequence[str] = ()) -> Mar
                   (min(deepest, -0.01) * 1.05, 0.0))  # fmt: skip
     panel.grid_y([deepest, 0.0], places=2)
     draw_time_axis(panel, times)
-    panel.curve(list(range(len(falls))), falls, "line sc2")
+    thin.curve(panel, falls, "line sc2")
     return Markup(fig.render())  # noqa: S704 (Figure escapes every text it draws)
 
 

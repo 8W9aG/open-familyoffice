@@ -14,6 +14,8 @@ from collections.abc import Sequence
 
 from labinacan.figures.svg import Panel
 
+from open_familyoffice.charts import thin
+
 MARKED = 60  # the most trades whose entry and exit the chart marks on the line
 SHADE = 0.18  # the strength of a trade's band behind the lines
 GAINED, LOST = "fc3", "fc2"  # the fill of a trade's band: green for a gain, orange for a loss
@@ -78,7 +80,8 @@ def alt(trades: Trades, ours: Sequence[float]) -> str:
 def draw(panel: Panel, trades: Trades, ours: Sequence[float]) -> None:
     """Shade each trade over the panel's height: green when it gained, orange when it lost.
 
-    Draw them before the lines, so that the lines are on top.
+    Draw them before the lines, so that the lines are on top. With more trades than the panel
+    has pixels across, the trades that start in one pixel share a band (:func:`thin.bands`).
 
     Args:
         panel: The equity chart's panel.
@@ -86,9 +89,10 @@ def draw(panel: Panel, trades: Trades, ours: Sequence[float]) -> None:
         ours: The unit's growth of 1, one more value than its periods.
     """
     top, bottom = panel.top, panel.top + panel.height
-    for first, last in trades:
+    marked = [(first, last, _gained((first, last), ours)) for first, last in trades]
+    for first, last, gained in thin.bands(marked, len(ours) - 1, round(panel.width)):
         x0, x1 = panel.x(first), panel.x(last + 1)
-        fill = GAINED if _gained((first, last), ours) else LOST
+        fill = GAINED if gained else LOST
         panel.figure.shaded([(x0, top), (x1, top), (x1, bottom), (x0, bottom)], fill, SHADE)
 
 
