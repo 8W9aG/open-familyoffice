@@ -1,0 +1,25 @@
+name: PLTR versus MSFT enterprise-AI momentum duel
+description: "Monthly trend-filtered relative-momentum rotation between Palantir Technologies (PLTR) and Microsoft (MSFT), grounded in Klemperer (1995), Jegadeesh and Titman (1993), and docs/tickers/PLTR.md. Both firms compete in enterprise software and artificial-intelligence deployment with high customer switching costs, but operate at vastly different scale and beta regimes. Each month it ranks PLTR and MSFT by trailing 126-day return, holding the single leader if its trailing 200-day return is positive and scaling exposure to an 18% annualized volatility target using trailing 63-day realized volatility, holding three-month Treasury bills otherwise. The benchmark is 1/N of PLTR and MSFT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [PLTR, MSFT]
+parameters:
+  mom_window: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.18
+  top_n: 1
+  zero: 0.0
+rule:
+  score: return(price, mom_window)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_n
+    target_volatility: target_vol
+source:
+  cite: Klemperer (1995); Jegadeesh and Titman (1993)
+  sample_end: 1995
+  published: 1995
