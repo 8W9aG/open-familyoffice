@@ -3148,6 +3148,7 @@ dev = [
     { name = "pytest-xdist" },
     { name = "ruff" },
     { name = "shellcheck-py" },
+    { name = "umap-learn" },
     { name = "vulture" },
     { name = "yamllint" },
 ]
@@ -3191,6 +3192,7 @@ dev = [
     { name = "pytest-xdist", specifier = ">=3.8.0" },
     { name = "ruff", specifier = ">=0.17.4" },
     { name = "shellcheck-py", specifier = ">=0.11.0.1" },
+    { name = "umap-learn", specifier = "==0.6.0" },
     { name = "vulture", specifier = ">=2.16" },
     { name = "yamllint", specifier = ">=1.38.0" },
 ]

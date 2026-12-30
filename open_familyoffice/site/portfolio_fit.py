@@ -400,13 +400,53 @@ def without(portfolio: Mapping[date, float], member: Mapping[date, float],
     return {d: v - size * member.get(d, 0.0) for d, v in portfolio.items()}
 
 
-def fits(registry: Any, folder: Path) -> dict[str, Fit]:
+def strategy_days(registry: Any, folder: Path) -> dict[str, dict[date, float]]:
+    """Each strategy's daily excess returns, from its recorded backtest.
+
+    Args:
+        registry: The registry.
+        folder: The folder of the strategies' recorded backtests.
+
+    Returns:
+        The returns (:func:`daily_excess`), by the strategy's id. A strategy with no record, or
+        with no series, is left out.
+    """
+    days = {}
+    for sid, unit in registry.strategies.items():
+        record = load(unit, folder)
+        if record is not None and record.series:
+            days[sid] = daily_excess(record.series, record.bills)
+    return days
+
+
+def weekly_matrix(days: Mapping[str, Mapping[date, float]]) -> np.ndarray:
+    """Every strategy's weekly excess returns, on one calendar of ISO weeks (#4987).
+
+    Args:
+        days: Each strategy's excess returns by day, by its id.
+
+    Returns:
+        One row for each strategy, in the order of ``days``, and one column for each week that
+        any of them has, oldest first. A week that a strategy doesn't have is NaN.
+    """
+    sums = [_weekly(d) for d in days.values()]
+    column = {week: i for i, week in enumerate(sorted({w for s in sums for w in s}))}
+    out = np.full((len(sums), len(column)), np.nan)
+    for i, weeks in enumerate(sums):
+        out[i, [column[w] for w in weeks]] = list(weeks.values())
+    return out
+
+
+def fits(registry: Any, folder: Path,
+         days: Mapping[str, Mapping[date, float]] | None = None) -> dict[str, Fit]:  # fmt: skip
     """Each strategy's figures against the live portfolio, from the recorded backtests.
 
     Args:
         registry: The registry.
         folder: The folder of the strategies' recorded backtests. The portfolios' records are
             in its ``portfolios`` folder.
+        days: Each strategy's excess returns by day (:func:`strategy_days`), or None to read
+            them from the folder.
 
     Returns:
         Each strategy's figures, by its id. A strategy with no record, or with no series, is
@@ -418,11 +458,8 @@ def fits(registry: Any, folder: Path) -> dict[str, Fit]:
     if portfolio is None or kept is None or not kept.series:
         return {}
     pdays = daily_excess(kept.series, kept.bills)
-    days = {}
-    for sid, unit in registry.strategies.items():
-        record = load(unit, folder)
-        if record is not None and record.series:
-            days[sid] = daily_excess(record.series, record.bills)
+    if days is None:
+        days = strategy_days(registry, folder)
     vols = {h.strategy: v for h in portfolio.holdings
             if h.strategy in days and (v := yearly_volatility(days[h.strategy]))}  # fmt: skip
     risk = risk_per_member(portfolio, vols, yearly_volatility(pdays) or 0.0)
