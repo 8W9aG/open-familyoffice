@@ -80,6 +80,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Funds sold short when they sell new shares at a premium | -0.66 | `funds-selling-shares.md` |
 | New preferred shares in their first weeks | +0.37, -0.04 from 2023 | `new-preferred-shares.md` |
 | Foreign companies that end their US listing | +0.10, 15 trades | `ended-us-listings.md` |
+| New theme and sector funds sold short | +0.46, but -0.38 from 2023 | `new-theme-funds.md` |
 | Merger-arbitrage funds | +0.20 | `fund-risk-premiums.md` |
 | Trend funds, market-neutral funds | +0.21 and +0.45, unproved | `fund-risk-premiums.md` |
 | Junk bonds that were once investment grade ("fallen angels") | +0.01 | `who-pays-us.md` |
