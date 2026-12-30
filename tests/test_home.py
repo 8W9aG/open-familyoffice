@@ -167,6 +167,32 @@ def test_a_live_portfolio_that_only_its_choice_caps_keeps_its_place_against_a_we
     assert trade(_row("bare", "paper trade", None)) == (True, False)  # nothing to compare
 
 
+def test_a_live_portfolio_that_leads_is_never_due():
+    live = _row("live", "paper trade", 1.0)
+    live.unit.status = "live"
+    found = home.paper_trade([live], {}, "2026-11-01T00:00:00+00:00", NOW)
+    assert found.same and not found.due and not found.held
+
+
+def test_the_decision_reads_the_live_portfolio_s_own_two_records(root, tmp_path, monkeypatch):  # noqa: F811
+    store = _paper_trade_store(root, tmp_path)
+    _portfolio_record(root, tmp_path)
+    for path in [*(root / "strategies").glob("*.yaml"), root / "portfolios" / "mix.yaml"]:
+        path.write_text(path.read_text().replace("status: prelive", "status: live"))
+    registry, real, kinds, seen = units.load(root), Store.evaluations, [], []
+    monkeypatch.setattr(
+        Store, "evaluations", lambda self, kind, unit: kinds.append(kind) or real(self, kind, unit)
+    )
+    monkeypatch.setattr(home, "_capped", lambda *args: seen.append(args) or False)
+    folder = tmp_path / "backtests"
+    portfolios = list(registry.portfolios.values())
+    facts = si.facts("portfolios", portfolios, store, folder, registry, root)
+    home.judge(registry, [f["row"] for f in facts.values()], root, store, folder, NOW)
+    ((unit, evaluations, kept, given),) = seen  # the live one only
+    assert (unit.id, len(evaluations), given) == ("mix", 1, registry)
+    assert kept.record["portfolio"] == "mix" and set(kinds) == {"portfolios"}
+
+
 def test_the_place_is_judged_by_the_ratios_that_the_ranking_counts():
     live, best = _row("live", "candidate", 1.6), _row("best", "paper trade", 1.5)
     past = _row("past", "candidate", 1.4)
@@ -190,10 +216,10 @@ def _checks(**failed):
 def test_the_record_that_counts_says_whether_only_the_choice_caps(monkeypatch):
     def capped(evaluations, kept, counts=None):
         chosen = SimpleNamespace(record=counts)
-        monkeypatch.setattr(home.judged, "choose", lambda last, *a: seen.append(last) or chosen)
-        return home._capped(_unit("p"), evaluations, kept, None)  # noqa: SLF001
+        monkeypatch.setattr(home.judged, "choose", lambda *args: seen.append(args) or chosen)
+        return home._capped(unit, evaluations, kept, registry)  # noqa: SLF001
 
-    seen = []
+    seen, unit, registry = [], _unit("p"), SimpleNamespace()
     kept = _kept("candidate", 1.0)
     assert not capped([], None)
     assert not capped([], kept)  # a record with no checks
@@ -204,9 +230,9 @@ def test_the_record_that_counts_says_whether_only_the_choice_caps(monkeypatch):
     good, bad = (SimpleNamespace(verdict="candidate",
                                  checks=[SimpleNamespace(name=n, passed=ok) for n, ok in found])
                  for found in (_checks(), _checks(excess=1)))  # fmt: skip
-    assert seen == [None] * 4
-    assert capped([bad, good], kept, counts=good) and seen[-1] is good  # the latest one
-    assert not capped([good, bad], kept, counts=bad) and seen[-1] is bad
+    assert seen == [(None, None, registry, unit), *[(None, kept, registry, unit)] * 3]
+    assert capped([bad, good], kept, counts=good) and seen[-1][0] is good  # the latest one
+    assert not capped([good, bad], kept, counts=bad) and seen[-1][0] is bad
 
 
 def test_went_live_is_the_last_commit_that_changed_the_status_line(tmp_path):
