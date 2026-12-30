@@ -1,0 +1,24 @@
+# Favourites in Kalshi's single-game sports markets
+
+**Status:** the rule was written on 2026-12-30, before any outcome was read.
+
+## Idea
+
+Bürgi, Deng and Whelan (`docs/literature/kalshi-makers-takers.md`) find that cheap contracts on Kalshi win too rarely, and dear ones slightly too often. `political-favourites.md` found no gain from this in politics. Sport has far more events, and most of its buyers bet for fun, so the habit may be stronger there. The games have no link to markets.
+
+## Data
+
+- **Markets:** all settled markets in the 453 series that Kalshi puts under Sports and whose symbol ends in GAME, MATCH or FIGHT.
+- **Quotes:** the bid and the ask at the end of each day, US Eastern time, from Kalshi's daily candles.
+- **Game day:** the date in the event's symbol. Kalshi's close time comes after the result, so it isn't used.
+
+## Rule KS1
+
+- **Signal and entry:** at the end of the day before the game. One side, "yes" or "no", has an ask of 70c to 95c. The spread is 2c or less, and the market has traded 5,000 contracts or more to date. Buy at that ask.
+- **One bet an event:** the market with the most contracts to date.
+- **Size:** 1% of the capital of USD 100,000. A bet is at most 10% of the contracts traded to date. All bets of a day together have at most 100%, and are cut in proportion.
+- **Exit:** hold to settlement.
+- **Costs:** Kalshi's taker fee, 0.07 × contracts × price × (1 − price), rounded up to a cent.
+- **Pass, all needed:** a monthly Sharpe ratio of +0.76 or more, from the first month with ten bets. For bets on games in 2026, a mean net return above 0 with a t-statistic of 2 or more. A mean net return above 0 for the games before 2026.
+- **Also reported, without a decision:** results by price, by "yes" and "no", and by sport.
+- **Limit known now:** the entry is at the same quote as the signal, not at a later one.
