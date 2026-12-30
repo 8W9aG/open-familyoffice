@@ -16,3 +16,19 @@ A closed-end fund trades under its NAV. When it winds up or turns into an open f
 - **Costs:** 15 basis points a fund trade, none for the final payment, 2 for each ETF trade, and 0.5% a year to borrow the ETF.
 - **Prices:** Alpha Vantage, which keeps funds that have ended.
 - **Pass, all needed:** from 2018, a monthly Sharpe ratio of +0.6 or more and a t-statistic of 2 or more. A ratio above 0 from 2023, and above 0 before 2018. One run.
+
+## The events, chosen before any price was read
+
+The search gave 661 filings of listed funds. 47 are used, from February 2015 to June 2026. In each, the fund itself ends and its board supports the plan. Left out are the funds that take over another, votes that a charter forces and the board opposes, and four funds whose part wasn't clear (`FAX`, `MIN`, `MMT`, `VFL`). No event before 2015 passed these limits.
+
+## Result: fails
+
+| Years | Sharpe ratio after costs | t | Events | Mean trade before costs | Median |
+| --- | --- | --- | --- | --- | --- |
+| **From 2018** | **+0.36** | **+1.1** | 38 | +3.0% | +1.1% |
+| From 2023 | +0.11 | | | | |
+| 2015 to 2017 | +0.79 | | 9 | +14.8% | +6.6% |
+
+- **The gain comes at the announcement,** before this rule can buy. What is left is small, and 37% of the trades lose.
+- **Too few:** about two funds are open at a time.
+- **A price fault:** the trade in `HYF` in 2016 has a move of 99.8% in a day, so the figure for 2015 to 2017 is too high. It doesn't change the years from 2018.

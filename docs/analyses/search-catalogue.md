@@ -81,6 +81,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | New preferred shares in their first weeks | +0.37, -0.04 from 2023 | `new-preferred-shares.md` |
 | Foreign companies that end their US listing | +0.10, 15 trades | `ended-us-listings.md` |
 | New theme and sector funds sold short | +0.46, but -0.38 from 2023 | `new-theme-funds.md` |
+| Closed-end funds that announce a wind-up or a merger | +0.36, +0.11 from 2023 | `funds-that-wind-up.md` |
 | Merger-arbitrage funds | +0.20 | `fund-risk-premiums.md` |
 | Trend funds, market-neutral funds | +0.21 and +0.45, unproved | `fund-risk-premiums.md` |
 | Junk bonds that were once investment grade ("fallen angels") | +0.01 | `who-pays-us.md` |
@@ -131,6 +132,6 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 - **Next:** odds far from the average in other sports. It needs The Odds API's past prices, which are paid, so the maintainer decides.
 - **Dropped without a test:** bond funds that trade under their NAV in a stress. The junk-bond fund `JNK` closed 1% or more under its NAV on only 11 days from 2018, in 2020 and 2022. Two events can't prove a rule. The terms of BlackRock's site also forbid automated downloads.
-- **From a web search on 30 December:** closed-end funds that announce a wind-up or a conversion; property and credit funds when they first list; the market on days with large dividend payments; spread positions in commodity futures; exchange-traded notes far above their value. Coins before a release of tokens need dates that cost USD 300 a month.
+- **From a web search on 30 December:** property and credit funds when they first list; the market on days with large dividend payments; spread positions in commodity futures; exchange-traded notes far above their value. Coins before a release of tokens need dates that cost USD 300 a month.
 - **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; short interest; customers and suppliers.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
