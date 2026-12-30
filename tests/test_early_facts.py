@@ -1,5 +1,6 @@
 """A company fact whose period ends after its own filing is left out of each read (#4816)."""
 
+import time
 from datetime import UTC, datetime
 
 import pytest
@@ -11,6 +12,16 @@ from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
 
 NOW = datetime(2026, 12, 30, tzinfo=UTC)
+
+
+@pytest.fixture(autouse=True)
+def new_york(monkeypatch):
+    """Run in New York, where 00:00 UTC is still the day before."""
+    monkeypatch.setenv("TZ", "America/New_York")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
 
 
 def _bar(end, filed, value):

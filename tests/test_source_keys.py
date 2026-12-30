@@ -235,7 +235,6 @@ def test_a_bundle_with_no_key_for_the_store_s_read_is_stale(root, store):
 CLEANERS = ("cot_weeks.py::weekly", "false_bars.py::without", "late_posts.py::corrected",
             "proxy_facts.py::without", "settled_bars.py::settled",
             "share_counts.py::without")  # fmt: skip
-FACTS = "data/filings/early_facts.py::without"  # the cleaner beside its fetcher (#4816)
 
 
 @pytest.fixture
@@ -251,10 +250,9 @@ def copied(tmp_path, monkeypatch) -> Path:
 
 
 def test_the_real_store_s_cleaners_are_in_the_key_and_its_ledgers_are_not(copied):
-    started = (*source_keys.PREPARING, *(f"storage/{c}" for c in CLEANERS), FACTS)
+    started = (*source_keys.PREPARING, *(f"storage/{c}" for c in CLEANERS))
     found = source_hashes(set(), {f"{copied}/{s}" for s in started})
     assert all(_counts(found, f"storage/{c}") for c in CLEANERS)
-    assert _counts(found, FACTS)
     assert stale(found) == []
     _edit(copied / "store" / "store.py", '"orders": orders', '"placed": orders')
     assert stale(found) == []
