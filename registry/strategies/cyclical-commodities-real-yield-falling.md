@@ -18,7 +18,7 @@ Draw `draw-1230164213`: a revise draw in commodities, at a quarterly horizon. It
 
 **Hindsight.** The rule was written in 2026, after the first rule's failure was seen, and with the history of yields and commodities known. I expected that real yields rose in 2014 and 2015 and fell in 2020. So a pass here is weaker evidence than the record alone suggests. The family's deflated Sharpe ratio counts both trials.
 
-**The dependency graph.** None of the three funds has a ticker report. The thesis uses no edge. The build as of 2020-01-01 suggests a daily edge from `fred/DGS2` to WTI crude with a negative sign, as the first write-up notes. That sign agrees with this rule and not with the first one, but the edge is daily and the rule is quarterly, so it is no support.
+**The dependency graph.** None of the three funds has a ticker report. The thesis uses no edge. `registry/graphs/suggested-edges.json` now suggests none, because none beat its control (#4088). The first write-up names a daily edge from `fred/DGS2` to WTI crude with a negative sign, from an older version of that file. It is no longer suggested, so it supports neither rule.
 
 **The rule.**
 
