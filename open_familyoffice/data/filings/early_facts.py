@@ -53,5 +53,5 @@ def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]
         line
         for line in lines
         if (known := line["values"].get(KNOWN)) is None
-        or xbrl.reported(line["time"][:10], _filed(known))
+        or xbrl.reported(line["time"], _filed(known))
     ]
