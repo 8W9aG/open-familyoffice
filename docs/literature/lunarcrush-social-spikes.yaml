@@ -1,0 +1,5 @@
+credit: Sanders, 2026
+section: Data sources and point-in-time data
+status: planned
+why: Social spikes in LunarCrush's data give no real edge on 4,063 stocks (+1.1 points, p 0.09, before costs), and a relative one on coins (+7.2 points against bitcoin). The author says that LunarCrush reprocesses its history, so only stored values are point in time (#3711).
+title: Social spikes in LunarCrush's data, coins and stocks (Sanders)

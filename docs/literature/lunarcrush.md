@@ -42,10 +42,12 @@ Every plan has "All 37 endpoints" and "Historical social data since 2020". The s
 | Study | Data | Result, as the abstract states it |
 | --- | --- | --- |
 | Garcia & Schweitzer (2015), *Royal Society Open Science* | Bitcoin tweets over "more than 3 years" | "increases in opinion polarization and exchange volume precede rising Bitcoin prices" |
-| D'Amario & Ciganovic (2022), arXiv:2210.00883 | Twitter, Reddit and Google Trends, 10 coins, daily, 2018–2022 | direction right "more than 50% of the time", and no Granger causality from sentiment to returns |
+| D'Amario & Ciganovic (2022), arXiv:2210.00883 | Twitter, Reddit and Google Trends, 10 coins, daily, 2018–2022 | direction right "more than 50% of the time", and no Granger causality from sentiment to returns (reviewed in `lasso-var-crypto-sentiment.md`) |
 | Jeleskovic & Mackay (2024), arXiv:2401.00603 | tweets of coins' foundations, 15-minute windows | sentiment has "no discernible impact", and the strategy's gains "are not statistically significant" |
 
 ## Where the claims go beyond the evidence
+
+**The history is revised, by a user's account.** Added on 2026-12-30. Sanders, who uses the paid API, writes that LunarCrush "reprocesses historical time series (their Changes endpoint documents this)" (`lunarcrush-social-spikes.md`, #4980). The endpoint itself hasn't been read.
 
 **"Point in time" isn't defined.** The product page calls the history "point in time". No page says whether a past value is as first computed, or recomputed with today's classifiers, spam filter and coverage. No documented field gives the time a value became known.
 
@@ -57,7 +59,7 @@ Every plan has "All 37 endpoints" and "Historical social data since 2020". The s
 
 **The site doesn't state its survivorship.** No page says whether dead or delisted coins stay in the history. "Every tracked coin" doesn't say what tracked means.
 
-**The evidence that social data predicts returns disagrees.** The studies above disagree on whether attention leads price, and none uses LunarCrush. The positive results come from abstracts that this page couldn't check for tests out of sample or costs.
+**The evidence that social data predicts returns disagrees.** The studies above disagree on whether attention leads price, and none uses LunarCrush. Since this review, two public tests of LunarCrush's own data were read, on 2026-12-30. One finds no effect on 4,063 stocks, and a relative one on coins (`lunarcrush-social-spikes.md`). The other's files show no gain over its own baseline (`lunarcrush-breakout-scanner.md`). The positive results come from abstracts that this page couldn't check for tests out of sample or costs.
 
 **Credit.** The site publishes its prices and rate limits plainly, and says that refused requests are not billed. Its raw counts (mentions, creators) are simpler to reason about than its scores.
 
