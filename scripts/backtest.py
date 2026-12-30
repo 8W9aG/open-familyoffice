@@ -50,10 +50,13 @@ from open_familyoffice.evaluation.evaluation import EXPOSURES
 from open_familyoffice.evaluation.factors import kept as factor_fits
 from open_familyoffice.families import root as family_root
 from open_familyoffice.phases import simulated, simulation_volume
+from open_familyoffice.schedule import DAILY
 from open_familyoffice.site import result_line
 from open_familyoffice.site.labels import summary
 from open_familyoffice.site.tearsheet_members import in_market_kept
 from open_familyoffice.storage.files import write_atomic
+from open_familyoffice.store.store import series_key
+from open_familyoffice.strategies import bars_of
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest_as_of  # noqa: E402
@@ -77,7 +80,9 @@ __all__ = ["BACKTESTS", "KEPT", "SPLIT", "check_fetchers", "context_fingerprint"
            "summary_line", "table"]  # fmt: skip
 
 
-def failed_reads(statuses: Mapping[str, str], sources: Sequence[Any]) -> list[str]:
+def failed_reads(
+    statuses: Mapping[str, str], sources: Sequence[Any], horizon: str = DAILY
+) -> list[str]:
     """The series a strategy's rule reads beyond its prices whose pull failed or is not complete.
 
     A failed pull leaves the series empty, and the rule then runs as if no event happened. A
@@ -85,13 +90,15 @@ def failed_reads(statuses: Mapping[str, str], sources: Sequence[Any]) -> list[st
     Every Form 4 pull once failed this way, on a missing column. So the run must stop.
 
     Args:
-        statuses: Each series' pull status, keyed ``dataset/symbol`` (``pullcache.pull_through``).
+        statuses: Each series' pull status, keyed by :func:`series_key`
+            (``pullcache.pull_through``).
         sources: The series the rule reads: its datasets and its filings (``units.Source``).
+        horizon: The strategy's horizon, used to match ``@hourly`` keys (#4929).
 
     Returns:
-        The failed series, as ``dataset/symbol``, in the order of ``sources``.
+        The failed series keys, in the order of ``sources``.
     """
-    keys = [f"{s.dataset}/{s.symbol}" for s in sources]
+    keys = [series_key(s, bars_of(s, horizon)) for s in sources]
     return [k for k in keys if statuses.get(k, "").startswith(("error", PARTIAL))]
 
 
@@ -344,7 +351,7 @@ def run(
     statuses = pull_strategy(registry, unit, root, FETCHERS)
     if verbose:
         print(statuses)
-    if failed := failed_reads(statuses, [*unit.datasets, *filed(registry, unit)]):
+    if failed := failed_reads(statuses, [*unit.datasets, *filed(registry, unit)], unit.horizon):
         raise SystemExit(f"{strategy}: the pull failed for {', '.join(failed)}; fix or rerun")
     data = records(registry, store, [unit])
     missing = missing_tickers(registry, unit, data)

@@ -10,12 +10,15 @@ import gzip
 import io
 import os
 import re
+import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
 from collections.abc import Iterator, Mapping
 from typing import Any
+
+import certifi
 
 # The environment variables that hold a provider's key, which never goes in a status. FRED and
 # Alpha Vantage take theirs in the query string, and DeepSeek takes its own in a header.
@@ -267,5 +270,24 @@ class SameHostRedirects(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-# Every pull's urlopen, in fetchers and fred, follows these redirect rules.
-urllib.request.install_opener(urllib.request.build_opener(SameHostRedirects))
+def tls_context() -> ssl.SSLContext:
+    """An SSL context that trusts the system CA store and certifi's bundle (#4929).
+
+    A machine's ``SSL_CERT_FILE`` (such as macOS's ``/etc/ssl/cert.pem``) can lack a newer
+    root such as Sectigo R46. Loading certifi's bundle alongside the default store verifies
+    hosts like ``www.treasurydirect.gov`` while keeping TLS verification on.
+
+    Returns:
+        An ``ssl.SSLContext`` with verification enabled and both CA stores loaded.
+    """
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=certifi.where())
+    return context
+
+
+# Every pull's urlopen, in fetchers, fred and auctions, follows these redirect and TLS rules.
+urllib.request.install_opener(
+    urllib.request.build_opener(
+        SameHostRedirects, urllib.request.HTTPSHandler(context=tls_context())
+    )
+)
