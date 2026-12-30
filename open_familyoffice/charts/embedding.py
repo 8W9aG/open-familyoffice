@@ -1,7 +1,7 @@
 """Places on a plane for series of returns, so that series that move together sit close (#4987).
 
 :func:`correlations` correlates each pair of series on the periods that both have.
-:func:`distances` turns a correlation ρ into Mantegna's distance √((1 − ρ) / 2): 0 for two
+:func:`distances` turns a correlation ρ into Mantegna's distance √((1 − ρ) / 2). It is 0 for two
 series that move as one, and 1 for two that move opposite. :func:`project` gives each series a
 place by UMAP. UMAP keeps near neighbours together, and a long distance on the plane means
 little. :func:`kept` measures how many near neighbours stay near.
