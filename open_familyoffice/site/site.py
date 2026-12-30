@@ -146,6 +146,7 @@ def units_section(  # long-function: one pass over the facts writes the units an
         fit_rank = portfolio_fit.ranked(fitted, {r.unit.id: r.verdict for r in rows["strategies"]})
         # Each strategy's and portfolio's published paper (#1846), by its id.
         linked = unit_papers.links([u for k in unit_index.KINDS for u in found_facts[k]], papers)
+        site_caches.warm(registry, store, folder)  # compute cold bootstraps in parallel (#5013)
         # The unit pages take minutes, so a bar or a line a minute says how far they are (#2803).
         progress = Progress("unit pages written", sum(len(getattr(registry, k)) for k in KINDS))
         for kind in KINDS:

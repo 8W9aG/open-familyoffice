@@ -176,6 +176,7 @@ def test_memo_registers_each_function_it_wraps(tmp_path):
         assert site_memo._MEMOS[-1].name == f"{__name__}.{double.__qualname__}"
         with site_memo.active(tmp_path):
             assert memoed(4) == 8
+            assert site_memo.has(memoed, site_memo.key((4,), {}))
         (file,) = (tmp_path / site_memo.FOLDER).iterdir()  # saved at the end
         assert file.name == f"{__name__}.{double.__qualname__}-{site_memo.version(double)}.sqlite"
     finally:
@@ -250,3 +251,33 @@ def test_a_save_covers_every_memo(tmp_path, monkeypatch):
         now[0] = site_memo.SAVE_SECONDS
         labels.summary([0.1, -0.05], 1.0)  # another memo's result is the one that is due
         assert _saved(tmp_path) == 1
+
+
+def test_active_folder_has_put_and_flush(tmp_path, monkeypatch):
+    import pickle
+
+    k1 = site_memo.key((15,), {})
+    k2 = site_memo.key((16,), {})
+    assert site_memo.active_folder() is None
+    assert not site_memo.has(_square, k1)
+    site_memo.put(_square, k1, pickle.dumps({"value": 225}, protocol=5))  # no-op when inactive
+    assert not (tmp_path / site_memo.FOLDER).exists()
+
+    now = [0.0]
+    monkeypatch.setattr(site_memo.time, "monotonic", lambda: now[0])
+    with site_memo.active(tmp_path) as folder:
+        assert site_memo.active_folder() == folder
+        assert not site_memo.has(_square, k1)
+        site_memo.put(_square, k1, pickle.dumps({"value": 225}, protocol=5))
+        assert site_memo.has(_square, k1)
+        assert _saved(tmp_path) == 0
+        assert _square(15) == {"value": 225}
+        assert CALLS == []  # hit from put without calling wrapped function
+        now[0] = site_memo.SAVE_SECONDS
+        site_memo.put(_square, k2, pickle.dumps({"value": 256}, protocol=5))
+        assert _saved(tmp_path) == 2
+        site_memo.put(_square, site_memo.key((17,), {}), pickle.dumps({"value": 289}, protocol=5))
+        assert _saved(tmp_path) == 2
+        site_memo.flush()
+        assert _saved(tmp_path) == 3
+    assert site_memo.active_folder() is None
