@@ -80,7 +80,7 @@ This check was made after the backtest, on daily returns over bills with dividen
 - **The rule fails at zero cost too.** Before costs, the window's Sharpe ratio over the whole calendar is about 0.20. `VNQ` held has about 0.33 on the same returns.
 - **`SPY` shows the same.** On the same days its difference is +1.50 bp a day (t = 0.38). So property shares show no stronger effect than large stocks, and the smaller-market argument has no support.
 
-By trading day, the second-to-last day of the month had the highest mean (+25 bp, t = 2.57), and the rule doesn't hold it. It is the best of six days looked at after the test, so it is not evidence for a new window. The source's window also failed on its first day of the month (-3 bp).
+By trading day, the second-to-last day of the month had the highest mean (+25 bp, t = 2.57), and the rule doesn't hold it. It is the best of six days looked at after the test, so it is not evidence for a new window. The window also lost on the first day of the month (-3 bp).
 
 ### The harness's cost is probably too high
 
