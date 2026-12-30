@@ -101,7 +101,7 @@ def test_first_vintages_keeps_what_was_filed_first():
 
 
 def _eps(known: float) -> list[Bar]:
-    return [Bar("2025-09-30T00:00:00+00:00", {"value": 1.0, KNOWN: 0.0}),
+    return [Bar("2025-09-30T00:00:00+00:00", {"value": 1.0, KNOWN: _close("2025-11-06")}),
             Bar("2026-09-30T00:00:00+00:00", {"value": 1.5, KNOWN: known})]  # fmt: skip
 
 
