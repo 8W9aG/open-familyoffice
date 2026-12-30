@@ -60,8 +60,8 @@ About 10,700 filings were read. The list has 111 calls, and 98 pass the limits. 
 | Fee of 50% | +0.14 | 0.7 | -0.51 | +0.34 | 1.0 | +0.68 | +0.17 | +0.24 |
 | Double spread | +0.29 | 1.4 | -0.47 | +0.56 | 1.7 | +0.89 | +0.37 | +0.33 |
 
-- **The t over all years is 1.5, and the rule needs 2.** The other conditions hold, and the first of them only just.
+- **Two conditions fail.** The t over all years is 1.5, and the rule needs 2. The ratio from 2018 is 0.599 before rounding, just under the bar of 0.6. The other conditions hold.
 - **The mean trade is +5.7% before costs** (standard error 1.9%). The same trade 60 sessions earlier is -11.6%. So the shares rise before the call and fall during it.
 - **The trades overlap.** 44 of the 98 are from 2021, so the t of the mean trade counts too many independent trades. The monthly t is the fair one.
-- **2022 gives most of the gain,** with 28.7 of about 43 points from 2018.
+- **2022 gives 67% of the gain from 2018.** Without that year, the ratio from 2018 is +0.26.
 - **It isn't added to the portfolio.** Its correlation with the pool is +0.05, so it is the best lead of this group. New calls in the coming years can prove or refute it.
