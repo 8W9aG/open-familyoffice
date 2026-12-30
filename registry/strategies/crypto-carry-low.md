@@ -71,3 +71,7 @@ These are recorded under `wanted` in the spec.
 ## Literature
 
 Schmeling, Schrimpf and Todorov (2023) is open for review in #1916. This unit's result is noted there.
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 2 of 1,809 days change by more than 0.02 points, and the largest change is 0.03 points. The Sharpe ratio goes from −0.152 to −0.151, the return a year stays −10.7%, and the largest drawdown stays 68.9%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

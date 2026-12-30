@@ -118,3 +118,7 @@ Nothing that a new dataset would fix. A longer ETH history would add two quarter
 None. `docs/literature/time-series-momentum.md`, `docs/literature/impact-of-volatility-targeting.md` and `docs/literature/asymmetric-volatility-cryptocurrencies.md` review the three sources.
 
 **2026-12-10 (draw-1210055751):** `crypto-vol-managed-variance` added a fifth trial to the family. The family rerun gives this unit a DSR of 0.941, under the level of 0.95, so its verdict changes from paper trade to rejected. Its returns did not change: Sharpe +0.72 and a drawdown of 73%.
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 2 of 3,727 days change by more than 0.02 points, and the largest change is 0.11 points. The Sharpe ratio stays +0.758, the return a year goes from 25.9% to 26.0%, and the largest drawdown goes from 73.0% to 72.9%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

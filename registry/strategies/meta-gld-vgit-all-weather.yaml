@@ -1,0 +1,22 @@
+name: META, GLD, and VGIT three-pillar all-weather sleeve
+description: "Monthly trend-filtered inverse-volatility all-weather sleeve combining Meta Platforms (META), SPDR Gold Shares (GLD), and Vanguard Intermediate-Term Treasury ETF (VGIT), grounded in Asness, Frazzini, and Pedersen (2012), Moskowitz, Ooi, and Pedersen (2012), and docs/tickers/META.md. Each asset represents a distinct macro engine (founder-led digital growth, physical bullion, and intermediate sovereign duration) with low pairwise correlation. Each month it holds each qualifying ticker whose trailing 200-day return is positive, weighted inversely by trailing 63-day volatility and scaled to a 12% annualized volatility target, holding three-month Treasury bills for excluded sleeves. The benchmark is 1/N of META, GLD, and VGIT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [META, GLD, VGIT]
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Asness, Frazzini, and Pedersen (2012); Moskowitz, Ooi, and Pedersen (2012)
+  sample_end: 2010
+  published: 2012

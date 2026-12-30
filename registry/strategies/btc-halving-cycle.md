@@ -72,3 +72,7 @@ The harness ran the spec from 2015-08-02 to 2026-12-02, 4,141 daily periods (`ba
 ## Note, 2026-12-14: protocol version 11
 
 From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0043 a period, and its mean excess is -0.000471 a period. The returns are the same as before, apart from new data at the end. The verdict moves from "candidate" to "paper trade".
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 3 of 4,154 days change by more than 0.02 points, and the largest change is 0.04 points. The Sharpe ratio stays +1.207, the return a year stays 57.1%, and the largest drawdown stays 59.4%. The verdict stays *candidate*. The text above keeps the figures of the earlier run.
