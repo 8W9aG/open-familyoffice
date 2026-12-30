@@ -194,3 +194,12 @@ No return was computed, and no rule is fixed yet.
 - **What stops it:** the AIC's terms allow personal and non-commercial use. They forbid robots, scraping and data mining without its written consent. The search for the files' dates was a script, so it was stopped when the terms were read, and the sample was deleted.
 - **What it needs:** written consent from the AIC, or another source.
 - **Known costs:** a buyer of UK shares pays a stamp duty of 0.5%, which a rule with frequent trades may not earn back. Shorts in small trusts may be hard to borrow.
+
+## C6, fixed before it runs (2026-12-30)
+
+`property-funds-own-discount-pairs` on main trades five property funds on almost the same score as C5. Since 2018 it has a Sharpe ratio of +0.97, and no correlation with C5. It was found by looking at 472 records, so its ratio since 2018 proves nothing. It suggests that each type of fund is a separate bet. C5 gives each type a weight equal to its share of the funds, so a few large types decide most of it.
+
+- **C6:** C5, with equal risk for each type. A type's weight is one over the volatility of its own long and short book in the last 252 days, before costs. Until a type has 60 such days, it gets the mean weight of the others. The weights add to 1 on each side.
+- **All else is C5's:** the types, scores, fifths, exits, band, timing and costs. No type is chosen or left out.
+- **When C6 replaces C5:** only when its monthly Sharpe ratio after costs is higher both since 2004 and from 2018, and its ratio at double costs since 2004 is higher.
+- **It is the sixth trial of the family,** on the same years.
