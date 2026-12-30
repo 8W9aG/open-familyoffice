@@ -150,9 +150,10 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Australian banks against property trusts after inflation data | -0.11 from 2018 | `asx-event-rules.md` |
 | Australian shares before a dividend with a tax credit | -0.46 from 2018; +0.34 before costs | `asx-event-rules.md` |
 
-## Three pages that aren't tests
+## Four pages that aren't tests
 
 - `out-of-sample-proof.md` measures how much of the ratio is out of sample.
+- `uncorrelated-picks.md` tests whether a low correlation finds strategies that help. Alone, it does not.
 - `event-ideas-shanghai-asx.md` lists 40 event trades for Shanghai and Australia, not tested yet.
 - `exotic-ideas.md` ranks the exotic ideas, and lists those that were ruled out before a test.
 
