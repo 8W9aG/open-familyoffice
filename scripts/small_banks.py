@@ -291,6 +291,26 @@ def basket(members: Sequence[str]) -> str:
     return "\n".join([*rows, line.removesuffix(","), "]"]) + "\n"
 
 
+def edgar_lists(kept: Path) -> dict[str, dict[str, str]]:
+    """EDGAR's banks, and the companies of the symbols that trade today.
+
+    Args:
+        kept: The file that keeps both lists. It is written when it isn't there.
+
+    Returns:
+        ``banks``, each bank's name by CIK, and ``listed``, each symbol's CIK.
+    """
+    if not kept.is_file():
+        get = limited(retried(fetchers._sec), GAP)
+        with ThreadPoolExecutor(len(CODES)) as pool:
+            lists = list(pool.map(partial(companies, get), CODES))
+        listed = {r["ticker"]: str(r["cik_str"]) for r in json.loads(get(CIKS)).values()}
+        banks = {cik: name for part in lists for cik, name in part.items()}
+        kept.write_text(json.dumps({"banks": banks, "listed": listed}), encoding="utf-8")
+    found: dict[str, dict[str, str]] = json.loads(kept.read_text(encoding="utf-8"))
+    return found
+
+
 def main(args: Sequence[str] | None = None) -> int:
     """Write the basket and its tickers.
 
@@ -306,15 +326,7 @@ def main(args: Sequence[str] | None = None) -> int:
     parser.add_argument("--store", type=Path, help="a store with the members' series")
     parser.add_argument("--registry", type=Path, default=Path("registry"))
     given = parser.parse_args(args)
-    kept = given.root / "banks.json"
-    if not kept.is_file():
-        get = limited(retried(fetchers._sec), GAP)
-        with ThreadPoolExecutor(len(CODES)) as pool:
-            lists = list(pool.map(partial(companies, get), CODES))
-        listed = {r["ticker"]: str(r["cik_str"]) for r in json.loads(get(CIKS)).values()}
-        kept.write_text(json.dumps({"banks": {c: n for found in lists for c, n in found.items()},
-                                    "listed": listed}))  # fmt: skip
-    edgar = json.loads(kept.read_text())
+    edgar = edgar_lists(given.root / "banks.json")
     listing = json.loads((given.root / "listing.json").read_text(encoding="utf-8"))
     early = {r["symbol"]: found for r in listing if (found := early_value(
         (given.root / "monthly" / f"{r['symbol']}.txt").read_text(encoding="utf-8")))}  # fmt: skip
