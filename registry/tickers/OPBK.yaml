@@ -1,0 +1,12 @@
+name: "OP Bancorp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OPBK"
+  - dataset: sec-edgar
+    symbol: "1722010"
+  - dataset: sec-xbrl
+    symbol: "1722010"

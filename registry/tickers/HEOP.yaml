@@ -1,0 +1,17 @@
+name: "Heritage Oaks Bancorp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HEOP"
+  - dataset: sec-edgar
+    symbol: "921547"
+  - dataset: sec-xbrl
+    symbol: "921547"
+spread:
+  bps: 108.72
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

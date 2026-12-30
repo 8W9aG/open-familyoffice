@@ -1,0 +1,17 @@
+name: "Provident Financial Services Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PFS"
+  - dataset: sec-edgar
+    symbol: "1178970"
+  - dataset: sec-xbrl
+    symbol: "1178970"
+spread:
+  bps: 11.8
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

@@ -1,0 +1,12 @@
+name: "Crossfirst Bankshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CFB"
+  - dataset: sec-edgar
+    symbol: "1458412"
+  - dataset: sec-xbrl
+    symbol: "1458412"

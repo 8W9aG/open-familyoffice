@@ -1,0 +1,12 @@
+name: "Atlantic Union Bankshares Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AUB"
+  - dataset: sec-edgar
+    symbol: "883948"
+  - dataset: sec-xbrl
+    symbol: "883948"

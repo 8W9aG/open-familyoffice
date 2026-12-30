@@ -1,0 +1,12 @@
+name: "Origin Bancorp Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OBK"
+  - dataset: sec-edgar
+    symbol: "1516912"
+  - dataset: sec-xbrl
+    symbol: "1516912"

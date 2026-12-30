@@ -1,0 +1,12 @@
+name: "Carolina Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CARO"
+  - dataset: sec-edgar
+    symbol: "870385"
+  - dataset: sec-xbrl
+    symbol: "870385"

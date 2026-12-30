@@ -1,0 +1,17 @@
+name: "First Of Long Island Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FLIC"
+  - dataset: sec-edgar
+    symbol: "740663"
+  - dataset: sec-xbrl
+    symbol: "740663"
+spread:
+  bps: 83.33
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

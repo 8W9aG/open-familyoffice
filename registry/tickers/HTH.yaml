@@ -1,0 +1,17 @@
+name: "Hilltop Holdings Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HTH"
+  - dataset: sec-edgar
+    symbol: "1265131"
+  - dataset: sec-xbrl
+    symbol: "1265131"
+spread:
+  bps: 12.71
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

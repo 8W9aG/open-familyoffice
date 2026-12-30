@@ -1,0 +1,12 @@
+name: "Bear State Financial Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BSF"
+  - dataset: sec-edgar
+    symbol: "1006424"
+  - dataset: sec-xbrl
+    symbol: "1006424"

@@ -1,0 +1,12 @@
+name: "Nicolet Bankshares Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NIC"
+  - dataset: sec-edgar
+    symbol: "1174850"
+  - dataset: sec-xbrl
+    symbol: "1174850"

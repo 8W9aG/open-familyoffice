@@ -1,0 +1,12 @@
+name: "First Guaranty Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FGBI"
+  - dataset: sec-edgar
+    symbol: "1408534"
+  - dataset: sec-xbrl
+    symbol: "1408534"

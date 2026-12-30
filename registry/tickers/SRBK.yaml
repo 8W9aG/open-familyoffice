@@ -1,0 +1,12 @@
+name: "SR Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SRBK"
+  - dataset: sec-edgar
+    symbol: "1951276"
+  - dataset: sec-xbrl
+    symbol: "1951276"

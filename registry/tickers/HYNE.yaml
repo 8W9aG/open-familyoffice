@@ -1,0 +1,12 @@
+name: "Hoyne Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HYNE"
+  - dataset: sec-edgar
+    symbol: "2073153"
+  - dataset: sec-xbrl
+    symbol: "2073153"

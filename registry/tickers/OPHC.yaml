@@ -1,0 +1,17 @@
+name: "Optimumbank Holdings Inc"
+market: equities
+venue: AMEX
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OPHC"
+  - dataset: sec-edgar
+    symbol: "1288855"
+  - dataset: sec-xbrl
+    symbol: "1288855"
+spread:
+  bps: 414.2
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

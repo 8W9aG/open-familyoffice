@@ -1,0 +1,12 @@
+name: "Square 1 Financial Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SQBK"
+  - dataset: sec-edgar
+    symbol: "1329799"
+  - dataset: sec-xbrl
+    symbol: "1329799"

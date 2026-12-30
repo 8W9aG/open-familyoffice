@@ -1,0 +1,12 @@
+name: "Southern States Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SSBK"
+  - dataset: sec-edgar
+    symbol: "1689731"
+  - dataset: sec-xbrl
+    symbol: "1689731"

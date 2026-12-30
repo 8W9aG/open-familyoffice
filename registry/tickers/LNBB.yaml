@@ -1,0 +1,17 @@
+name: "LNB Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LNBB"
+  - dataset: sec-edgar
+    symbol: "737210"
+  - dataset: sec-xbrl
+    symbol: "737210"
+spread:
+  bps: 158.21
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

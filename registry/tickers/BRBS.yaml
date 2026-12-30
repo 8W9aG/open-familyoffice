@@ -1,0 +1,12 @@
+name: "Blue Ridge Bankshares Inc (VA)"
+market: equities
+venue: AMEX
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BRBS"
+  - dataset: sec-edgar
+    symbol: "842717"
+  - dataset: sec-xbrl
+    symbol: "842717"

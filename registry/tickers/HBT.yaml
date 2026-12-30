@@ -1,0 +1,12 @@
+name: "HBT Financial Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HBT"
+  - dataset: sec-edgar
+    symbol: "775215"
+  - dataset: sec-xbrl
+    symbol: "775215"

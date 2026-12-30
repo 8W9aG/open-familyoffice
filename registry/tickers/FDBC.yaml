@@ -1,0 +1,12 @@
+name: "Fidelity D&D Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FDBC"
+  - dataset: sec-edgar
+    symbol: "1098151"
+  - dataset: sec-xbrl
+    symbol: "1098151"

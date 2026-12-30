@@ -8,6 +8,8 @@ sources:
     symbol: "EBTC"
   - dataset: sec-edgar
     symbol: "1018399"
+  - dataset: sec-xbrl
+    symbol: "1018399"
 spread:
   bps: 181.16
   since: 2013-01-01

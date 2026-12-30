@@ -1,0 +1,12 @@
+name: "First Regional Bancorp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FRGBQ"
+  - dataset: sec-edgar
+    symbol: "356708"
+  - dataset: sec-xbrl
+    symbol: "356708"

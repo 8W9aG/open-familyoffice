@@ -1,0 +1,12 @@
+name: "First Northwest Bancorp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FNWB"
+  - dataset: sec-edgar
+    symbol: "1556727"
+  - dataset: sec-xbrl
+    symbol: "1556727"

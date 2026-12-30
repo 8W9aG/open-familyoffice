@@ -1,0 +1,12 @@
+name: "Citizens Financial Services Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CZFS"
+  - dataset: sec-edgar
+    symbol: "739421"
+  - dataset: sec-xbrl
+    symbol: "739421"

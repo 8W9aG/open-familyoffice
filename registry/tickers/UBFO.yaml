@@ -1,0 +1,17 @@
+name: "United Security Bancshares (CA)"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "UBFO"
+  - dataset: sec-edgar
+    symbol: "1137547"
+  - dataset: sec-xbrl
+    symbol: "1137547"
+spread:
+  bps: 262.74
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

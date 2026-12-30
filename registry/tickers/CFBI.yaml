@@ -1,0 +1,12 @@
+name: "Community First Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CFBI"
+  - dataset: sec-edgar
+    symbol: "1691507"
+  - dataset: sec-xbrl
+    symbol: "1691507"

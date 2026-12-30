@@ -1,0 +1,12 @@
+name: "Orange County Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OBT"
+  - dataset: sec-edgar
+    symbol: "1754226"
+  - dataset: sec-xbrl
+    symbol: "1754226"

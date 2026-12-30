@@ -1,0 +1,17 @@
+name: "German American Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GABC"
+  - dataset: sec-edgar
+    symbol: "714395"
+  - dataset: sec-xbrl
+    symbol: "714395"
+spread:
+  bps: 95.24
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

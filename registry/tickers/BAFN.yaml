@@ -1,0 +1,12 @@
+name: "BayFirst Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BAFN"
+  - dataset: sec-edgar
+    symbol: "1649739"
+  - dataset: sec-xbrl
+    symbol: "1649739"

@@ -1,0 +1,17 @@
+name: "American National Bankshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AMNB"
+  - dataset: sec-edgar
+    symbol: "741516"
+  - dataset: sec-xbrl
+    symbol: "741516"
+spread:
+  bps: 110.46
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

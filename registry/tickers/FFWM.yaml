@@ -1,0 +1,12 @@
+name: "First Foundation Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FFWM"
+  - dataset: sec-edgar
+    symbol: "1413837"
+  - dataset: sec-xbrl
+    symbol: "1413837"

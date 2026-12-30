@@ -1,0 +1,12 @@
+name: "First Banking Center Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FBCI"
+  - dataset: sec-edgar
+    symbol: "356858"
+  - dataset: sec-xbrl
+    symbol: "356858"

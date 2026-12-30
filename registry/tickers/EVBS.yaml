@@ -8,6 +8,8 @@ sources:
     symbol: "EVBS"
   - dataset: sec-edgar
     symbol: "1047170"
+  - dataset: sec-xbrl
+    symbol: "1047170"
 spread:
   bps: 180.22
   since: 2013-01-01
