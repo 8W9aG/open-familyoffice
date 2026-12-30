@@ -1,0 +1,41 @@
+{
+  "id": "draw-1230084829",
+  "drawn_at": "2026-12-30T08:48:29.775000+00:00",
+  "seed": 775000,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "CBOE-BFLY",
+      "CBOE-CLL",
+      "CBOE-CNDR",
+      "CBOE-VXTH",
+      "CBOE-BXM"
+    ],
+    "datasets": [
+      "cboe-indices"
+    ],
+    "signals": [
+      "order-books",
+      "optionsdx",
+      "orats",
+      "polymarket-wallet-positions",
+      "alpha-vantage-intraday"
+    ],
+    "ideas": [
+      "CBOE-CNDR (data_through 2026-12-28): **Leave before expiry week.** Hold the condor from each third Friday until about five sessions before the next, then hold bills. The source is the loss of 2026-11-19 in section 7, and the timing risk in [Covered Calls Uncovered](../literature/covered-calls-uncovered.md). It would add a switch each month at 9.8 basis points. Refuted if the net Sharpe ratio is not above that of `CBOE-CNDR` held. Also refuted if the condor's mean excess over bills is as high in expiry week as in other weeks. `data_through: 2026-12-28`.",
+      "CBOE-CNDR (data_through 2026-12-28): **Hedge the condor's equity exposure.** Hold `CBOE-CNDR` with a short position in `SPY` sized by a trailing beta, to leave the short volatility alone. The source is the hedged covered call in [Covered Calls Uncovered](../literature/covered-calls-uncovered.md), and the beta of 0.14 in section 4. Refuted if the net return over bills is at or below zero after 2008, or if the hedge doesn't cut the drawdown. `data_through: 2026-12-28`.",
+      "CBOE-CNDR (data_through 2026-12-28): **Size by the condor's own volatility.** Scale the position down after a run of large daily moves. The source is [Volatility-Managed Portfolios](../literature/volatility-managed-portfolios.md), and the absolute autocorrelation of 0.423 at one day. The clustering is almost gone after 21 days, so a monthly rule would probably be too slow. Refuted if the net Sharpe ratio is not above that of the condor held at the same mean exposure. `data_through: 2026-12-28`.",
+      "CBOE-CNDR (data_through 2026-12-28): **Test the candidate on the live years alone.** Run the rule of `iron-condor-baa-turn` from 2015, when Cboe launched the index. The source is that unit's record and the split in section 4. Refuted if its net return over bills since 2015 is at or below zero. `data_through: 2026-12-28`."
+    ]
+  },
+  "need": 0.7071067811865475,
+  "branch": "experiment/draw-1230084829"
+}

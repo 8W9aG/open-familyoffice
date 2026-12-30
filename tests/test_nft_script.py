@@ -140,6 +140,19 @@ def test_an_id_is_the_symbol_unless_two_have_it():
     assert list(script.files([CATS], lambda *_: "")) == ["NFT-0xcccccc"]
 
 
+def test_two_contracts_with_one_symbol_and_the_same_first_digits_have_two_files():  # #4805
+    one, two, other = ("0xabcdef" + d * 34 for d in "123")
+    symbols = {one: "C", two: "c", other: ""}
+    found = script.files([one, two, other],
+                         lambda c, m: symbols[c] if m == script.SYMBOL else "")  # fmt: skip
+    assert list(found) == [f"NFT-C-{one}", f"NFT-C-{two}", "NFT-0xabcdef"]
+    assert [yaml.safe_load(t)["sources"][0]["symbol"] for t in found.values()] == [one, two, other]
+    # The symbol "0XABCDEF" and an address without a symbol differ only by their case.
+    symbols = {one: "0xabcdef", other: ""}
+    found = script.files([one, other], lambda c, m: symbols[c] if m == script.SYMBOL else "")
+    assert list(found) == ["NFT-0XABCDEF", f"NFT-{other}"]
+
+
 def test_tickers_are_written_only_when_asked(monkeypatch, tmp_path, capsys):
     (tmp_path / "out.jsonl").write_text(
         '{"year": 2021, "venue": "blur"}\n' + json.dumps({"collection": APES}) + "\n")  # fmt: skip

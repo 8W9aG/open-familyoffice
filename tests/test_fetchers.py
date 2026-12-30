@@ -752,8 +752,40 @@ def test_a_redirect_on_the_same_https_host_is_followed():
 
 
 def test_every_pull_s_urlopen_uses_the_redirect_rules():
+    import ssl
+
     handlers = urllib.request._opener.handlers  # noqa: SLF001 (the opener that urlopen uses)
     assert any(isinstance(h, web.SameHostRedirects) for h in handlers)
+    https = [h for h in handlers if isinstance(h, urllib.request.HTTPSHandler)]
+    assert len(https) == 1
+    ctx = https[0]._context  # noqa: SLF001 (HTTPSHandler stores its SSLContext on _context)
+    assert ctx is not None
+    assert ctx.verify_mode is ssl.CERT_REQUIRED and ctx.check_hostname is True
+
+
+def test_tls_context_keeps_verification_on_and_loads_certifi(monkeypatch):
+    import ssl
+
+    import certifi
+
+    loaded = []
+    real_create = ssl.create_default_context
+
+    def spy_create(*args, **kwargs):
+        ctx = real_create(*args, **kwargs)
+        orig = ctx.load_verify_locations
+
+        def spy_load(*a, **kw):
+            loaded.append((a, kw))
+            return orig(*a, **kw)
+
+        monkeypatch.setattr(ctx, "load_verify_locations", spy_load)
+        return ctx
+
+    monkeypatch.setattr(web.ssl, "create_default_context", spy_create)
+    ctx = web.tls_context()
+    assert ctx.verify_mode is ssl.CERT_REQUIRED and ctx.check_hostname is True
+    assert loaded == [((), {"cafile": certifi.where()})]
 
 
 def test_redact_hides_a_key_that_was_set_with_a_newline(monkeypatch):

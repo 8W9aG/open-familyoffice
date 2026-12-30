@@ -1,0 +1,18 @@
+name: "Northrop Grumman Corporation"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+# U.S. domestic S&P 500 prime aerospace and defense contractor (CIK 1133421)
+# operating Aeronautics Systems, Defense Systems, Mission Systems, and Space Systems.
+sources:
+  - dataset: yahoo-finance
+    symbol: NOC
+  - dataset: sec-edgar
+    symbol: "1133421"
+  - dataset: sec-xbrl
+    symbol: "1133421"
+  - dataset: sec-insiders
+    symbol: "1133421"
+wikipedia: "Northrop_Grumman"
+aliases: ["northrop grumman", "northrop grumman corp"]

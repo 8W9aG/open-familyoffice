@@ -349,3 +349,80 @@ def test_a_series_with_no_open_market_is_ok_and_writes_no_file(tmp_path):
     found = snapshots.pull(_registry(), Store(tmp_path), NOW, _reads(kalshi=empty), clock)
     assert found["order-books/kalshi"] == "ok"
     assert not (tmp_path / "order_books" / "kalshi").exists()
+
+
+def test_a_malformed_book_is_given_as_its_error_and_the_next_ones_are_read():  # #4805
+    good = cb_book([["1", "1", 1]], [["2", "1", 1]])
+    books = {"A-USD": {"bids": []}, "B-USD": cb_book([["x", "1", 1]], []), "C-USD": None,
+             "D-USD": ValueError("no JSON"), "E-USD": good}  # fmt: skip
+    books["C-USD"] = []
+    found = dict(venues.coinbase_books(list(books), Coinbase(books), clock))
+    kinds = {s: type(r) for s, r in found.items()}
+    assert kinds == {"A-USD": KeyError, "B-USD": ValueError, "C-USD": TypeError,
+                     "D-USD": ValueError, "E-USD": dict}  # fmt: skip
+
+
+def test_a_malformed_kalshi_book_loses_no_other():
+    names = ["KXFED-A", "KXFED-B", "KXFED-C", "KXFED-D"]
+    good = Kalshi({"KXFED": names})
+
+    def read(url: str) -> Any:
+        reply = good(url)
+        if "orderbooks" in reply:
+            first, second, third, _ = reply["orderbooks"]
+            first["orderbook_fp"] = {"yes_dollars": [["0.1"]]}
+            second["orderbook_fp"] = ["x"]
+            del third["orderbook_fp"]
+        return reply
+
+    found = dict(venues.kalshi_books(["KXFED"], read, clock))
+    assert [type(r) for r in found.values()] == [ValueError, AttributeError, type(None), dict]
+
+
+def test_a_malformed_polymarket_market_or_book_loses_no_other():
+    level = [{"price": "0.5", "size": "1"}]
+    late = {"timestamp": "9" * 30, "bids": level, "asks": []}
+    bare = _contract("a") | {"clobTokenIds": "[]"}
+    read = Polymarket([bare, _contract("b"), _contract("c"), _contract("d")],
+                      {"b-up": late, "c-up": {"timestamp": "1"},
+                       "d-up": late | {"timestamp": "1798445249500"}})  # fmt: skip
+    found = dict(venues.polymarket_books(["series:btc"], read, clock))
+    assert isinstance(found["a"], IndexError) and isinstance(found["c"], KeyError)
+    assert isinstance(found["b"], (OverflowError, ValueError)) and found["d"]["bids"] == [[0.5, 1]]
+
+
+def test_a_failed_request_still_ends_a_snapshot():
+    read = Coinbase({"A-USD": TimeoutError("slow"), "B-USD": cb_book([], [])})
+    with pytest.raises(TimeoutError):
+        list(venues.coinbase_books(["A-USD", "B-USD"], read, clock))
+
+
+def test_a_pull_says_how_many_books_are_malformed_and_keeps_the_rest(tmp_path):
+    names = ["KXFED-A", "KXFED-B", "KXFED-C"]
+    some = Kalshi({"KXFED": names}, lost=("KXFED-B",))
+
+    def read(url: str) -> Any:
+        reply = some(url)
+        if "orderbooks" in reply:
+            reply["orderbooks"][0]["orderbook_fp"] = {"yes_dollars": [["x", "1"]]}
+        return reply
+
+    store = Store(tmp_path)
+    status = snapshots.pull(_registry(), store, NOW, _reads(kalshi=read), clock)[
+        "order-books/kalshi"
+    ]
+    assert status == ("no order book for 1 of 3 markets; "
+                      "malformed order book for 1 of 3 markets, such as KXFED-A: ValueError: "
+                      "could not convert string to float: 'x'")  # fmt: skip
+    assert [r["symbol"] for r in snapshots.read_rows(tmp_path, "kalshi", NOW.date())] == ["KXFED-C"]
+
+
+def test_the_status_of_a_snapshot(monkeypatch):
+    monkeypatch.setenv("ODDS_API_KEY", "s3cret-key")
+    assert snapshots._status(0, 0, []) == snapshots._status(2, 2, []) == "ok"
+    bad = [("A", KeyError("bids")), ("B", ValueError("x"))]
+    text = "malformed order book for 2 of 3 markets, such as A: KeyError: 'bids'"
+    assert snapshots._status(3, 1, bad) == text
+    assert snapshots._status(2, 0, bad) == f"error: {text.replace('3', '2')}"
+    long = snapshots._status(1, 0, [("A", ValueError("s3cret-key" + "x" * 400))])
+    assert len(long) == 297 and "s3cret-key" not in long

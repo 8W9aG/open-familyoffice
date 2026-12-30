@@ -132,6 +132,19 @@ def test_results_keep_only_completed_matches_with_both_scores():
                                             "home_goals": 2, "away_goals": 1}]  # fmt: skip
 
 
+@pytest.mark.parametrize("score", ["W/O", "", None, "nan", "2.5", [1]])
+def test_a_score_that_is_not_a_number_loses_only_its_match(score):  # #4805
+    def match(name, *scores):
+        return {"id": name, "commence_time": "t", "home_team": "H", "away_team": "A",
+                "completed": True, "scores": list(scores)}  # fmt: skip
+
+    home, away = {"name": "H", "score": "2"}, {"name": "A", "score": "1"}
+    found = [match("bad", home, {"name": "A", "score": score}), match("bare", home, {"name": "A"}),
+             match("unnamed", home, {"score": "1"}), match("text", "2-1"),
+             match("good", home, away)]  # fmt: skip
+    assert [r["id"] for r in odds_api.results("P1", lambda *_: found)] == ["good"]
+
+
 def test_save_keeps_every_odds_pull_but_each_score_once(tmp_path):
     later = PULLED.replace(hour=12)
     row = {"id": "ev1", "books": {}}

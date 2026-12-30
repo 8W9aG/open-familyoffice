@@ -1,0 +1,5 @@
+credit: willjjonesjr-coder, 2026
+section: Data sources and point-in-time data
+status: not applicable
+why: A public backtest of LunarCrush signals on small coins. Its best hit rate of 45 combinations is its baseline's, its units, coins and dates aren't stated, and its README says that the history is revised (#3711).
+title: LunarCrush breakout scanner for small coins

@@ -1,0 +1,1 @@
+- Onboard `NOC` (`registry/tickers/NOC.yaml`), add three defense procurement literature reviews, publish `docs/tickers/NOC.md`, backtest ten `noc-*` strategies, and add the deep-dive post.
