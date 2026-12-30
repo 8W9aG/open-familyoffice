@@ -32,7 +32,7 @@ Some companies, mostly lenders, sell bonds in units of USD 25 that trade like sh
 
 - **Fault 1, bonds counted twice.** B. Riley's cover pages swap the symbols of its bonds between years. So one price record stood for several bonds. The coupon that fits the payments now decides.
 - **Fault 2, a bankrupt bond was missing.** Alpha Vantage has no daily record of `CSSEN`, the 9.50% bond of Chicken Soup for the Soul Entertainment. The rule buys it at USD 24.90 in July 2022, and it ends at USD 0.85 in July 2024. Its hourly record exists, so the daily prices were rebuilt from it. It costs 9.5% of the capital, because the rule buys more of it each month as it falls.
-- **Checked:** Greenidge's bond also fell far, and a filter on its price had left it out. The rule would never have bought it. Tellurian's bond has no prices either. It was redeemed before it came within three years of its end.
+- **Checked:** Greenidge's bond also fell far, and a filter on its price had left it out. The rule would never have bought it. Tellurian's bond has no prices either. The company's listings ended in October 2024, before the bond came within three years of its end.
 
 **What it shows.** These bonds pay about 4% a year over bills while nothing fails, and one failure takes two years of that. Thirty companies are too few to spread the risk. Four good years with one bankruptcy can't tell a fair reward from a free one.
 
