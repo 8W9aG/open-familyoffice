@@ -1,0 +1,31 @@
+name: Bid as a maker for a favourite in Kalshi's Fed, CPI, payrolls and GDP markets after a quiet day's 10c fall
+description: "A revision of kalshi-daily-vwap-reversal, whose positions were too few. It takes the rule of kalshi-quiet-favourite-vwap-maker, with every parameter unchanged, to a fourth series: Kalshi's US GDP markets. Each day, for each Kalshi Fed, CPI, payrolls and GDP market that closes within 30 days, it compares the volume-weighted yes price of the last day with that of the day before, when each day traded at least 100 contracts and no CPI, payrolls, GDP or FOMC release fell in the two days. After a 10c move, it reads the fallen side's last traded price. When that price is from 50c to 85c, it rests a maker bid there for 24 hours with 5% of the bankroll, at Kalshi's maker fee, and holds each fill to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS, KALSHI-GDP]
+datasets:
+  - {dataset: macro-calendar, symbol: release.10}
+  - {dataset: macro-calendar, symbol: release.50}
+  - {dataset: macro-calendar, symbol: release.53}
+  - {dataset: macro-calendar, symbol: fomc.statement}
+benchmark: cash
+family: kalshi-daily-reversal
+parameters:
+  days_to_close: 30
+  lookback: 1
+  min_contracts: 100
+  move: 0.10
+  low: 0.50
+  cap: 0.85
+  stake: 0.05
+  rest: 24
+source:
+  cite: Sung et al. (2019)
+  published: 2019
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes, and the queue at each price, over each market's life."
+    expected: "Maker fills at the bid's place in the queue, in place of fills only when a later taker trades through the limit, which select the falls that continue."
+    impact: high

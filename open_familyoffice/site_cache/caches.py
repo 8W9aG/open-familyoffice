@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 from labinacan.site import pii
 
@@ -68,3 +69,19 @@ def on(root: Path | None = None) -> Iterator[Path]:
     with (monte_carlo.disk_cache(chosen / monte_carlo.FOLDER), site_memo.active(chosen),
           pii_cache(chosen / PII_FOLDER)):  # fmt: skip
         yield chosen
+
+
+def warm(registry: Any, store: Path | None, folder: Path) -> int:
+    """Compute cold Monte Carlo and tearsheet cache misses in parallel (#5013).
+
+    Args:
+        registry: The loaded unit registry.
+        store: The store folder, or None.
+        folder: The folder of the recorded backtests.
+
+    Returns:
+        The number of units whose missing cache entries were warmed in parallel.
+    """
+    from open_familyoffice.site_cache import warm as parallel
+
+    return parallel.warm(registry, store, folder)

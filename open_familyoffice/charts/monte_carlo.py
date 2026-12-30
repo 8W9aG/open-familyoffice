@@ -87,6 +87,15 @@ def default_cache() -> Path:
     return base / "open-familyoffice" / FOLDER
 
 
+def active_cache() -> Path | None:
+    """Return the active Monte Carlo disk cache folder, or None when caching is off.
+
+    Returns:
+        The active cache folder path, or None.
+    """
+    return _ACTIVE_CACHE[0]
+
+
 @contextmanager
 def disk_cache(path: Path | None = None) -> Iterator[Path]:
     """Activate disk caching of Monte Carlo results for the duration of a build.
@@ -172,6 +181,46 @@ def _from_dict(data: dict[str, Any]) -> MonteCarlo:
     )
 
 
+def cache_path(
+    returns: Sequence[float],
+    benchmark: Sequence[float],
+    cache_dir: Path,
+    *,
+    reps: int = REPS,
+    seed: int = 0,
+    ruin: float = RUIN,
+) -> Path:
+    """Return the on-disk cache file path for a Monte Carlo run.
+
+    Args:
+        returns: Strategy period returns.
+        benchmark: Benchmark period returns on the same periods.
+        cache_dir: Folder for JSON cache files.
+        reps: Number of bootstrapped paths.
+        seed: Random seed.
+        ruin: Maximum drawdown fraction counted as ruin.
+
+    Returns:
+        The JSON file path under ``cache_dir``.
+    """
+    return cache_dir / f"{_cache_key(returns, benchmark, reps, seed, ruin)}.json"
+
+
+def write_cache(path: Path, result: MonteCarlo) -> None:
+    """Atomically write a :class:`MonteCarlo` result to its JSON cache file.
+
+    Args:
+        path: Destination JSON file path.
+        result: The computed :class:`MonteCarlo` summary.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Write through a temp file so concurrent builds never read a partial JSON cache file.
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
+    payload = json.dumps(asdict(result), separators=(",", ":"))
+    tmp.write_text(payload, encoding="utf-8")  # pragma: no mutate, equivalent: UTF-8 host
+    tmp.replace(path)
+
+
 def cached_monte_carlo(
     returns: Sequence[float],
     benchmark: Sequence[float],
@@ -196,15 +245,11 @@ def cached_monte_carlo(
     """
     if cache_dir is None:
         return monte_carlo(returns, benchmark, reps=reps, seed=seed, ruin=ruin)
-    path = cache_dir / f"{_cache_key(returns, benchmark, reps, seed, ruin)}.json"
+    path = cache_path(returns, benchmark, cache_dir, reps=reps, seed=seed, ruin=ruin)
     if path.is_file():
         return _from_dict(json.loads(path.read_text(encoding="utf-8")))
     result = monte_carlo(returns, benchmark, reps=reps, seed=seed, ruin=ruin)
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    # Write through a temp file so concurrent builds never read a partial JSON cache file.
-    tmp = path.with_suffix(f".{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(asdict(result), separators=(",", ":")), encoding="utf-8")
-    tmp.replace(path)
+    write_cache(path, result)
     return result
 
 
@@ -300,7 +345,7 @@ def tiles(mc: MonteCarlo) -> tuple[Stat, ...]:
     )
 
 
-def _active_series(record: Any, kept: Any) -> Sequence[Sequence[Any]] | None:
+def active_series(record: Any, kept: Any) -> Sequence[Sequence[Any]] | None:
     """Return the active backtest's series (Volume record first, else repo backtest).
 
     Args:
@@ -332,7 +377,7 @@ def section(
     Returns:
         The rendered :class:`MonteCarloView`, or None when neither record has enough returns.
     """
-    series = _active_series(record, kept)
+    series = active_series(record, kept)
     if series is None:
         return None
     times = [str(row[0]) for row in series]

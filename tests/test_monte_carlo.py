@@ -169,7 +169,8 @@ def test_ordinal_and_default_cache_and_disk_cache(monkeypatch, tmp_path):
     assert mc_charts._ACTIVE_CACHE[0] is None
     with mc_charts.disk_cache(tmp_path / "mc") as active:
         assert active == tmp_path / "mc" and mc_charts._ACTIVE_CACHE[0] == tmp_path / "mc"
-    assert mc_charts._ACTIVE_CACHE[0] is None
+        assert mc_charts.active_cache() == tmp_path / "mc"
+    assert mc_charts._ACTIVE_CACHE[0] is None and mc_charts.active_cache() is None
     with mc_charts.disk_cache() as default_active:
         assert default_active == mc_charts.default_cache()
     assert mc_charts._ACTIVE_CACHE[0] is None
@@ -189,9 +190,20 @@ def test_cached_monte_carlo_hits_misses_and_invalidates(monkeypatch, tmp_path):
     nested = tmp_path / "nested" / "mc"
     first = mc_charts.cached_monte_carlo(r, b, cache_dir=nested, reps=30, seed=0)
     assert first == uncached
+    expected_path = mc_charts.cache_path(r, b, nested, reps=30, seed=0)
+    assert mc_charts.cache_path(r, b, nested, reps=20, seed=0) != expected_path
+    assert mc_charts.cache_path(r, b, nested, reps=30, seed=1) != expected_path
     files = list(nested.glob("*.json"))
-    assert len(files) == 1
-    assert json.loads(files[0].read_text(encoding="utf-8"))["reps"] == 30
+    assert files == [expected_path]
+    raw_json = files[0].read_text(encoding="utf-8")
+    assert ", " not in raw_json  # compact JSON separators
+    assert json.loads(raw_json)["reps"] == 30
+
+    # active_series accepts exactly MIN_RETURNS rows on kept.
+    class _Kept:
+        series = [("2020-01-01", 0.01, 0.0)] * mc_charts.MIN_RETURNS
+
+    assert mc_charts.active_series(None, _Kept()) == _Kept.series
 
     # Second call with identical inputs hits disk without recomputing.
     monkeypatch.setattr(
@@ -199,6 +211,11 @@ def test_cached_monte_carlo_hits_misses_and_invalidates(monkeypatch, tmp_path):
     )
     second = mc_charts.cached_monte_carlo(r, b, cache_dir=nested, reps=30, seed=0)
     assert second == first
+
+    # Different seed writes to a distinct cache file path.
+    monkeypatch.undo()
+    other = mc_charts.cached_monte_carlo(r, b, cache_dir=nested, reps=30, seed=1)
+    assert other != first and mc_charts.cache_path(r, b, nested, reps=30, seed=1).is_file()
 
 
 def test_drawdown_histogram_svg():
