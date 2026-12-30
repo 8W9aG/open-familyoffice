@@ -90,6 +90,16 @@
 </section>
 {% endmacro %}
 
+{# The map of the strategies by the correlation of their returns (#4987). #}
+{% macro strategy_map(m) %}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">Which strategies earn alike</h2>
+  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">Each dot is one of {{ "{:,}".format(m.drawn) }} strategies, the rejected ones too. Strategies whose weekly net returns over Treasury bills move together form tight clusters. A loose cloud holds strategies that have little to do with any other. {{ "{:.1%}".format(m.alike) }} of the pairs have a correlation of {{ m.strong }} or more, and the median pair's is {{ number(m.median, "{:+.2f}") }}. The small maps show the same dots, with one market's strategies marked in each.</p>
+  <figure class="mt-4 overflow-x-auto">{{ m.svg }}</figure>
+  <p class="mt-2 max-w-prose text-xs text-slate-600 dark:text-slate-400">The map is approximate. UMAP places the dots, and it keeps close neighbours together better than it keeps long distances. Of each strategy's {{ m.nearest }} most alike, {{ "{:.0%}".format(m.kept) }} are among its {{ m.nearest }} nearest dots. The axes have no meaning. A pair with less than {{ m.weeks }} weeks in common counts as uncorrelated.{% if m.left_out %} {{ m.left_out }} {{ "strategy has" if m.left_out == 1 else "strategies have" }} no correlation to measure, and {{ "isn't" if m.left_out == 1 else "aren't" }} here.{% endif %} <a class="{{ link }}" href="{{ root }}strategies/top.html">The list of every strategy</a> has the same links.</p>
+</section>
+{% endmacro %}
+
 {% block content %}
 <section>
   <h1 class="text-3xl font-semibold tracking-tight">{{ site_title }}</h1>
@@ -97,6 +107,7 @@
 </section>
 {% if home is defined %}
 {% if climbed %}{{ hill_climb(climbed) }}{% endif %}
+{% if mapped %}{{ strategy_map(mapped) }}{% endif %}
 {{ newest_list("strategies", newest.strategies, "New strategies", "All strategies") }}
 {{ newest_list("portfolios", newest.portfolios, "New portfolios", "All portfolios") }}
 <section class="mt-10">

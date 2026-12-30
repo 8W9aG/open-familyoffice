@@ -23,7 +23,7 @@ from open_familyoffice import autoeval
 from open_familyoffice import backtests as recorded
 from open_familyoffice.baskets import pages as basket_pages
 from open_familyoffice.betting import contract_paper
-from open_familyoffice.charts import zoom
+from open_familyoffice.charts import strategy_map, zoom
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs.capital import used_by
 from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
@@ -137,7 +137,12 @@ def units_section(  # long-function: one pass over the facts writes the units an
             registry, {r.unit.id: r.verdict for r in rows["strategies"]}, as_of,
             partial(statuses.changed, folder=folder))}  # fmt: skip
         # What each strategy adds to the live portfolio, from the records (#4437).
-        fitted = portfolio_fit.fits(registry, folder)
+        returns = portfolio_fit.strategy_days(registry, folder)
+        fitted = portfolio_fit.fits(registry, folder, returns)
+        # Drawn here, so that the returns aren't held in memory while the pages build (#4987).
+        mapped = strategy_map.chart(rows["strategies"], registry.tickers, list(returns),
+                                    portfolio_fit.weekly_matrix(returns))  # fmt: skip
+        del returns
         fit_rank = portfolio_fit.ranked(fitted, {r.unit.id: r.verdict for r in rows["strategies"]})
         # Each strategy's and portfolio's published paper (#1846), by its id.
         linked = unit_papers.links([u for k in unit_index.KINDS for u in found_facts[k]], papers)
@@ -181,7 +186,7 @@ def units_section(  # long-function: one pass over the facts writes the units an
             render(f"baskets/{page}", name, **view)
         render("index.html", "index.html", papers=linked,
                **home.page(registry, rows, root, store, folder, as_of,
-                           _tearsheet))  # fmt: skip
+                           _tearsheet), mapped=mapped)  # fmt: skip
 
     return section
 

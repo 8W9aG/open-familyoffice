@@ -133,7 +133,7 @@ def _page(tmp_path, rows):
     def section(render):
         render("index.html", "index.html", home=True, trade=trade, parts={}, lead=4,
                described=home.DESCRIBED, shown=si.shown, papers={},
-               climbed=hill_climb.chart(rows),
+               climbed=hill_climb.chart(rows), mapped=None,
                newest={"strategies": [], "portfolios": []})  # fmt: skip
 
     site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
