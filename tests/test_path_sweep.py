@@ -1,12 +1,15 @@
 """The Monte Carlo path chart: its two halves, its paths and its script's data (#4992)."""
 
-# Reads data: open_familyoffice/charts/path_sweep.js
+# Reads data: open_familyoffice/charts/path_sweep.js, tests/fixtures/path_sweep.svg
+# Reads data: tests/fixtures/path_sweep.json
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -17,6 +20,7 @@ from open_familyoffice.charts import path_sweep, zoom
 from open_familyoffice.charts.time_axis import time_ticks
 from open_familyoffice.evaluation.stats import bootstrap
 
+DRAWING = Path(__file__).parent / "fixtures" / "path_sweep.svg"  # with its data in .json
 LABEL = re.compile(r'<text x="([0-9.]+)" y="([0-9.]+)" class="small" text-anchor="middle">([^<]+)<')
 
 
@@ -73,6 +77,12 @@ def test_the_kept_ranks_sit_in_the_middle_of_equal_shares(monkeypatch):
     steps, paths = bootstrap._shown(np.column_stack([final * 2, final]), final)
     assert steps == (0, 2)
     assert paths == ((1.0, 2.0), (1.0, 6.0))  # ranks 2 and 6 of 0 to 7
+
+
+def test_the_whole_drawing_and_its_data():
+    svg, data = path_sweep.draw(_mc(80, reps=12), _times(80))
+    assert str(svg) == DRAWING.read_text(encoding="utf-8")
+    assert data == json.loads(DRAWING.with_suffix(".json").read_text(encoding="utf-8"))
 
 
 def test_the_two_halves_meet_at_the_backtest_s_end():

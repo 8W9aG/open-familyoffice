@@ -237,7 +237,7 @@ def _panels(fig: Figure, mc: MonteCarlo, own: Sequence[float]) -> tuple[Panel, P
     drawn = [*mc.paths, mc.p05, mc.p95, mc.bench_p50]
     every = [*own, *(v for line in drawn for v in _logs(line, own[-1]))]
     low, high = min(every), max(every)
-    room = (high - low or 0.01) * 0.05  # flat wealth sits near the middle
+    room = (high - low or 0.01) * 0.05  # pragma: no mutate, equivalent: flat wealth sits mid-panel
     top, span = fig.body_top + 24, (0, mc.xs[-1])
     left, right = (
         Panel(fig, (x, top, HALF, HEIGHT), span, (low - room, high + room))

@@ -228,6 +228,10 @@ def test_drawdown_histogram_svg():
     assert f'<path class="line sc2 dashed" d="M{expected_95_x:.1f} 98.0' in big_hist
     expected_w = max((big_mc.dd_edges[1] - big_mc.dd_edges[0]) * 100.0 / x_max * 660.0 - 1.0, 1.0)
     assert f'width="{expected_w:.1f}"' in big_hist
+    ticks = re.findall(
+        r'<text x="([0-9.]+)" y="[0-9.]+" class="small" text-anchor="middle">\d+%', big_hist
+    )
+    assert ticks == ["60.0", "225.0", "390.0", "555.0", "720.0"]
     # Only non-empty bins (including count == 1) draw bars; empty bins draw none.
     from dataclasses import replace
 

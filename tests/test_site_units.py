@@ -163,6 +163,35 @@ def test_the_command_line_builds_with_the_units_section(monkeypatch, tmp_path):
     assert site_stages.output_dir(None) == Path("dist")
 
 
+def test_each_section_of_the_build_reads_the_store_of_the_environment(monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))  # not the real cache
+    monkeypatch.setenv(site.STORE_ENV, str(tmp_path / "store"))
+    stores, ran = {}, []
+
+    def fake(name):
+        def make(store):
+            stores[name] = store
+            return lambda render: ran.append(name)
+
+        return make
+
+    def build(argv, sections):
+        for section in sections:
+            section(None)
+
+    monkeypatch.setattr(site.literature, "LITERATURE", tmp_path / "missing")
+    monkeypatch.setattr(site.paper_index, "PAPERS", tmp_path / "missing")
+    monkeypatch.setattr(site.literature, "patch_source_link", lambda out: None)
+    monkeypatch.setattr(site, "units_section", fake("units"))
+    monkeypatch.setattr(site, "graphs_section", fake("graphs"))
+    monkeypatch.setattr(site.zoom, "section", lambda render: ran.append("zoom"))
+    monkeypatch.setattr(site.path_sweep, "section", lambda render: ran.append("sweep"))
+    monkeypatch.setattr(site.build, "main", build)
+    site.main([])
+    assert stores == {"units": tmp_path / "store", "graphs": tmp_path / "store"}
+    assert ran == ["units", "graphs", "zoom", "sweep"]
+
+
 def test_main_skips_literature_index_when_folder_is_absent(monkeypatch, tmp_path):
     called: list[str] = []
     monkeypatch.setattr(site.literature, "LITERATURE", tmp_path / "missing")
