@@ -1,0 +1,4 @@
+credit: Willenbrock, 2011
+section: Portfolio construction
+status: used
+why: Shows active rebalancing drives diversification return rather than passive variance reduction alone; informs docs/tickers/XAR.md and xar-* strategies.

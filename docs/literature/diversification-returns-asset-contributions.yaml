@@ -1,0 +1,4 @@
+credit: Booth & Fama, 1992
+section: Portfolio construction
+status: used
+why: Formalizes diversification return in fixed-weight rebalanced portfolios; informs docs/tickers/XAR.md and xar-* strategies.
