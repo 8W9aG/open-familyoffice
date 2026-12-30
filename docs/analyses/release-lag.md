@@ -42,7 +42,7 @@ There are 2,080 such releases, from 93 companies. In 378 of them (18%) the filin
 
 This corrects #2696. It said that these rules enter `SCHW` a day after the news. In all 16 of its surprise bars, the 10-Q decides the time.
 
-`--backtest` evaluates `pead-sp100-sue` again, at the time of its record, with each late filer's earlier closes. It writes no record. This table is from 2026-12-29, before the fix of #4916:
+`--backtest` evaluates `pead-sp100-sue` again, at the time of its record, with each late filer's earlier closes. It writes no record. This table is from 2026-12-29, before #4916:
 
 | Run | Verdict | DSR | Periods that differ, of 3,805 |
 | --- | --- | --- | --- |
@@ -50,11 +50,11 @@ This corrects #2696. It said that these rules enter `SCHW` a day after the news.
 | With the earlier closes | candidate | 0.9716 | 0 |
 | Control: no filings of the three companies | candidate | 0.9724 | 2,611 |
 
-**After the fix of #4916, the answer is the same.** I ran the strategy again on 2026-12-30, without the judging. With the earlier closes, 0 of its 3,811 periods change. With no filings of the three companies, 224 change.
+**After #4916, the answer is the same.** I ran the strategy again on 2026-12-30, without the judging. With the earlier closes, 0 of its 3,811 periods change. With no filings of the three companies, 224 change.
 
 The control shows that the run reads these filings. So none of the late filers' bars that move changed what the strategy held. The other post-earnings strategies were not run. The change stays out of the data, so their records don't change.
 
-The study counts the surprise bars from each quarter's first filed EPS. It also found a separate fault: a release could pair with the quarter before the one that it reports. #4916 fixed it. The counts of bars on this page are from after the fix. Before it, 20 of 2,657 bars changed, and 14 of 90 for the late filers.
+The study counts the surprise bars from each quarter's first filed EPS. It also found a separate fault: a release could pair with the quarter before the one that it reports. #4916 corrects it. The counts of bars on this page are from after that change. Before it, 20 of 2,657 bars changed, and 14 of 90 for the late filers.
 
 ## Limits
 
