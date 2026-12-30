@@ -81,7 +81,8 @@ class Seasons:
         """
         ranked = []
         for player, values in self.surprises.items():
-            same, other = [], []
+            same: list[float] = []
+            other: list[float] = []
             for at, value in values:
                 if now - QUARTERS * years <= at < now:
                     (other if (now - at) % QUARTERS else same).append(value)
