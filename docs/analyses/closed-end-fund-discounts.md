@@ -203,3 +203,14 @@ No return was computed, and no rule is fixed yet.
 - **All else is C5's:** the types, scores, fifths, exits, band, timing and costs. No type is chosen or left out.
 - **When C6 replaces C5:** only when its monthly Sharpe ratio after costs is higher both since 2004 and from 2018, and its ratio at double costs since 2004 is higher.
 - **It is the sixth trial of the family,** on the same years.
+
+## Result of C6: it doesn't replace C5
+
+The script first gave C5's own numbers again.
+
+| | Monthly Sharpe ratio since 2004 | From 2018 | From 2023 | Double costs, since 2004 | Turnover a side, a year |
+| --- | --- | --- | --- | --- | --- |
+| C5 | +1.47 | +1.74 | +0.85 | +0.05 | 11.0 |
+| **C6** | **+1.38** | **+1.73** | +0.83 | -0.09 | 13.1 |
+
+C6 is worse on all three conditions, so C5 stays. Before costs, C6 is better from 2018 (+3.45 against +3.23) and not since 2004 (+2.74 against +2.77). Its higher turnover takes the gain. So separate bets by type don't explain the property funds' ratio since 2018, and luck is the simpler reading.
