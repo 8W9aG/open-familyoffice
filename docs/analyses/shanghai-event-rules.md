@@ -48,3 +48,20 @@ All of these, on monthly returns after costs:
 - a mean return, before costs, of more than twice the comparison's.
 
 A pass also needs a check of what a foreign investor can trade.
+
+## The results: all three fail
+
+Each rule ran once, on prices from 28 May 2012 to 30 December 2026.
+
+| Measure | PC1 | VS1 | LD1 | Bar |
+| --- | --- | --- | --- | --- |
+| Sharpe ratio from 2018 | +0.09 | +0.595 | +0.25 | +0.6 |
+| t-statistic, all years | 1.4 | 2.5 | 0.9 | 3 |
+| Sharpe ratio before 2018 | +0.76 | +0.82 | +0.19 | above 0 |
+| Sharpe ratio from 2023 | +0.31 | +0.44 | +0.26 | above 0 |
+| Mean return before costs | +0.108% a day | +0.94% a signal | +1.01% a trade | |
+| The comparison | +0.001% a day | +0.42% a signal | +0.55% a trade | under half |
+
+- **PC1:** in 2015 it gained 35.4%, and most of its result is from that year. The sessions before long holidays gained 0.37% a day (standard error 0.18%). The sessions before parliament lost 0.34% a day (standard error 0.27%).
+- **VS1:** the nearest to a pass, and it still misses two bars. It has only 18 signal days, and many of them follow each other. The gain a signal has a standard error of 0.97%, so it isn't clear of zero.
+- **LD1:** 2,504 trades fall on only 84 entry days. The year 2024 gave 24.1%, and 2026 lost 11.4%. Costs take about 40% of the ratio from 2018.

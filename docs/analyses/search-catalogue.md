@@ -142,6 +142,9 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Posting offers in Kalshi's sports markets the day before | -0.33 at the lower bound, 0.00 at the upper | `sports-market-making.md` |
 | The Empire State factory survey | -0.37 from 2018 | `popular-data-sources.md` |
 | Shanghai shares bought after a lock-up ends | -0.20 from 2018; the date isn't the cause | `china-lock-up-expiry.md` |
+| China's policy calendar: money data, parliament and long holidays | +0.09 from 2018, +0.76 before | `shanghai-event-rules.md` |
+| The CSI 300 fund after heavy volume in a fall | +0.595 from 2018, t of 2.5; 18 signal days | `shanghai-event-rules.md` |
+| Large Shanghai shares at their lower limit in a panic | +0.25 from 2018 | `shanghai-event-rules.md` |
 
 ## Three pages that aren't tests
 
@@ -151,7 +154,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **Next:** the Shanghai policy calendar, then heavy volume in the CSI 300 funds, then large Shanghai shares at their lower limit. After those, Shanghai shares that fell for no market reason.
+- **Next:** Shanghai shares that fell for no market reason (`shanghai-quiet-losers.md`).
 - **Later:** shares that funds must sell when investors leave (arXiv 2605.30672). It needs about 12 GB of holdings files, from late 2019 only.
 - **Not wanted:** odds in other sports. It needs paid prices. On 31 December, the maintainer chose to focus on equities.
 - **Dropped without a test:** bond funds that trade under their NAV in a stress. The junk-bond fund `JNK` closed 1% or more under its NAV on only 11 days from 2018, in 2020 and 2022. Two events can't prove a rule. The terms of BlackRock's site also forbid automated downloads.
