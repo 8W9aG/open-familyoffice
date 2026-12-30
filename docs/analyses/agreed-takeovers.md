@@ -36,3 +36,19 @@ This is a second try at one idea, and it counts as one. It was fixed after MA1's
 - **Gap:** the offer is 1% to 25% above the close of the first session after the filing.
 - **Entry:** the close of the next session, which is session 2.
 - **All else as MA1:** 4% of the capital, 25 deals at most, the exit, the costs, and the pass.
+
+## Result of MA2: fails
+
+2,602 filings were read, and 1,490 give a cash price. After the limits on shares, blank-cheque companies and the gap, 400 deals are left. The rule bought all of them.
+
+| Years | Sharpe ratio after costs | Before costs |
+| --- | --- | --- |
+| **From 2018** | **+0.24** (t +0.7) | +0.37 |
+| From 2023 | -0.29 | -0.11 |
+| 2008 to 2017 | +0.01 | +0.13 |
+
+- **The middle deal earns 0.9% above bills after costs, and the failed ones take it back.** 28 of the 400 trades lost more than 10%.
+- **Size doesn't help.** The mean trade is +0.9% for deals below USD 5 million a day (t +0.6), and +0.5% above it (t +0.4).
+- **The gap from 3% to 8% did best** (+4.2% a trade, t +2.3, 107 deals). It is one of three groups seen after the test, so it is not a rule.
+- **Limits:** the parser drops each deal whose text mentions payment in shares, and some of those pay only cash. A few cases aren't sales of the whole company, such as Take-Two's reply in 2008 to an offer that it refused. A failed deal is held for 252 sessions, which adds noise.
+- **It agrees with the funds of this kind** (+0.20).
