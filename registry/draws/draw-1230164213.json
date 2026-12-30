@@ -1,0 +1,17 @@
+{
+  "id": "draw-1230164213",
+  "drawn_at": "2026-12-30T16:42:13.153605+00:00",
+  "seed": 153605,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "quarterly",
+  "unit": "cyclical-commodities-two-year-rising",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 0.2581988897471611,
+  "branch": "experiment/draw-1230164213"
+}
