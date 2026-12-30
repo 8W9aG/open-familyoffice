@@ -109,7 +109,7 @@ These totals come from the two records.
 | 2018 to 2026 | +72% | +109% | +23% |
 | 2022 alone | −13% | −20% | −29% |
 
-The new unit is behind the old one in every period except the first, where the test never acted. 2022 is the one bad year outside the crisis in which it helped.
+The new unit is behind the old one in each span of years after 2006, and level with it before, when the test never acted. In 2022 it lost less than the old unit.
 
 **What this says about `VNQ`.** After a volatile year, a `VNQ` price 3% below its monthly mean was more often the start of a rebound than of a further fall. That fits the short-term reversal in section 4 of the ticker's report. It is also a split found after the test, so a rule that buys those falls would be a new trial with hindsight.
 
