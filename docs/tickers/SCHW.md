@@ -104,7 +104,7 @@ The price source is `yahoo-finance`, symbol `SCHW`: 9,880 daily bars from 1987-0
 | `sec-insiders` | Daily sums of insiders' Form 4 trades | No names, so no person's history |
 | `index-history` | S&P 100 membership | Member from 2022-03-19 |
 
-- **Results are timed a session late (#2696).** Every Item 2.02 8-K in our copy was accepted between 20:16 and 21:21 UTC, after the close. So `8-K 2.02 close` is always the next session. But the price moved on the filing day: −10.18% on 2024-07-16, +12.57% on 2023-07-18, −7.63% on 2026-04-16. The next sessions moved much less. So the press release probably came before or during the filing day's session. This report read no release, so it can't give its time. A rule that enters at `8-K 2.02 close` enters `SCHW` a day after the news.
+- **Results are timed a session late (#2696).** Every Item 2.02 8-K in our copy was accepted between 20:16 and 21:21 UTC, after the close. So `8-K 2.02 close` is always the next session. But the price moved on the filing day: −10.18% on 2024-07-16, +12.57% on 2023-07-18, −7.63% on 2026-04-16. The next sessions moved much less. So the press release probably came before or during the filing day's session. This report read no release, so it can't give its time. So a rule that reads `8-K 2.02 close` itself is a session late for `SCHW`. The post-earnings rules mostly don't depend on it: they wait for the quarter's EPS, which comes with the 10-Q weeks later. An earlier close changes 1 of 17 surprise bars ([release-lag](../analyses/release-lag.md)).
 - **Net income has a false later vintage (#2695).** For each year from 2022 to 2025, `sec-xbrl` holds the 10-K's value and then a second value filed on 2026-04-07. The second value is one-thousandth of the first: $8,852,000 in place of $8,852,000,000 for 2025. `Store.as_of` reads the later value as a restatement. So from 2026-04-07, a rule that reads `net_income` sees Schwab's profit as $8.85 million. A scan of the 173 `net_income` series in the local store found this fault for Schwab only.
 - **Gaps:** none longer than 7 days. The longest is from 2001-09-10 to 2001-09-17.
 - **Splits and dividends:** the store's adjusted close carries them. This report did not check the split factors against the company's records.
@@ -114,7 +114,7 @@ The price source is `yahoo-finance`, symbol `SCHW`: 9,880 daily bars from 1987-0
 
 **What our copy cannot show, and better sources:**
 
-- **The time of each results release** (the company's press releases, free, high): with it, `8-K 2.02 close` is the right session (#2696).
+- **The time of each results release** (the company's press releases, free, medium): with it, `8-K 2.02 close` is the right session. `alpha-vantage-earnings` already gives a day and a session for each report ([release-lag](../analyses/release-lag.md), #2696).
 - **Monthly activity reports** (the company's releases, free, medium): Schwab's client assets, new accounts and client cash move each month. Our copy has them only each quarter, from the 10-Q.
 - **Client cash balances and the rates paid on them** (the 10-Q's tables, free, high): the main input of net interest revenue. `sec-text` holds the text but not the tables of numbers.
 - **Names on Form 4** (`sec-insiders`' source files, free, medium): to give each officer's trades. Names also separate routine from opportunistic sellers (Cohen, Malloy and Pomorski 2012, #911).
@@ -230,7 +230,7 @@ Papers with open issues and no review yet:
 | `sp100-weekly-reversal` | 2008 | −45.3% | −3.54 | none | **rejected** |
 
 - **Rules that read net income** (`accruals-sp100`, the Piotroski strategies) read a false value for `SCHW` from 2026-04-07 (#2695). The records do not show how each rule ranked `SCHW` then.
-- **The results-day rules** (`pead-sp100-sue`, `pead-sp100-next-announcement`) enter at `8-K 2.02 close`, which is a session late for `SCHW` (#2696).
+- **The results-day rules** (`pead-sp100-sue`, `pead-sp100-next-announcement`) take a surprise at the later of `8-K 2.02 close` and the filing of its EPS. The first is a session late for `SCHW`, but the second decides 16 of its 17 surprise bars ([release-lag](../analyses/release-lag.md), #2696).
 - **The emotion and HAR strategies** read `gdelt`, which matches `SCHW` by the name `charles schwab` (section 3).
 
 **Portfolios.** Two hold one of these strategies: `equities-quarterly-invvol` holds `graham-defensive`, and `equities-daily-four-rules-hrp` holds `pead-sp100-sue`. Neither has a record in `backtests/` under its own name.
@@ -265,7 +265,7 @@ Known events from 2026-12-11 to the end of 2027Q1 (2027-03-31):
 - **The 10-K for 2026:** the last three came on 2024-02-23, 2025-02-26 and 2026-02-25.
 - **Dividends:** the quarterly dividend is $0.32 (the 10-Q). This report found no declared date for the next one.
 - **Litigation:** the appeal of the settlement of the TD Ameritrade class action is before the Fifth Circuit (section 5).
-- **Data:** #2695 and #2696 may change the inputs of the strategies in section 6 for `SCHW`, and so their records.
+- **Data:** #2695 may change the inputs of the strategies in section 6 for `SCHW`, and so their records. #2696 kept the SEC's clock, so it changes none.
 
 **Company risk.** This report found no announced split, merger or spin-off in our data, and no sign of a delisting risk.
 
@@ -274,5 +274,5 @@ Known events from 2026-12-11 to the end of 2027Q1 (2027-03-31):
 None of these is evidence of an edge. Each idea comes after a read of the whole history, so a test counts as a trial in its family and splits at `data_through`.
 
 - **Buy the S&P 100 members where insiders buy after a fall.** At each day, find the members whose stock lost more than 15% over the last 20 sessions. Of these, keep the members whose `sec-insiders` series has at least three filings with open-market buys in the next 10 sessions. Hold each in equal shares for six months. Insiders who buy against a fall know the firm's state better than the market, and the market is slow to believe them. `SCHW` shows four clusters of buying after falls (2022, 2023, 2024 and 2026, section 2). Source: Lakonishok and Lee (2001, #910), with Cohen, Malloy and Pomorski (2012, #911) on why trades out of routine carry more news. It is a trial in the family of `insider-open-market-buyers`. Refuted if the net excess return over 1/N in the S&P 100 is not positive after costs, or if the DSR is under 0.95. `data_through: 2026-12-10`.
-- **Retest the results-day rules with the release's time.** After #2696 gives each Item 2.02 event the session that took it, rerun `pead-sp100-sue` as a revision in its family. Schwab's largest results-day moves are on the 8-K's day. So the rule now enters after them, and measures the drift from the wrong base. Source: [post-earnings drift](../literature/post-earnings-drift.md). Refuted if the revision's net Sharpe ratio is not higher than the current record's 0.78. Also refuted if its DSR, which counts both trials, is under 0.95. `data_through: 2026-12-10`.
+- **Done: the results-day rules with the release's time.** This report proposed to rerun `pead-sp100-sue` with an earlier session for Schwab's results. #2696 did so for the three late filers of the S&P 100 universe. No period's return changed, because the rule waits for the EPS in the 10-Q ([release-lag](../analyses/release-lag.md)). It is not a new trial.
 - **Hold the S&P 100 members whose share count fell most.** Each quarter, rank members by the change in `sec-xbrl` shares outstanding over four quarters, as known then. Hold the fifth whose count fell most, in equal shares, for a quarter. Schwab stopped buying back in 2023 and started again, and its count fell in 2026 (section 5). Source: Ikenberry, Lakonishok and Vermaelen (1995, #1368). Refuted if the net Sharpe ratio does not beat 1/N in the S&P 100, or if the DSR is under 0.95. `data_through: 2026-12-10`.
