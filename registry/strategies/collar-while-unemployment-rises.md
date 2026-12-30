@@ -2,6 +2,12 @@
 
 Draw `draw-1230084829`: an explore draw for a monthly strategy in the options market. This thesis was committed before any test.
 
+## In brief
+
+- **Claim:** Collaring `SPY` with `CBOE-CLL` only while US unemployment rises over the prior year cuts drawdown and beats `SPY`'s Sharpe ratio.
+- **Rule:** Each month, hold `CBOE-CLL` while the three-month mean of `UNRATE` exceeds its value twelve months earlier, and hold `SPY` otherwise.
+- **Result:** Sharpe +0.73 against SPY's +0.83 from 2009 to 2026, with a drawdown of 33.8% against 33.8%; candidate.
+
 ## The claim
 
 Always stay invested in the S&P 500, and put a 95-110 collar on it only while US unemployment is rising over the prior year. At the start of each month, hold `CBOE-CLL` (the Cboe S&P 500 95-110 Collar Index, copied with listed options: long S&P 500, long a quarterly three-month 95% put, short a monthly one-month 110% call) while the three-month simple moving average of the US unemployment rate (`fred/UNRATE`, as known then) is above its value twelve months earlier. Hold unhedged `SPY` otherwise. Over the common sample, this rule should earn a higher net Sharpe ratio and a smaller maximum drawdown than `SPY` bought and held.
@@ -42,3 +48,39 @@ Neither `CBOE-CLL` nor `SPY` has a ticker report in `docs/tickers/`, and the com
 
 - **Expected:** A smaller maximum drawdown and lower annualised volatility than `SPY` bought and held, with a net Sharpe ratio at least above `SPY`'s across the 2009–2026 sample and in the post-2016 window after Brooks (2017). Turnover should be low because the smoothed unemployment trend changes sign only a few times over 17 years.
 - **What refutes it:** The thesis is refuted if the rule's net Sharpe ratio is at or below `SPY`'s over the full sample, if its maximum drawdown is not smaller than `SPY`'s, or if the excess over `SPY` turns negative after 2016-12-31 because `UNRATE` lags fast shocks (such as March 2020) and triggers in mild slowdowns (such as 2023–2026) while equities rally.
+
+## The result
+
+The harness labels `collar-while-unemployment-rises` **candidate** (`backtests/collar-while-unemployment-rises.json`), over `2009-11-03` to `2026-12-29` (`4,317` daily bars, `206` months, `100%` time in market, `99.96%` mean gross exposure). However, **the thesis is refuted** on every criterion stated before the test:
+
+| Metric | `collar-while-unemployment-rises` (net) | `SPY` (buy and hold, monthly reset) |
+| --- | ---: | ---: |
+| Annualised return | +11.3% | +13.8% |
+| Total return | +528.4% | +812.5% |
+| Annualised volatility | 15.9% | 17.1% |
+| Sharpe ratio | +0.73 | +0.83 |
+| Sortino ratio | +1.01 | +1.16 |
+| Maximum drawdown | -33.8% | -33.8% |
+
+- **Verdict checks:** The strategy passes the look-ahead oracle, the deflated Sharpe ratio (`0.999` against `0.95` over `1` trial), the `50%` maximum drawdown cap (`33.8%`), position exposure (`99.96%`), and trading speed (costs are `4.4%` total, taking `1%` of pre-cost Sharpe at `0.0026` turnover). It fails `excess after costs and tax` (monthly Sharpe gap over bills against `SPY` is `-0.0876`, one-sided `p = 0.9352` over `206` months; mean daily excess `-0.017%`), `StepM` (does not reject alpha against zero at 10% FWER), and `pool candidate` (`null p = 0.898` against `0.05`, in-market excess `-0.0094%`, in-market PSR `0.999`).
+- **After the source (Brooks 2017, sample end `2016-12-31`):** The check fails. Over the `2,514` periods after `2016-12-31`, the strategy earns a Sharpe ratio of `+0.79` against `SPY`'s `+0.93` (mean excess `-0.013%` a period). Before `2016-12-31` (`1,803` periods), it also trails `SPY` at Sharpe `+0.89` against `+0.92` (mean excess `-0.005%` a period).
+- **Factor attribution and asymmetry:** FF5 + momentum alpha is `-1.5% ± 0.8%` a year (`R² = 0.953`, `4,274` periods) and Carhart alpha is `-1.4% ± 0.8%` a year (`R² = 0.953`). Market beta is `0.87`, with a down-market beta of `0.89` against an up-market beta of `0.86`—the collar gave up more upside than it protected on the downside.
+- **Why it failed:** The exact limits anticipated in the thesis dominated. Because `UNRATE` is published with a one-month lag, the strategy was still in unhedged `SPY` through the February–March 2020 crash (producing the identical `-33.8%` maximum drawdown), then switched into `CBOE-CLL` during the 2020–2021 rebound and again during the 2023–2026 soft landing while equities rallied. Lowering volatility by `1.2` percentage points was not enough to offset `2.5` percentage points of lost annual return.
+
+## What it did without
+
+- **No 2000–2002 or 2008–2009 bear markets:** `CBOE-CLL` starts on `2009-10-16`, so the sample excludes the two recessions in which rising unemployment preceded prolonged equity drawdowns.
+- **Fixed quarterly put cycle and constant roll cost:** `CBOE-CLL` rolls its three-month 95% put on fixed third Fridays in March, June, September, and December rather than when the unemployment signal turns, and the harness applies a constant `1.5` bp roll cost and `4.0` bp switch spread estimated from 2008–2026 SPY option chains.
+- **Lagging macro proxy:** Using `UNRATE` instead of Brooks (2017)'s forward-looking GDP growth forecasts delayed entry into the collar until after fast shocks had already occurred.
+
+## Wanted datasets
+
+Recorded under `wanted` in `registry/strategies/collar-while-unemployment-rises.yaml`:
+
+- `spx-option-quotes-before-2009` (Cboe DataShop, paid, medium impact): extends the collar test across the 2000–2002 and 2008–2009 recessions and allows opening the 95% put on the month the signal triggers.
+- `philadelphia-fed-spf` (Federal Reserve Bank of Philadelphia, free, medium impact): quarterly Survey of Professional Forecasters GDP growth forecasts as published, matching Brooks (2017)'s forward-looking growth momentum signal.
+
+## Literature issues
+
+- Brooks (2017): covered by existing open literature issue `#1541`.
+- Israelov and Klein (2016): opened literature issue `#4961`.

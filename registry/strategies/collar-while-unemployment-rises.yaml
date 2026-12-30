@@ -1,0 +1,41 @@
+name: Collar the S&P 500 while unemployment rises
+description: "Always holds the S&P 500, and collars it only while the US unemployment rate is rising over the prior year. At the start of each month, reads the three-month simple moving average of the US unemployment rate (FRED UNRATE, as known then) against its value twelve months earlier. While the three-month average is above its year-earlier level, it holds CBOE-CLL (the copied rule of Cboe's S&P 500 95-110 Collar Index: long S&P 500, long a quarterly three-month 95% put, short a monthly one-month 110% call). Otherwise it holds unhedged SPY. Brooks (2017) tests macro growth momentum across asset classes; Israelov and Klein (2016) document the negative volatility risk premium of passive collars. Combining the unemployment trend with CBOE-CLL is this unit's own step. CBOE-CLL is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [CBOE-CLL, SPY]
+benchmark: SPY
+datasets:
+  - {dataset: fred, symbol: UNRATE}
+parameters:
+  smooth: 3
+  year: 12
+  zero: 0
+  one: 1
+rule:
+  score: price
+  # ratio(price, ticker(X)) is 1 on X's own bars, so each clause selects one ticker.
+  when: >-
+    (ratio(price, ticker(CBOE-CLL)) >= $one and ratio(price, ticker(CBOE-CLL)) <= $one
+    and difference(mean(series(fred.UNRATE), smooth), lag(mean(series(fred.UNRATE), smooth), year)) > $zero)
+    or (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one
+    and difference(mean(series(fred.UNRATE), smooth), lag(mean(series(fred.UNRATE), smooth), year)) <= $zero)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Brooks (2017)
+  sample_end: 2016-12-31
+  published: 2017-08-10
+wanted:
+  - dataset: spx-option-quotes-before-2009
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options by strike and expiry from 1996 to 2009, for the three-month 95% put and one-month 110% call."
+    expected: "Extends the collar test across the 2000-2002 and 2008-2009 recessions, where rising unemployment preceded prolonged equity bear markets, and allows opening the 95% put when the unemployment gate triggers rather than waiting for Cboe's fixed quarterly roll."
+    impact: medium
+  - dataset: philadelphia-fed-spf
+    provider: Federal Reserve Bank of Philadelphia
+    access: free
+    adds: "The Survey of Professional Forecasters' quarterly forecasts of US real GDP growth, each as published, to test Brooks (2017)'s forward-looking growth momentum instead of the lagging unemployment rate."
+    expected: "Provides an earlier macro slowdown signal than UNRATE, reducing late entry into the collar during fast shocks and earlier exit during recoveries."
+    impact: medium
