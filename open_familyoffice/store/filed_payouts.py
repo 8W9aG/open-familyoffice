@@ -17,6 +17,13 @@ The amounts come from two filed sources:
 With these payments, the fund's return is within 0.5 points of the prospectus in 2016, 2017 and
 2018. It is within 0.1 points a year over the five years to 2018, and since the start.
 
+SCD (now LMP Capital and Income Fund) paid each month, and Yahoo has no payment for February 2005
+or December 2006 (#5012). The annual reports give 1.20 dollars a share for the fiscal year to
+October 2005, which is twelve payments of 0.10. They give 1.55 for the year to October 2007, and
+the other eleven payments leave 0.25. The days are Alpha Vantage's. Its amount for 2005 is 0.20,
+but it doubles every payment of that year. Yahoo divides each payment of the fund before June 2025
+by 1.019 (:mod:`store.rights_values`), so the two amounts below are divided too.
+
 The store's files keep the bars as Yahoo sent them. ``Store.records`` adds the payments.
 """
 
@@ -50,6 +57,10 @@ PAYOUTS: Mapping[str, Mapping[str, float]] = {
         "2018-03-23": 0.0386,
         "2018-06-22": 0.2025,
         "2018-12-07": 0.26,
+    },
+    "SCD": {
+        "2005-02-11": 0.10 / 1.019,
+        "2006-12-20": 0.25 / 1.019,
     },
 }
 

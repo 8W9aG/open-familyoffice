@@ -60,13 +60,13 @@ The NAV is a second series from the same source, `XSCDX`. Our copy has 5,746 val
 
 **Caveat: some net asset values repeat the day before.** That is so on 361 of the 5,746 days. On 84 of them the price moved by more than 1%, so the NAV was probably not updated. One case is 2026-11-23, when `SPY` rose 4.7% and the NAV stayed at $15.72. The gap of 7.7% on that day is therefore false. The newest value, of 2026-12-24, is also a repeat.
 
-**Caveat: two net asset values look wrong.** The NAV fell 8.6% on 2010-10-01 and rose 9.7% on the next session, while the price barely moved. It fell 5.5% on 2012-04-02 and rose 6.5% on the next. A rule that reads the discount sees a premium of 1.2% on 2012-04-02 that did not exist.
+**Now left out: two false net asset values.** Yahoo's NAV fell 8.6% on 2010-10-01 and rose 9.7% on the next session. It fell 5.5% on 2012-04-02 and rose 6.5% on the next. The price barely moved, and like funds rose on both days. So the project now leaves these two values out (#5012).
 
-**Caveat: two payouts are missing.** Yahoo has 152 payouts, for $27.31 a share. It has none for 2005-02-11 or 2006-12-20, where Alpha Vantage has $0.20 and $0.25. On those days the NAV fell by $0.12 and $0.25 more than US value shares explain. So a payout was made on each, and the returns in section 4 are a little too low. Alpha Vantage is not a clean check. It also has a payout of $4.00 on 2014-04-25, when the price fell by only $0.03 and the NAV by $0.11.
+**Now added: two missing payouts.** Yahoo has 152 payouts, for $27.31 a share. It has none for 2005-02-11 or 2006-12-20. The fund's annual reports give $1.20 a share for the year to October 2005 and $1.55 for the year to October 2007. That leaves $0.10 and $0.25 for the two days, and the project now adds them (#5012). Alpha Vantage is not a clean check. It has $0.20 for 2005, because it doubles each payout of that year. It also has a payout of $4.00 on 2014-04-25, when the price fell by only $0.03 and the NAV by $0.11.
 
-**Caveat: the rights of June 2025 are not in the returns.** On 2025-06-12 the shares began to trade without the right to buy new ones. Alpha Vantage adjusts for this by 1.9%. Yahoo cuts each earlier payout by the same 1.9%, but it leaves the closes as they were. So our returns count the fall of that day in full, and give the holder nothing for the right. The fault is #5012.
+**Now counted: the right of June 2025.** On 2025-06-12 the shares began to trade without the right to buy new ones. Alpha Vantage puts its value at 1.9%. Yahoo cuts each earlier payout by the same 1.9%, but it leaves the closes as they were. So the return of that day was −5.6%, as if the right were worth nothing. The project now divides the earlier closes too, and the return is −3.8% (#5012). The price levels in this report are those that traded.
 
-**Survivorship:** `SCD` is here because it still trades. The basket `closed-end-funds` holds only funds that trade in December 2026.
+**What these three changes do here.** On 2026-12-31 the project calculated the returns of `SCD` in sections 4 and 5 again. The return a year since 2004 went from 7.5% to 7.9%. Three figures explain it: the two payouts, the right, and the 1.9% that each earlier payout lacked. The figures for the calendar, the market conditions and the correlations are from before the changes. The changes move few days by more than a small amount.
 
 - **What our copy cannot show:** the holdings, any debt, the split of each payout, and who owns the fund.
 - **The bars are thin.** With about 56,000 shares a day, a close can be one small trade.
@@ -81,28 +81,28 @@ Better sources to consider:
 
 ## 4. How it behaves
 
-**Return and risk.** The fund returned 7.52% a year with 22.29% volatility. Its Sharpe ratio over bills is 0.36 ± 0.21, which is not clearly above zero. The return counts each payout as if it were reinvested.
+**Return and risk.** The fund returned 7.9% a year with 22.3% volatility. Its Sharpe ratio over bills is about 0.37 ± 0.21, which is not clearly above zero. The return counts each payout as if it were reinvested.
 
 **It has trailed plain funds.** These are returns a year with payouts, to December 2026:
 
 | From | `SCD` | NAV of `SCD` | `SPY` | `XLE` | `SCHD` |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 2004-02-26 | 7.5% | 7.1% | 10.5% | 9.6% | not yet trading |
-| 2011-10-20 | 10.9% | 9.8% | 14.6% | 7.9% | 13.5% |
+| 2004-02-26 | 7.9% | 7.1% | 10.5% | 9.6% | not yet trading |
+| 2011-10-20 | 11.2% | 9.8% | 14.6% | 7.9% | 13.5% |
 
 The price and the NAV earned about the same. So the gap to `SPY` comes from the holdings and the costs, and not from the discount.
 
-**The largest loss** was 64.08%, from 2007-12-26 to 2008-11-20, and it took 1,334 days to recover. The main phases are:
+**The largest loss** was 64.0%, from 2007-12-26 to 2008-11-20, and it took 1,334 days to recover. The main phases are:
 
 | Phase | From | To | `SCD` | NAV | `SPY` | Gap at the end |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| First years | 2004-02-25 | 2007-12-26 | +30.8% | +43.3% | +40.1% | −7.9% |
-| Financial crisis | 2007-12-26 | 2008-11-20 | −64.1% | −53.0% | −48.8% | −30.9% |
-| Recovery | 2008-11-20 | 2014-09-19 | +327.4% | +210.5% | +202.0% | −9.1% |
-| Fall while energy fell | 2014-09-19 | 2016-02-11 | −35.7% | −30.2% | −6.5% | −17.5% |
-| Second rise | 2016-02-11 | 2020-02-20 | +121.8% | +86.0% | +99.3% | −5.6% |
+| First years | 2004-02-25 | 2007-12-26 | +34.1% | +43.3% | +40.1% | −7.9% |
+| Financial crisis | 2007-12-26 | 2008-11-20 | −64.0% | −53.0% | −48.8% | −30.9% |
+| Recovery | 2008-11-20 | 2014-09-19 | +330.6% | +210.5% | +202.0% | −9.1% |
+| Fall while energy fell | 2014-09-19 | 2016-02-11 | −35.6% | −30.2% | −6.5% | −17.5% |
+| Second rise | 2016-02-11 | 2020-02-20 | +123.4% | +86.0% | +99.3% | −5.6% |
 | Covid | 2020-02-20 | 2020-03-18 | −60.0% | −50.3% | −28.8% | −24.0% |
-| Latest rise | 2020-03-18 | 2026-12-29 | +357.0% | +257.5% | +238.7% | −9.5% |
+| Latest rise | 2020-03-18 | 2026-12-29 | +370.1% | +257.5% | +238.7% | −9.5% |
 
 The phases were chosen after the fact, from the chart. The NAV and the last gap end on 2026-12-24. In both crises the holdings lost more than `SPY`, and then the discount widened and made it worse.
 
@@ -126,7 +126,7 @@ The phases were chosen after the fact, from the chart. The NAV and the last gap 
 
 A regression of the NAV on `SPY`, `XLE` and XLU since 2021 gives betas of 0.71, 0.14 and 0.22, and explains 86% of the weekly variance. In 2004 to 2010 the last two were about 0.05 and 0.06. So the fund has leaned to energy and utilities since about 2011, and less so before.
 
-**The discount.** The median is 10.9%. It was widest at 36.6% on 2008-10-10, and the largest premium was 7.5% on 2004-03-24. The fund was above its NAV on 46 days. That is 34 in its first year, five in 2024, six in 2025, and the false one of 2012. These are the yearly means:
+**The discount.** The median is 10.9%. It was widest at 36.6% on 2008-10-10, and the largest premium was 7.5% on 2004-03-24. The fund was above its NAV on 45 days. That is 34 in its first year, five in 2024 and six in 2025. These are the yearly means:
 
 | Year | 2005 | 2007 | 2009 | 2012 | 2014 | 2016 | 2018 | 2020 | 2022 | 2023 | 2024 | 2025 | 2026 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -156,7 +156,7 @@ This fund's one offering in our data looks like that. The final prospectus came 
 | 2025-06-12 | $15.57 | $16.61 | −6.3% |
 | 2025-07-11 | $15.53 | $16.89 | −8.1% |
 
-From 2025-06-11 to 2025-07-11, `SCD` returned −5.1%, its NAV +3.2% and `SPY` +4.0%. The right was worth about 1.9% on Alpha Vantage's figure, so it covers only part of the gap. One case is not a test.
+From 2025-06-11 to 2025-07-11, `SCD` returned −3.3%, its NAV +3.2% and `SPY` +4.0%. The return counts the right, which was worth about 1.9% on Alpha Vantage's figure. So the right covers only part of the gap. One case is not a test.
 
 ## 6. What the project knows
 

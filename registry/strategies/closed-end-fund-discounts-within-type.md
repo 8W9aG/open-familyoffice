@@ -55,13 +55,13 @@ These are the monthly figures over bills, beside those of the study's own model 
 | Monthly Sharpe ratio | Harness | t | Return over bills, a year | Study's model |
 | --- | --- | --- | --- | --- |
 | From March 2004 | +0.87 | 4.2 | 1.8% | +1.02 |
-| From 2018 | +1.27 | 3.8 | 2.4% | +1.11 |
+| From 2018 | +1.26 | 3.8 | 2.4% | +1.11 |
 | From July 2021 | +1.36 | 3.2 | 2.7% | +1.03 |
 | From 2023 | +0.52 | 1.0 | 0.9% | +0.18 |
 
 **The thesis is not refuted.** The return over bills is above 0 by more than two standard errors. The figure since 2004 is a little under the one expected, and the figure from 2023 is above it. The two series have a monthly correlation of 0.87. What makes the difference between them was not traced.
 
-- **After the source:** the monthly ratio is +0.66 from March 2004 to the end of 2017, and +1.27 after it. The record's own split starts in 1980, so its first part has 20 years with no position.
+- **After the source:** the monthly ratio is +0.66 from March 2004 to the end of 2017, and +1.26 after it. The record's own split starts in 1980, so its first part has 20 years with no position.
 - **Costs:** they take 30% of the Sharpe ratio before costs.
 - **Three years matter:** 2008, 2009 and 2022 give 25 of the 42 points of return over bills since 2004. The rule lost money in 2005, 2006, 2011, 2017 and 2025.
 - **The market explains little of it:** the loading on the stock market is 0.01, and the alpha is 0.7% a year on six factors, over the whole record.
@@ -74,6 +74,15 @@ Some funds consolidated their shares, for example one new share for ten old ones
 - **Net asset values:** those of nine funds, with DHY and IGR among them, were on the old basis before the consolidation.
 
 The correction puts each series on one basis. The first run had a monthly ratio of +0.85 from March 2004 and +1.14 from 2018, with the same verdict. So the correction changes the result little.
+
+## The value of the rights
+
+On 2026-12-31 the harness ran the rule again, because the data had three more faults (#5012). The verdict is the same, and the ratio from 2018 went from +1.265 to +1.264.
+
+- **Rights:** when a fund sells rights, its price falls by the right's value, and a holder doesn't lose that part. Yahoo's closes of nine funds did not count it: `BHK`, `BIT`, `BKT`, `BUI`, `HYT`, `NHS`, `SCD`, `TYG` and `UTF`. The value was 0.4% to 2.9% of the price.
+- **`SCD`:** two of its payouts were missing, and two of its net asset values were false.
+
+One fault is left (#5028). For some other funds, the gap to the net asset value is too wide before the day of the right.
 
 ## What weakens it
 
