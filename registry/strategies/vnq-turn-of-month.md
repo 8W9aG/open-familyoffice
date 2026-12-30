@@ -2,6 +2,12 @@
 
 Draw `draw-1230060732`: an explore draw for a daily strategy in the real estate market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** US property shares earn most of their return over bills at the turn of the month, so holding them only then beats holding them always.
+- **Rule:** Hold `VNQ` on the last trading day of each month and the first three of the next, else bills.
+- **Result:** Sharpe -0.46 against `VNQ`'s +0.36 from 2004 to 2026, with a drawdown of 63.8% against 73.5%; rejected.
+
 ## Pre-test thesis
 
 ### Claim
@@ -43,3 +49,51 @@ The thesis uses no graph edge. `docs/tickers/VNQ.md` says that the latest graph 
 
 - **Expected:** time in the market near 18%, a much smaller drawdown than `VNQ`'s, and a positive but small return over bills.
 - **Refuted if** the net Sharpe ratio over bills is at or below that of `VNQ` held, or if `VNQ`'s mean daily return over bills in the window is not above its mean on the other days.
+
+## Test and result
+
+`uv run python scripts/backtest.py vnq-turn-of-month` ran from 1 October 2004 to 29 December 2026 (5,596 trading days), after costs and UK tax. The verdict is **rejected**.
+
+| Metric | `vnq-turn-of-month` (net) | `VNQ` held |
+| --- | --- | --- |
+| Total return | -57.9% | +336.4% |
+| Return a year | -3.8% | +6.8% |
+| Volatility | 11.7% | 28.1% |
+| Sharpe ratio (over bills) | -0.46 | +0.36 |
+| Maximum drawdown | -63.8% | -73.5% |
+
+The rule held `VNQ` on 18.2% of days, in 267 round trips. The failed gating checks include the deflated Sharpe ratio (0.014 against 0.95, over 1 trial), `StepM`, `excess after costs and tax` and `maximum drawdown`. After the source's sample end, the Sharpe ratio is -0.32 against `VNQ`'s +0.42.
+
+**The thesis did not hold,** for two separate reasons.
+
+### The window is hardly better than other days
+
+This check was made after the backtest, on daily returns over bills with dividends and before costs.
+
+| Period | Window, a day | Other days, a day | Difference | t |
+| --- | --- | --- | --- | --- |
+| 2004 to 2026 | +5.14 bp | +3.39 bp | +1.75 bp | +0.29 |
+| To 2015 | +5.77 bp | +5.05 bp | +0.72 bp | +0.07 |
+| From 2016 | +4.50 bp | +1.69 bp | +2.81 bp | +0.47 |
+
+- **The sign is right, and the size is noise.** The window has 18% of the days and about 25% of the return over bills. The thesis said "most of" it.
+- **The rule fails at zero cost too.** Before costs, the window's Sharpe ratio over the whole calendar is about 0.20. `VNQ` held has about 0.33 on the same returns.
+- **`SPY` shows the same.** On the same days its difference is +1.50 bp a day (t = 0.38). So property shares show no stronger effect than large stocks, and the smaller-market argument has no support.
+
+By trading day, the second-to-last day of the month had the highest mean (+25 bp, t = 2.57), and the rule doesn't hold it. It is the best of six days looked at after the test, so it is not evidence for a new window. The source's window also failed on its first day of the month (-3 bp).
+
+### The harness's cost is probably too high
+
+The net return in the window is about 61 bp a round trip below the gross return. That gap holds the spread, commission, price impact and tax. `VNQ` has no registered spread, so the harness estimates one from daily ranges, and that estimate is mostly volatility (#1838). `VNQ` trades heavily, so its true cost should be far lower. This turns a small gain into a large loss, so **the -3.8% a year is not a fair estimate of what the rule would have earned**. It doesn't change the verdict, because the rule trails `VNQ` without any cost. Issue #4951 asks for the true spread, because it matters for the other strategies on `VNQ`.
+
+## What the unit had to do without
+
+- **`VNQ`'s quoted spread,** as above. The spec lists it under `wanted`.
+- **An exchange calendar.** `month_end` and `month_start` count weekdays, so a holiday near the month's end moves the window by one day.
+- **The source's own sample.** `VNQ` starts three months before it ends, so this test can't say whether the effect was there before 2005.
+
+## Issues
+
+- #4950 asks for a review of Wiley and Zumpano (2009).
+- #4951 asks for `VNQ`'s quoted spread.
+- #1314 already tracks McConnell and Xu (2008).
