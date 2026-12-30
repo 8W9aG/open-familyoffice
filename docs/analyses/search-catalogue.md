@@ -129,6 +129,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | --- | --- | --- |
 | The market near a new moon, short near a full moon | -0.09 from 2018 | `popular-data-sources.md` |
 | Unused margin credit as a warning | -0.32 from 2018, from 2015 only | `popular-data-sources.md` |
+| Favourites in Kalshi's sports markets | -1.21 over 20 months; favourites are too dear | `sports-favourites.md` |
 | The Empire State factory survey | -0.37 from 2018 | `popular-data-sources.md` |
 
 ## Two pages that aren't tests

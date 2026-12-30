@@ -1,6 +1,6 @@
 # Favourites in Kalshi's single-game sports markets
 
-**Status:** the rule was written on 2026-12-30, before any outcome was read.
+**Status:** rule `KS1` was written on 2026-12-30, before any outcome was read. It ran once and fails. Rule `KS2` was written after that result, and uses other games.
 
 ## Idea
 
@@ -31,3 +31,25 @@ Kalshi has 486,412 of these markets, on 215,316 games. All their prices would ta
 - **One market a game,** picked by the hash of its symbol, in place of the one with the most contracts. In a game between two sides, each market is the mirror of the other, and the rule can buy "yes" or "no".
 - **Effect on the ratio:** the whole of 2026 would have ten times the bets. So the figures for 2026 are given for each bet too.
 - One series, `KXESOCCERGAME`, couldn't be listed.
+
+## Result of KS1: fails
+
+20,118 markets gave 1,494 bets. Most of the others had a wide spread or little trading the day before (12,444), or no quote that day (4,341). The monthly Sharpe ratio is **-1.21** over 20 months.
+
+| Games | Bets | Won | Price paid | Net return a bet | t |
+| --- | --- | --- | --- | --- | --- |
+| 2025 | 1,074 | 80.4% | 80.8% | -2.0% | -1.2 |
+| 2026 | 420 | 75.7% | 81.0% | -7.9% | -2.8 |
+| All | 1,494 | 79.1% | 80.9% | -3.7% | -2.5 |
+
+Favourites in sport are too dear, not too cheap. The habit that Bürgi, Deng and Whelan find isn't there at the day before the game.
+
+## Rule KS2, the underdog, on games not used so far
+
+The result above suggests the other side of the bet in 2026. That is a view formed after the result, so the same games can't test it. Nine tenths of the games of 2026 haven't been read.
+
+- **Sample:** games of 2026 whose hash ends in 1, 2 or 3. `KS1` used those that end in 0. All else about the sample is the same.
+- **Signal and entry:** one side has an ask of 5c to 30c at the end of the day before. The spread is 2c or less, and the market has traded 5,000 contracts or more. Buy at that ask.
+- **Size, exit and costs:** as in `KS1`.
+- **Pass, all needed:** a monthly Sharpe ratio of +0.76 or more, and a mean net return above 0 with a t-statistic of 2 or more.
+- **Known now:** in 2025 the favourites were priced about right, so underdogs lost after fees that year. A pass would rest on 2026 alone. One run.
