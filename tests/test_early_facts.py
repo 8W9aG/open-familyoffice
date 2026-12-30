@@ -4,8 +4,8 @@ from datetime import UTC, datetime
 
 import pytest
 
+from open_familyoffice.data.filings import early_facts
 from open_familyoffice.data.markets.fetchers import fred_known
-from open_familyoffice.storage import early_facts
 from open_familyoffice.store.records import KNOWN
 from open_familyoffice.store.store import Bar, Store
 from open_familyoffice.units import Source
