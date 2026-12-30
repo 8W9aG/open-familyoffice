@@ -1,0 +1,25 @@
+name: Four asset classes at past risk, weekly, with crypto split over three signals
+description: "A revision of equities-weekly-four-assets-past-risk-pool, in the family of inverse-volatility. The parent gives its crypto share of the risk to one signal, the coins' 180-day trend. This revision splits that share equally over three weekly signals that hold BTC-USD and ETH-USD or bills: the trend (crypto-momentum-180d), US financial conditions (crypto-nfci-turn) and the Federal Reserve's Treasury holdings (crypto-fed-holdings-growth). So the crypto position rises with each signal that is in. The other sleeves are the parent's: hyg-lending-standards, volatility-managed-spy and gold-real-yield, each at a target volatility of 2.5% a year. Unused capital stays in bills. The claim is a higher Sharpe ratio over bills than the parent's. The members were chosen after their records were read. The search counts the family's six trials."
+status: prelive
+weighting: shared_pool
+chosen_by_results: 2026-12-30
+strategies:
+  - strategy: hyg-lending-standards
+  - strategy: volatility-managed-spy
+  - strategy: gold-real-yield
+  - strategy: crypto-momentum-180d
+  - strategy: crypto-nfci-turn
+  - strategy: crypto-fed-holdings-growth
+pool:
+  budget: 1
+  risks:  # the parent's 2.5% for each asset class, with crypto's split over three signals
+    hyg-lending-standards: 0.025
+    volatility-managed-spy: 0.025
+    gold-real-yield: 0.025
+    crypto-momentum-180d: 0.00833
+    crypto-nfci-turn: 0.00833
+    crypto-fed-holdings-growth: 0.00833
+  warm_up: 365
+  search:  # the family: Sharpe ratios of 0.498, 0.544, 0.76, 0.668 and 0.844, and this unit
+    trials: 6
+    variance: 0.0209
