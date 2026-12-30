@@ -44,7 +44,8 @@ def correlations(returns: np.ndarray, least: int) -> np.ndarray:
     count = ones @ ones.T
     sums = values @ ones.T  # each row's sum on the periods that the column's series has
     spread = count * (values**2 @ ones.T) - sums**2
-    known = (count >= least) & (spread > 1e-9) & (spread.T > 1e-9)
+    varied = spread > 1e-9  # pragma: no mutate, equivalent: a real spread is far from the bound
+    known = (count >= least) & varied & varied.T
     size = np.sqrt(np.where(known, spread * spread.T, 1.0))
     out = np.where(known, (count * (values @ values.T) - sums * sums.T) / size, np.nan)
     out = np.clip(out, -1.0, 1.0)
@@ -105,7 +106,8 @@ def kept(distance: np.ndarray, places: np.ndarray, nearest: int) -> float:
             A square matrix, True for the nearest.
         """
         gaps = gaps.copy()
-        np.fill_diagonal(gaps, np.inf)
+        # None becomes NaN, which argsort puts last too.
+        np.fill_diagonal(gaps, np.inf)  # pragma: no mutate, equivalent: None is NaN, also last
         order = np.argsort(gaps, axis=1, kind="stable")[:, :nearest]
         out = np.zeros(gaps.shape, dtype=bool)
         np.put_along_axis(out, order, True, axis=1)

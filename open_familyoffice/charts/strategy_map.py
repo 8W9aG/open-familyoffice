@@ -242,7 +242,9 @@ def chart(rows: Sequence[unit_index.Row], tickers: Mapping[str, Any], ids: Seque
     distance = embedding.distances(found)
     places = embedding.project(distance)
     by_id = {r.unit.id: r for r in rows}
-    drawn = [by_id[i] for i, k in zip(ids, known, strict=True) if k]
+    # The matrix has one row for each id, so a mutant of strict is equivalent.
+    marks = zip(ids, known, strict=True)  # pragma: no mutate
+    drawn = [by_id[i] for i, k in marks if k]
     pairs = found[np.triu_indices(len(found), 1)]
     pairs = pairs[~np.isnan(pairs)]
     return StrategyMap(_draw(drawn, tickers, places), len(drawn), len(ids) - len(drawn),

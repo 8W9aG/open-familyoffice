@@ -1,10 +1,11 @@
 """The home page's map of the strategies by the correlation of their returns (#4987)."""
 
-# Reads data: site
+# Reads data: site, tests/fixtures/strategy_map.svg
 
 import html
 import re
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -16,8 +17,12 @@ from open_familyoffice.site import home
 from open_familyoffice.site import unit_index as si
 from tests.test_unit_index import TEMPLATES, _row
 
+DRAWING = Path(__file__).parent / "fixtures" / "strategy_map.svg"
 TICKERS = {"SPY": SimpleNamespace(market="equities"), "EUR": SimpleNamespace(market="fx"),
-           "HOME": SimpleNamespace(market="real estate")}  # fmt: skip
+           "HOME": SimpleNamespace(market="real estate"),
+           "TLT": SimpleNamespace(market="bonds"), "BTC": SimpleNamespace(market="crypto"),
+           "GLD": SimpleNamespace(market="commodities"),
+           "ES": SimpleNamespace(market="futures")}  # fmt: skip
 
 
 def _strategy(id_, verdict="rejected", sharpe=0.5, tickers=("SPY",), status="prelive"):
@@ -72,6 +77,15 @@ def test_a_flat_or_an_empty_series_has_no_correlation():
     assert found[0, 3] == pytest.approx(-1.0)
     off = ~np.eye(4, dtype=bool)
     assert np.isnan(found[1][off[1]]).all() and np.isnan(found[2][off[2]]).all()
+
+
+def test_a_small_but_real_spread_on_the_common_periods_counts():
+    rng = np.random.default_rng(4)
+    calm = np.concatenate([rng.normal(size=60) * 1e-3, [50.0, -50.0]])  # wild when alone
+    other = np.concatenate([rng.normal(size=60), [np.nan, np.nan]])
+    found = embedding.correlations(np.array([calm, other]), 52)
+    want = np.corrcoef(calm[:60], other[:60])[0, 1]
+    assert found[0, 1] == pytest.approx(want) and found[1, 0] == pytest.approx(want)
 
 
 def test_the_distance_runs_from_0_to_1_and_an_unknown_pair_is_uncorrelated():
@@ -132,6 +146,22 @@ def test_the_large_map_fills_its_box_at_one_scale(placed):
     xs, ys = (sorted({float(d[k]) for d in dots}) for k in (0, 1))
     assert ys == [24.0, 132.0, 240.0, 348.0, 456.0]  # the height sets the scale
     assert xs == [110.0, 218.0, 326.0, 434.0, 542.0, 650.0]  # the same step, in the middle
+
+
+def test_the_drawing_is_the_one_on_record(placed):
+    """The whole SVG. When a change is meant, look at the new drawing and save it here."""
+    rows, returns = _many()
+    # Six markets, so the small maps have two rows.
+    for row, ticker in zip(rows[4:], ("TLT", "BTC", "GLD", "ES"), strict=False):
+        row.unit.tickers = (ticker,)
+    assert str(_chart(rows, returns).svg) == DRAWING.read_text(encoding="utf-8")
+
+
+def test_a_map_fits_its_box_whatever_the_scale_of_the_places(placed, monkeypatch):
+    rows, returns = _many()
+    want, project = _chart(rows, returns).svg, embedding.project
+    monkeypatch.setattr(embedding, "project", lambda d: project(d) / 1000 - 3)
+    assert _chart(rows, returns).svg == want
 
 
 def test_each_market_has_a_small_map_with_its_own_strategies(placed):
