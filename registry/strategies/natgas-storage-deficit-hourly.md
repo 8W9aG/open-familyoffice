@@ -6,7 +6,7 @@ Draw `draw-1211053440`: an explore draw for an hourly strategy in the futures ma
 
 - **Claim:** Natural gas futures earn more while US gas storage is below its five-year mean for the week than while it is above it.
 - **Rule:** Hold NG long while storage is below the mean of the same week in the five years before, else short, changing side after each weekly report.
-- **Result:** Return -44.6% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.72, with a drawdown of 84%; rejected.
+- **Result:** Return -42.2% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.65, with a drawdown of 84%; rejected.
 
 ## The claim
 
@@ -97,6 +97,10 @@ None. Issue #1486 already asks for a review of Gorton, Hayashi and Rouwenhorst.
 | Deflated Sharpe ratio | 0.110 | 0.104 |
 
 The verdict does not change.
+
+## Rerun as of 2026-12-30 (#4928)
+
+The earlier record (`2026-12-27T08:29Z`) predated the Volume's `seen_at` timestamps (`09:07` and `10:07Z`) for the corrected `ngs.storage` rows from #1502 and #4478, so a replay as of its own time could not see them. Rerunning as of 2026-12-30 extends the span to `2026-12-30` (13,289 bars): net return moves from −44.6% to −42.2% a year and net Sharpe from −0.72 to −0.65 (max drawdown −84.3%). The verdict stays rejected.
 
 ## Rerun with two release times corrected (2026-12-27, #4478)
 
