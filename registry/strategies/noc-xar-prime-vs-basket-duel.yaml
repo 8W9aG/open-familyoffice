@@ -1,0 +1,25 @@
+name: NOC versus XAR prime-versus-equal-weight defense duel
+description: "Monthly dual-momentum rotation between single-name strategic prime Northrop Grumman (NOC) and modified equal-weight SPDR S&P Aerospace & Defense ETF (XAR), grounded in Willenbrock (2011), Antonacci (2014), and docs/tickers/NOC.md. Concentrated strategic prime leadership outperforms during defensive budget cycles, whereas equal-weight XAR leads during mid-cap aerospace expansions. Each month it ranks NOC and XAR by trailing 126-day return, holding the leader scaled to a 16% annualized volatility target (63-day window) only when its trailing 200-day return is positive, otherwise holding three-month Treasury bills. The benchmark is 1/N of NOC and XAR bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [NOC, XAR]
+parameters:
+  mom_window: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.16
+  top_n: 1
+  zero: 0.0
+rule:
+  score: return(price, mom_window)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_n
+    target_volatility: target_vol
+source:
+  cite: Willenbrock (2011); Antonacci (2014)
+  sample_end: 2013
+  published: 2014
