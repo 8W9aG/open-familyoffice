@@ -54,6 +54,7 @@ RECENT = timedelta(days=90)  # the last days, which show what became of a collec
 PARTS = 16  # the parts that the collections are split into, each measured by one process
 NODE = "https://ethereum-rpc.publicnode.com"  # a public node, for the contracts' own names
 NAME, SYMBOL = "0x06fdde03", "0x95d89b41"  # the calls name() and symbol() of a contract
+SHORT = 8  # the characters of an address that an id has: "0x" and six digits
 SAFE = re.compile(r"[^A-Za-z0-9]+")
 Total = dict[str, tuple[int, float]]  # sales and ETH by reason, with "" for the sales that count
 Call = Callable[[str, str], str]  # a contract's reply to a call
@@ -340,17 +341,32 @@ def files(chosen: Iterable[str], ask: Call) -> dict[str, str]:
 
     Returns:
         The files. An id is ``NFT-`` and the contract's symbol. When two contracts have the same
-        symbol, or one has none, the first digits of the address follow.
+        symbol, or one has none, the first digits of the address follow. When those are the same
+        too, the whole address does. A file system can ignore a name's case, so case doesn't count.
     """
     found = {c: (ask(c, NAME), SAFE.sub("", ask(c, SYMBOL)).upper()) for c in sorted(set(chosen))}
     symbols = [symbol for _, symbol in found.values()]
-    out = {}
-    for collection, (name, symbol) in found.items():
-        short = collection[:8]
-        alone = symbol and symbols.count(symbol) == 1
-        unit = f"NFT-{symbol}" if alone else "-".join(p for p in ("NFT", symbol, short) if p)
-        out[unit] = ticker(name or f"NFT collection {short}", collection)
-    return out
+
+    def unit(collection: str, digits: int) -> str:
+        """A collection's id.
+
+        Args:
+            collection: Its address.
+            digits: How much of the address to use when the symbol isn't enough.
+
+        Returns:
+            The id.
+        """
+        symbol = found[collection][1]
+        if symbol and symbols.count(symbol) == 1:
+            return f"NFT-{symbol}"
+        return "-".join(p for p in ("NFT", symbol, collection[:digits]) if p)
+
+    short = {c: unit(c, SHORT) for c in found}
+    taken = [u.casefold() for u in short.values()]
+    units = {c: u if taken.count(u.casefold()) == 1 else unit(c, len(c)) for c, u in short.items()}
+    return {units[c]: ticker(name or f"NFT collection {c[:SHORT]}", c)
+            for c, (name, _) in found.items()}  # fmt: skip
 
 
 def main(argv: list[str] | None = None) -> None:

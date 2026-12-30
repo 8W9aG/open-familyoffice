@@ -173,7 +173,7 @@ def _page(tmp_path, trade, parts, papers=None):
 
     def section(render):
         render("index.html", "index.html", home=True, trade=trade, parts=parts, lead=4,
-               described=home.DESCRIBED, shown=si.shown, papers=papers or {},
+               described=home.DESCRIBED, shown=si.shown, papers=papers or {}, climbed=None,
                newest={"strategies": home.newest(rows), "portfolios": []})  # fmt: skip
 
     out = tmp_path / "dist"
@@ -310,6 +310,7 @@ def test_the_section_writes_the_home_page_with_its_context(root, tmp_path):  # n
     )
     template, context = written["index.html"]
     assert template == "index.html" and context["home"] is True and context["lead"] == 4
+    assert "climbed" in context  # the chart of the best Sharpe ratio so far (#4978)
 
 
 def _paper_trade_store(root, tmp_path, read_at=None):  # noqa: F811
