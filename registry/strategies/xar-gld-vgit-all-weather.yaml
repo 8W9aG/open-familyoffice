@@ -1,0 +1,22 @@
+name: XAR, GLD, and VGIT three-pillar all-weather sleeve
+description: "Monthly trend-filtered inverse-volatility all-weather sleeve combining SPDR S&P Aerospace & Defense ETF (XAR), SPDR Gold Shares (GLD), and Vanguard Intermediate-Term Treasury ETF (VGIT), grounded in Booth and Fama (1992), Berndt, Lustig, and Yeltekin (2012), and docs/tickers/XAR.md. Each asset represents a distinct macro engine (modified equal-weight defense and aerospace, physical bullion, and intermediate sovereign duration) with low pairwise correlation (XAR-GLD 0.114, XAR-AGG 0.071). Each month it holds each qualifying ticker whose trailing 200-day return is positive, weighted inversely by trailing 63-day volatility and scaled to a 12% annualized volatility target, holding three-month Treasury bills for excluded sleeves. The benchmark is 1/N of XAR, GLD, and VGIT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [XAR, GLD, VGIT]
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.12
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Booth and Fama (1992); Berndt, Lustig, and Yeltekin (2012)
+  sample_end: 2010
+  published: 2012

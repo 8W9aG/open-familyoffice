@@ -1,0 +1,13 @@
+name: SPDR S&P Aerospace & Defense ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: XAR
+spread:
+  bps: 11
+  since: 2024-01-01
+  source: https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-aerospace-defense-etf-xar
+  checked: 2026-12-30
