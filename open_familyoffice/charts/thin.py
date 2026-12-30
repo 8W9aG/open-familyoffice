@@ -112,8 +112,9 @@ def curve(panel: Panel, ys: Sequence[float], style: str, per_pixel: int = FINEST
         for j, value in enumerate(pair):
             y = round(panel.y(value) * TENTHS)
             if j == 0 and k > 0:
-                gap = " " if y > at else ""  # a minus sign separates two numbers by itself
-                steps.append(f"l{across}{gap}{_step(y - at)}" if y != at else f"h{across}")
+                # A minus sign separates two numbers by itself, so only a fall needs a space.
+                down = f" {_step(y - at)}".replace(" -", "-")
+                steps.append(f"l{across}{down}" if y != at else f"h{across}")
             elif y != at:
                 steps.append(f"v{_step(y - at)}")
             at = y

@@ -87,6 +87,25 @@ def test_a_line_s_steps_are_written_short():
     assert mark == '<path class="line" d="M60.5 130.0h1l1-.3h1l1 .3' + "h1" * 5 + 'L70 130.0"/>'
 
 
+def test_a_column_under_a_pixel_wide_has_a_short_step():
+    assert _drawn([0.5] * 40 + [0.75], 4).startswith(
+        '<path class="line" d="M60.125 130.0' + "h.25" * 39 + "v-25L"
+    )
+
+
+def test_a_chart_has_finer_columns_when_it_has_fewer_lines():
+    assert [thin.density(n) for n in (2, 4, 5, 8, 9, 17)] == [4, 4, 2, 2, 1, 1]
+
+
+@pytest.mark.parametrize(("members", "step"), [(2, ".25"), (3, ".5"), (6, ".5"), (7, "1")])
+def test_every_line_of_a_growth_chart_has_the_density_of_the_chart_s_lines(members, step):
+    flat = [0.0] * 6_000
+    svg, _ = equity("T", flat, flat, {f"m{k}": flat for k in range(members)})
+    lines = re.findall(r'<path class="line [^>]*>', svg)
+    assert len(lines) == members + 2
+    assert all(set(re.findall(r"h([\d.]+)", line)) == {step} for line in lines)
+
+
 def test_a_drawdown_of_one_period_never_disappears():
     returns = [0.0] * 75_000
     returns[40_000], returns[40_001] = -0.5, 1.0  # halves, and is back a period later
@@ -137,6 +156,14 @@ def test_many_trades_draw_at_most_two_bands_a_pixel():
     marks = [m for m in panel.figure.marks if m.startswith("<path")]
     assert 660 < len(marks) <= 2 * 660
     assert {re.search(r'class="(\w+)"', m).group(1) for m in marks} == {"fc2", "fc3"}
+
+
+def test_the_trades_of_one_pixel_share_its_band():
+    panel = Panel(Figure(["T"], ["S"], "alt"), (60, 80, 660, 220), (0, 1320), (-1, 1))
+    trade_marks.draw(panel, [(i, i) for i in range(1320)], [1.0] * 1321)
+    marks = [m for m in panel.figure.marks if m.startswith("<path")]
+    starts = [float(re.search(r'd="M([\d.]+)', m).group(1)) for m in marks]
+    assert starts == [60 + k for k in range(660)]
 
 
 def test_the_marks_keep_the_unit_s_own_scale():
