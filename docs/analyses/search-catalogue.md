@@ -141,8 +141,9 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Underdogs in Kalshi's sports markets, on unused games | -1.62 over 12 months | `sports-favourites.md` |
 | Posting offers in Kalshi's sports markets the day before | -0.33 at the lower bound, 0.00 at the upper | `sports-market-making.md` |
 | The Empire State factory survey | -0.37 from 2018 | `popular-data-sources.md` |
+| Shanghai shares bought after a lock-up ends | -0.20 from 2018; the date isn't the cause | `china-lock-up-expiry.md` |
 
-## Two pages that aren't tests
+## Three pages that aren't tests
 
 - `out-of-sample-proof.md` measures how much of the ratio is out of sample.
 - `event-ideas-shanghai-asx.md` lists 40 event trades for Shanghai and Australia, not tested yet.
@@ -150,7 +151,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **Next:** Shanghai shares after a lock-up ends (`china-lock-up-expiry.md`). Then Shanghai shares that fell for no market reason.
+- **Next:** the Shanghai policy calendar, then heavy volume in the CSI 300 funds, then large Shanghai shares at their lower limit. After those, Shanghai shares that fell for no market reason.
 - **Later:** shares that funds must sell when investors leave (arXiv 2605.30672). It needs about 12 GB of holdings files, from late 2019 only.
 - **Not wanted:** odds in other sports. It needs paid prices. On 31 December, the maintainer chose to focus on equities.
 - **Dropped without a test:** bond funds that trade under their NAV in a stress. The junk-bond fund `JNK` closed 1% or more under its NAV on only 11 days from 2018, in 2020 and 2022. Two events can't prove a rule. The terms of BlackRock's site also forbid automated downloads.

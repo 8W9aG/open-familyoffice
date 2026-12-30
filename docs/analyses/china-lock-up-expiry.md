@@ -36,3 +36,24 @@ The two dates are also reported alone, but neither can pass alone.
 - **Foreign investors can't buy every share.** Hong Kong's link lists the shares that they can buy, and a past list isn't here yet. A pass needs that check.
 - **The hedge isn't ready to trade.** A foreign investor would need another fund or a future for it.
 - **The price source leaves some share splits out.** A fall in one day of more than the daily limit is a split or a bonus issue. A trade with such a day is left out, and counted.
+
+## The result: CN1 fails
+
+The rule ran once, on 2,192 trades in 1,464 shares.
+
+| Measure | Result | Bar |
+| --- | --- | --- |
+| Sharpe ratio from 2018 | -0.20 | +0.6 |
+| t-statistic, all years | -0.8 | 2 |
+| Sharpe ratio from 2023 | +0.18 | above 0 |
+| Mean trade before costs | +0.57% (standard error 0.27%) | more than +1.36% |
+| The same trade 60 sessions later | +0.68% (standard error 0.29%) | |
+
+- **The end of the lock-up isn't the cause.** The same trade 60 sessions later earns as much.
+- **Costs take the rest.** Without costs, the ratio from 2018 is +0.43. With costs, it is -0.20.
+- **The two dates alone:** -0.32 from 2018 after 12 months, and +0.11 after 36 months.
+- **The middle trade loses 1.05%.** A few large winners make the mean.
+
+**A change from the rule:** the prices of the fund `510500` start in February 2017 in our source, not in 2013. So the test starts there. The fund also shows a false fall of 12.7% on 29 August 2022, which the test sets to zero.
+
+**Trades left out:** 289 for low traded value, 51 at the daily limit, 59 with a split that the source misses, and 17 with no price on the day.
