@@ -131,6 +131,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Unused margin credit as a warning | -0.32 from 2018, from 2015 only | `popular-data-sources.md` |
 | Favourites in Kalshi's sports markets | -1.21 over 20 months; favourites are too dear | `sports-favourites.md` |
 | Property and credit companies sold short when they first list | +0.38 from 2018, -0.31 before | `first-listing-funds.md` |
+| Commodity funds ranked by speculators' spread positions | +0.20 from 2018, +0.64 before | `commodity-spread-positions.md` |
 | The Empire State factory survey | -0.37 from 2018 | `popular-data-sources.md` |
 
 ## Two pages that aren't tests
