@@ -5,10 +5,14 @@ A bank is a stock whose name matches one company that EDGAR lists under a bank's
 (:data:`CODES`). It is small when its mean traded value a day was under :data:`MOST` over its
 first :data:`MONTHS` months from :data:`START`. So no later size and no return chooses a member.
 
+With ``--store``, a member must also have an earnings 8-K at the SEC while its stock traded, and
+a quarterly EPS. A company with neither can give no signal, or it is an older company of the same
+name. So pull the members' series first, and then run the script again with the store.
+
 A new ticker takes its spread from the SEC's file of 2013 when the file has its symbol. A ticker
 that is in the registry already keeps its spread, so no other strategy's record goes stale.
 
-    uv run python scripts/small_banks.py <the SEC's ZIP of 2013 spreads> [--root DIR]
+    uv run python scripts/small_banks.py <the SEC's ZIP of 2013 spreads> [--store DIR]
 
 It needs ``SEC_USER_AGENT`` for the lists of companies, which it keeps in the staging folder.
 """
@@ -35,8 +39,11 @@ from event_wide_pull import CIKS, ROOT  # noqa: E402
 from sp100_spreads import CHECKED, SEC_PAGE, SINCE, medians  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
+from open_familyoffice.data.filings.earnings import EPS_FIELD, RELEASE_ITEM  # noqa: E402
 from open_familyoffice.data.filings.spinoffs import GAP, Get, retried  # noqa: E402
 from open_familyoffice.data.markets import fetchers  # noqa: E402
+from open_familyoffice.store.store import Store  # noqa: E402
+from open_familyoffice.units import Source  # noqa: E402
 
 CODES = ("6021", "6022", "6035", "6036")  # national and state banks, and savings institutions
 LIST = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&SIC={code}&type=10-K"
@@ -48,15 +55,20 @@ COMPANY = re.compile(r"<cik>(\d+)</cik>.*?<name>([^<]*)</name>", re.S)
 FOREIGN = re.compile(r"<state>(?:\d\w|\w\d)</state>\s*</company-info>")
 START = "2013-01"  # the first month that counts
 MONTHS = 12  # the months that decide whether a bank is small
-QUOTED = "2013-12"  # a stock with no price by this month isn't the symbol's company in the SEC's file
+QUOTED = "2013-12"  # a stock with no price by then isn't the SEC file's company
 SESSIONS = 21  # sessions in a month
 MOST = 10e6  # a small bank's mean traded value a day is under this, in USD
 # The idea came from MVBF's fall (docs/tickers/MVBF.md). SHG is a Korean bank with no code in EDGAR.
 LEFT_OUT = frozenset({"MVBF", "SHG"})
-FILLER = frozenset("inc corp corporation co company the new ltd incorporated md de pa va nc ca"
-                   .split())  # fmt: skip
+FILLER = frozenset({"inc", "corp", "corporation", "co", "company", "the", "new", "ltd",
+                    "incorporated", "md", "de", "pa", "va", "nc", "ca"})  # fmt: skip
 NOT_COMMON = re.compile(r"\bdep(?:ositary)?\b|\bsh[rs]s?\b|\bpfd\b|preferred|\bnotes?\b|%", re.I)
 BASKET = "small-banks"
+# The dates to read of a price series with false bars outside them. CARO, OBT and OPHC have a close
+# that a split was wrongly applied to. LBC and WMPN have quotes from before they listed. FFNW's last
+# payout is on a day when its price no longer moved, so it would count twice.
+WINDOWS = {"CARO": "2014-11-18..", "FFNW": "..2025-04-22", "LBC": "2017-12-08..",
+           "OBT": "2018-03-01..", "OPHC": "2013-06-04..", "WMPN": "2021-03-25.."}  # fmt: skip
 PRICES, EDGAR, XBRL = "alpha-vantage-prices", "sec-edgar", "sec-xbrl"
 
 
@@ -112,8 +124,9 @@ def early_value(text: str) -> tuple[str, float] | None:
         The month (YYYY-MM) and the value in USD over its first :data:`MONTHS` months. None when
         it has fewer months.
     """
+    bars = csv.DictReader(io.StringIO(text))
     rows = sorted((r["timestamp"][:7], float(r["close"]) * float(r["volume"]))
-                  for r in csv.DictReader(io.StringIO(text)) if r["timestamp"][:7] >= START)  # fmt: skip
+                  for r in bars if r["timestamp"][:7] >= START)  # fmt: skip
     if len(rows) < MONTHS:
         return None
     return rows[0][0], sum(v for _, v in rows[:MONTHS]) / (MONTHS * SESSIONS)
@@ -157,6 +170,40 @@ def chosen(listing: Iterable[Mapping[str, str]], banks: Mapping[str, str],
     return dict(sorted(out.items()))
 
 
+def prices_of(symbol: str) -> str:
+    """A bank's symbol in ``alpha-vantage-prices``, with its window of true bars.
+
+    Args:
+        symbol: Its symbol.
+
+    Returns:
+        The symbol, with a window when it is in :data:`WINDOWS`.
+
+    Examples:
+        >>> prices_of("LBC"), prices_of("ABCB")
+        ('LBC@2017-12-08..', 'ABCB')
+    """
+    return f"{symbol}@{WINDOWS[symbol]}" if symbol in WINDOWS else symbol
+
+
+def reports(store: Store, symbol: str, cik: str) -> bool:
+    """Whether a bank has what an earnings surprise needs, from the SEC.
+
+    Args:
+        store: A store with its prices, its filings and its accounts.
+        symbol: Its symbol.
+        cik: Its CIK.
+
+    Returns:
+        True when it has a quarterly EPS, and an earnings 8-K between its first and last price.
+    """
+    prices = [bar.time for bar in store.bars(Source(PRICES, prices_of(symbol)))]
+    eps = store.bars(Source(XBRL, f"{cik}.{EPS_FIELD}"))
+    return bool(prices and eps) and any(
+        RELEASE_ITEM in bar.values and prices[0] <= bar.time <= prices[-1]
+        for bar in store.bars(Source(EDGAR, cik)))  # fmt: skip
+
+
 def clash(registry: Any, symbol: str, cik: str) -> bool:
     """Whether the registry's ticker of this id is another company, or has other prices.
 
@@ -172,7 +219,7 @@ def clash(registry: Any, symbol: str, cik: str) -> bool:
     if symbol not in registry.tickers:
         return False
     sources = {s.dataset: s.symbol for s in registry.tickers[symbol].sources}
-    return sources.get(PRICES) != symbol or sources.get(EDGAR, cik) != cik
+    return sources.get(PRICES) != prices_of(symbol) or sources.get(EDGAR, cik) != cik
 
 
 def new_ticker(symbol: str, cik: str, name: str, venue: str, bps: float | None) -> str:
@@ -190,7 +237,7 @@ def new_ticker(symbol: str, cik: str, name: str, venue: str, bps: float | None) 
     """
     lines = [f"name: {json.dumps(name)}", "market: equities", f"venue: {venue}",
              "regulated: true", "currency: USD", "sources:"]  # fmt: skip
-    for dataset, own in ((PRICES, symbol), (EDGAR, cik), (XBRL, cik)):
+    for dataset, own in ((PRICES, prices_of(symbol)), (EDGAR, cik), (XBRL, cik)):
         lines += [f"  - dataset: {dataset}", f'    symbol: "{own}"']
     if bps is not None:
         lines += ["spread:", f"  bps: {bps:g}", f"  since: {SINCE}", f"  source: {SEC_PAGE}",
@@ -211,8 +258,9 @@ def with_accounts(text: str, cik: str) -> str:
     lines = text.splitlines()
     first = lines.index("sources:") + 1
     last = next((i for i in range(first, len(lines)) if not lines[i].startswith(" ")), len(lines))
-    lines[last:last] = [line for dataset in (EDGAR, XBRL) if f"  - dataset: {dataset}" not in lines
-                        for line in (f"  - dataset: {dataset}", f'    symbol: "{cik}"')]  # fmt: skip
+    for dataset in (XBRL, EDGAR):  # each goes in before the last one, so EDGAR comes first
+        if f"  - dataset: {dataset}" not in lines:
+            lines[last:last] = [f"  - dataset: {dataset}", f'    symbol: "{cik}"']
     return "\n".join(lines) + "\n"
 
 
@@ -227,7 +275,8 @@ def basket(members: Sequence[str]) -> str:
     """
     text = (f"The {len(members)} US banks that traded under USD 10 million a day over their first "
             "12 months from January 2013, delisted ones included (#4954). A bank is a stock whose "
-            "name matches one company under SIC 6021, 6022, 6035 or 6036. Later size and later "
+            "name matches one company under SIC 6021, 6022, 6035 or 6036, with a quarterly EPS "
+            "and an earnings 8-K at the SEC. Later size and later "
             "returns choose nothing. MVBF is not here, because the idea that this basket tests "
             "came from it. Banks delisted before 2014 are missing.")  # fmt: skip
     rows = [f"name: {json.dumps('Small US banks')}", f"description: {json.dumps(text)}",
@@ -254,6 +303,7 @@ def main(args: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("archive", type=Path, help="the SEC's ZIP of 2013 spreads")
     parser.add_argument("--root", type=Path, default=ROOT, help="event_wide_pull's staging folder")
+    parser.add_argument("--store", type=Path, help="a store with the members' series")
     parser.add_argument("--registry", type=Path, default=Path("registry"))
     given = parser.parse_args(args)
     kept = given.root / "banks.json"
@@ -269,6 +319,11 @@ def main(args: Sequence[str] | None = None) -> int:
     early = {r["symbol"]: found for r in listing if (found := early_value(
         (given.root / "monthly" / f"{r['symbol']}.txt").read_text(encoding="utf-8")))}  # fmt: skip
     members = chosen(listing, edgar["banks"], early, edgar["listed"])
+    if given.store is not None:
+        store = Store(given.store)
+        silent = [s for s, (cik, _) in members.items() if not reports(store, s, cik)]
+        print(f"{len(silent)} have no earnings 8-K or no EPS: {silent}")
+        members = {s: found for s, found in members.items() if s not in silent}
     registry, spreads = units.load(given.registry), medians(given.archive)
     venues = {r["symbol"]: r["exchange"] for r in listing}
     clashes = [s for s, (cik, _) in members.items() if clash(registry, s, cik)]

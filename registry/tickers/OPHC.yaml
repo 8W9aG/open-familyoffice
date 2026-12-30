@@ -5,7 +5,7 @@ regulated: true
 currency: USD
 sources:
   - dataset: alpha-vantage-prices
-    symbol: "OPHC"
+    symbol: "OPHC@2013-06-04.."
   - dataset: sec-edgar
     symbol: "1288855"
   - dataset: sec-xbrl

@@ -5,7 +5,7 @@ regulated: true
 currency: USD
 sources:
   - dataset: alpha-vantage-prices
-    symbol: "CARO"
+    symbol: "CARO@2014-11-18.."
   - dataset: sec-edgar
     symbol: "870385"
   - dataset: sec-xbrl
