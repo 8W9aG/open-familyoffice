@@ -56,6 +56,7 @@ R = TypeVar("R")
 _ACTIVE: list[Path | None] = [None]
 # The memoed functions, so that :func:`active` saves each one's new results when it ends.
 _MEMOS: list[_Memo] = []
+_BY_FN: dict[Callable[..., Any], _Memo] = {}  # each wrapped function's memo, for parallel warming
 # When the memos were last saved, or the active memo began, on time.monotonic's clock.
 _SAVED: list[float] = [0.0]  # pragma: no mutate, equivalent: active sets it before any use
 
@@ -196,6 +197,16 @@ class _Memo:
             self._version = version(self.fn)
         return folder / f"{self.name}-{self._version}.sqlite"
 
+    def load(self, folder: Path) -> None:
+        """Read the function's file once when switching to ``folder``.
+
+        Args:
+            folder: The active memo's folder.
+        """
+        if self._folder != folder:  # the first call in this folder: read the file once
+            self._folder, self._new = folder, {}
+            self._stored = _read(self.path(folder))
+
     def lookup(self, folder: Path, found: str) -> bytes | None:
         """The pickled result of one call, or None when it hasn't run.
 
@@ -206,9 +217,7 @@ class _Memo:
         Returns:
             The bytes.
         """
-        if self._folder != folder:  # the first call in this folder: read the file once
-            self._folder, self._new = folder, {}
-            self._stored = _read(self.path(folder))
+        self.load(folder)
         return self._new.get(found, self._stored.get(found))
 
     def keep(self, found: str, result: Any) -> bytes:
@@ -302,7 +311,54 @@ def memo(fn: Callable[P, R]) -> Callable[P, R]:
         result: R = pickle.loads(stored)  # noqa: S301  (bytes that this module pickled)
         return result
 
+    _BY_FN[memoed] = kept
     return memoed
+
+
+def active_folder() -> Path | None:
+    """The active memo folder, or None when no memo is active.
+
+    Returns:
+        The active memo folder path, or None.
+    """
+    return _ACTIVE[0]
+
+
+def has(fn: Callable[..., Any], found: str) -> bool:
+    """Whether ``fn`` has a cached result for ``found`` in the active memo.
+
+    Args:
+        fn: A function wrapped by :func:`memo`.
+        found: The call's :func:`key`.
+
+    Returns:
+        True when a memo is active and holds ``found``.
+    """
+    folder = _ACTIVE[0]
+    return folder is not None and _BY_FN[fn].lookup(folder, found) is not None
+
+
+def put(fn: Callable[..., Any], found: str, blob: bytes) -> None:
+    """Store a pre-pickled result for ``fn`` in the active memo (#5013).
+
+    Args:
+        fn: A function wrapped by :func:`memo`.
+        found: The call's :func:`key`.
+        blob: The pickled result bytes.
+    """
+    folder = _ACTIVE[0]
+    if folder is None:
+        return
+    kept = _BY_FN[fn]
+    kept.load(folder)
+    kept._new[found] = blob
+    if time.monotonic() - _SAVED[0] >= SAVE_SECONDS:
+        _save_all()
+
+
+def flush() -> None:
+    """Write every memo's unsaved results to disk now (#5013)."""
+    _save_all()
 
 
 @contextmanager

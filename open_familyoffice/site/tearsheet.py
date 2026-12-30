@@ -52,6 +52,8 @@ from open_familyoffice.site.tearsheet_members import (
 from open_familyoffice.site_cache.memo import memo
 
 MIN_RETURNS = 3  # the fewest returns a part needs for its numbers and charts
+BACKTEST_TITLE = "The backtest, net of costs"  # the Volume backtest's equity chart title
+RECORDED_TITLE = "The backtest in the repo, net of costs"  # the repo backtest's equity chart title
 PAPER_TITLE = "The paper record, net of costs"  # the paper part's equity chart title
 SORTINO = "Sortino ratio, a year"  # the label of a series' Sortino ratio, over the bills (#1348)
 CVAR = "CVaR, worst 5% of periods"  # the label of a series' conditional value at risk
@@ -390,7 +392,7 @@ def backtest(record: Evaluation | None,
         return None
     named = {sid: f"contribution {sid} return" for sid in record.members}
     shares = {sid: record.metrics[k].value for sid, k in named.items() if k in record.metrics}
-    return part("The backtest, net of costs", record.series, (), record.bills,
+    return part(BACKTEST_TITLE, record.series, (), record.bills,
                 record.members, weights, record.weights, shares, record.trades)  # fmt: skip
 
 
@@ -406,7 +408,7 @@ def recorded(kept: Any, weights: Mapping[str, float | None] | None = None) -> Pa
     """
     if kept is None:
         return None
-    return part("The backtest in the repo, net of costs", kept.series, (), kept.bills,
+    return part(RECORDED_TITLE, kept.series, (), kept.bills,
                 kept.members, weights, kept.weights, kept.contributions, kept.trades)  # fmt: skip
 
 
