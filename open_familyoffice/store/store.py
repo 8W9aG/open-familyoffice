@@ -38,6 +38,7 @@ from open_familyoffice.graph.graph_versions import GraphVersions
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY
 from open_familyoffice.storage import (
     cot_weeks,
+    early_facts,
     false_bars,
     lapsed_forecasts,
     late_posts,
@@ -228,10 +229,11 @@ class Store(GraphVersions, TickState):
         It also corrects the :data:`KNOWN` of the series that FRED posts later than their
         vintage's date (:mod:`storage.late_posts`, #2297). It leaves out a share count that a
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
-        a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695). It keeps
-        one Commitments of Traders report a week (:mod:`storage.cot_weeks`, #3979). It leaves
-        out a surprise against a lapsed forecast (:mod:`storage.lapsed_forecasts`, #4342). It
-        leaves out the lines of EIA's gas report that count too early (:mod:`energy.early_gas`,
+        a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695). It leaves
+        out a company fact whose period ends after its filing (:mod:`storage.early_facts`, #4816).
+        It keeps one Commitments of Traders report a week (:mod:`storage.cot_weeks`, #3979). It
+        leaves out a surprise against a lapsed forecast (:mod:`storage.lapsed_forecasts`, #4342).
+        It leaves out the lines of EIA's gas report that count too early (:mod:`energy.early_gas`,
         #4478). It adds the payments of a fund that Yahoo doesn't list
         (:mod:`store.filed_payouts`, #4813).
 
@@ -245,7 +247,7 @@ class Store(GraphVersions, TickState):
         lines = late_posts.corrected(source, self.raw_records(source, horizon))
         lines = lapsed_forecasts.without(source, share_counts.without(source, lines))
         lines = cot_weeks.weekly(source, proxy_facts.without(source, lines))
-        lines = early_gas.without(source, lines)
+        lines = early_facts.without(source, early_gas.without(source, lines))
         if horizon != DAILY:
             return lines
         lines = filed_payouts.added(source, false_bars.without(source, lines))
