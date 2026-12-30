@@ -17,3 +17,17 @@ Several ideas in `search-catalogue.md` have a ratio of 0.3 to 0.6. Each is too w
 - **Scale:** the basket is set to a risk of 1.5% a year, from its own returns of the last 36 months at the weights of the day.
 - **Pass:** from 2018, a ratio of +0.6 or more with a t-statistic of 2 or more, and a ratio above 0 from 2023. It must also lift the study's portfolio by 0.05 or more.
 - **Also reported:** the same basket with equal risk for all members, with no use of past returns at all.
+
+## Result: fails
+
+The basket has 37 members. The rule's text says 36, which was a wrong count of the same list. The first run used the December tax rule in place of the funds with an end date. The table has the corrected run, and the first run gave +0.25 for BA1.
+
+| Basket | From 2018 | t | From 2023 | 2012 to 2017 | The study's portfolio with it |
+| --- | --- | --- | --- | --- | --- |
+| **BA1, past returns set the weights** | **+0.16** | **0.5** | +0.54 | +1.43 | 1.75 falls to 1.31 |
+| Equal risk for all | -0.62 | -1.9 | -1.14 | +0.35 | 1.75 falls to 0.98 |
+
+- **What did well before 2018 didn't go on.** The weights gave +1.43 from 2012 to 2017, and +0.16 after.
+- **The middle idea of this search loses money after costs.** With equal risk for all, the ratio is -0.62.
+- **What it means for the near misses:** spin-offs, business development companies and the others at 0.4 to 0.6 are what chance gives when 37 rules are tried. A basket of only those would look good, and nothing here says that it would go on.
+- **What it means for the search:** more weak ideas don't add up to a strong one. A new source must pass alone.

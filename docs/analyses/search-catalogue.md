@@ -109,6 +109,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Serve members in order when capital is short | 1.67 to 1.75 in the harness; in use | #4859 |
 | Add new listings sold short | 1.75 to 1.85 in the harness; in use | #4865 |
 | Five property funds, added on 30 December | +0.25 on paper; chosen from 472 after the fact, so not added | `closed-end-fund-discounts.md` |
+| One basket of 37 ideas that failed alone, weighted on past returns | +0.16; lowers the portfolio | `basket-of-tried-ideas.md` |
 
 ## Two pages that aren't tests
 
