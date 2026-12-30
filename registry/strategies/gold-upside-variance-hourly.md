@@ -95,6 +95,6 @@ The spec has no `wanted` entry, because neither would change the finding that th
 
 ## Literature issues opened
 
-- #5025: Bollerslev, Li and Zhao (2020), on good and bad volatility.
+- Bollerslev, Li and Zhao (2020), on good and bad volatility (#5025).
 
 Baur (2012) has a page in `docs/literature/`.
