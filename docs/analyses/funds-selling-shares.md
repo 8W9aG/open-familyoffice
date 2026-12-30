@@ -16,3 +16,19 @@ A closed-end fund that trades above its NAV can sell new shares into the market,
 - **Check:** the same trade in funds with the same premium, but with no such filing in the last 365 days. It must gain less than half as much a trade. If it doesn't, the premium earns the money, and not the sale of shares.
 - **Pass, all needed:** from 2018, a monthly Sharpe ratio of +0.6 or more and a t-statistic of 2 or more. A ratio above 0 from 2023, and above 0 before 2018. The check above. One run.
 - **Also reported:** its correlation with the fund rule in the portfolio (C5), which already sells dear funds short, and with RO2.
+
+## Result: fails
+
+475 filings of about 110 funds. In 258 of them the fund was less than 2% above its NAV. 173 trades are left, or about three open at a time.
+
+| Years | Sharpe ratio after costs | t | With a 5% fee | With no fee | Mean trade before costs |
+| --- | --- | --- | --- | --- | --- |
+| **From 2018** | **-0.66** | **-2.0** | -0.18 | +0.28 | +1.1% (116) |
+| From 2023 | -0.41 | | +0.03 | +0.44 | |
+| 2005 to 2017 | -0.78 | -2.8 | -0.55 | -0.31 | -1.3% (57) |
+
+- **The sale of shares adds nothing.** From 2018, funds with the same premium and no such filing gain 1.4% a trade for the short seller. Those that sell shares gain 1.1%.
+- **The premium does shrink,** by 1.9 points in 63 sessions. But the fund's payouts and its holdings give most of that back, and the fee takes the rest.
+- **Sold a few each day, new shares don't move the price.** A rights offering does, because it is large and has a date.
+- **Two choices made before the test:** an offer in a full prospectus counts like one in a supplement, and a fund needs 120 sessions of returns before its trade.
+- **The opposite trade wasn't tested.**

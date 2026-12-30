@@ -77,6 +77,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Funds with an end date | +0.11 | `who-pays-us.md` |
 | Funds sold for tax in December | +0.44; the pool already earns it | `who-pays-us.md` |
 | Trend in bond funds with stale prices | +0.69 from 2016 before a 1% fee, -0.12 after | `stale-nav-trend.md` |
+| Funds sold short when they sell new shares at a premium | -0.66 | `funds-selling-shares.md` |
 | Merger-arbitrage funds | +0.20 | `fund-risk-premiums.md` |
 | Trend funds, market-neutral funds | +0.21 and +0.45, unproved | `fund-risk-premiums.md` |
 | Junk bonds that were once investment grade ("fallen angels") | +0.01 | `who-pays-us.md` |
@@ -125,6 +126,6 @@ This page lists each idea of the search from 27 December 2026, with its result a
 ## In progress or waiting
 
 - **Next:** odds far from the average in other sports. It needs The Odds API's past prices, which are paid, so the maintainer decides.
-- **New ideas that need no payment:** funds sold short when they issue shares at a premium; bond funds that trade under their NAV in a stress; shares of foreign companies whose US listing ends; new preferred shares in their first weeks.
+- **New ideas that need no payment:** bond funds that trade under their NAV in a stress; shares of foreign companies whose US listing ends; new preferred shares in their first weeks.
 - **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; short interest; customers and suppliers.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
