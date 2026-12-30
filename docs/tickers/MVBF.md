@@ -38,9 +38,9 @@ The figures below come from the company's XBRL facts. The third-quarter 10-Q was
 
 The names and titles below come from Form 4 filings, through the SEC's insider data sets and the XML of recent filings. We read the second quarter of each year from 2014 to 2023, and every quarter from 2024. This run was unattended and read no proxy statement, so it gives no biographies, earlier employers, pay or legal history.
 
-- **Larry F. Mazza, president and chief executive officer.** Mazza is also a director. Form 4 filings name Mazza as an executive officer in 2017, as president and chief executive in 2019, and as president and chief executive again in June 2026. Our copy doesn't show when or how Mazza took the job.
+- **Larry F. Mazza, president and chief executive officer.** Mazza is also a director. Form 4 filings name Mazza as an executive officer in 2017. They give the title of president and chief executive in 2019, and again in June 2026. Our copy doesn't show when or how Mazza took the job.
 - **Michael R. Sumbs, chief financial officer.** Sumbs first appears with this title in a filing of the third quarter of 2025. The company filed 8-Ks under Item 5.02 (changes of officers and directors) on 2025-06-05 and 2025-07-11. We didn't read their text, so we can't say which one names Sumbs.
-- **Donald T. Robinson, the finance chief before Sumbs.** Robinson was chief financial officer in the filings of 2017 to 2021, president in 2022, and president and chief financial officer from 2023 to the second quarter of 2025. Robinson files no Form 4 in the later quarters that we read.
+- **Donald T. Robinson, the finance chief before Sumbs.** The filings of 2017 to 2021 name Robinson as chief financial officer, and those of 2022 as president. From 2023 to the second quarter of 2025, Robinson held both titles. Robinson files no Form 4 in the later quarters that we read.
 - **Julie A. O'Connor, chief risk and compliance officer.** O'Connor's first Form 4 with this title is for 2026-11-05. The company filed an 8-K under Item 5.02 for the same date. J. Ryan Rodriguez signed as chief risk and legal officer in May 2026. We don't know Rodriguez's present role.
 - **The chair.** Form 4 marks a director but not the chair, so our data don't name the present chair.
 
@@ -79,7 +79,7 @@ Rodriguez filed three forms in May 2025. Two of them report 1,125 shares on the 
 
 - **Return and risk.** The annual return is 6.65%, with an annual volatility of 34.48% (see section 3 for its scale). The Sharpe ratio over bills is 0.31 ± 0.23, so it is less than two standard errors from zero.
 - **Losses.** The largest loss is 63.70%, from 2019-12-31 to 2020-03-23, recovered in 333 days. The price fell 31.42% on 2020-03-18 alone, in the COVID-19 crash. The highest close is USD 44.98, on 2021-05-17. The year 2022 returned -45.8%, and the price has not returned to that high.
-- **Large gains.** The price rose 17.47% on 2021-02-19 and 14.55% on 2021-02-22, while SPY fell a little on both days. The company had filed its results (8-K Item 2.02) on 2021-02-18 at 16:05 New York time, so the first rise is the session after them. It rose 19.02% on 2024-11-06, the session after the US election, when SPY rose 2.49%.
+- **Large gains.** The price rose 17.47% on 2021-02-19 and 14.55% on 2021-02-22, while SPY fell a little on both days. The company filed its results (8-K Item 2.02) on 2021-02-18 at 16:05 New York time, so the first rise is the session after them. It rose 19.02% on 2024-11-06, the session after the US election, when SPY rose 2.49%.
 - **Tails.** The skew is 0.99 and the kurtosis is 26.82. The tail exponents are 2.75 ± 0.23 for losses and 2.18 ± 0.18 for gains. Some of the largest gains are returns across long gaps, such as the 33.33% from 2008-08-22 to 2009-04-08.
 - **Autocorrelation.** Lag 1 is -0.126, against a standard error of 0.018. In a stock that trades little, closes that jump between the bid and the ask give this sign with no profit to take. The absolute returns have 0.312 at lag 1 and 0.148 at lag 21, so calm and wild periods persist.
 - **Calendar.** The highest day is Wednesday, at 0.188% ± 0.132%, and the highest month is July, at 0.338% ± 0.161%. July is just over two standard errors, but it is the best of 12 months, so chance can explain it.
@@ -90,7 +90,7 @@ Rodriguez filed three forms in May 2025. Two of them report 1,125 shares on the 
 ## 5. What drives it
 
 - **The lending margin.** Net interest income was USD 32.6 million in the third quarter of 2026, against USD 26.6 million a year before (XBRL facts). [Banking on Deposits](../literature/banking-on-deposits-maturity-transformation.md) finds that US banks match the rate sensitivity of their income and their costs, so margins move less than rates do. [The Deposits Channel](../literature/deposits-channel-monetary-policy.md) finds that deposits leave when the policy rate rises.
-- **Rate surprises.** [Interest Rate Risk and Bank Equity Valuations](../literature/interest-rate-risk-bank-equity.md) finds that bank stocks fall after surprise rises in the level or the slope of rates, and more so for banks that rely on core deposits. Deposits were USD 3,087.8 million on 2026-09-30, or 88% of assets.
+- **Rate surprises.** [Interest Rate Risk and Bank Equity Valuations](../literature/interest-rate-risk-bank-equity.md) finds that bank stocks fall after surprise rises in the level or the slope of rates. After a surprise in the level, banks that rely on core deposits fall more. Deposits were USD 3,087.8 million on 2026-09-30, or 88% of assets.
 - **Bond losses in equity.** Other comprehensive income was a loss of USD 14.5 million in the third quarter of 2026. That is close to the fall in equity of USD 14.9 million in the same quarter.
 - **Credit losses.** The provision for loans was USD 9.9 million in the third quarter of 2026, against USD 4.7 million in the second. Loans on nonaccrual rose from USD 29.2 million to USD 46.8 million.
 - **Income that doesn't repeat.** Noninterest income was USD 34.6 million in the third quarter of 2025. In that quarter the company also reported a gain of USD 34.1 million on the sale of a business. It was USD 7.8 million a year later. So reported earnings per share of USD 1.32 and USD 0.03 don't compare the same business.
@@ -122,15 +122,15 @@ From the close of 2026-09-30 to 2026-12-29, `MVBF` returned -31.3% with dividend
 | 2026-12-11 | The session after the Form D | -4.47% | -4.72% |
 
 - **The results.** `alpha-vantage-earnings` gives adjusted earnings of USD 0.04 a share, against a consensus of USD 0.41. The 10-Q gives diluted earnings of USD 0.03 a share. The provision and the nonaccrual loans in section 5 came from the 10-Q, six days after the results. We didn't read the results release, so we can't say how much of this it gave.
-- **The fall went on.** The close was USD 29.74 on 2026-10-29, USD 25.47 on 2026-10-30 and USD 19.18 on 2026-12-16, the lowest of the quarter. SPY fell far less over the quarter. The filings that we list give no clear cause for the fall from the middle of November to the middle of December.
-- **The new obligation.** We have the items of the 8-K of 2026-11-30, and not its text. So we don't know the amount or the lender. The company also filed Items 1.01 and 2.03 on 2026-02-26, and its subordinated debt fell from USD 74.0 million to USD 34.0 million in that quarter.
+- **The fall went on.** The close was USD 29.74 on 2026-10-29, USD 25.47 on 2026-10-30 and USD 19.18 on 2026-12-16, the lowest of the quarter. SPY fell far less over the quarter. The filings that we list give no clear cause for the fall from mid-November to mid-December.
+- **The new obligation.** We have the items of the 8-K of 2026-11-30, and not its text. So we don't know the amount or the lender. The company also filed Items 1.01 and 2.03 on 2026-02-26. In that quarter its subordinated debt fell from USD 74.0 million to USD 34.0 million.
 - **The Form D.** This form reports a sale of securities with no public offering, here under Rule 506(b). We have the entry in EDGAR's list, and not its amount or its buyers.
 - **The dividend.** The shares went ex-dividend on 2026-12-01, for about USD 0.17.
 - **Sentiment.** Not applicable: `gdelt` has no mention of this ticker.
 
 ### Ahead
 
-These dates are guesses from the same filings of the last two years. The company has not confirmed them in the data that we read.
+These dates are guesses from the same filings of the last two years. The data that we read has no date from the company.
 
 - **Fourth-quarter results: about the middle of February 2027.** They came on 2025-02-13 and 2026-02-12, both after the close. The provision and the nonaccrual loans are the figures to read.
 - **The next dividend: ex-date near the end of February 2027.** The last ones were 2025-02-28 and 2026-02-27.
