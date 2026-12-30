@@ -1,0 +1,17 @@
+{
+  "id": "draw-1230032336",
+  "drawn_at": "2026-12-30T03:23:36.021426+00:00",
+  "seed": 21426,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "weekly",
+  "unit": "equities-weekly-four-assets-past-risk-pool",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": null,
+  "branch": "experiment/draw-1230032336"
+}
