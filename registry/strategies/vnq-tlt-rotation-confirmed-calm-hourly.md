@@ -2,6 +2,12 @@
 
 Draw `draw-1230003837`: a revise draw for [`vnq-tlt-rotation-spy-volatility-hourly`](vnq-tlt-rotation-spy-volatility-hourly.md). This thesis was written before any test of the revision.
 
+## In brief
+
+- **Claim:** A calm that is measured against a crisis year can be false, and a falling REIT price shows that it is.
+- **Rule:** Each hour, hold VNQ while SPY is calm, unless the year is unusually volatile and VNQ is falling; else TLT if it hedges stocks, or bills.
+- **Result:** Sharpe +0.45 against buy and hold's +0.30 from 2005 to 2026, with a drawdown of 33% against 38%; candidate.
+
 ## What failed in `vnq-tlt-rotation-spy-volatility-hourly`
 
 That unit holds `VNQ` (US real estate investment trusts) while US stocks are calm. In turbulence it holds `TLT` (long-term Treasuries) if they hedge stocks, and bills if not. It is a `candidate`, with a Sharpe ratio of +0.53 against +0.30. But its thesis was refuted: it claimed a smaller drawdown than the benchmark's, and got 48% against 38%.
@@ -52,3 +58,70 @@ Section 4 of [`docs/tickers/VNQ.md`](../../docs/tickers/VNQ.md) and of [`docs/ti
 Expected: a drawdown near 35%, and a Sharpe ratio near the old unit's +0.53.
 
 The thesis is refuted if the largest drawdown is not smaller than both the old unit's and the benchmark's, or if the net Sharpe ratio is at or below the benchmark's. If both hold, but the false calms outside December 2008 to March 2009 did not have a lower return for `VNQ` than for what the rule held in its place, then the mechanism is not supported, and the gain is one repaired event. I expect the check after costs and UK tax to fail, as it did for the old unit.
+
+## The result
+
+The figures come from the record, on 38,587 hourly bars from 2005-01-14 to 2026-12-28. The returns are net of costs and before UK tax. Dividends are net of the tax withheld at source. The old unit's column is its own record, cut to the same bars.
+
+| | This unit | The old unit | The two bought and held | 1/N, reset each hour |
+| --- | ---: | ---: | ---: | ---: |
+| Return a year | +8.7% | +11.0% | +4.9% | +3.7% |
+| Volatility a year | 17.6% | 19.3% | 12.7% | — |
+| Sharpe ratio | +0.45 | — | +0.30 | +0.20 |
+| Largest drawdown | 33.3% | 47.9% | 37.8% | 42.6% |
+
+- **Verdict label: candidate.** The deflated Sharpe ratio is 0.976 against the level 0.95, over 2 trials. StepM rejects a zero alpha.
+- **It fails the check after costs and tax, so it is not a paper trade.** Its monthly Sharpe ratio over bills is 0.014 below the benchmark's, with a one-sided p of 0.60 against the level 0.10. The old unit's was 0.026 above.
+- **The timing.** No random exposure in the exposure null did as well (p = 0.001).
+- **Costs.** They take 14% of the Sharpe ratio before costs. They took 9% for the old unit.
+- **Factors.** The alpha against the five factors and momentum is +7.4% a year, with a standard error of 3.7%.
+- **After the source.** No bar follows 2026-12-28.
+
+### A first run that did not test the thesis
+
+I ran the harness twice. The first spec wrote the five-year volatility as `volatility(ticker(SPY), cycle)`. That counts the bars of the fund that the rule scores, not those of `SPY`. `VNQ` has 8,820 bars only from 15 October 2009, so the rule could not hold `VNQ` before then. That run started in August 2007 and gave a Sharpe ratio of about 0.49 and a drawdown of 26%. The low drawdown came from the missing `VNQ`, not from the rule.
+
+The second spec reads `SPY`'s own bars with `series(alpha-vantage-intraday.SPY, Close)`, as the thesis says. No parameter changed. Before the second run, I compared its holdings with a separate rebuild of the rule at 85 times, and all 85 agreed. The record is the second run. I had seen the first result by then.
+
+## Did the thesis hold?
+
+**The claim held, but the mechanism did not.** The drawdown is smaller than both the old unit's and the benchmark's, and the Sharpe ratio is above the benchmark's. The thesis also set a test of the mechanism, and the rule fails it.
+
+That test asks what `VNQ` did in the false calms, against what the rule held in its place. I rebuilt the rule from the raw bars, before costs and without dividends. The means are simple returns a year, with one standard error in brackets.
+
+| False calms | Bars | VNQ | TLT or bills | VNQ less the other |
+| --- | ---: | ---: | ---: | ---: |
+| 17 December 2008 to 6 March 2009 | 211 | −256% (226) | −38% | −218 points (261) |
+| All others | 1,909 | +43% (27) | −14% | +57 points (31) |
+
+- **Outside the window that I built it for, the test did harm.** `VNQ` beat the other holding there by 1.8 standard errors. The test helped in only 8 of those 36 spells, and cost a mean of 1.7 points a spell, with a standard error of 0.9.
+- **The repair cost more than it saved.** Added up without compounding, the test gained 26 points inside the window and lost 62 points outside it.
+- **It missed the recovery.** From 7 March to the end of 2009 this unit made 31%, where the old one made 116%. The thesis named this risk.
+- **It did not stop the fall.** The unit still lost 23% from 17 December 2008 to 6 March 2009, against the old unit's 43%. Its drawdown ran on to 1 April 2009.
+
+These totals come from the two records.
+
+| Period | This unit | The old unit | Benchmark |
+| --- | ---: | ---: | ---: |
+| 2005 to 2006 | +31% | +31% | +33% |
+| 2007 to 2009 | +24% | +46% | −15% |
+| 2010 to 2017 | +125% | +149% | +106% |
+| 2018 to 2026 | +72% | +109% | +23% |
+| 2022 alone | −13% | −20% | −29% |
+
+The new unit is behind the old one in every period except the first, where the test never acted. 2022 is the one bad year outside the crisis in which it helped.
+
+**What this says about `VNQ`.** After a volatile year, a `VNQ` price 3% below its monthly mean was more often the start of a rebound than of a further fall. That fits the short-term reversal in section 4 of the ticker's report. It is also a split found after the test, so a rule that buys those falls would be a new trial with hindsight.
+
+**How much to trust the label.** The harness counts two trials, and a fair count has at least four. The only part of this unit that works is the part it shares with the old unit. I would not prefer it to the old one: it trades about 2.3 points of return a year for a smaller loss in one crisis. I would not revise this family with another filter for early 2009.
+
+## What it had to do without
+
+- **The spread of `VNQ`.** The harness estimates it from hourly ranges. The spec lists quoted spreads under `wanted`. This unit switches more than the old one, so the estimate matters more.
+- **A second property crash.** The repair was built for the one deep fall in the sample, so no other event can confirm it.
+- **`VNQ` in most of 2005.** The year's volatility of the old rule still counts `VNQ`'s own bars, which start in October 2004. So the rule can't hold `VNQ` until about October 2005.
+- **Clean bars.** The harness warns of 13 suspect moves in `VNQ`'s bars, 32 in `TLT`'s and 13 in `SPY`'s. These warnings do not change the verdict, and I did not check each move.
+
+## Literature issues opened
+
+None. Each source has its page in `docs/literature/`.
