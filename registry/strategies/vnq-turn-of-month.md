@@ -94,6 +94,6 @@ The net return in the window is about 61 bp a round trip below the gross return.
 
 ## Issues
 
-- #4950 asks for a review of Wiley and Zumpano (2009).
-- #4951 asks for `VNQ`'s quoted spread.
-- #1314 already tracks McConnell and Xu (2008).
+- Issue #4950 asks for a review of Wiley and Zumpano (2009).
+- Issue #4951 asks for `VNQ`'s quoted spread.
+- Issue #1314 already tracks McConnell and Xu (2008).
