@@ -139,7 +139,7 @@ def test_the_index_and_the_home_page_label_the_figure(tmp_path):
                units=[r.unit for r in rows], **pages["top.html"])  # fmt: skip
         render("index.html", "index.html", home=True, trade=trade, parts=parts, lead=4,
                described=home.DESCRIBED, shown=si.shown, papers={},
-               past_only=hindsight.past_only(rows), climbed=None,
+               past_only=hindsight.past_only(rows), climbed=None, mapped=None,
                newest={"strategies": [], "portfolios": []})  # fmt: skip
 
     out = tmp_path / "dist"
