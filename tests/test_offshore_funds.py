@@ -85,6 +85,8 @@ def test_every_us_listed_fund_in_the_registry_has_a_status():
                    }  # fmt: skip
     # Two real estate companies that sold rights, whose names have the word Trust.
     closed_end |= {"LFT", "CMCT"}
+    # Banks are companies too, and some have the word Trust in their names (#4954).
+    closed_end |= set(registry.baskets["small-banks"].members)
     assert not closed_end & set(FUNDS)
     funds = {code for code, t in registry.tickers.items()
              if t.tradable and (t.venue in US_VENUES or t.venue.startswith("Vanguard"))
