@@ -103,6 +103,34 @@ def test_failed_reads_lists_the_rule_s_series_whose_pull_failed():
     assert backtest.failed_reads({"x/y": "partial: read 500 chains"}, sources) == ["x/y"]
 
 
+def test_failed_reads_matches_hourly_and_fixed_horizon_series():
+    from open_familyoffice.units import Source
+
+    auction = [
+        Source("macro-calendar", "auction.note-10y"),
+        Source("macro-calendar", "auction.bond-20y"),
+        Source("wikipedia-pageviews", "Apple_Inc."),
+    ]
+    statuses = {
+        "macro-calendar/auction.note-10y@hourly": "error: URLError",
+        "macro-calendar/auction.bond-20y@hourly": "partial: stopped",
+        "wikipedia-pageviews/Apple_Inc.": "error: HTTPError",
+    }
+    assert backtest.failed_reads(statuses, auction, "hourly") == [
+        "macro-calendar/auction.note-10y@hourly",
+        "macro-calendar/auction.bond-20y@hourly",
+        "wikipedia-pageviews/Apple_Inc.",
+    ]
+    # A daily key does not match an hourly series, and an hourly key does not match a daily one.
+    assert backtest.failed_reads({"macro-calendar/auction.note-10y": "error: x"}, auction,
+                                 "hourly") == []  # fmt: skip
+    # An hourly-only dataset is keyed @hourly even on a daily strategy (#4929).
+    gdelt = [Source("gdelt", "AAPL")]
+    assert backtest.failed_reads({"gdelt/AAPL@hourly": "error: timeout"}, gdelt, "daily") == [
+        "gdelt/AAPL@hourly"
+    ]
+
+
 def test_summary_line_formats_verdict_metrics_and_path():
     kept = {
         "strategy": "demo-strat",

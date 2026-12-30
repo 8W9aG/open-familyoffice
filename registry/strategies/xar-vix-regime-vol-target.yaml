@@ -1,0 +1,23 @@
+name: XAR VIX-regime volatility-targeted equity
+description: "Monthly volatility-targeted macro-regime rule on SPDR S&P Aerospace & Defense ETF (XAR) gated by FRED VIXCLS, grounded in Moreira and Muir (2017), Apergis et al. (2018), and docs/tickers/XAR.md. In high-VIX stress conditions 3 and 4, XAR averaged -1.372% and -0.252% per day at triple normal volatility. Each month it holds XAR scaled to a 16% annualized volatility target (63-day realized volatility) only when FRED VIXCLS is below 25, holding three-month Treasury bills during high-volatility stress regimes. The benchmark is XAR bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [XAR]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  vix_cap: 25.0
+  vol_window: 63
+  target_vol: 0.16
+rule:
+  score: price
+  when: series(fred.VIXCLS) < $vix_cap
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017); Apergis et al. (2018)
+  sample_end: 2015
+  published: 2018
