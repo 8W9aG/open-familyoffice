@@ -67,3 +67,7 @@ The result above suggests the other side of the bet in 2026. That is a view form
 - **The result of `KS1` for 2026 was luck.** On new games, underdogs win about as often as their price says.
 - **The cheapest contracts are too dear,** as Bürgi, Deng and Whelan say.
 - **A buyer who takes the offer loses on both sides.** The fee and the spread are the whole loss.
+
+## A fault in the sample of both rules
+
+The sample holds games with 50,000 contracts or more in total, and that count includes the trades during the game. A close game or an upset draws more trades. So the sample may hold too many upsets, which hurts favourites and helps underdogs. `KS2` loses in spite of that help. The loss of `KS1` may be overstated, so "favourites are too dear" isn't shown. Neither rule has a gain to defend.
