@@ -33,3 +33,19 @@ A rule that passes is tested again with each share's own borrow fee, where a his
 - **Most events are from 2020 and 2021,** after the boom in shell companies. Such shares fell for other reasons too. The earlier trade and the two conditions on years are there for this.
 - **A call follows a rise,** because the share must be well above the exercise price. A fall afterwards can be a plain reversal.
 - **The borrow fee can be far above 20%,** because holders of warrants sell the same shares short.
+
+## First result: it misses its bar, on a list that isn't complete (2026-12-31)
+
+The search found 110 calls, and 99 pass the limits on price and volume. Prices of nine shares that left the market, or changed their symbol, come from hourly bars. Two companies have no prices.
+
+| Monthly, after costs | All years | t | Before 2018 | From 2018 | t | From July 2021 | From 2023 | Without 2020 and 2021 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **WR1, fee of 20%** | **+0.29** | **1.4** | -0.37 | **+0.54** | 1.6 | +0.83 | +0.39 | +0.36 |
+| Fee of 50% | +0.11 | 0.5 | -0.48 | +0.28 | 0.8 | +0.59 | +0.16 | +0.25 |
+
+- **The mean trade is +5.5% before costs,** with a standard error of 1.8%. The same trade 60 sessions earlier is -11.5%.
+- **Two conditions fail:** +0.6 from 2018, and a t of 2 over all years.
+- **One year decides much of it.** 2022 gave 28.7 of the 39.3 points from 2018.
+- **The list has two faults, and neither depends on a price.** Two calls paid more than USD 0.25 a warrant and stayed in by mistake. About 5,400 filings that the search found, mostly exhibits with contracts, weren't read yet.
+
+**What comes next, fixed now:** each filing left is read, and four more wordings are searched. Each new call that fits WR1 is added, and the two calls are taken out, whatever that does to the result. The rule, the costs and the bar don't change. The figure with the whole list is the one that counts.
