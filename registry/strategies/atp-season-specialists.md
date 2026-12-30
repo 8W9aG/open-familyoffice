@@ -2,6 +2,12 @@
 
 Draw `draw-1230144524`: an explore draw for a quarterly strategy in the sports betting market. This thesis was written before any test on prices. The rule's clock is the calendar quarter: it makes one list of players at the start of each quarter, and the list holds until the next.
 
+## In brief
+
+- **Claim:** An ATP player who beat his odds more in one calendar quarter than in the rest of the year does so again when that quarter returns.
+- **Rule:** Each quarter, back in every match each player in the best fifth by his tilt to that quarter over the last three years.
+- **Result:** Sharpe -0.53 and -15.3% a year, against bills' +1.7% a year, from 2007 to 2026, with a drawdown of 97.3%; rejected.
+
 ## The claim
 
 An ATP player who beat his closing odds more in one calendar quarter than in the rest of the year, over the last three years, does so again when that quarter returns. So a bet on each of his matches in that quarter returns more than 0 per unit staked.
@@ -49,3 +55,57 @@ Expected: about 8,800 bets from 2008 to 2026, on about 20 listed players a quart
 The claim is refuted if the return per unit staked is at or below 0, or if the deflated Sharpe ratio is below the harness's level. If the listed players win more often than their margin-free odds say, but the return is still negative, then the prices do leave out part of the season, by less than the margin.
 
 **One check fixed now.** Whatever the result, the rule is run once more outside the harness on the worst fifth: the players with the lowest tilt. If the prices lag behind a player's season, the best fifth must return more than the worst fifth.
+
+## The result
+
+Rejected. Run on 2007-01-01 to 2026-12-13, 5,692 match dates, with 8,836 bets. The returns, the Sharpe ratio and the drawdown are net of the bookmaker's margin and before UK tax.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -3.3%, standard error 1.4 points | Harness's random bets: -7.4%, p = 0.001; the favourite: -3.8% |
+| Bankroll Sharpe ratio | -0.53 | — |
+| Return a year | -15.3% | Bills: +1.7% |
+| Max drawdown | -97.3% | Cap: 50% |
+| Deflated Sharpe ratio | 0.01 | Level 0.95, over 1 trial |
+| Monthly Sharpe ratio over bills, against the benchmark's | -0.17, p = 0.99 | Level 0.10 |
+
+- **The claim is refuted by the test set before the run.** The return per unit staked is below 0 by more than two standard errors.
+- **There is no clear edge under the margin.** The listed players won 0.2 points more often than their odds said, with the margin removed by Shin's method. The standard error is 0.5 points, so this could be chance. Even if it is real, it is far below the margin.
+- **The harness's random bets flatter the rule.** They come from every price between the rule's lowest and highest (1.00 to 76), so they hold more longshots than the rule does. Against random bets at the rule's own prices (below), it did no better than chance.
+- **There is no closing line value.** The bets are at the closing price, so that measure isn't available.
+
+The harness's scores of the forecast (log loss 0.5726 against 0.5723) say nothing about the rule. The forecast is the closing price itself, with the margin removed in a simpler way.
+
+**The check on the worst fifth.** The thesis fixed this before the test. It ran outside the harness. Each random bet is drawn from at least 200 outcomes nearest in price at the same bookmaker, with every outcome of a tied price in the draw, 2,000 times.
+
+| The list | Bets | Return per unit staked | Random bets at the same prices | Won, less priced |
+| --- | --- | --- | --- | --- |
+| Best fifth (the rule) | 8,836 | -3.3% ± 1.4 | -4.1%, p = 0.25 | +0.2 ± 0.5 points |
+| Worst fifth | 9,976 | -3.9% ± 1.2 | -3.8%, p = 0.55 | -0.4 ± 0.5 points |
+
+The best fifth returned 0.6 points more than the worst, with a standard error of about 1.8. The order is the one that the thesis expects, but the gap is well inside chance. So a player's past season tells little that the closing price doesn't.
+
+**Splits read after the test.** No rule was changed for them, and each is a hint at most.
+
+| Bets | Number | Return per unit staked | Random bets at the same prices |
+| --- | --- | --- | --- |
+| 2008 to 2016 | 4,297 | -2.1% ± 2.2 | -4.3% |
+| 2017 to 2026 | 4,539 | -4.4% ± 1.7 | -3.8% |
+| First quarter | 2,946 | -3.0% ± 2.2 | -4.0% |
+| Second quarter | 2,514 | -4.4% ± 3.1 | -4.6% |
+| Third quarter | 2,306 | -3.8% ± 2.7 | -3.9% |
+| Fourth quarter | 1,070 | -0.3% ± 3.4 | -3.6% |
+| At Pinnacle | 7,898 | -2.5% ± 1.5 | -3.7% |
+| At bet365 | 938 | -9.7% ± 3.4 | -7.7% |
+
+Every split lost money. The second quarter has the clay season, where the story of specialists is best known, and the rule did the same as random bets there. The thesis did not hold.
+
+## What it did without
+
+- **The surface of each match.** The match rows have it, but the replay's match doesn't carry it. The quarter stands in for the surface, and it is a rough proxy: the first and the second quarters each mix two surfaces.
+- **An early price.** tennis-data has closing prices only, so the rule bets at the sharpest price of the match. If a lag exists, it is more likely in the first quotes. Timed quotes are under `wanted` in the spec.
+- **Pinnacle in every year.** It has no prices in 2009 and few in 2026, so 938 bets are at bet365's price, with a wider margin.
+
+## Literature
+
+No new issue was opened. The pages in `docs/literature/` that this thesis cites are already reviewed, and the unattended run made no search.
