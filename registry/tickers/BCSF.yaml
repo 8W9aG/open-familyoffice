@@ -1,0 +1,10 @@
+name: "Bain Capital Specialty Finance Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BCSF"
+  - dataset: sec-edgar
+    symbol: "1655050"

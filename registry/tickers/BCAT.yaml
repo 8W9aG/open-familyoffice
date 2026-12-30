@@ -1,0 +1,10 @@
+name: "BlackRock Capital Allocation Term Trust"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BCAT"
+  - dataset: sec-edgar
+    symbol: "1809541"

@@ -1,0 +1,17 @@
+name: "Groupon Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GRPN"
+  - dataset: sec-edgar
+    symbol: "1490281"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "GRPN"
+spread:
+  bps: 11.72
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-29

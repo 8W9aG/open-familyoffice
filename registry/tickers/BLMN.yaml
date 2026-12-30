@@ -1,0 +1,16 @@
+name: "Bloomin Brands Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BLMN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BLMN"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 28.02
+  since: 2012-08-08
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

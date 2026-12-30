@@ -1,0 +1,16 @@
+name: "Eagle Nuclear Energy Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NUCL"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "NUCL"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 62.39
+  since: 2026-02-25
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

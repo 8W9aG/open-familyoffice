@@ -48,6 +48,7 @@ def _edge(source=CPI, method="granger", lag=1, frequency="monthly"):
     ("fred/CCSA", "weekly", 3, False),
     ("fred/CCSA", "monthly", 2, False),
     ("fred/TREAST", "weekly", 1, False),  # out before the week ends
+    ("fred/WSHOMCB", "weekly", 1, False),  # the same release as TREAST
     ("fred/DRTSCILM", "quarterly", 1, False),
     ("fred/GDP", "quarterly", 1, True),
     ("fred/GDP", "quarterly", 2, False),

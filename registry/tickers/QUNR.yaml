@@ -1,0 +1,16 @@
+name: "Qunar Cayman Islands Ltd"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "QUNR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "QUNR"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 20.28
+  since: 2016-01-04
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

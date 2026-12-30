@@ -1,0 +1,10 @@
+name: "Sotherly Hotels Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SOHO"
+  - dataset: sec-edgar
+    symbol: "1301236"

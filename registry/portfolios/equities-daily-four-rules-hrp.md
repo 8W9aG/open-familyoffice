@@ -15,7 +15,7 @@ As in `equities-hourly-clock-hrp`, the `pre-fomc-drift` member is the family's l
 
 - **Claim:** Four daily equity rules give one book a higher Sharpe ratio over cash than its best member.
 - **Rule:** Hold `equity-turn-of-month`, `fomc-cycle-even-weeks`, `pead-sp100-sue` and `vnq-real-yield`, weighted by hierarchical risk parity over 63 daily bars.
-- **Result:** Sharpe +0.11 against buy-and-hold's +0.69 from 1962 to 2026, with a drawdown of 65% against 52%, and a DSR of 0.814; rejected.
+- **Result:** Sharpe +0.12 against buy-and-hold's +0.69 from 1962 to 2026, with a drawdown of 65% against 52%, and a DSR of 0.836; rejected.
 
 ## The claim
 
@@ -147,3 +147,27 @@ From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation
 ## Note, 2026-12-14: protocol version 11
 
 From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, not the mean return. That check still fails. The verdict moves from "candidate" to "rejected" for another reason: the DSR is 0.945, against 0.965 before. The returns of the member `pead-sp100-sue` changed on the rerun. Its record has 13 more periods and a Sharpe ratio of 0.66, against 0.82, because the SEC filings that it reads now include the earnings releases that earlier pulls missed (#2769). #2983 showed that the protocol 9 record of that member was made on a store without those releases. So the DSR of 0.965 above was not correct, and this portfolio was not a candidate on the full data. The rerun for #3016 gives a DSR of 0.940.
+
+## Note, 2026-12-30: rerun on the corrected SEC filings (#2768, #4857)
+
+#4659 corrected how the SEC filings are read and reran `pead-sp100-sue`, but not this portfolio. This run is as of the same time as the earlier record. The sleeve now agrees with the strategy's own record on all but 2 of their 3,797 shared days. Both days are in 2011, and they differed before too. It differs from the earlier sleeve on 991 days, from 2016 to 2026. The run also has the earnings releases that #2722 filled in. `vnq-real-yield` alone moves on 9 days in 2008 and 2009, by at most 0.1 points. No check changes its result. One new warning says that the volume cap cut fills in `VNQ` in 224 periods (#4191).
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +5.05% | +5.18% |
+| Sharpe ratio, net | +0.111 | +0.121 |
+| Maximum drawdown | -65.4% | -64.6% |
+| Deflated Sharpe ratio | 0.814 | 0.835 |
+
+## Note, 2026-12-30: rerun after a fix to the dates of the earnings surprises (#4916)
+
+The member `pead-sp100-sue` read some earnings surprises from the quarter before the one that a release reports. #4916 fixed that and reran the strategy. This run is as of the same time as the earlier record, on the same data. With the old pairing, the same run gives the earlier record's returns. So the fix alone changes the return on 1,618 of 16,347 shared periods. Only this sleeve's returns change, and they gain little, so the book changes little. The thesis still fails.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +5.18% | +5.19% |
+| Sharpe ratio, net | +0.121 | +0.121 |
+| Maximum drawdown | −64.6% | −64.6% |
+| Deflated Sharpe ratio | 0.835 | 0.836 |

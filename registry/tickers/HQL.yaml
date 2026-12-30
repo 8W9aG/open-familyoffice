@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "HQL"
+  - dataset: sec-edgar
+    symbol: "884121"
 spread:
   bps: 18.0
   since: 2011-12-01

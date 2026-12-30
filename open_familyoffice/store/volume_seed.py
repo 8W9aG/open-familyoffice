@@ -14,6 +14,9 @@ for a pull (``schedule.due``). It does this only if the Volume pulled the series
 local cache did (#2426). Without this, a copy that is days old stays, and the top-up asks the
 provider for days that the Volume already holds. A local copy whose last pull is at or after the
 Volume's is left alone. So is a local series that isn't due, and the Volume isn't read for it.
+A correction of a stored series (``migrations.append_revisions``) isn't a pull. So a series that
+is due is also refreshed when the Volume notes a correction that the local cache hasn't taken.
+Before, a rerun kept the old values until the Volume's next pull of the series (#4892).
 The copy is private data in the cache folder, outside the repo, and is never committed.
 
 A refresh keeps each line that this machine pulled, and appends what the Volume saw later
@@ -34,6 +37,7 @@ from typing import Any, Protocol
 
 from open_familyoffice.schedule import due
 from open_familyoffice.storage.files import write_atomic
+from open_familyoffice.storage.state import CORRECTIONS
 from open_familyoffice.store.records import KNOWN, line_text
 from open_familyoffice.store.store import STATE, VOLUME, Store, series_key
 from open_familyoffice.units import Source
@@ -110,20 +114,34 @@ def _settled(shared: Store, source: Source, horizon: str, now: datetime) -> bool
     return local and not due(shared.last_pull(source, horizon), horizon, now)
 
 
-def _newer(pulls: dict[str, str], key: str, local: datetime | None) -> bool:
-    """Whether the Volume's last pull of a series is later than the local cache's.
+def _newer(theirs: datetime | None, local: datetime | None) -> bool:
+    """Whether the Volume's last pull or correction of a series is later than the local cache's.
 
     Args:
-        pulls: The Volume's last pulls, by series key.
-        key: The series' key.
-        local: The local cache's last pull of the series, or None.
+        theirs: The Volume's time, or None.
+        local: The local cache's time, or None.
 
     Returns:
-        True when the Volume has a pull time, and the local cache has none or an earlier one.
+        True when the Volume has a time, and the local cache has none or an earlier one.
     """
-    if key not in pulls:  # the Volume can't show that its copy is newer: keep the local one
+    if theirs is None:  # the Volume can't show that its copy is newer: keep the local one
         return False
-    return local is None or datetime.fromisoformat(pulls[key]) > local
+    return local is None or theirs > local
+
+
+def _time(state: dict[str, dict[str, str]], section: str, name: str) -> datetime | None:
+    """One time from the Volume's state.
+
+    Args:
+        state: The state (``state.json``).
+        section: "pulls" or "actions".
+        name: The time's name in the section.
+
+    Returns:
+        The time, or None when the state doesn't have it.
+    """
+    at = state.get(section, {}).get(name)
+    return None if at is None else datetime.fromisoformat(at)
 
 
 def _own_pulls(shared: Store) -> dict[str, set[str]]:
@@ -210,9 +228,11 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
          now: datetime | None = None) -> dict[str, str]:  # fmt: skip
     """Copy each needed series from the Volume when the local cache lacks it or holds an older copy.
 
-    A local series is refreshed only when it is due at ``now``. The Volume's last pull of it must
-    also be later than the local one (#2426). A refresh keeps the lines that this machine pulled
-    (:func:`merged`, #2841). The series takes the Volume's last pull with it.
+    A local series is refreshed only when it is due at ``now`` and the Volume has something newer.
+    That is a later last pull than the local one (#2426), or a correction that the local cache
+    hasn't taken (#4892). A refresh keeps the lines that this machine pulled
+    (:func:`merged`, #2841). The series takes the Volume's last pull with it, unless the local one
+    is later. It also takes the time of the Volume's last correction.
 
     Args:
         volume: The Volume.
@@ -225,7 +245,7 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
         :data:`REFRESHED`, :data:`LOCAL` or :data:`MISSING`.
     """
     now = datetime.now(UTC) if now is None else now
-    pulls: dict[str, str] | None = None  # the Volume's last pulls, read at the first read
+    state: dict[str, dict[str, str]] | None = None  # the Volume's, read at the first read
     own: dict[str, set[str]] | None = None  # this machine's pulls, read at the first refresh
     out = {}
     with shared.batch():  # one write of the state, not one for each series (#2229)
@@ -236,10 +256,13 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
             if _settled(shared, source, horizon, now):
                 out[key] = LOCAL
                 continue
-            if pulls is None:
+            if state is None:
                 raw = _read(volume, PurePosixPath(STATE))
-                pulls = json.loads(raw).get("pulls", {}) if raw is not None else {}
-            if local and not _newer(pulls, key, shared.last_pull(source, horizon)):
+                state = json.loads(raw) if raw is not None else {}
+            pulled = _time(state, "pulls", key)
+            corrected = _time(state, "actions", f"{CORRECTIONS}/{key}")
+            later = _newer(pulled, shared.last_pull(source, horizon))
+            if local and not later and not _newer(corrected, shared.last_action(CORRECTIONS, key)):
                 out[key] = LOCAL
                 continue
             found = _read(volume, PurePosixPath(*shared.file(source, horizon).parts))
@@ -254,8 +277,10 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
                 shared.mirror(source, lines, horizon)
             else:
                 write_atomic(target, found)  # a reader never sees a part of it (#3198)
-            if key in pulls:  # so a series the tick pulled within its horizon is "not due"
-                shared.pulled(source, datetime.fromisoformat(pulls[key]), horizon)
+            if pulled is not None and (later or not local):  # so a series that the tick pulled
+                shared.pulled(source, pulled, horizon)  # within its horizon is "not due"
+            if corrected is not None:
+                shared.acted(CORRECTIONS, key, corrected)
             out[key] = REFRESHED if local else SEEDED
     return out
 

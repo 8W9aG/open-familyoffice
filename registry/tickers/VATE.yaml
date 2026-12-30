@@ -1,0 +1,10 @@
+name: "Innovate Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VATE"
+  - dataset: sec-edgar
+    symbol: "1006837"

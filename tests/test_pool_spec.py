@@ -73,6 +73,27 @@ def test_an_empty_block_gives_the_defaults_and_needs_no_regimes(tmp_path):
         ({"risks": {"a": 0.1}, "warm_up": True}, "the pool's warm_up is True"),
         ({"risks": {"a": 0.1}, "warm_up": 2.5}, "the pool's warm_up is 2.5"),
         ({"warm_up": 9}, "the pool's warm_up goes only with risks"),
+        ({"risk_days": 9}, "the pool's risk_days goes only with risks$"),
+        (
+            {"risks": {"a": 0.1}, "warm_up": 9, "risk_days": 1},
+            "the pool's risk_days is 1: give whole days, 2 or more and below the warm_up$",
+        ),
+        (
+            {"risks": {"a": 0.1}, "warm_up": 9, "risk_days": 9},
+            "the pool's risk_days is 9: give whole days, 2 or more and below the warm_up$",
+        ),
+        (
+            {"risks": {"a": 0.1}, "warm_up": 9, "risk_days": True},
+            "the pool's risk_days is True: give whole days, 2 or more and below the warm_up$",
+        ),
+        (
+            {"risks": {"a": 0.1}, "warm_up": 9, "risk_days": 2.5},
+            "the pool's risk_days is 2.5: give whole days, 2 or more and below the warm_up$",
+        ),
+        (
+            {"risks": {"a": 0.1}, "warm_up": 9, "risk_days": None},
+            "the pool's risk_days is None: give whole days, 2 or more and below the warm_up$",
+        ),
         ({"search": {"trials": 9}}, "missing variance"),
         ({"search": {"trials": 1, "variance": 1}}, "search has 1 trials: give 2 or more"),
         ({"search": {"trials": True, "variance": 1}}, "search has True trials"),
@@ -115,6 +136,38 @@ def test_a_block_gives_a_strategy_a_risk_in_place_of_a_size(tmp_path):
     # The risks are in the fingerprint, and a pool with none keeps its own.
     assert found.hashed()["risks"] == {"a": 1.0} and found.hashed()["warm_up"] == 1
     assert not {"risks", "warm_up"} & set(_read(tmp_path, {}).hashed())
+
+
+def test_a_block_states_the_days_of_its_risk(tmp_path):
+    block = {"risks": {"a": 0.1}, "warm_up": 9}
+    for days in (2, 8):
+        found = _read(tmp_path, {**block, "risk_days": days})
+        assert found.risk_days == days == found.hashed()["risk_days"]
+    daily = _read(tmp_path, block)  # a pool with daily risk keeps its fingerprint
+    assert daily.risk_days is None and "risk_days" not in daily.hashed()
+
+
+def test_a_block_names_the_strategies_to_serve_first(tmp_path):
+    found = read(_path(tmp_path), {"pool": {"first": ["c", "a"]}}, SHARED_POOL, ["a", "b", "c"])
+    assert found.first == ("a", "c") and found.hashed()["first"] == ["a", "c"]
+    plain = _read(tmp_path, {})  # a pool that names none keeps its fingerprint
+    assert plain.first == () and "first" not in plain.hashed()
+
+
+@pytest.mark.parametrize(
+    ("first", "message"),
+    [
+        ("a", "the pool's first is 'a': list strategies, each once"),
+        ([], "the pool's first is []: list strategies, each once"),
+        (["a", "a"], "the pool's first is ['a', 'a']: list strategies, each once"),
+        (["z", "a", 4], "the pool's first names 4, z, not held"),
+        (["b", "a"], "the pool's first names every strategy: leave one out"),
+    ],
+)
+def test_a_wrong_list_of_the_first_strategies_is_refused(tmp_path, first, message):
+    with pytest.raises(RegistryError) as error:
+        _read(tmp_path, {"first": first})
+    assert str(error.value) == f"{tmp_path / 'portfolios' / 'p.yaml'}: {message}"
 
 
 def test_a_pool_with_risks_is_not_live(tmp_path):

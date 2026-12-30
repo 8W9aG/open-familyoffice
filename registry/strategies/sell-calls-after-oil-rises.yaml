@@ -1,0 +1,42 @@
+name: Sell calls on stocks after oil rises, keep the upside after it falls
+description: "Always holds the S&P 500, and lets last month's move in crude oil decide whether to sell a call on it. At the start of each month, while the WTI spot price (FRED DCOILWTICO, as known then) is above its value 21 observations earlier, it holds CBOE-BXMD, the S&P 500 with a one-month 30-delta call sold each month. Otherwise it holds SPY, with no call sold. Driesprong, Jacobsen and Maat (2008) report that a rise in oil goes with lower stock returns a month later; they do not test options. CBOE-BXMD is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is the two held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [CBOE-BXMD, SPY]
+datasets:
+  - {dataset: fred, symbol: DCOILWTICO}
+parameters:
+  month: 21
+  one: 1
+  two: 2
+  zero: 0
+  holdings: 1
+rule:
+  # SPY scores 1 while oil has not risen, else 0. CBOE-BXMD always scores 0.5, and the rule holds the
+  # best one. So only SPY's own bars decide: the two tickers' bars start at different hours, and
+  # could read different days' oil prices. A price over SPY's is exactly 1 only for SPY.
+  score: >-
+    difference(
+    ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one and
+    series(fred.DCOILWTICO) <= lag(series(fred.DCOILWTICO), month),
+    difference($zero, ratio(ratio(price, ticker(SPY)) > $one or ratio(price, ticker(SPY)) < $one, $two)))
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Driesprong, Jacobsen and Maat (2008)
+  published: 2008
+wanted:
+  - dataset: oil-price-dynamics
+    provider: Federal Reserve Bank of New York
+    access: free
+    adds: "A weekly split of the oil price's move into demand, supply and a remainder, as published each week."
+    expected: "Lets the rule sell the call only after a rise in oil that came from supply, which is the case that lowers stocks. The gap between the two holdings is small, so the gain would be small too."
+    impact: low
+  - dataset: spx-option-quotes-before-2008
+    provider: Cboe DataShop
+    access: paid
+    adds: "End-of-day bids and asks of S&P 500 index options from before 2008, at each monthly roll of CBOE-BXMD."
+    expected: "Gives the cost of the rolls and the switches in 1993 to 2007. The rule's costs were highest before 2002, so this could move the early result. It can't help the years after 2008."
+    impact: low

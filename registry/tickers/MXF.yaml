@@ -1,0 +1,15 @@
+name: "Mexico Fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MXF"
+  - dataset: sec-edgar
+    symbol: "65433"
+spread:
+  bps: 40.0
+  since: 2011-12-01
+  source: https://www.cboe.com/us/equities/market_statistics/rule605/
+  checked: 2026-12-28

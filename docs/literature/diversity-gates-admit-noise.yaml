@@ -1,0 +1,5 @@
+title: Diversity Gates Admit Noise
+credit: Cheekoti, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: 'Shows that a cap on correlation fills a pool with false discoveries as the search grows, and measures them with planted nulls and decoys. Bears on pool_score.py, climb_pool.py, #2089 and #1208. docs/analyses/null-twins.md plants nulls in our own climb (#4823).'

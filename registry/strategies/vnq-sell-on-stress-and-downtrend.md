@@ -97,3 +97,5 @@ The result does suggest the opposite rule: hold *more* `VNQ` when both warnings 
 - **A late VIX.** FRED posts the VIX close after the session, so the rule acts on an older value than a trader would see. The Cboe series under `wanted` would shorten that delay, but it wouldn't fix exits that come weeks late.
 
 No new literature issue is needed: each paper cited has a page in `docs/literature/`.
+
+**2026-12-29:** a third trial of this family, [`vnq-vix-term-structure`](vnq-vix-term-structure.md), replaces the fixed VIX cap and 126-day return with the VIX term structure (`VIXCLS < VXVCLS`). It raises Sharpe to `+0.36` and cuts drawdown to `49.3%`, but is rejected (`p = 0.4448`, DSR `0.860`). With three trials counted, this rule's DSR falls from `0.862` to `0.811`. Its verdict doesn't change.

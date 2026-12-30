@@ -1,0 +1,16 @@
+name: "Adaptive Biotechnologies Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ADPT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ADPT"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 19.63
+  since: 2019-06-27
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

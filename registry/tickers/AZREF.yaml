@@ -1,0 +1,10 @@
+name: "Azure Power Global Ltd"
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AZREF"
+  - dataset: sec-edgar
+    symbol: "1633438"

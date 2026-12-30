@@ -1,0 +1,10 @@
+name: "Sociedad Quimica Y Minera de Chile S.A."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SQM"
+  - dataset: sec-edgar
+    symbol: "909037"

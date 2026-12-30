@@ -27,3 +27,5 @@ Expected: higher net Sharpe and much smaller drawdown than `VNQ`. Refuted if net
 Backtested `2005-04-05` to `2026-12-24` (5,467 periods; `backtests/vnq-vix-calm-regime-trend.json`). Net return `+3.47%/yr` at `9.40%` volatility, Sharpe `+0.213`, Sortino `+0.290`, maximum drawdown `-21.20%`, mean gross exposure `46.35%`. Buy-and-hold `VNQ` earned `+6.76%/yr`, Sharpe `+0.362`, maximum drawdown `-73.49%`. DSR `0.840`, StepM does not reject zero alpha, exposure-null `p = 0.828`, FF5+Mom alpha `+0.12% ± 1.92%` ($R^2 = 14.2\%$). Verdict: **rejected**.
 
 **2026-12-28:** a second trial of this family, [`vnq-sell-on-stress-and-downtrend`](vnq-sell-on-stress-and-downtrend.md), sells only when both warnings are on. It is rejected too. With two trials counted, this rule's DSR falls from `0.840` to `0.833`. Its verdict doesn't change.
+
+**2026-12-29:** a third trial of this family, [`vnq-vix-term-structure`](vnq-vix-term-structure.md), switches to the VIX term structure (`VIXCLS < VXVCLS`) and is rejected too. With three trials counted, this rule's DSR falls from `0.833` to `0.778`. Its verdict doesn't change.

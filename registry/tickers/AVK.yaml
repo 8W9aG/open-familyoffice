@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "AVK"
+  - dataset: sec-edgar
+    symbol: "1219120"
 spread:
   bps: 18.4
   since: 2011-12-01

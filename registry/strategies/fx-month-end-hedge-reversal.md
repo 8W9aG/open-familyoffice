@@ -6,7 +6,7 @@ Draw `draw-1217115024`: a revise draw for a daily strategy in the fx market, on 
 
 - **Claim:** After the month-end fix, the dollar moves back against the equity hedgers' order on the next month's first weekday.
 - **Rule:** On each month's first weekday, hold EURUSD, GBPUSD, AUDUSD and NZDUSD short when SPY beat EFA over 20 days, long when it lagged, else bills.
-- **Result:** Sharpe -0.42 and +0.9% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 9%; rejected.
+- **Result:** Sharpe -0.38 and +1.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 9%; rejected.
 
 ## What failed in the parent
 
@@ -113,3 +113,20 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Deflated Sharpe ratio | 0.004 | 0.002 |
 
 The verdict does not change.
+
+## Rerun with the right days (2026-12-29, #4811)
+
+Yahoo's daily currency bars have no Friday since August 2010. The bar dated Sunday holds Friday's session (#933), but `month_end(weekdays)` counted it as no weekday of its own. So from October 2010, this rule held nothing for the months that end on a Monday. For those that end on a Tuesday, it held the last weekday, the day of the fix, as well as the first weekday of the next month. Now the bar counts as its Friday. From October 2010 to December 2026, the rule holds the month's first weekday once in 193 of 195 months, against 166 before. The other two are January 2025 and January 2026. Yahoo has no bar for 31 December there, so the rule holds 2 January. Its spec didn't change, and both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Bars held | 281 | 279 |
+| Return a year, net | +0.94% | +0.99% |
+| Sharpe ratio, net | -0.418 | -0.381 |
+| Maximum drawdown | -8.6% | -8.6% |
+| Costs, of capital | 30.0% | 30.7% |
+| Mean a bar held, over bills, net | -7.0 bp | -6.6 bp |
+| Deflated Sharpe ratio, over 3 trials | 0.000 | 0.000 |
+
+The verdict does not change. The result is a little better on the right days, and still below bills.

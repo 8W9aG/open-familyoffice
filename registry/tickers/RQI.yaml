@@ -1,11 +1,13 @@
 name: "Cohen & Steers Quality Income Realty Fund, Inc."
-market: equities
+market: real estate
 venue: NYSE
 regulated: true
 currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "RQI"
+  - dataset: sec-edgar
+    symbol: "1157842"
 spread:
   bps: 13.4
   since: 2011-12-01

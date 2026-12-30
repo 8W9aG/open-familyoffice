@@ -1,0 +1,16 @@
+name: "Lithium Americas Corp (NewCo)"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LAC"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "LAC"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 17.19
+  since: 2023-10-02
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

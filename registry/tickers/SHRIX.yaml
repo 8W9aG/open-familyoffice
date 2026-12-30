@@ -1,0 +1,8 @@
+name: Stone Ridge High Yield Reinsurance Risk Premium Fund, Class I
+market: bonds
+venue: Stone Ridge (mutual fund)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: SHRIX

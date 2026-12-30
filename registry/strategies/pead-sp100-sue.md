@@ -6,7 +6,7 @@ Draw `draw-1202041143`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Stock prices drift in the direction of an earnings surprise.
 - **Rule:** Each day, hold in equal shares the top 10 S&P 100 members by positive standardised unexpected earnings.
-- **Result:** Sharpe +0.73 against buy-and-hold's +1.00 from 2011 to 2026, with a drawdown of 33% against 36%, and a DSR of 0.972; candidate.
+- **Result:** Sharpe +0.75 against buy-and-hold's +0.99 from 2011 to 2026, with a drawdown of 33% against 36%, and a DSR of 0.952; candidate.
 
 ## The claim
 
@@ -107,3 +107,15 @@ Turnover was 0.8% a trading day, mean gross exposure was 22.1%, and costs summed
 ## Note, 2026-12-12: protocol version 9
 
 From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). This strategy's $\hat\rho_1$ is −0.051. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. The rerun's DSR is 0.979, against 0.949 before, and the level is 0.95. The old formula on the new returns also gives a DSR above 0.95, so the data, not the formula, moved this verdict. That data was a store that lacked about half of the Item 2.02 releases (#2983, see *The result*), so this DSR is not correct. The other gating checks don't all pass, so the verdict is candidate, not paper trade.
+
+## Note, 2026-12-30: rerun after a fix to the dates of the earnings surprises (#4916)
+
+Before, a release could take the surprise of the quarter before the one that it reports, when the new 10-Q was not filed yet. Then the next release did the same. Now a release waits for its own quarter's EPS. On this strategy's store, 290 of 4,100 surprise bars had an old quarter, and now none has. This run is as of the same time as the earlier record, on the same data. With the old pairing, the same run gives the earlier record's returns. So the fix alone changes the return on 1,811 of 3,805 shared periods. The test starts six trading days earlier, because the release of `RTN` on 2011-10-27 now has its own quarter's surprise. The correct dates change little, so the thesis still fails: the Sharpe ratio is below buy-and-hold's and 1/N's. The DSR falls although the Sharpe ratio rises. The family's other trial, `pead-sp100-next-announcement`, lost money on the correct dates, so the two trials are further apart, and the DSR asks for more. It is now only just above the 0.95 that it needs.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +13.44% | +13.65% |
+| Sharpe ratio, net | +0.735 | +0.747 |
+| Maximum drawdown | −33.2% | −32.6% |
+| Deflated Sharpe ratio | 0.972 | 0.952 |

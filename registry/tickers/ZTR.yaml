@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "ZTR"
+  - dataset: sec-edgar
+    symbol: "836412"
 spread:
   bps: 19.3
   since: 2011-12-01

@@ -1,0 +1,16 @@
+name: "Summit Materials Inc - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SUM"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SUM"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 16.91
+  since: 2015-03-12
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

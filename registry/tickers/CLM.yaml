@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "CLM"
+  - dataset: sec-edgar
+    symbol: "814083"
 spread:
   bps: 10.8
   since: 2011-12-01

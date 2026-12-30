@@ -1,0 +1,15 @@
+name: "Eastern Virginia Bankshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "EVBS"
+  - dataset: sec-edgar
+    symbol: "1047170"
+spread:
+  bps: 180.22
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-29

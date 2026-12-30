@@ -1,0 +1,15 @@
+name: "Imperial Holdings, Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "IFT"
+  - dataset: sec-edgar
+    symbol: "1494448"
+spread:
+  bps: 76.62
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-29

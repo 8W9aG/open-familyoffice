@@ -34,6 +34,8 @@ sources:
     symbol: "24703L202"
   - dataset: sec-13f-filer-sizes
     symbol: "24703L202"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "DELL"
 wikipedia: "Dell_Technologies"
 spread:
   bps: 9.13

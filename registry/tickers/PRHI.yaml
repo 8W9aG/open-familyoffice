@@ -1,0 +1,10 @@
+name: "Presurance Holdings Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PRHI"
+  - dataset: sec-edgar
+    symbol: "1502292"

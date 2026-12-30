@@ -1,0 +1,10 @@
+name: "Angel Oak Financial Strategies Income Term Trust"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FINS"
+  - dataset: sec-edgar
+    symbol: "1745059"

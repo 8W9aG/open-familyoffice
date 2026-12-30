@@ -1,0 +1,16 @@
+name: "Spotify Technology S.A."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SPOT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SPOT"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 4.3
+  since: 2018-04-03
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

@@ -16,6 +16,7 @@ PARAMS = {
     "day": 20230103,
     "w": 20,
     "n": 1,
+    "late": 150,
     "calm": 20,
     "ahead": 63,
     "step": 21,
@@ -116,6 +117,7 @@ OPERATOR_CASES = [
     ("calm(mixture)", {"calm": {"model": "mixture"}}),
     ("cup(plays)", {"cup": {"field": "plays"}}),
     ("views", {"views": {}}),
+    ("traded", {"traded": {}}),
     ("mean(views(), w)", {"mean": {"of": {"views": {}}, "window": "w"}}),
     ("carry", {"carry": {}}),
     ("mean(carry(), w)", {"mean": {"of": {"carry": {}}, "window": "w"}}),
@@ -163,6 +165,42 @@ OPERATOR_CASES = [
         },
     ),
     (
+        "offering(price, [ticker(SPY)], price, n, few, many, fifth, many, few, w, cost)",
+        {
+            "offering": {
+                "of": {"price": {}},
+                "to": [{"ticker": {"id": "SPY"}}],
+                "where": {"price": {}},
+                "wait": "n",
+                "least": "few",
+                "slots": "many",
+                "share": "fifth",
+                "samples": "many",
+                "few": "few",
+                "span": "w",
+                "fee": "cost",
+            }
+        },
+    ),
+    (
+        "listing(price, [ticker(IWM)], price, late, cost, many, fifth, many, few, w, cost)",
+        {
+            "listing": {
+                "of": {"price": {}},
+                "to": [{"ticker": {"id": "IWM"}}],
+                "where": {"price": {}},
+                "until": "late",
+                "most": "cost",
+                "slots": "many",
+                "share": "fifth",
+                "samples": "many",
+                "few": "few",
+                "span": "w",
+                "fee": "cost",
+            }
+        },
+    ),
+    (
         "band(price, calm, n, w)",
         {"band": {"of": {"price": {}}, "open": "calm", "close": "n", "window": "w"}},
     ),
@@ -193,6 +231,7 @@ OPERATOR_CASES = [
     ("zscore(price, w)", {"zscore": {"of": {"price": {}}, "window": "w"}}),
     ("volatility(price, w)", {"volatility": {"of": {"price": {}}, "window": "w"}}),
     ("skewness(price, w)", {"skewness": {"of": {"price": {}}, "window": "w"}}),
+    ("downside(price, w)", {"downside": {"of": {"price": {}}, "window": "w"}}),
     ("efficiency(price, w)", {"efficiency": {"of": {"price": {}}, "window": "w"}}),
     ("ratio(price, $calm)", {"ratio": {"a": {"price": {}}, "b": {"value": {"name": "calm"}}}}),
     (

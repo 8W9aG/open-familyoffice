@@ -1,0 +1,16 @@
+name: "Terrestrial Energy Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "IMSR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "IMSR"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 16.45
+  since: 2025-10-28
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

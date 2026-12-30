@@ -1,0 +1,16 @@
+name: "ABOVENET INC"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ABVT"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ABVT"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 21.35
+  since: 2010-12-02
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

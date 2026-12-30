@@ -79,3 +79,7 @@ Refuted if the rule's Sharpe ratio after costs isn't above `fil-btc-trend-gate`'
 ## Literature issues opened
 
 None. Detzel et al. (2021) is #1064, and Liu, Tsyvinski and Wu (2022) has a review in `docs/literature/crypto-risk-factors.md`.
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 56 of 2,147 days change by more than 0.02 points, and the largest change is 0.07 points. The Sharpe ratio goes from −0.672 to −0.666, the return a year goes from −43.3% to −43.1%, and the largest drawdown stays 99.3%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

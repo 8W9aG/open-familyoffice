@@ -1,0 +1,10 @@
+name: "RiverNorth/DoubleLine Strategic opportunity fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OPP"
+  - dataset: sec-edgar
+    symbol: "1678130"

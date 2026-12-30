@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "THW"
+  - dataset: sec-edgar
+    symbol: "1635977"
 spread:
   bps: 17.7
   since: 2018-10-01

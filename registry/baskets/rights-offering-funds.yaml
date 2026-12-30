@@ -1,0 +1,12 @@
+name: "US closed-end funds and business development companies that sold rights"
+description: "The 108 funds that filed the final prospectus of a rights offering from 2003 and have prices for it, with the four ETFs that hedge them: SPY, MUB, HYG and LQD (#4813). The filings choose the members, not their returns. Members whose symbol passed to another company, or whose prices are lost, are not here."
+kind: set
+members: [
+  SPY, MUB, HYG, LQD, ACP, ARCC, ASG, ASGI, AVK, BANX, BCAT, BCSF, BCV, BHK, BIT, BKT, BRW, BST,
+  BUI, CAF, CEE, CEN, CHN, CLM, CRF, CUBA, DHY, DNP, ECF, EHI, EMO, FINS, FTF, FULL, FUND, GAB,
+  GAIN, GBDC, GCH, GCV, GDL, GDV, GECC, GGT, GGZ, GHI, GLO, GLQ, GLU, GLV, GRX, GUT, HIX, HQH,
+  HQL, HTGC, HYF, HYT, IFN, IGR, IIF, INF, INSI, IRL, JEQ, JFR, JGH, JOF, JQC, JRI, KEF, KIO,
+  KMM, KST, MCGC, MUA, MXE, MXF, NHS, NMCO, NMZ, NRO, NTG, NXG, OCCI, OPP, OXLC, OXSQ, PCF, PFL,
+  PFN, PTMN, RIV, RQI, RSF, RVT, SCD, SOR, SPE, SRV, SWZ, THW, TKF, TSI, TTF, TYG, USA, UTF, UTG,
+  WHF, ZF, ZTR
+]

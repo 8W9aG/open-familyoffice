@@ -220,6 +220,53 @@ def test_at_release_and_release_bars_use_only_filings_known_at_the_event():
     assert got[1].values["change"] == pytest.approx(1.0)  # 2.7 - 1.7
 
 
+def _release(day: str):
+    from open_familyoffice.store.store import Bar
+
+    return Bar(f"{day}T13:00:00+00:00", {"8-K 2.02": 1.0, EARNINGS_CLOSE: _close(day)})
+
+
+def test_a_release_never_takes_the_quarter_before_the_one_it_reports():
+    import pytest
+
+    from open_familyoffice.store.store import KNOWN
+
+    # Each 10-Q is known 31 days after its quarter, and each 8-K comes 20 days after it (#4916).
+    # No release used Q4 2021, which ended 110 days before the first one.
+    eps = _quarter_series([1.0, 1.0, 1.0, 1.0, 1.1, 1.3, 1.6, 2.0])
+    chain = [_release(day) for day in ("2022-04-20", "2022-07-20", "2022-10-20", "2023-01-20")]
+    got = earnings.release_bars(chain, eps)
+    # Each release shows its own quarter's change, when that quarter's 10-Q is known.
+    assert [b.time[:10] for b in got] == ["2022-05-01", "2022-07-31", "2022-10-31", "2023-01-31"]
+    assert [b.values["change"] for b in got] == pytest.approx([0.1, 0.3, 0.6, 1.0])
+
+    # The bars known on each day are the same ones: a release with no 10-Q yet has none.
+    for k, release in enumerate(chain):
+        react = release.values[EARNINGS_CLOSE]
+        seen = [b for b in eps if b.values[KNOWN] <= react]
+        assert earnings.release_bars(chain[: k + 1], seen) == got[:k]
+
+
+def test_a_release_takes_the_latest_quarter_within_90_days():
+    eps = _quarter_series([1.0, 1.0, 1.0, 1.0, 1.1])  # Q1 2022 ends on 2022-03-31
+    assert len(earnings.release_bars([_release("2022-06-29")], eps)) == 1  # 90 days after it
+    assert earnings.release_bars([_release("2022-06-30")], eps) == []  # 91 days after it
+
+    # Two quarters are inside the 90 days when one is short. The later one is the one reported,
+    # although only the earlier one is filed at the release.
+    from open_familyoffice.store.store import KNOWN, Bar
+
+    late = datetime(2022, 7, 20, tzinfo=UTC).timestamp()
+    short = [
+        Bar("2021-06-20T00:00:00+00:00", {"value": 1.0, KNOWN: 0.0}),
+        *eps,
+        Bar("2022-06-20T00:00:00+00:00", {"value": 3.0, KNOWN: late}),
+    ]
+    (bar,) = earnings.release_bars([_release("2022-06-28")], short)
+    assert bar.time[:10] == "2022-07-20"
+    assert bar.values["change"] == 2.0
+
+
 def test_declarative_pead_rule_holds_extreme_sue_from_reacting_close(tmp_path):
     import pytest
 

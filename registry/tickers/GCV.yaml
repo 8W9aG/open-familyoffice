@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "GCV"
+  - dataset: sec-edgar
+    symbol: "845611"
 spread:
   bps: 58.2
   since: 2011-12-01

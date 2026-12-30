@@ -28,6 +28,8 @@ sources:
     symbol: "G54950103"
   - dataset: sec-13f-filer-sizes
     symbol: "G54950103"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "LIN"
 wikipedia: "Linde_plc"
 spread:
   bps: 2.76

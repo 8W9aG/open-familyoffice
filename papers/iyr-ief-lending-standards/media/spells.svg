@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 433" width="760" height="433" role="img">
+<title>A bar chart of the spells in which the rule held Treasuries. 2003-04, 1 quarters: -7. 2007-10, 6 quarters: 125. 2012-04, 1 quarters: 1. 2016-01, 3 quarters: -3. 2019-04, 1 quarters: 3. 2020-01, 1 quarters: 44. 2020-07, 2 quarters: -5. 2022-10, 5 quarters: -12. 2024-07, 1 quarters: -9. 2025-04, 2 quarters: 0. 2026-07, 1 quarters: 3.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="433" rx="10"/>
+<text x="20.0" y="30.0" class="title">Two of the 11 spells in Treasuries gained 169 log points over IYR;</text>
+<text x="20.0" y="53.0" class="title">the other 9 lost 28 together</text>
+<text x="20.0" y="73.0" class="sub">Log growth of IEF less that of IYR over each spell, in points of 100, before costs.</text>
+<text x="20.0" y="91.0" class="sub">Each label gives the spell&#x27;s first month and its quarters</text>
+<path class="grid" d="M60.0 363.0L730.0 363.0"/>
+<text x="53.0" y="367.0" class="small" text-anchor="end">−20</text>
+<path class="grid" d="M60.0 335.5L730.0 335.5"/>
+<text x="53.0" y="339.5" class="small" text-anchor="end">0</text>
+<path class="grid" d="M60.0 308.0L730.0 308.0"/>
+<text x="53.0" y="312.0" class="small" text-anchor="end">20</text>
+<path class="grid" d="M60.0 280.5L730.0 280.5"/>
+<text x="53.0" y="284.5" class="small" text-anchor="end">40</text>
+<path class="grid" d="M60.0 253.0L730.0 253.0"/>
+<text x="53.0" y="257.0" class="small" text-anchor="end">60</text>
+<path class="grid" d="M60.0 225.5L730.0 225.5"/>
+<text x="53.0" y="229.5" class="small" text-anchor="end">80</text>
+<path class="grid" d="M60.0 198.0L730.0 198.0"/>
+<text x="53.0" y="202.0" class="small" text-anchor="end">100</text>
+<path class="grid" d="M60.0 170.5L730.0 170.5"/>
+<text x="53.0" y="174.5" class="small" text-anchor="end">120</text>
+<path class="grid" d="M60.0 143.0L730.0 143.0"/>
+<text x="53.0" y="147.0" class="small" text-anchor="end">140</text>
+<text x="60.0" y="135.0" class="head">IEF less IYR, log points</text>
+<rect class="fneutral" x="70.5" y="335.5" width="40.0" height="10.0" rx="1.5"/>
+<text x="90.5" y="330.5" class="small" text-anchor="middle">−7</text>
+<text x="90.5" y="379.0" class="small" text-anchor="middle">2003-04</text>
+<text x="90.5" y="393.0" class="small" text-anchor="middle">1 q</text>
+<rect class="fc1" x="131.4" y="163.7" width="40.0" height="171.8" rx="1.5"/>
+<text x="151.4" y="158.7" class="small" text-anchor="middle">+125</text>
+<text x="151.4" y="379.0" class="small" text-anchor="middle">2007-10</text>
+<text x="151.4" y="393.0" class="small" text-anchor="middle">6 q</text>
+<rect class="fneutral" x="192.3" y="333.7" width="40.0" height="1.8" rx="1.5"/>
+<text x="212.3" y="328.7" class="small" text-anchor="middle">+1</text>
+<text x="212.3" y="379.0" class="small" text-anchor="middle">2012-04</text>
+<text x="212.3" y="393.0" class="small" text-anchor="middle">1 q</text>
+<rect class="fneutral" x="253.2" y="335.5" width="40.0" height="3.7" rx="1.5"/>
+<text x="273.2" y="330.5" class="small" text-anchor="middle">−3</text>
+<text x="273.2" y="379.0" class="small" text-anchor="middle">2016-01</text>
+<text x="273.2" y="393.0" class="small" text-anchor="middle">3 q</text>
+<rect class="fneutral" x="314.1" y="331.6" width="40.0" height="3.9" rx="1.5"/>
+<text x="334.1" y="326.6" class="small" text-anchor="middle">+3</text>
+<text x="334.1" y="379.0" class="small" text-anchor="middle">2019-04</text>
+<text x="334.1" y="393.0" class="small" text-anchor="middle">1 q</text>
+<rect class="fc1" x="375.0" y="275.1" width="40.0" height="60.4" rx="1.5"/>
+<text x="395.0" y="270.1" class="small" text-anchor="middle">+44</text>
+<text x="395.0" y="379.0" class="small" text-anchor="middle">2020-01</text>
+<text x="395.0" y="393.0" class="small" text-anchor="middle">1 q</text>
+<rect class="fneutral" x="435.9" y="335.5" width="40.0" height="6.5" rx="1.5"/>
+<text x="455.9" y="330.5" class="small" text-anchor="middle">−5</text>
+<text x="455.9" y="379.0" class="small" text-anchor="middle">2020-07</text>
+<text x="455.9" y="393.0" class="small" text-anchor="middle">2 q</text>
+<rect class="fneutral" x="496.8" y="335.5" width="40.0" height="16.3" rx="1.5"/>
+<text x="516.8" y="330.5" class="small" text-anchor="middle">−12</text>
+<text x="516.8" y="379.0" class="small" text-anchor="middle">2022-10</text>
+<text x="516.8" y="393.0" class="small" text-anchor="middle">5 q</text>
+<rect class="fneutral" x="557.7" y="335.5" width="40.0" height="12.8" rx="1.5"/>
+<text x="577.7" y="330.5" class="small" text-anchor="middle">−9</text>
+<text x="577.7" y="379.0" class="small" text-anchor="middle">2024-07</text>
+<text x="577.7" y="393.0" class="small" text-anchor="middle">1 q</text>
+<rect class="fneutral" x="618.6" y="334.9" width="40.0" height="0.6" rx="1.5"/>
+<text x="638.6" y="329.9" class="small" text-anchor="middle">+0</text>
+<text x="638.6" y="379.0" class="small" text-anchor="middle">2025-04</text>
+<text x="638.6" y="393.0" class="small" text-anchor="middle">2 q</text>
+<rect class="fneutral" x="679.5" y="330.7" width="40.0" height="4.8" rx="1.5"/>
+<text x="699.5" y="325.7" class="small" text-anchor="middle">+3</text>
+<text x="699.5" y="379.0" class="small" text-anchor="middle">2026-07</text>
+<text x="699.5" y="393.0" class="small" text-anchor="middle">1 q</text>
+<path class="dip" d="M60.0 335.5L730.0 335.5"/>
+<circle class="fc1" cx="25.0" cy="413.0" r="5"/>
+<text x="35.0" y="417.0">The crisis and the pandemic</text>
+<circle class="fneutral" cx="229.2" cy="413.0" r="5"/>
+<text x="239.2" y="417.0">Every other spell</text>
+</svg>

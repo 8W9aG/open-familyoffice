@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to test whether requiring positive post-earnings 
 
 - **Claim:** Requiring positive 21-day price confirmation on doubling-EPS S&P 100 firms avoids peak-cycle sell-the-news traps.
 - **Rule:** Monthly, hold S&P 100 members within 60 days of an earnings 8-K whose annual diluted EPS doubled and whose 21-day return is positive, inverse-63-day-volatility weighted (20% cap). Idle cash earns bills.
-- **Result:** Net Sharpe +0.18 vs. +0.79 for 1/N (2010–2026), +2.7%/yr, DD −25.7%, DSR 0.77; rejected.
+- **Result:** Net Sharpe +0.31 vs. +0.79 for 1/N (2010–2026), +3.8%/yr, DD −26.4%, DSR 0.90; rejected.
 
 ## The claim and mechanism
 
@@ -23,3 +23,15 @@ Bernard and Thomas (1989) show prices drift in the direction of earnings surpris
 **Verdict label: rejected.** Net annualized return was +2.7% (total +56.3%, Sharpe +0.18, Sortino +0.25, volatility 8.1%, max drawdown −25.7%, turnover 1.6%, DSR 0.77) against +13.4% a year (Sharpe +0.78, max drawdown −38.1%) for 1/N buy-and-hold.
 
 **What the result means.** Doubling annual EPS occurs rarely among mature S&P 100 companies, leaving the portfolio mostly in Treasury bills (8.1% volatility) and failing both DSR (0.77 vs. 0.95) and excess return after costs.
+
+## Note, 2026-12-30: rerun after a fix to the dates of the earnings surprises (#4916)
+
+Before, a release could take the quarter before the one that it reports, when the new 10-Q was not filed yet. `since(earnings)` then counted from the 8-K, not from the filing of its own quarter's EPS. This run is as of the same time as the earlier record, on the same data. With the old pairing, the same run gives the earlier record's returns. So the fix alone changes the return on 284 of 4,233 shared periods. The higher Sharpe ratio is still far below 1/N's, and the DSR is still below 0.95. So the filter still doesn't pay.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.73% | +3.78% |
+| Sharpe ratio, net | +0.182 | +0.306 |
+| Maximum drawdown | −25.7% | −26.4% |
+| Deflated Sharpe ratio | 0.772 | 0.895 |

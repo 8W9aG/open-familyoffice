@@ -1,0 +1,16 @@
+name: "Sogou Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SOGO"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SOGO"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 11.56
+  since: 2017-11-09
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

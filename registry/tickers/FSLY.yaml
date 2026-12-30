@@ -1,0 +1,16 @@
+name: "Fastly Inc - Class A"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FSLY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "FSLY"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 18.74
+  since: 2019-05-17
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

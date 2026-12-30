@@ -1,0 +1,15 @@
+name: "Prospect Global Resources Inc."
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PGRX"
+  - dataset: sec-edgar
+    symbol: "1477032"
+spread:
+  bps: 170.44
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-29

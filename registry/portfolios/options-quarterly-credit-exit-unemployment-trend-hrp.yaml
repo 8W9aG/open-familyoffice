@@ -1,0 +1,10 @@
+name: A covered call with a credit exit, Treasuries on unemployment and commodities on trend
+description: "Three quarterly rules that are each paid for a different risk, under hierarchical risk parity. covered-call-lending-standards-trend holds CBOE-BXMD (the S&P 500 with a 30-delta call sold each month) unless banks tighten credit on net and its 12-month return is zero or less. tlt-unemployment-trend holds the 20+ year Treasury fund (TLT) while unemployment is above its level a year earlier. commodity-momentum-tsmom holds each of seven commodity futures whose 12-month return is positive. The weights come from each member's last 252 daily book returns. A member in bills has weight 0. The claim is a higher Sharpe ratio over bills than the covered-call rule alone, with a maximum drawdown at least a third smaller. The hedges were chosen to answer the failures of two earlier option portfolios here. Orders are netted across members before costs. It is prelive: it trades nothing until promoted."
+status: prelive
+weighting: hrp
+window: 252
+chosen_by_results: 2026-12-30
+strategies:
+  - strategy: covered-call-lending-standards-trend
+  - strategy: tlt-unemployment-trend
+  - strategy: commodity-momentum-tsmom

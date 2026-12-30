@@ -1,0 +1,17 @@
+name: "US-listed companies that sold rights"
+description: "The 175 companies that filed the final prospectus of a rights offering from 2003 and have prices for it, with the four ETFs that hedge them: SPY, MUB, HYG and LQD (#4813). The filings choose the members, not their returns. Members whose symbol passed to another company, or whose prices are lost, are not here."
+kind: set
+members: [
+  SPY, MUB, HYG, LQD, ACIU, ACNT, ACTG, AIM, AMPG, ANIX, AP, APRN, APWC, ARCW, ATNM, ATOS, ATRM,
+  ATTU, AU, AXR, AZREF, BH, BHS, BIOCQ, BIOL, BKEP, BLDR, BNED, BW, BXC, CCU, CDTX, CETX, CFBK,
+  CLIR, CLRO, CMCT, CNOB, CONNQ, COSI, CPLP, CRDS, CTIC, CTLP, CTSO, DCTH, DESLF, DISH, DLHC,
+  DRYS, EAR, EBTC, EEX, ELTK, ENIC, ERNA, ESEA, EVBS, FBC, FCCY, FCVA, FDML, FECOF, FGF, FMBM,
+  FUNC, FXNC, GALT, GFF, GFN, GGAL, GILT, GLIBA, GNS, GRPN, GYRO, HAFC, HBMD, HCMC, HEPA, IEA,
+  IEP, IESC, IFT, IKAN, ITRM, KLXE, KONA, KTRA, LFT, LGL, LGVN, LXRX, MAMS, MBTF, MJCO, MLP,
+  MODV, MPTI, MUX, MVBF, NES, NWPP, NYC, NYT, OPCH, OPXA, OTIV, PATK, PAVM, PCYC, PDEX, PGC,
+  PGRX, PGTI, PHOT, PLBY, PLSE, PNTR, PPC, PRHI, PRWT, PSTV, PVCT, PW, QMCO, RAVE, REED, REEMF,
+  RENT, RMGN, RUTH, SANW, SBBX, SBKC, SIFY, SIGA, SINT, SMIT, SMMF, SMMT, SMTX, SNDA, SNES, SOHO,
+  SONN, SOWG, SPF, SPRO, SQM, SSN, STKS, STLY, STON, STXS, SWKH, TGAN, TIGO, TMUS, TNLX, TPHS,
+  TRAW, TRC, TROO, TSEM, TTM, TULP, UNTY, UWMC, VANI, VATE, VLTC, VNCE, VTRU, WCRS, WLMSQ, XOMA,
+  XTNT, ZNOG
+]

@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "ACP"
+  - dataset: sec-edgar
+    symbol: "1503290"
 spread:
   bps: 4.9
   since: 2011-12-01

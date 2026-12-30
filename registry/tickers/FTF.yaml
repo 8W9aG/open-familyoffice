@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "FTF"
+  - dataset: sec-edgar
+    symbol: "1233087"
 spread:
   bps: 18.2
   since: 2011-12-01

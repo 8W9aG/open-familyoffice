@@ -1,0 +1,16 @@
+name: "Newsmax Inc Class B"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NMAX"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "NMAX"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 25.77
+  since: 2025-03-31
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

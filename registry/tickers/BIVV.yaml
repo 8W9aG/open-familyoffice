@@ -1,0 +1,16 @@
+name: "Bioverativ Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BIVV"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "BIVV"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 7.83
+  since: 2017-01-12
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

@@ -1,0 +1,12 @@
+name: "Gyrodyne LLC"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GYRO"
+  - dataset: sec-edgar
+    symbol: "44689"
+  - dataset: sec-edgar
+    symbol: "1589061"

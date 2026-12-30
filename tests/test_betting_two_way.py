@@ -199,7 +199,8 @@ def test_an_afl_strategy_runs_end_to_end_from_the_store(tmp_path: Path, monkeypa
     assert {c.name for c in ev.checks} >= {"brier score vs closing", "risk-free rate"}
 
 
-def test_the_registry_has_the_afl_ticker_and_a_sports_draw_suggests_it():
+def test_the_registry_has_the_afl_ticker_and_a_sports_draw_suggests_it(monkeypatch):
+    monkeypatch.setattr(d, "SUGGESTIONS", 100)  # more tickers than the market has
     registry = units.load()
     afl_ticker = registry.tickers["AFL"]
     assert afl_ticker.market == betting.MARKET and afl_ticker.currency == "AUD"

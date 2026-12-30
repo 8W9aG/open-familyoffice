@@ -1,0 +1,16 @@
+name: "Antero Resources Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AR"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "AR"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 7.73
+  since: 2013-10-10
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

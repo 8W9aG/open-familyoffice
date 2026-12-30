@@ -1,0 +1,10 @@
+name: "American Strategic Investment Co - Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NYC"
+  - dataset: sec-edgar
+    symbol: "1595527"

@@ -1,0 +1,16 @@
+name: "A10 Networks Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ATEN"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "ATEN"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 29.78
+  since: 2014-03-21
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

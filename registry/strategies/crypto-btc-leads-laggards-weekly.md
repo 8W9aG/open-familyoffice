@@ -72,3 +72,7 @@ The test: `scripts/backtest.py crypto-btc-leads-laggards-weekly`, on Coinbase Ex
 ## Literature issues opened
 
 None. The main source has its page, `docs/literature/contrarian-profits-overreaction.md`, and so has `docs/literature/crypto-risk-factors.md`. No other source was read.
+
+## Note, 2026-12-30: a purchase spends only the cash that the bar has
+
+When the volume cap cut a sale, the purchase beside it still filled in full. So the run held up to 147% of its capital. Now the purchase waits for the sale (#4243). The reruns of #4271 missed this record, and #4883 found it. The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −0.523 to −0.516, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

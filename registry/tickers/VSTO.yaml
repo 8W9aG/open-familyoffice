@@ -1,0 +1,16 @@
+name: "Vista Outdoor Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VSTO"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "VSTO"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 14.23
+  since: 2015-02-10
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

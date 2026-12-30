@@ -6,8 +6,7 @@ string, and no import. An unknown operator or field is a :class:`SpecError`. Eve
 a rule is the name of one of the strategy's parameters. So the ledger (#7) and the
 sensitivity tests (#11) see each number.
 
-A rule has four parts:
-
+Its four parts:
 - ``score``: a node, read for each of the strategy's tickers.
 - ``when``: a condition, optional. A ticker is held only where it is true.
 - ``sizing``: how the scores become shares (:func:`interpreter.size`).
@@ -26,12 +25,8 @@ read ``carry`` (#1415), ``earnings`` (#915), ``greenwald`` (#806), ``piotroski``
 months (:mod:`grammar.periods`, #2470). ``comps`` gives a ticker's value less that of its nearest
 peers (:mod:`grammar.comps`, #2533). Each other node reads children at offset ``back``.
 :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
-
 :func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
-parameter's value are two trials of one family.
-
-To say something new, add an operator here, with tests, in its own PR. Don't write a module
-for one strategy (``strategies/__init__.py`` gives the one exception).
+parameter's value are two trials of one family. To say something new, add an operator here.
 """
 
 from __future__ import annotations
@@ -69,17 +64,20 @@ Parameters = Mapping[str, str | int | float | bool]
 # Each operator's fields, by kind: a child node, a list of nodes, a parameter's name or a
 # text. A field whose name ends in "?" is optional.
 WINDOWED = ("return", "mean", "median", "min", "max", "sum", "zscore", "volatility",
-            "skewness", "efficiency")  # fmt: skip
+            "downside", "skewness", "efficiency")  # fmt: skip
 PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosses_below")
 EVENT_WINDOWS = ("before", "after", "during")
 MONTH_DAYS = ("month_start", "month_end")  # a bar's place in its calendar month (#1203)
 PERIODS = ("period_first", "period_min")  # a child read in a block of calendar months (#2470)
 COPIED = {"pick": "text", "least": "param", "hold": "param", "share": "param"}  # copy trading
 PANEL, WITHIN = ("from", "least", "step"), ("least", "open", "close", "weeks")
+OFFERING = ("wait", "least", "slots", "share", "samples", "few", "span", "fee")
+LISTING = {**dict.fromkeys(("until", "most", *OFFERING[2:]), "param"), "size?": "text"}
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text", "dividends?": "text"},
     "ticker": {"id": "text"},  # another of the strategy's tickers' close (#1188)
     "volume": {"units?": "text"},  # the ticker's traded volume on each bar with a close
+    "traded": {},  # the ticker's close before any later split (grammar/traded.py)
     "series": {"dataset": "text", "symbol": "text", "field?": "text"},
     "clock": {"zone": "text"},
     **{op: {"days": "text"} for op in MONTH_DAYS},
@@ -110,8 +108,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "not": {"of": "node"},
     "and": {"of": "nodes"},
     "or": {"of": "nodes"},
-    "rank": {"of": "node"},
-    "percentile": {"of": "node"},
+    **{op: {"of": "node"} for op in ("rank", "percentile")},
     **{op: {"of": "node", "window": "param"} for op in WINDOWED},
     **{op: {"a": "node", "b": "node"} for op in PAIRS},
     "exp": {"of": "node"},
@@ -122,8 +119,10 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "band": {"of": "node", "open": "param", "close": "param", "window": "param"},
     "nav": {"field": "text"},  # a closed-end fund's own net asset value (grammar/fund_reads.py)
     "kin": {"of": "node", "to": "nodes", "samples": "param", "least": "param", "span": "param"},
-    # The ticker's share in its group's book (grammar/peer_groups.py).
+    # The ticker's share in a book, of its group or of hedged shorts (grammar/).
     "within": {"of": "node", "by": "node", **dict.fromkeys(WITHIN, "param")},
+    "offering": {"of": "node", "to": "nodes", "where": "node", **dict.fromkeys(OFFERING, "param")},
+    "listing": {"of": "node", "to": "nodes", "where": "node", **LISTING},
     **{op: {"of": "node", "months": "param"} for op in PERIODS},  # grammar/periods.py
     "gap": {"hours": "param", "hold": "param"},  # the change across a break in the bars
     "log_range": {},  # the log of the variance that the bar's high and low give (#2092)
@@ -157,7 +156,8 @@ CHECKS_FROM = {
     "piotroski": "rules.piotroski_reads", "panel_forecast": "overnight.panel",
     **dict.fromkeys(PERIODS, "grammar.periods"), "comps": "grammar.comps", "gap": "overnight.gaps",
     "copied": "grammar.copy_reads", "followed": "grammar.filer_reads",
-    **dict.fromkeys(("kin", "within"), "grammar.peer_groups"),
+    **dict.fromkeys(("kin", "within"), "grammar.peer_groups"), "offering": "grammar.offerings",
+    "listing": "grammar.listings",
 }  # fmt: skip
 
 

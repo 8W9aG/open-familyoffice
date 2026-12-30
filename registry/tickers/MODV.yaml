@@ -1,0 +1,10 @@
+name: "ModivCare Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MODV"
+  - dataset: sec-edgar
+    symbol: "1220754"

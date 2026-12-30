@@ -1,0 +1,10 @@
+name: "Herzfeld Credit Income Fund Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CUBA"
+  - dataset: sec-edgar
+    symbol: "880406"

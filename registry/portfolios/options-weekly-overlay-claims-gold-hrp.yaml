@@ -1,0 +1,11 @@
+name: Last month's best option trade, with Treasuries on jobless claims and gold on trend
+description: "Three rules that are each paid for a different risk, under hierarchical risk parity. option-overlay-momentum-one-month holds the two of four Cboe option indices (CBOE-BXM, CBOE-BXMD, CBOE-PPUT, CBOE-VXTH) with the highest return over the last 21 trading days, monthly. ief-jobless-claims-trend holds the 7-10 year Treasury fund (IEF) while weekly jobless claims trend up. gold-dollar-trend-12m holds the gold fund GLD unless the dollar is above its trend and gold is down on the year, weekly. The weights come from each member's last 252 daily book returns. A member in bills has weight 0. A position is left alone when its target is within a quarter of its size. The claim is a higher Sharpe ratio over bills than the option rule alone, and less than half of its drawdown. Gold was chosen with knowledge of its past rise. Orders are netted across members before costs. It is prelive: it trades nothing until promoted."
+status: prelive
+weighting: hrp
+window: 252
+buffer: 0.25
+chosen_by_results: 2026-12-29
+strategies:
+  - strategy: option-overlay-momentum-one-month
+  - strategy: ief-jobless-claims-trend
+  - strategy: gold-dollar-trend-12m

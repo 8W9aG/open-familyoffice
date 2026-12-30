@@ -23,6 +23,7 @@ from open_familyoffice.data.filings import (
     filings,
     insiders,
     narrative,
+    rights_offerings,
     spincos,
     spinoffs,
     xbrl,
@@ -82,7 +83,7 @@ from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
 from open_familyoffice.data.markets.options import alpha_vantage as alpha_vantage_options
-from open_familyoffice.data.markets.options import cboe_indices
+from open_familyoffice.data.markets.options import cboe_indices, listing_fees
 from open_familyoffice.data.markets.wallets import positions as wallet_positions
 from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
@@ -110,7 +111,7 @@ ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
             "spinco-prices-av": timedelta(days=1), "alpha-vantage-prices": timedelta(days=1),
             alpha_vantage_options.DATASET: timedelta(days=1),
-            filings.DATASET: timedelta(0),  # accepted (#928)
+            filings.DATASET: timedelta(0), listing_fees.DATASET: listing_fees.DELAY,  # (#928)
             narrative.DATASET: timedelta(0),  # stamped at filing acceptance time (#800)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             cboe_indices.DATASET: timedelta(days=1),  # out at 22:30 UTC that day (#3925)
@@ -311,22 +312,26 @@ def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     ``last`` is, because the one document holds them all. So the store adds an event that an
     earlier pull missed, such as an item added to :data:`EDGAR_ITEMS` later (#2722). The
     symbol ``spin-offs`` reads every spinco's Form 10 filings instead
-    (:func:`spinoffs.bars`), from the quarter of ``last``.
+    (:func:`spinoffs.bars`), from the quarter of ``last``. The symbol ``rights-offerings`` reads
+    the final prospectuses of rights offerings (:func:`rights_offerings.bars`, #4813).
 
     Args:
-        symbol: The company's central index key (CIK), such as "320193", or ``spin-offs``.
+        symbol: The company's central index key (CIK), such as "320193", ``spin-offs`` or
+            ``rights-offerings``.
         horizon: Unused: a filing has no horizon.
         last: The time of the series' last known value, or None.
 
     Returns:
-        A company's events, merged by time. The spin-offs from a week before ``last``, or
-        all of them. :func:`_sec` raises FetchSkipped when SEC_USER_AGENT isn't set.
+        A company's events, merged by time. The spin-offs or the rights offerings from a week
+        before ``last``, or all of them. :func:`_sec` raises FetchSkipped when SEC_USER_AGENT
+        isn't set.
     """
     del horizon  # a filing has no horizon
-    if symbol == spinoffs.SYMBOL:
-        start = _start(last)
-        first = date.fromisoformat(start) if start else spinoffs.FIRST
-        return spinoffs.bars(spinoffs.paced(_sec), first, datetime.now(UTC).date())
+    for events in (spinoffs, rights_offerings):
+        if symbol == events.SYMBOL:
+            first = date.fromisoformat(_start(last) or events.FIRST.isoformat())
+            found: list[Bar] = events.bars(spinoffs.paced(_sec), first, datetime.now(UTC).date())
+            return found
     return edgar_events(json.loads(_sec(EDGAR_URL.format(cik=int(symbol)))))
 
 
@@ -484,7 +489,7 @@ FETCHERS: dict[str, Fetcher] = {
     filings.DATASET: windowed(functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
                               since=True),  # fmt: skip
     narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
-    release_forecasts.DATASET: release_forecasts.fetch,  # #1405
+    release_forecasts.DATASET: release_forecasts.fetch, listing_fees.DATASET: listing_fees.fetch,
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},
     dukascopy.DATASET: dukascopy.fetch, wallet_positions.DATASET: wallet_positions.fetch,
     alpha_vantage_options.DATASET: alpha_vantage_options.fetch,

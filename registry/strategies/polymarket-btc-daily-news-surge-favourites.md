@@ -92,3 +92,7 @@ The `wanted` entries in the spec give the data that would help. No new source wa
 ## Note, 2026-12-17 (draw-1216210735)
 
 `polymarket-btc-weekend-settled-favourites` is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.010 against the level 0.95, over 7 trial(s). The verdict stays rejected.
+
+## Note, 2026-12-29 (draw-1229134641)
+
+`polymarket-btc-daily-volume-surge-favourites` is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.010 against the level 0.95, over 9 trial(s). The verdict stays rejected. The new unit reads a surge in Bitcoin's own volume in place of the world's news, and buys only a favourite that has held for three hours. It filled 174 markets, against 31 here, and made -0.1% a dollar staked, so it was rejected too.

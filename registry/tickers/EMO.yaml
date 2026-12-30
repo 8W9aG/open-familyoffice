@@ -1,0 +1,10 @@
+name: "ClearBridge Energy Midstream Opportunity Fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "EMO"
+  - dataset: sec-edgar
+    symbol: "1517518"

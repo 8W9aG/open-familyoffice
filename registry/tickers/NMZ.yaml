@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "NMZ"
+  - dataset: sec-edgar
+    symbol: "1266585"
 spread:
   bps: 11.5
   since: 2011-12-01

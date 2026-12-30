@@ -1,0 +1,10 @@
+name: "Pulse Biosciences Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PLSE"
+  - dataset: sec-edgar
+    symbol: "1625101"

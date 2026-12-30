@@ -1,0 +1,10 @@
+name: "Managed High Yield Plus Fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HYF"
+  - dataset: sec-edgar
+    symbol: "1060392"

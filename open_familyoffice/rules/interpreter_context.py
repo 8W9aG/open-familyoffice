@@ -1,11 +1,9 @@
 """Incremental reading context and series cache for the rule interpreter (#1036).
 
 Tracks each input's values across a rule's rebalances; a feed grown in place extracts its tail.
-
 Each node has a clock (:func:`clock_of`, #1074). Inside a node that reads the ticker's bars, an
-offset counts those bars. A ``series`` is read on them: at each bar, the last value that was
-visible then (:meth:`Context.aligned`). A node that reads only series keeps each series' own
-index. Read at an earlier bar, it sees only the values visible at that bar.
+offset counts those bars. A ``series`` is read on them: at each bar, the last value visible then
+(:meth:`Context.aligned`). A node that reads only series reads each series as of its bar.
 """
 
 from __future__ import annotations
@@ -25,7 +23,7 @@ from open_familyoffice.data.markets.actions import DIVIDEND, total_index
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.overnight import reads as nights
 from open_familyoffice.rules import cup_reads, dcf_reads, emotion_reads, greenwald, pair_reads
-from open_familyoffice.rules.bartime import acting, hours, month_days, weekend
+from open_familyoffice.rules.bartime import acting, currency_pair, hours, month_days, weekend
 from open_familyoffice.rules.feed import Readings as Feed
 from open_familyoffice.rules.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, PERIODS, Parameters
 from open_familyoffice.rules.tracks import _extend_track as _extend_track
@@ -38,7 +36,7 @@ VOLUMES = ("traded", "quote")  # what volume counts: the units traded, or their 
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
 BAR_INPUTS = ("price", "volume", "clock", *MONTH_DAYS, "insider", "copied", "followed", "views",
               "carry", "since", "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm", "nav",
-              *nights.INPUTS)  # fmt: skip
+              "traded", *nights.INPUTS)  # fmt: skip
 INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
           "member", *(op for op in BAR_INPUTS if op not in EVENT_WINDOWS))  # fmt: skip
 # Seconds after its time, the day's end, that a views bar with no known release is public.
@@ -314,13 +312,15 @@ class Context:
                     "field": args["field"]}  # fmt: skip
             op = "series"
         if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski",
-                  "regime", "calm", "copied", "followed", "nav", *nights.INPUTS):  # fmt: skip
+                  "regime", "calm", "copied", "followed", "nav", "traded",
+                  *nights.INPUTS):  # fmt: skip
             from open_familyoffice import regimes
-            from open_familyoffice.grammar import copy_reads, filer_reads, fund_reads
+            from open_familyoffice.grammar import copy_reads, filer_reads, fund_reads, traded
             from open_familyoffice.rules import piotroski_reads
 
             xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
                   else fund_reads.on_bars(self, args["field"]) if op == "nav"
+                  else traded.on_bars(self) if op == "traded"
                   else cup_reads.on_bars(self, args["field"]) if op == "cup"
                   else greenwald.read(self, args) if op == "greenwald"
                   else dcf_reads.read(self, args) if op == "narrative"
@@ -364,12 +364,12 @@ class Context:
             )
         if op in MONTH_DAYS:
             weekdays, end = key[3] == "weekdays", op == "month_end"
+            pair = currency_pair(self.data, self.ticker)
             return (
                 self.data.ticker(self.ticker),
-                lambda bs: [
-                    month_days(b.time, weekdays=weekdays, end=end) for b in bs if CLOSE in b.values
-                ],
-            )
+                lambda bs: [month_days(b.time, weekdays=weekdays, end=end, pair=pair)
+                            for b in bs if CLOSE in b.values],
+            )  # fmt: skip
         if op == "volume":
             return self.data.ticker(self.ticker), lambda bs: _volumes(bs, key[2] == "quote")
         if op == "price":

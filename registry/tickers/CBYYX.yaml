@@ -1,0 +1,8 @@
+name: Victory Pioneer CAT Bond Fund, Class Y
+market: bonds
+venue: Victory Capital (mutual fund)
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: CBYYX

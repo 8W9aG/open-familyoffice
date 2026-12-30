@@ -1,0 +1,10 @@
+name: "Zweig Fund Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ZF"
+  - dataset: sec-edgar
+    symbol: "812090"

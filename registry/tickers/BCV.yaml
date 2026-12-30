@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "BCV"
+  - dataset: sec-edgar
+    symbol: "9521"
 spread:
   bps: 51.4
   since: 2011-12-01

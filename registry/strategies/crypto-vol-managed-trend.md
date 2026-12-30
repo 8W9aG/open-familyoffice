@@ -6,7 +6,7 @@ Draw `draw-1208174942`: a revise draw for `crypto-vol-managed` (quarterly, crypt
 
 - **Claim:** Holding each coin only after a quarter in which it rose cuts the drawdown of a volatility-managed crypto book and lifts its Sharpe ratio.
 - **Rule:** Each quarter, hold BTC-USD and ETH-USD if their 90-day return is above zero, by inverse volatility, scaled to 40% volatility, else bills.
-- **Result:** Sharpe +0.79 and +27.2% a year, against bills' +2.4% a year, from 2016 to 2026, with a drawdown of 63%; rejected.
+- **Result:** Sharpe +0.79 and +27.3% a year, against bills' +2.4% a year, from 2016 to 2026, with a drawdown of 63%; rejected.
 
 ## What failed in `crypto-vol-managed`
 
@@ -109,3 +109,7 @@ Nothing that a new dataset would fix. The lag comes from the rule's horizon, not
 ## Literature issues opened
 
 One: #2224, for Baur and Dimpfl (2018). Harvey et al. (2018) is reviewed already.
+
+## Note, 2026-12-30: an exit sells the units that remain after its costs
+
+#4000 changed how many units an exit sells after costs, and reran only the futures records. This record still had the old exit costs, and #4893 reran it at the record's own time. 4 of 4,001 days change by more than 0.02 points, and the largest change is 0.11 points. The Sharpe ratio stays +0.787, the return a year goes from 27.2% to 27.3%, and the largest drawdown stays 63.3%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

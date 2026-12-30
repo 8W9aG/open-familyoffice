@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "GUT"
+  - dataset: sec-edgar
+    symbol: "1080720"
 spread:
   bps: 30.2
   since: 2011-12-01

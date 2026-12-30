@@ -1,0 +1,10 @@
+name: "Fec Resources Inc."
+market: equities
+venue: OTC Markets
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FECOF"
+  - dataset: sec-edgar
+    symbol: "849997"

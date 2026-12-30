@@ -334,6 +334,9 @@ def size(
     gross = ctx.number(sizing["gross"]) if "gross" in sizing else 1.0
     sides, centre = _sides(scores, sizing["side"], top, gross)
     out = {}
+    if sizing["weights"] == "share":  # the score is the share, scaled down to gross (#4813)
+        shrink = max(1.0, sum(map(abs, scores.values())) / gross)
+        out, sides = {t: s / shrink for t, s in scores.items() if s}, []
     # Within a side, each ticker's share is its weight over the side's total weight.
     for chosen, budget in sides:
         basis = {}

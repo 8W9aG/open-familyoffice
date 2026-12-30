@@ -1,0 +1,16 @@
+name: "Solstice Advanced Materials Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SOLS"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SOLS"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 5.3
+  since: 2025-10-29
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

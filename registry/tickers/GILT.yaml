@@ -1,0 +1,10 @@
+name: "Gilat Satellite Networks"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GILT"
+  - dataset: sec-edgar
+    symbol: "897322"

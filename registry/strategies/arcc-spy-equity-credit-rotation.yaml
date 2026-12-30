@@ -1,0 +1,25 @@
+name: ARCC, SPY, and TLT equity-credit-duration rotation
+description: "Monthly top-2 dual-momentum rotation across Ares Capital Corporation (ARCC), S&P 500 equities (SPY), and long-duration U.S. Treasuries (TLT), grounded in Antonacci (2014), Erel, Flanagan, and Weisbach (2024), and docs/tickers/ARCC.md. Because Erel et al. (2024) show private debt embeds equity beta and ARCC carries a 1.06 SPY beta, testing ARCC alongside SPY and TLT measures whether dynamic allocation improves on equal-weighted equity-credit-duration exposure. Each month it holds the top two qualifying tickers by trailing 126-day return whenever their trailing 200-day return is positive, equally weighted and scaled to a 15% annualized volatility target, holding three-month Treasury bills for unfilled slots. The benchmark is 1/N of all three tickers bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [ARCC, SPY, TLT]
+parameters:
+  lookback: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.15
+  top_k: 2
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_k
+    target_volatility: target_vol
+source:
+  cite: Antonacci (2014); Erel, Flanagan, and Weisbach (2024)
+  sample_end: 2015
+  published: 2024

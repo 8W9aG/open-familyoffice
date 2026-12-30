@@ -18,8 +18,9 @@ from zoneinfo import ZoneInfo
 
 from open_familyoffice.data.markets import yahoo_fx
 from open_familyoffice.schedule import HOURLY
+from open_familyoffice.storage.state import CORRECTIONS
 from open_familyoffice.store.records import latest_values, line_text
-from open_familyoffice.store.store import EVALUATIONS, Bar, Store
+from open_familyoffice.store.store import EVALUATIONS, Bar, Store, series_key
 from open_familyoffice.strategies import reads
 from open_familyoffice.units import Registry, Source
 
@@ -192,6 +193,10 @@ def append_revisions(
     ``values`` needs :data:`store.KNOWN`, when the value that it corrects was public. Without
     it, a backtest reads the old value on each day before ``now`` (#4127).
 
+    The store's state notes ``now`` as the time of each corrected series' last correction. A
+    correction isn't a pull, so the last pull's time stays. The local caches read the note to
+    know that their copy is old (``volume_seed.seed``, #4892).
+
     Args:
         store: The store.
         path: The file, one JSON object a line, with ``dataset``, ``symbol``, ``time``, ``old``
@@ -224,5 +229,7 @@ def append_revisions(
                 found["skipped"] += 1
         if apply:
             store.record(source, bars, now)
+            if bars:
+                store.acted(CORRECTIONS, series_key(source), now)
         report[f"{source.dataset}/{source.symbol}"] = dict(found)
     return report

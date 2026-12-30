@@ -6,6 +6,8 @@ currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "GGT"
+  - dataset: sec-edgar
+    symbol: "921671"
 spread:
   bps: 41.0
   since: 2011-12-01

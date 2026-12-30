@@ -1,0 +1,29 @@
+{
+  "id": "draw-1230073409",
+  "drawn_at": "2026-12-30T07:34:09.720771+00:00",
+  "seed": 720771,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: a portfolio needs a strategy in options at it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "bond-etf-heavy-selling-rebound-hourly",
+      "fomc-eurusd-dollar-short",
+      "football-favourites-shin-consensus",
+      "kalshi-hourly-jump-fade",
+      "vix-calls-when-vix-is-steady"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "need": null,
+  "branch": "experiment/draw-1230073409"
+}

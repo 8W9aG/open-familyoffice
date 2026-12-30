@@ -1,0 +1,16 @@
+name: "Surgery Partners Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SGRY"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "SGRY"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 27.2
+  since: 2015-10-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

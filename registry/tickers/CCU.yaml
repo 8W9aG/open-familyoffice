@@ -1,0 +1,10 @@
+name: "Compania Cervecerias Unidas S.A."
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CCU"
+  - dataset: sec-edgar
+    symbol: "888746"

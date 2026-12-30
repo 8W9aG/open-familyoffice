@@ -1,11 +1,13 @@
 name: "Neuberger Berman Income Funds - Neuberger Real Estate Securities Income Fund Inc."
-market: equities
+market: real estate
 venue: NYSE American
 regulated: true
 currency: USD
 sources:
   - dataset: yahoo-finance
     symbol: "NRO"
+  - dataset: sec-edgar
+    symbol: "1261166"
 spread:
   bps: 31.2
   since: 2011-12-01

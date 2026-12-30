@@ -1,0 +1,16 @@
+name: "Jumei International Holding Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "JMEI"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "JMEI"
+# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
+spread:
+  bps: 20.26
+  since: 2014-05-16
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-30

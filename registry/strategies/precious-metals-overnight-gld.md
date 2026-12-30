@@ -6,7 +6,7 @@ Draw `draw-1202110609`: a revise draw for `precious-metals-overnight` (`strategi
 
 - **Claim:** Gold earns its return overnight, so holding GLD overnight beats bills.
 - **Rule:** Hold GLD overnight, from the close to the next open, else bills.
-- **Result:** Sharpe -7.97 and -83.0% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -7.95 and -82.8% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 100%; rejected.
 
 ## What failed in `precious-metals-overnight`
 
@@ -102,3 +102,7 @@ Across all 5,071 hourly bars by New York bar-start hour, the single held overnig
 ## Rerun over 3 trials (2026-12-03, draw-1203104938)
 
 `precious-metals-overnight-gc` added trial 3 to the family, so this record now counts 3 trials and its DSR is lower. The verdict did not change. See `precious-metals-overnight-gc` for the table of the family.
+
+## Note, 2026-12-30: an exit sells only the units that the costs left
+
+After each cost, a position stands for fewer units. An exit in this record still paid its fee on the units from before the costs (#4000). The rerun at the record's time corrects that (#4883). By mid-2020 the run has only about 260 US dollars left. So the smallest fee, 1 US dollar, makes the change visible in those months. The Sharpe ratio goes from −7.968 to −7.951, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The text above keeps the figures of the earlier run.

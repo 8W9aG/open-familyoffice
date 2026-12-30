@@ -1,0 +1,39 @@
+name: Sell calls on stocks from May to October, keep the upside in winter
+description: "Always holds the S&P 500, and lets the season decide whether to sell a call on it. From May to October it holds CBOE-BXM, the S&P 500 with a one-month at-the-money call sold each month. From November to April it holds SPY, with no call sold. Bouman and Jacobsen (2002) report that stocks return less from May to October than from November to April; they do not test options. CBOE-BXM is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is the two held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [CBOE-BXM, SPY]
+datasets:
+  - {dataset: macro-calendar, symbol: market.ahead}
+parameters:
+  before_november: 55
+  after_april: 185
+  one: 1
+  two: 2
+  zero: 0
+  holdings: 1
+rule:
+  # The count of weekdays to the year's last session names the month: at the start of a month it is
+  # 170 to 175 in May, 192 to 196 in April, 61 to 65 in October and 40 to 44 in November.
+  # SPY scores 1 from November to April, else 0. CBOE-BXM always scores 0.5, and the rule holds the
+  # best one. A price over SPY's is exactly 1 only for SPY.
+  score: >-
+    difference(
+    ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one and
+    (series(macro-calendar.market.ahead, year_end) > $after_april or
+    series(macro-calendar.market.ahead, year_end) <= $before_november),
+    difference($zero, ratio(ratio(price, ticker(SPY)) > $one or ratio(price, ticker(SPY)) < $one, $two)))
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Bouman and Jacobsen (2002)
+  published: 2002
+wanted:
+  - dataset: cboe-bxm-before-2002
+    provider: Cboe Global Indices
+    access: paid
+    adds: "Daily values of CBOE-BXM before 22 March 2002, the first day in the free file, back to the start of Cboe's own back-calculation."
+    expected: "Lets the rule sell calls in the summers of 1993 to 2001, when it could only hold SPY. It adds 9 summers to 25, which is still too few to prove a gap of this size."
+    impact: low

@@ -1,0 +1,12 @@
+name: "UWM Holdings Corporation Class A"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "UWMC"
+  - dataset: sec-edgar
+    symbol: "1783398"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "UWMC"

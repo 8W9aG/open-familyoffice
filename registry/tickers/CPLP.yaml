@@ -1,0 +1,10 @@
+name: "Capital Product Partners L P"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CPLP"
+  - dataset: sec-edgar
+    symbol: "1392326"

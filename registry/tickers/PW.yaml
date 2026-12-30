@@ -1,0 +1,10 @@
+name: "Power REIT"
+market: equities
+venue: NYSE American
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PW"
+  - dataset: sec-edgar
+    symbol: "1532619"

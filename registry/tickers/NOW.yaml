@@ -20,6 +20,8 @@ sources:
     symbol: "81762P102"
   - dataset: sec-13f-filer-sizes
     symbol: "81762P102"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "NOW"
 wikipedia: "ServiceNow"
 spread:
   bps: 7.38

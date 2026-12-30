@@ -1,0 +1,10 @@
+name: "Cytosorbents Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CTSO"
+  - dataset: sec-edgar
+    symbol: "1175151"

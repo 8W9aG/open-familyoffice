@@ -127,6 +127,7 @@ FRED = {
     "T3MFF": ("daily", "diff"),
     "T10Y3M": ("daily", "diff"),
     "T5YIE": ("daily", "diff"), "T10YIE": ("daily", "diff"), "TREAST": ("weekly", "log"),
+    "WSHOMCB": ("weekly", "diff"),
     "TRFVOLUSM227NFWA": ("monthly", "log"),
     "UNRATE": ("monthly", "diff"), "VIXCLS": ("daily", "log"),
     "VXVCLS": ("daily", "log"), "USEPUINDXD": ("daily", "log"),

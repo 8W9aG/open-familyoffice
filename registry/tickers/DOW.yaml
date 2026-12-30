@@ -30,6 +30,8 @@ sources:
     symbol: "1751788@2019-04-01.."
   - dataset: alpha-vantage-earnings
     symbol: "DOW"
+  - dataset: alpha-vantage-listing-fees
+    symbol: "DOW"
 spread:
   bps: 9.13
   since: 2013-01-01

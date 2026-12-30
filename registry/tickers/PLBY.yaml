@@ -1,0 +1,10 @@
+name: "PLBY Group Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PLBY"
+  - dataset: sec-edgar
+    symbol: "1803914"
