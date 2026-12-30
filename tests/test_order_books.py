@@ -255,7 +255,9 @@ def test_the_registry_s_books_have_a_reader_and_its_series_are_series():
     assert found.keys() == snapshots.BOOKS.keys()
     assert "BTC-USD" in found["coinbase"]
     assert all(kalshi.is_series(s) for s in found["kalshi"])
-    assert all(s.startswith("series:") for s in found["polymarket"])
+    # Each is one of the kinds of series that the reader takes, not one market's condition id.
+    assert {s.partition(":")[0] for s in found["polymarket"]} == {"series", "tag"}
+    assert polymarket.SERIES.keys() == {"series", "tag"}
     assert snapshots.DATASET in units.load().datasets
 
 

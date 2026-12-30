@@ -108,7 +108,7 @@ So Kalshi filled 84% of its markets too, and Polymarket filled 98%. On both venu
 
 ## What the unit had to do without
 
-- **An order book.** The fills come from later trades, so a position is as small as one day's trades on its side. The ask and its size at the decision would show what a taker could really buy.
+- **An order book.** The fills come from later trades, so a position is as small as one day's trades on its side. The ask and its size at the decision would show what a taker could really buy. There is no history of them, but the hourly tick keeps the books of each active contract strategy's markets, so it now records these from this unit's merge on.
 - **A longer sample.** Polymarket's trades go back three years, to December 2023. That is about 24 meetings.
 - **The tag's history.** The markets are those that have the tag `fed-rates` today. Polymarket can add a tag to a market later, and the data don't say when it did.
 - **Exact fees in March 2026.** The fee model follows crypto's schedule, which starts on 5 March 2026 for new markets. Polymarket first named economics on 30 March 2026. So the test may charge a few weeks of fees that weren't due. All fees came to 110 dollars, or 0.11% of the starting capital.
