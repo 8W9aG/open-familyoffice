@@ -115,7 +115,16 @@ def test_trades_join_only_when_there_are_more_than_columns():
     two = [(0, 0, True), (1, 1, True)]
     assert thin.bands(two, 10, 2) == two
     assert thin.bands([*two, (2, 2, False), (4, 7, True), (9, 9, False)], 10, 2) == [
-        (0, 7, True), (2, 2, False), (9, 9, False)]  # fmt: skip
+        (0, 5, True), (2, 2, False), (9, 9, False)]  # fmt: skip
+
+
+def test_joined_trades_shade_the_time_in_a_position_and_not_the_time_between():
+    trades = [(i, i + 1, i % 20 == 0) for i in range(0, 10_000, 10)]
+    joined = thin.bands(trades, 10_000, 50)
+    assert len(joined) == 100
+    for gained in (True, False):
+        held = sum(last - first + 1 for first, last, g in joined if g is gained)
+        assert held == 1_000
 
 
 def test_many_trades_draw_at_most_two_bands_a_pixel():

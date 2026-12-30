@@ -4,7 +4,7 @@ An hourly record has about 75,000 periods, and a tearsheet's panel is 660 pixels
 through every period then takes 0.8 MB, and almost none of its points can show. :func:`curve`
 divides the panel into columns and keeps each column's lowest and highest point, in the order
 that they came. So the line covers the same pixels, and a drawdown of one period stays.
-:func:`bands` joins the trades that start in one column.
+:func:`bands` joins the trades that start in one column, and keeps the time that they held.
 """
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ def _extremes(ys: Sequence[float], columns: int) -> list[list[float]]:
     return found
 
 
-def curve(panel: Panel, ys: Sequence[float], cls: str, per_pixel: int = FINEST) -> None:
+def curve(panel: Panel, ys: Sequence[float], style: str, per_pixel: int = FINEST) -> None:
     """Add a line through values at x = 0, 1, 2 and so on, over the panel's whole width.
 
     A line with no more points than columns is :meth:`Panel.curve`'s. A longer one starts and
@@ -97,16 +97,16 @@ def curve(panel: Panel, ys: Sequence[float], cls: str, per_pixel: int = FINEST) 
     Args:
         panel: The panel, whose x range is the values' indices.
         ys: The values, on the panel's y scale.
-        cls: The line's class.
+        style: The line's class in the SVG.
         per_pixel: The columns a pixel (:func:`density`).
     """
     columns = round(panel.width) * per_pixel
     if len(ys) <= columns:
-        panel.curve(range(len(ys)), ys, cls)
+        panel.curve(range(len(ys)), ys, style)
         return
     at = round(panel.y(ys[0]) * TENTHS)
     # Half a column in, then a column a step: each column's points are at its middle.
-    steps = [f'<path class="{cls}" d="M{panel.left + 0.5 / per_pixel:g} {at / TENTHS:.1f}']
+    steps = [f'<path class="{style}" d="M{panel.left + 0.5 / per_pixel:g} {at / TENTHS:.1f}']
     across = f"{1 / per_pixel:g}".removeprefix("0")
     for k, pair in enumerate(_extremes(ys, columns)):
         for j, value in enumerate(pair):
@@ -124,8 +124,9 @@ def curve(panel: Panel, ys: Sequence[float], cls: str, per_pixel: int = FINEST) 
 def bands(trades: Sequence[Band], periods: int, columns: int) -> list[Band]:
     """The trades to shade, at most two for each column: its gains joined, and its losses.
 
-    A joined band goes from the first of its trades' starts to the last of their ends. The time
-    between them is under a column wide, so it couldn't show.
+    A joined band starts where its first trade does, and it is as wide as its trades together.
+    So the shaded share of the chart stays the share of time in a position. A band from the
+    first start to the last end would shade the flat periods too.
 
     Args:
         trades: The trades, in time order.
@@ -141,5 +142,9 @@ def bands(trades: Sequence[Band], periods: int, columns: int) -> list[Band]:
     joined: dict[tuple[int, bool], Band] = {}
     for first, last, gained in trades:
         key = (column(first, periods, columns), gained)
-        joined[key] = (joined[key][0] if key in joined else first, last, gained)
+        if key in joined:
+            start, end, _ = joined[key]
+            joined[key] = (start, end + last - first + 1, gained)
+        else:
+            joined[key] = (first, last, gained)
     return list(joined.values())
