@@ -1,1 +1,0 @@
-- Onboard `VGIT` with HMRC reporting status, add three bond literature reviews, publish its report, backtest ten strategies, and add a deep-dive post.
