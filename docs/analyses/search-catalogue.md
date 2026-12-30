@@ -72,6 +72,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Business development companies, cheap against dear | +0.64, but t of 1.96 and no help to the pool | `bdc-discounts.md` |
 | Closed-end funds after an activist's filing | +0.58, but t of 1.6 from 2010 | `activist-filings.md` |
 | Funds that buy back their shares | -0.51 | `fund-tender-offers.md` |
+| Closed-end funds bought after they cut their payout | -0.43 | `fund-payout-cuts.md` |
 | Funds with an end date | +0.11 | `who-pays-us.md` |
 | Funds sold for tax in December | +0.44; the pool already earns it | `who-pays-us.md` |
 | Trend in bond funds with stale prices | +0.69 from 2016 before a 1% fee, -0.12 after | `stale-nav-trend.md` |
@@ -122,6 +123,6 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **In progress:** closed-end funds that cut their payout.
+- **In progress:** nothing at this moment.
 - **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; short interest; customers and suppliers.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
