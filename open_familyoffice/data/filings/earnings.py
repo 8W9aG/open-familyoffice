@@ -30,7 +30,9 @@ RELEASE_ITEM = "8-K 2.02"  # Item 2.02 flag in sec-edgar (#567)
 RELEASE_CLOSE = "8-K 2.02 close"  # POSIX time of the first reacting New York close (#567)
 SUE_WINDOW = 8  # prior seasonal changes used for Bernard & Thomas's denominator
 YEAR_DAYS = (350, 380)  # days between matching quarters across calendar and 52/53-week years
-MAX_REPORT_LAG = 120  # most days from quarter end to its 8-K Item 2.02 release
+# The most days from a quarter's end to its release: the longest time the SEC gives a 10-K. The
+# quarter before the one reported ends 90 days or more before the release (#4916).
+MAX_REPORT_LAG = 90
 
 
 def first_close(accepted: datetime) -> float:
@@ -160,9 +162,10 @@ def release_bars(
 ) -> list[Bar]:
     """Build one surprise bar per Item 2.02 release, strictly point-in-time (#915).
 
-    Each release pairs with the freshest quarter ended within :data:`MAX_REPORT_LAG` days before
+    Each release pairs with the latest quarter ended within :data:`MAX_REPORT_LAG` days before
     its acceptance date. If the filing is known by the reacting close, the bar uses the reacting
     close timestamp. Otherwise it uses the filing's ``KNOWN`` time so no signal leaks ahead.
+    A release whose quarter isn't filed yet has no bar: an older quarter never stands in (#4916).
 
     Args:
         edgar_bars: ``sec-edgar`` bars visible at ``now``.
@@ -194,8 +197,7 @@ def release_bars(
         ]
         if not fresh:
             continue
-        ready = [item for item in fresh if item[1] <= react_ts]
-        q_day, q_known, _ = ready[-1] if ready else fresh[-1]
+        q_day, q_known, _ = fresh[-1]
         at = max(react_ts, q_known)
         known_eps = [bar for d, k, bar in parsed if d <= q_day and k <= at]
         vals = surprise(known_eps, window)

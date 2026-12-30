@@ -23,9 +23,9 @@ There are 2,080 such releases, from 93 companies. In 378 of them (18%) the filin
 
 | Company | Releases after the close | Moved more on the filing day | Earlier in Alpha Vantage | Median move, filing day | Median move, reacting day | Surprise bars that change |
 | --- | --- | --- | --- | --- | --- | --- |
-| `SCHW` | 20 | 17 | 17 | 3.18% | 0.96% | 1 of 17 |
+| `SCHW` | 20 | 17 | 17 | 3.18% | 0.96% | 0 of 16 |
 | `BRK-B` | 15 | 9 | 14 | 0.86% | 0.71% | 9 of 26 |
-| `FCX` | 10 | 6 | 9 | 2.97% | 2.33% | 4 of 47 |
+| `FCX` | 10 | 6 | 9 | 2.97% | 2.33% | 0 of 46 |
 
 - **`SCHW`** is the clear case. Its filing day moves three times as much as the next one.
 - **`BRK-B`** releases its results on a Saturday, and files the 8-K one or more sessions later. Its moves are small, so the price says little.
@@ -38,9 +38,9 @@ There are 2,080 such releases, from 93 companies. In 378 of them (18%) the filin
 
 ## The rules that read it
 
-`pead-sp100-sue` and the other post-earnings rules stamp a surprise at the later of two times: `8-K 2.02 close`, and the time that the quarter's EPS is known. The EPS comes from the 10-Q or 10-K, which is often weeks after the release. So an earlier release time changes few surprise bars: 20 of 2,657 over the 93 companies, and 14 of 90 for the late filers.
+`pead-sp100-sue` and the other post-earnings rules stamp a surprise at the later of two times: `8-K 2.02 close`, and the time that the quarter's EPS is known. The EPS comes from the 10-Q or 10-K, which is often weeks after the release. So an earlier release time changes few surprise bars: 13 of 2,633 over the 93 companies, and 9 of 88 for the late filers.
 
-This corrects #2696. It said that these rules enter `SCHW` a day after the news. In 16 of its 17 surprise bars, the 10-Q decides the time.
+This corrects #2696. It said that these rules enter `SCHW` a day after the news. In all 16 of its surprise bars, the 10-Q decides the time.
 
 `--backtest` evaluates `pead-sp100-sue` again, at the time of its record, with each late filer's earlier closes. It writes no record.
 
@@ -50,9 +50,9 @@ This corrects #2696. It said that these rules enter `SCHW` a day after the news.
 | With the earlier closes | candidate | 0.9716 | 0 |
 | Control: no filings of the three companies | candidate | 0.9724 | 2,611 |
 
-The control shows that the run reads these filings. So none of the 14 bars changed what the strategy held. The other post-earnings strategies were not run. The change stays out of the data, so their records don't change.
+The control shows that the run reads these filings. So none of the 9 bars changed what the strategy held. The other post-earnings strategies were not run. The change stays out of the data, so their records don't change.
 
-The study counts the surprise bars from each quarter's first filed EPS. #4916 holds a separate fault that it found: a release can pair with the quarter before the one that it reports.
+The study counts the surprise bars from each quarter's first filed EPS. It also found a separate fault: a release could pair with the quarter before the one that it reports. #4916 fixed it on 2026-12-30. The counts of bars and the table above are from after the fix. Before it, 20 of 2,657 bars changed, and 14 of 90 for the late filers.
 
 ## Limits
 
