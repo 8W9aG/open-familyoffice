@@ -189,7 +189,9 @@ One strategy has `IDE` in its universe: `closed-end-fund-discounts-within-type`,
 
 A second strategy uses the same discount on five property funds, and not on `IDE`: `property-funds-own-discount-pairs`. Its verdict is "rejected".
 
-No portfolio lists `IDE`, and no earlier draw chose it. The reports on funds of this kind are [BGR](BGR.md), [HQH](HQH.md), [PNI](PNI.md) and [USA](USA.md).
+No portfolio lists `IDE` itself. Three hold the first strategy as one of their members, so they can hold `IDE` through it. Each has the verdict "paper trade": `fifteen-sources-new-listings`, `fourteen-sources-past-risk` and `fourteen-sources-serve-first`.
+
+No earlier draw chose `IDE`. The reports on funds of this kind are [BGR](BGR.md), [HQH](HQH.md), [PNI](PNI.md) and [USA](USA.md).
 
 ## 7. This quarter
 
