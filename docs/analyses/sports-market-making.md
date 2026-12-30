@@ -1,6 +1,6 @@
 # Posting offers in Kalshi's sports markets, the day before a game
 
-**Status:** the rule was written on 2026-12-31, before any trade was matched with an outcome.
+**Status:** the rule was written on 2026-12-31, before any trade was matched with an outcome. It ran once on the same day, and fails.
 
 ## Idea
 
@@ -18,3 +18,21 @@
 - **Fee:** 0.0175 × contracts × price × (1 − price).
 - **Pass:** the lower bound has a monthly Sharpe ratio of +0.76 or more and a t-statistic of 2 or more, by day. It gains in both halves of 2026. If only the upper bound reaches this, the answer is open, and only small live orders could settle it.
 - **Known now:** all of it is one year. The rule posts on both sides at every price that traded, and a real maker would do better or worse by choice.
+
+## Result: fails on both counts
+
+14,658 games were open the day before, and 5,767 of them had no trade that day. The rest gave fills in 8,724 games for the upper bound and 5,406 for the lower.
+
+| | Lower bound (judged) | Upper bound |
+| --- | --- | --- |
+| Capital in use a day | USD 813 | USD 1,733 |
+| Return on it before the fee | -0.42% | +0.74% |
+| Return on it after the fee | -1.15% | +0.01% |
+| t-statistic, by day | -0.3 | +0.0 |
+| **Monthly Sharpe ratio** | **-0.33** | **+0.00** |
+
+- **Even the kind count gives nothing.** A maker who shares in 5% of all trades earns 0.74% on the capital before the fee, and the fee takes it all.
+- **The amounts are small.** The sample is a tenth of the games. All games would use about USD 17,000 a day.
+- **What a buyer loses is therefore mostly the fee and the spread at the moment of the trade.** The price is about right for both sides, and Kalshi keeps the difference.
+
+A maker who chooses the games and the prices with a model of the game could do better. That needs a better forecast than the market's, and the project has none for these sports.
