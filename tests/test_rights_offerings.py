@@ -1,6 +1,7 @@
 """Rights offerings from SEC EDGAR as dated events (#4813), offline, on short made-up texts."""
 
 import json
+import time
 import urllib.error
 import urllib.parse
 from datetime import UTC, date, datetime
@@ -285,6 +286,26 @@ def test_bars_keep_the_offers_from_the_start_and_skip_a_bad_filer(capsys):
         ("2024-06-04T20:05:00+00:00", 10.5)
     ]
     assert "rights-offerings: skipped the filer 5" in capsys.readouterr().err
+
+
+def test_a_filer_whose_price_isnt_finite_is_skipped(capsys):
+    def hits(query):
+        return [_hit(ACCESSION, "a.htm"), _hit(ACCESSION, "b.htm", "5")]
+
+    pages = _filer([(ACCESSION, "2024-06-04T20:05:00.000Z", "424B3")])
+    pages["CIK0000000005.json"] = pages["CIK0000000007.json"]
+    huge = COMPANY_TEXT.replace("$10.50", "$" + "9" * 400)
+    found = rights.bars(Sec({"a.htm": COMPANY_TEXT, "b.htm": huge}, hits, pages), FILED, FILED)
+    assert [bar.values["filer"] for bar in found] == [7.0]
+    assert "skipped the filer 5 (a value is not finite)" in capsys.readouterr().err
+
+
+def test_a_long_run_of_digits_is_read_once():
+    words = "1" * rights.MAX_WORDS  # with a pattern that reads each run again, this takes minutes
+    start = time.process_time()
+    assert rights.RATIO.search(words) is None
+    assert time.process_time() - start < 5
+    assert rights.RATIO.search("12 shares for every 100 rights")
 
 
 @pytest.mark.parametrize(

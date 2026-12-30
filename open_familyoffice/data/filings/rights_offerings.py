@@ -37,7 +37,7 @@ from open_familyoffice.data.filings.spinoff_terms import (
 )
 from open_familyoffice.data.filings.spinoffs import Get
 from open_familyoffice.data.markets import web
-from open_familyoffice.spinoff.size import record_event
+from open_familyoffice.spinoff.size import check_finite, record_event
 from open_familyoffice.store.store import Bar
 
 SYMBOL = "rights-offerings"  # the series of ``sec-edgar`` that this module reads
@@ -78,7 +78,8 @@ OFFERED = re.compile(r"right|offer|subscri")
 RECORDED = re.compile(r"record")
 CLOSED_END = re.compile(r"closed-end (?:\w+ ){0,2}investment company", re.I)  # also a BDC's words
 NAMED = re.compile(r"rights? offering", re.I)
-RATIO = re.compile(r"(?:one|\d+) .{0,40}for (?:each|every) .{0,40}rights", re.I)
+# The last digit of a number is enough: a long number is then read once.
+RATIO = re.compile(r"(?:one|\d) .{0,40}for (?:each|every) .{0,40}rights", re.I)
 PRICED = re.compile(r"(?:subscription price (?:of|is|equal to|will be)[^.]{0,25}"
                     r"|(?:purchase|subscribe for)[^.]{0,120}(?:at|for) a "
                     r"(?:subscription |purchase |exercise )?price of )\$ ?(\d+(?:\.\d+)?)",
@@ -243,7 +244,8 @@ def offers(cik: int, wanted: dict[str, str], get: Get) -> list[tuple[str, dict[s
         get: Reads one URL.
 
     Returns:
-        Each prospectus's acceptance time (ISO 8601, UTC) and its fields, in time order.
+        Each prospectus's acceptance time (ISO 8601, UTC) and its fields, in time order. Raises
+        ValueError for a price that the store can't keep (:func:`check_finite`).
     """
     left, found = dict(wanted), []
     for page in _pages(cik, get):
@@ -257,6 +259,7 @@ def offers(cik: int, wanted: dict[str, str], get: Get) -> list[tuple[str, dict[s
             when = datetime.fromisoformat(page["acceptanceDateTime"][n]).astimezone(UTC)
             stated = terms(text(get(url), MAX_DOC_BYTES), when.date(), page["form"][n])
             if stated:
+                check_finite({when: stated})
                 found.append((when.isoformat(), {FILER: float(cik), **stated}))
         if not left:
             break
