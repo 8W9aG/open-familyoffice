@@ -173,8 +173,8 @@ def _page(tmp_path, trade, parts, papers=None):
 
     def section(render):
         render("index.html", "index.html", home=True, trade=trade, parts=parts, lead=4,
-               described=home.DESCRIBED, shown=si.shown, papers=papers or {}, climbed=None, mapped=None,
-               newest={"strategies": home.newest(rows), "portfolios": []})  # fmt: skip
+               described=home.DESCRIBED, shown=si.shown, papers=papers or {}, climbed=None,
+               mapped=None, newest={"strategies": home.newest(rows), "portfolios": []})  # fmt: skip
 
     out = tmp_path / "dist"
     site_build.build(out, templates=TEMPLATES, sections=(section,))
