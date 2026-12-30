@@ -133,6 +133,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Property and credit companies sold short when they first list | +0.38 from 2018, -0.31 before | `first-listing-funds.md` |
 | Commodity funds ranked by speculators' spread positions | +0.20 from 2018, +0.64 before | `commodity-spread-positions.md` |
 | The last half-hour of `SPY` after a day of negative dealer gamma | -0.11 from 2018, +0.67 before | `popular-data-sources.md` |
+| Bitcoin and ether while the supply of stablecoins grows fast | +0.48 from 2018; +0.49 without the signal | `stablecoin-supply.md` |
 | The Empire State factory survey | -0.37 from 2018 | `popular-data-sources.md` |
 
 ## Two pages that aren't tests
