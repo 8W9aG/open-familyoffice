@@ -114,6 +114,7 @@ FUNDS: dict[str, Fund] = {
     "VNM": Fund(((date(2011, 1, 1), None),), "US92189F8178"),
     "VNQ": Fund(((date(2011, 2, 1), None),), "US9229085538"),
     # Not reporting funds: on 2026-12-04 HMRC's list had neither the ISIN nor the name.
+    "AAAU": Fund(),
     "ARGT": Fund(),
     "ASHR": Fund(),
     "BITO": Fund(),
@@ -184,6 +185,7 @@ FUNDS: dict[str, Fund] = {
 # They are not in FUNDS, because a cached simulation hashes its funds' entries there
 # (phases/source_keys.py). An ISIN changes no tax, so it must not make a simulation stale.
 UNLISTED: dict[str, str] = {
+    "AAAU": "US38150K1034",
     "ARGT": "US37950E2596",
     "ASHR": "US2330518794",
     "BITO": "US74347G4405",

@@ -53,3 +53,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-29: [Shedding the Conglomerate Skin: Fifty-Three Years of Textron Under the Microscope](txt-shedding-the-conglomerate-skin/README.md)
 - 2026-12-29: [One Customer, Two Hundred Percent Volatility, and Three Pennies to Thirty-One Dollars: Stress-Testing TSS, Inc. (TSSI)](tssi-one-customer-two-hundred-vol/README.md)
 - 2026-12-29: [Ten Percent Cash, One-Point-Oh-Six Beta, and Zero Alpha Alone: Stress-Testing Ares Capital (ARCC)](arcc-ten-percent-yield-equity-beta/README.md)
+- 2026-12-30: [Twenty-Two Basis Points Cheaper, Four StepM Survivors, and the UK Tax Cliff: Stress-Testing Goldman Sachs Physical Gold (AAAU)](aaau-twenty-two-basis-points-and-the-uk-tax-cliff/README.md)

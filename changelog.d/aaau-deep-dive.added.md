@@ -1,0 +1,1 @@
+- Onboarded `AAAU` with HMRC non-reporting status, three gold literature reviews, `docs/tickers/AAAU.md`, ten backtested `aaau-*` strategies, and a deep-dive post.
