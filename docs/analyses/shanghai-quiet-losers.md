@@ -24,3 +24,19 @@ The bars of `shanghai-event-rules.md`: +0.6 from 2018, a t-statistic of 3, and a
 ## A limit known before the test
 
 The price source leaves some splits out. A day with a fall of more than 11% counts as zero in the holding time. A share with such a day in the last 20 sessions isn't bought.
+
+## The result: QL1 fails
+
+The rule ran once, over 162 months from July 2013 to December 2026. It held about 20 shares a month.
+
+| Measure | Result | Bar |
+| --- | --- | --- |
+| Sharpe ratio from 2018 | 0.00 | +0.6 |
+| t-statistic, all years | -0.7 | 3 |
+| Sharpe ratio before 2018 | -0.53 | above 0 |
+| Sharpe ratio from 2023 | -0.31 | above 0 |
+| Mean month before costs | +0.38% (standard error 0.45%) | more than +0.32% |
+| All the shares, mean month before costs | +0.16% (standard error 0.23%) | |
+
+- **Costs take the gain.** They are 0.55% a month, more than the 0.38% that the rule earns before them.
+- **The gain isn't steady.** Before costs, the ratio is -0.15 before 2018, +0.46 from 2018 and +0.06 from 2023.
