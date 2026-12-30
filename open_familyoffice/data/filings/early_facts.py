@@ -6,6 +6,10 @@ filing came (#4805). Some filers write a wrong year, such as American Airlines' 
 days before. A rule that reads the newest period would keep the first kind for a year. A store
 that an earlier pull filled still holds such facts, and a pull never removes a stored line. So
 ``Store.records`` leaves these lines out too. Then every store gives the same run.
+
+Before #4805, the fetcher dropped a later filing that repeated the early value. Raytheon's 10-Ks
+did so for three dividends, and Raytheon is delisted, so no pull adds them. A store needs those
+lines from ``migrations.append_revisions`` (#4994).
 """
 
 from __future__ import annotations
