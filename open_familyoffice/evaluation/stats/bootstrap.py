@@ -26,6 +26,8 @@ REPS = 1000  # default alternative paths drawn for drawdown and ruin
 RUIN = 0.5  # default drawdown fraction counted as ruin (50% of peak capital)
 MAX_POINTS = 500  # maximum thinned period points kept for a fan chart (#1350)
 HIST_BINS = 25  # default bin count for the max-drawdown histogram (#1350)
+SHOWN_PATHS = 150  # the most paths kept whole for the path chart (#4992)
+SHOWN_STEPS = 40  # the most steps of each kept path
 CHUNK = 200  # paths evaluated per batch so peak memory stays bounded on long series
 
 
@@ -36,6 +38,8 @@ class MonteCarlo:
     Holds thinned x-axis indices (``xs``), wealth bands (``p05`` to ``p95``), and
     the paired benchmark median (``bench_p50``). Also stores realised wealth
     (``actual``), summary numbers, and histogram bins (``dd_edges``, ``dd_counts``).
+    ``paths`` holds some of the wealth paths (#4992), each at the points of ``xs`` whose
+    positions ``steps`` gives.
     """
 
     xs: tuple[int, ...]
@@ -61,6 +65,8 @@ class MonteCarlo:
     reps: int
     block: int
     seed: int
+    steps: tuple[int, ...]
+    paths: tuple[tuple[float, ...], ...]
 
 
 @dataclass(frozen=True)
@@ -403,6 +409,32 @@ def _banded(row: np.ndarray) -> tuple[float, ...]:
     return (1.0, *(float(v) for v in row))
 
 
+def _shown(
+    sampled: np.ndarray, final_w: np.ndarray
+) -> tuple[tuple[int, ...], tuple[tuple[float, ...], ...]]:
+    """Choose the paths and the steps that the path chart draws (#4992).
+
+    The paths sit at evenly spaced ranks of final wealth. So the share of them that ends below
+    any level is close to the share of all the paths.
+
+    Args:
+        sampled: Each path's wealth at the thinned columns, one row a path.
+        final_w: Each path's final wealth.
+
+    Returns:
+        The steps, as positions in ``MonteCarlo.xs``, and each path's wealth there, from 1.
+        The wealth has six significant digits, which keeps the disk cache small.
+    """
+    reps, points = sampled.shape
+    count = min(reps, SHOWN_PATHS)
+    ranks = (2 * np.arange(count) + 1) * reps // (2 * count)
+    rows = np.argsort(final_w, kind="stable")[ranks]
+    steps = np.unique(np.linspace(0, points, min(points, SHOWN_STEPS) + 1, dtype=np.intp))
+    kept = sampled[np.ix_(rows, steps[1:] - 1)]
+    paths = tuple((1.0, *(float(f"{v:.6g}") for v in row)) for row in kept)
+    return tuple(int(s) for s in steps), paths
+
+
 def monte_carlo(
     returns: Sequence[float],
     benchmark: Sequence[float],
@@ -433,7 +465,8 @@ def monte_carlo(
         chunk: Batch size of paths evaluated together, at least 1.
 
     Returns:
-        Quantile wealth bands, benchmark median, histogram bins, and summary statistics.
+        Quantile wealth bands, benchmark median, histogram bins, summary statistics, and
+        the paths that the path chart draws.
     """
     n = len(returns)
     used = politis_white_block(returns) if block is None else block
@@ -461,5 +494,5 @@ def monte_carlo(
         _percentile(max_dds, actual_dd), float(np.mean(final_w < 1.0)),
         float(np.mean(final_w < b_final)), float(np.quantile(max_dds, 0.5)),
         float(np.quantile(max_dds, 0.95)), float(np.mean(max_dds > ruin)),
-        ruin, edges, counts, reps, used, seed,
+        ruin, edges, counts, reps, used, seed, *_shown(sampled, final_w),
     )  # fmt: skip

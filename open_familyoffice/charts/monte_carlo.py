@@ -1,7 +1,7 @@
-"""Monte Carlo wealth fan chart, max-drawdown histogram, and disk cache (#1350).
+"""The tearsheet's Monte Carlo section: its charts, its tiles and its disk cache (#1350).
 
-Draws the two static SVG charts for the tearsheet using labinacan's figure helpers.
-Shares the x-axis time ticks of :mod:`open_familyoffice.charts.time_axis`.
+Draws the max-drawdown histogram using labinacan's figure helpers.
+:mod:`open_familyoffice.charts.path_sweep` draws the wealth paths (#4992).
 Caches results on disk by SHA-256 of both return series so rebuilds stay fast.
 """
 
@@ -9,30 +9,27 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import os
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 from labinacan.figures.svg import Figure, Panel
 from markupsafe import Markup
 
-from open_familyoffice.charts.time_axis import LABEL_OFFSET, draw_time_axis, span_prefix
+from open_familyoffice.charts import path_sweep
+from open_familyoffice.charts.path_sweep import ordinal
+from open_familyoffice.charts.time_axis import LABEL_OFFSET
 from open_familyoffice.evaluation.stats.bootstrap import REPS, RUIN, MonteCarlo, monte_carlo
 from open_familyoffice.site.labels import label, text
 from open_familyoffice.site.tearsheet import MIN_RETURNS
 
-CACHE_VERSION = 1  # bump when bootstrap output schema or block rule changes
-FAN_CSS = (
-    ".thin{stroke-width:1.25}.dashed{stroke-dasharray:5 3}.fband{fill:var(--c1);fill-opacity:.28}"
-)
+CACHE_VERSION = 2  # bump when bootstrap output schema or block rule changes
 HIST_CSS = ".fbar{fill:var(--c2);fill-opacity:.38}.dashed{stroke-dasharray:5 3}"
 HIST_TICKS = 5  # x-axis tick marks on the max-drawdown histogram
-LOG_FLOOR = 1e-12  # minimum wealth before log10, matching tearsheet.equity
 _ACTIVE_CACHE: list[Path | None] = [None]  # active disk cache for site builds (#1350)
 
 
@@ -56,20 +53,24 @@ class MonteCarloView:
     """Everything the tearsheet template renders for the Monte Carlo section (#1350).
 
     Attributes:
-        fan: Static SVG fan chart of bootstrapped wealth paths.
+        fan: SVG of the backtest and the bootstrapped wealth paths, as the sweep ends.
+        sweep: The data of the script that draws the paths from left to right (#4992).
         histogram: Static SVG histogram of resampled maximum drawdowns.
         tiles: Summary numbers, each carrying paths, block length, and seed.
         reps: Number of resampled paths.
         block: Circular block length chosen by Politis and White's rule.
         seed: Random seed used to draw the paths.
+        script: The script's path from the site's root.
     """
 
     fan: Markup
+    sweep: dict[str, Any]
     histogram: Markup
     tiles: tuple[Stat, ...]
     reps: int
     block: int
     seed: int
+    script: ClassVar[str] = path_sweep.SERVED
 
 
 FOLDER = "monte-carlo"  # the project cache folder's subfolder of the bands
@@ -166,6 +167,8 @@ def _from_dict(data: dict[str, Any]) -> MonteCarlo:
         reps=int(data["reps"]),
         block=int(data["block"]),
         seed=int(data["seed"]),
+        steps=tuple(int(v) for v in data["steps"]),
+        paths=tuple(tuple(float(v) for v in path) for path in data["paths"]),
     )
 
 
@@ -203,125 +206,6 @@ def cached_monte_carlo(
     tmp.write_text(json.dumps(asdict(result), separators=(",", ":")), encoding="utf-8")
     tmp.replace(path)
     return result
-
-
-def ordinal(value: float) -> str:
-    """Format a percentile number as an English ordinal, such as ``"81st"``.
-
-    Args:
-        value: Percentile in ``[0, 100]``.
-
-    Returns:
-        Rounded integer with ``st``, ``nd``, ``rd``, or ``th``.
-    """
-    n = round(value)
-    if 11 <= n % 100 <= 13:
-        return f"{n}th"
-    suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
-    return f"{n}{suffix}"
-
-
-def _log_series(values: Sequence[float]) -> list[float]:
-    """Convert wealth values to base-10 log scale, floored at :data:`LOG_FLOOR`.
-
-    Args:
-        values: Wealth multiples.
-
-    Returns:
-        Base-10 log of each value after flooring at :data:`LOG_FLOOR`.
-    """
-    return [math.log10(max(w, LOG_FLOOR)) for w in values]
-
-
-def _band_polygon(
-    panel: Panel,
-    xs: Sequence[int],
-    lower: Sequence[float],
-    upper: Sequence[float],
-) -> list[tuple[float, float]]:
-    """Build pixel polygon vertices between ``lower`` and ``upper`` log-wealth curves.
-
-    Args:
-        panel: Target chart panel.
-        xs: X-axis period indices.
-        lower: Lower band y values in log10 wealth.
-        upper: Upper band y values in log10 wealth.
-
-    Returns:
-        Closed-order pixel coordinates tracing ``upper`` forward and ``lower`` backward.
-    """
-    # xs and every band tuple share length by MonteCarlo construction.
-    top = [(panel.x(x), panel.y(y)) for x, y in zip(xs, upper, strict=True)]  # pragma: no mutate
-    bot = [
-        (panel.x(x), panel.y(y))
-        for x, y in zip(reversed(xs), reversed(lower), strict=True)  # pragma: no mutate
-    ]
-    return top + bot
-
-
-def _fan_alt(mc: MonteCarlo, times: Sequence[str]) -> str:
-    """Build accessible alt text for the Monte Carlo wealth fan chart.
-
-    Args:
-        mc: Bootstrapped wealth bands and summary statistics.
-        times: Each period's end time, as ISO 8601, or empty.
-
-    Returns:
-        Plain-English description stating the bands and the backtest's percentile.
-    """
-    return (
-        f"{span_prefix(times)}Monte Carlo wealth fan chart over {mc.reps:,} resampled paths "
-        f"(block {mc.block}, seed {mc.seed}). Final wealth 5-95% band: {mc.p05[-1]:.2f} to "
-        f"{mc.p95[-1]:.2f}; 25-75% band: {mc.p25[-1]:.2f} to {mc.p75[-1]:.2f}; median "
-        f"{mc.p50[-1]:.2f}. The backtest's final wealth ({mc.actual_final:.2f}) sits at the "
-        f"{ordinal(mc.final_percentile)} percentile of {mc.reps:,} resampled paths."
-    )
-
-
-def fan_chart(mc: MonteCarlo, times: Sequence[str] = ()) -> Markup:
-    """Draw the Monte Carlo wealth fan chart on a log10 scale, as static SVG (#1350).
-
-    Shares the x-axis panel box and year/month ticks of :mod:`charts.time_axis`.
-
-    Args:
-        mc: Bootstrapped wealth bands and summary statistics.
-        times: Each period's end time, as ISO 8601, or empty for no x-axis ticks.
-
-    Returns:
-        The SVG document as :class:`markupsafe.Markup`.
-    """
-    curves = [
-        _log_series(s) for s in (mc.p05, mc.p25, mc.p50, mc.p75, mc.p95, mc.bench_p50, mc.actual)
-    ]
-    lp05, lp25, lp50, lp75, lp95, lbench, lactual = curves
-    all_y = [y for curve in curves for y in curve]
-    low, high = min(all_y), max(all_y)
-    span = high - low or 0.01  # pragma: no mutate, equivalent: a flat band sits mid-panel
-    subtitle = f"Growth of 1, log scale · {mc.reps:,} paths, block {mc.block}, seed {mc.seed}"
-    fig = Figure(["Bootstrapped wealth paths"], [subtitle], _fan_alt(mc, times))
-    entries = [
-        ("ink", "Actual backtest"),
-        ("fc1", "Resampled median"),
-        ("fband", "25-75% and 5-95% bands"),
-        ("fneutral", "Buy-and-hold median"),
-    ]
-    panel = Panel(
-        fig,
-        (60, fig.body_top + 24, 660, 220),
-        (0, mc.xs[-1]),
-        (low - span * 0.05, high + span * 0.05),
-    )
-    panel.grid_y([low, high], places=2)
-    draw_time_axis(panel, times)
-    # Draw wide band, narrow band, benchmark, median, then realised path on top.
-    fig.shaded(_band_polygon(panel, mc.xs, lp05, lp95), "fc1", 0.14)
-    fig.shaded(_band_polygon(panel, mc.xs, lp25, lp75), "fc1", 0.28)
-    panel.curve(mc.xs, lbench, "line sneutral thin")
-    panel.curve(mc.xs, lp50, "line sc1 dashed")
-    panel.curve(mc.xs, lactual, "curve")
-    fig.legend(fig.body_top + 12, entries)
-    fig.motion += FAN_CSS
-    return Markup(fig.render())  # noqa: S704 (Figure escapes every text it draws)
 
 
 def _draw_pct_axis(panel: Panel, x_max: float) -> None:
@@ -456,6 +340,5 @@ def section(
     benchmark = [float(row[2]) for row in series]
     folder = _ACTIVE_CACHE[0] if cache_dir is None else cache_dir
     mc = cached_monte_carlo(returns, benchmark, cache_dir=folder)
-    return MonteCarloView(
-        fan_chart(mc, times), drawdown_histogram(mc), tiles(mc), mc.reps, mc.block, mc.seed
-    )
+    fan, sweep = path_sweep.draw(mc, times)
+    return MonteCarloView(fan, sweep, drawdown_histogram(mc), tiles(mc), mc.reps, mc.block, mc.seed)

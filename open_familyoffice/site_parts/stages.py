@@ -15,7 +15,7 @@ from labinacan.progress import Stages
 # What each section of the build writes, said when it starts (#2803). The last one has no
 # section of its own: labinacan writes its sections after ours, so its line comes before them.
 BUILD_STAGES = ("Writing the units' pages and the home page", "Writing the graphs' pages",
-                "Copying the zoom script",
+                "Copying the zoom script", "Copying the Monte Carlo chart's script",
                 "Writing labinacan's sections: Changelog, the reviews, Research and its PDFs,"
                 " Posts")  # fmt: skip
 

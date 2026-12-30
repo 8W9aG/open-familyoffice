@@ -1,4 +1,4 @@
-"""Monte Carlo wealth fan chart, max-drawdown histogram, and Politis-White block rule (#1350)."""
+"""The Monte Carlo section, its max-drawdown histogram, and Politis-White block rule (#1350)."""
 
 # Reads data: site
 
@@ -15,20 +15,15 @@ from markupsafe import Markup
 
 from open_familyoffice import backtests
 from open_familyoffice.charts import monte_carlo as mc_charts
+from open_familyoffice.charts import path_sweep
 from open_familyoffice.evaluation.evaluation import Evaluation
 from open_familyoffice.evaluation.stats import bootstrap
 from open_familyoffice.evaluation.stats.metrics import max_drawdown
 from open_familyoffice.site import site
-from open_familyoffice.site.tearsheet import equity, underwater_chart
 from open_familyoffice.store.store import Store
 from tests.test_backtests_site import _portfolio_record
 from tests.test_tearsheet import TEMPLATES, _monthly_times, _record, _series
 from tests.test_units import root  # noqa: F401  (pytest fixture)
-
-
-def equity_chart(*args, **kwargs):
-    """The equity chart's SVG alone, without the data for the site's script (#2758)."""
-    return equity(*args, **kwargs)[0]
 
 
 def test_politis_white_block_handles_short_constant_white_noise_and_autocorrelated():
@@ -206,39 +201,14 @@ def test_cached_monte_carlo_hits_misses_and_invalidates(monkeypatch, tmp_path):
     assert second == first
 
 
-def test_fan_chart_and_drawdown_histogram_svgs_align_with_time_axis():
+def test_drawdown_histogram_svg():
     times = _monthly_times(1994, 2, 33 * 12 - 1)
     returns = [0.015 if i % 2 == 0 else -0.008 for i in range(len(times))]
     bench = [0.004] * len(times)
     mc = bootstrap.monte_carlo(returns, bench, reps=100, seed=0)
 
-    fan = mc_charts.fan_chart(mc, times)
     hist = mc_charts.drawdown_histogram(mc)
-    assert isinstance(fan, Markup) and fan.startswith("<svg")
     assert isinstance(hist, Markup) and hist.startswith("<svg")
-    assert '<path class="fc1" fill-opacity="0.14"' in fan
-    assert '<path class="fc1" fill-opacity="0.28"' in fan
-    assert 'class="line sneutral thin"' in fan and 'class="line sc1 dashed"' in fan
-    assert 'class="curve"' in fan and "Bootstrapped wealth paths" in fan
-    assert '<circle class="ink" cx="25.0" cy="82.0" r="5"/>' in fan
-    assert '<circle class="fc1"' in fan and ">Resampled median</text>" in fan
-    assert '<circle class="fband"' in fan and ">25-75% and 5-95% bands</text>" in fan
-    assert '<circle class="fneutral"' in fan and ">Buy-and-hold median</text>" in fan
-    assert "From 1994 to 2026: Monte Carlo wealth fan chart over 100 resampled paths" in fan
-    assert f"Final wealth 5-95% band: {mc.p05[-1]:.2f} to {mc.p95[-1]:.2f}; " in fan
-    assert f"25-75% band: {mc.p25[-1]:.2f} to {mc.p75[-1]:.2f}; median {mc.p50[-1]:.2f}." in fan
-    assert "sits at the " in fan and "percentile of 100 resampled paths." in fan
-
-    # Fan chart x-axis labels match equity_chart and underwater_chart pixel-for-pixel.
-    label_re = re.compile(
-        r'<text x="([0-9.]+)" y="([0-9.]+)" class="small" text-anchor="middle">([^<]+)</text>'
-    )
-    eq_labels = label_re.findall(equity_chart("Growth", returns, bench, times=times))
-    uw_labels = label_re.findall(underwater_chart(returns, times=times))
-    fan_labels = label_re.findall(fan)
-    assert [(x, lbl) for x, _, lbl in fan_labels] == [(x, lbl) for x, _, lbl in eq_labels]
-    assert [(x, lbl) for x, _, lbl in fan_labels] == [(x, lbl) for x, _, lbl in uw_labels]
-    assert {y for _, y, _ in fan_labels} == {"333.0"}  # fan panel bottom 318 + 15
 
     # Histogram shows bars, both vertical markers, legend labels, and percentage x-axis labels.
     assert '<rect class="fbar"' in hist and ">Resampled paths</text>" in hist
@@ -264,11 +234,9 @@ def test_fan_chart_and_drawdown_histogram_svgs_align_with_time_axis():
     sparse = replace(big_mc, dd_edges=(0.0, 0.1, 0.2, 0.3), dd_counts=(0, 1, 49))
     assert mc_charts.drawdown_histogram(sparse).count('<rect class="fbar"') == 2
 
-    # Zero-drawdown and empty-times edge cases render cleanly with decimal percentage ticks.
+    # A zero-drawdown record renders cleanly with decimal percentage ticks.
     flat_mc = bootstrap.monte_carlo([0.0] * 10, [0.0] * 10, reps=20, seed=0)
-    flat_fan = mc_charts.fan_chart(flat_mc)
     flat_hist = mc_charts.drawdown_histogram(flat_mc)
-    assert "<title>Monte Carlo wealth fan chart" in flat_fan
     assert 'class="small" text-anchor="middle">0.0%</text>' in flat_hist
     assert '<rect class="fbar"' in flat_hist
 
@@ -319,13 +287,17 @@ def test_tiles_and_section_precedence_and_cache(tmp_path):
     from_kept = mc_charts.section(short_eval, kept, cache_dir=tmp_path)
     assert from_kept is not None and from_kept.reps == bootstrap.REPS and from_kept.seed == 0
     assert isinstance(from_kept.block, int) and from_kept.block >= 1
-    assert "In 2026: Monte Carlo wealth fan chart" in from_kept.fan
+    assert (
+        "In 2026: The backtest&#x27;s wealth, then 150 of 1,000 Monte Carlo paths" in from_kept.fan
+    )
     assert len(list(tmp_path.glob("*.json"))) == 1
     # Volume record with >= MIN_RETURNS takes precedence over repo record.
     vol_series = _series([0.05, 0.05, 0.05, 0.05], [0.0, 0.0, 0.0, 0.0])
     from_vol = mc_charts.section(_record(vol_series), kept)
     assert from_vol is not None and from_vol.tiles[1].value == "0.0%"
-    assert "In 2026: Monte Carlo wealth fan chart" in from_vol.fan
+    assert (
+        "In 2026: The backtest&#x27;s wealth, then 150 of 1,000 Monte Carlo paths" in from_vol.fan
+    )
 
 
 def test_strategy_and_portfolio_pages_render_monte_carlo_section(root, tmp_path):  # noqa: F811
@@ -348,6 +320,11 @@ def test_strategy_and_portfolio_pages_render_monte_carlo_section(root, tmp_path)
         assert ">Monte Carlo</h2>" in page
         assert page.index(">The backtest</h2>") < page.index(">Monte Carlo</h2>")
         assert "Bootstrapped wealth paths" in page
+        found = re.search(r"data-sweep='([^']*)'", page)
+        assert found is not None
+        sweep = json.loads(found.group(1))
+        assert sweep["box"][0] == 390.0 and len(sweep["x"]) == len(sweep["text"]) > 2
+        assert f'<script src="../{path_sweep.SERVED}" defer></script>' in page
         assert "Max drawdown across resampled paths" in page
         assert "Politis &amp; White&#39;s rule" in page or "Politis &amp; White's rule" in page
         assert "Median final wealth" in page and "Ruin (&gt;50% drawdown)" in page

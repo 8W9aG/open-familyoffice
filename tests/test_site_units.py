@@ -204,7 +204,7 @@ def test_the_module_runs_as_a_script(monkeypatch, tmp_path):
     spec = importlib.machinery.PathFinder.find_spec(name, list(package.__path__))
     code = spec.loader.get_code(name)
     exec(code, {"__name__": "__main__", "__file__": spec.origin, "__package__": package.__name__})  # noqa: S102
-    assert len(seen["s"]) == 4  # three sections and the marker of labinacan's own
+    assert len(seen["s"]) == 5  # four sections and the marker of labinacan's own
 
 
 def test_every_page_carries_fred_s_notice_and_terms(root, tmp_path):  # noqa: F811

@@ -23,7 +23,7 @@ from open_familyoffice import autoeval
 from open_familyoffice import backtests as recorded
 from open_familyoffice.baskets import pages as basket_pages
 from open_familyoffice.betting import contract_paper
-from open_familyoffice.charts import strategy_map, zoom
+from open_familyoffice.charts import path_sweep, strategy_map, zoom
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs.capital import used_by
 from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
@@ -489,7 +489,8 @@ def main(argv: list[str] | None = None) -> None:
         paper_index.write_index()
     folder = Path(store) if (store := os.environ.get(STORE_ENV)) else None
     with site_caches.on():  # what earlier builds kept (#3353)
-        sections = (units_section(store=folder), graphs_section(store=folder), zoom.section)
+        sections = (units_section(store=folder), graphs_section(store=folder), zoom.section,
+                    path_sweep.section)  # fmt: skip
         build.main(argv, sections=site_stages.staged(site_stages.BUILD_STAGES, sections))
     literature.patch_source_link(site_stages.output_dir(argv))
 
