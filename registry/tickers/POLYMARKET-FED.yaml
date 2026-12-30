@@ -1,0 +1,9 @@
+name: "Polymarket's markets on the Federal Reserve, with the taker's wallet on each trade (tag fed-rates)"
+market: prediction markets
+venue: Polymarket's international exchange
+regulated: false
+currency: USDC
+fees: polymarket-economics
+sources:
+  - dataset: polymarket-wallets
+    symbol: tag:fed-rates
