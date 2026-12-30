@@ -8,6 +8,9 @@ shows a day's price and value together.
 
 A bar with no value of its own day takes the last one before it. So does a bar whose value is
 too far from its price (:data:`WIDEST`), because that is a false value and not a discount.
+
+The store divides some prices before an ex-rights day (:mod:`store.rights_values`, #5012). The net
+asset value doesn't fall on that day, so the gap reads the price as it traded.
 """
 
 from __future__ import annotations
@@ -20,6 +23,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from open_familyoffice.rules.tracks import _extend_track
+from open_familyoffice.store import rights_values
 
 if TYPE_CHECKING:  # the context imports this module when it reads, so its type is for checks
     from open_familyoffice.rules.interpreter_context import Context
@@ -102,7 +106,9 @@ def on_bars(ctx: Context, field: str) -> list[float]:
         lambda bs: [datetime.fromisoformat(b.time).timestamp() for b in bs if CLOSE in b.values],
     )
     closes = ctx.values("price", {})  # pragma: no mutate, equivalent: price has no fields
-    price, value = matched(ctx.priced_stamps(), closes, days, navs)
+    stamps = ctx.priced_stamps()
+    traded = rights_values.as_traded(ctx.ticker, stamps, closes)
+    price, value = matched(stamps, traded, days, navs)
     out: list[float] = (np.log(price / value) if field == "gap" else value).tolist()
     ctx.cache[key] = out  # pragma: no mutate, equivalent: a miss works it out again
     return out

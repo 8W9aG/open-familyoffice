@@ -23,6 +23,10 @@ holds no price from Yahoo, because Yahoo's values stay out of the repository (#3
 A share can have a false close too (#4569). The close of BBOX.L on 2026-12-21 is above the high of
 its own bar. Alpha Vantage has a close inside the bar.
 
+A fund's net asset value can be false on a day too (#5012). XSCDX fell by 8.6% on 2010-10-01 and by
+5.5% on 2012-04-02, and was back on the next bar. The fund's price and those of like funds rose on
+both days.
+
 A series can also have a first true day (:data:`FIRST_DAYS`, #2625). Each daily bar before it is
 false, or has no dividends. Yahoo quotes MGC=F (micro gold futures) at a tenth of its scale up to
 2012-04-25. So its bar of 2012-04-27 shows a gain of about 900%, which no one could trade.
@@ -68,7 +72,7 @@ class FalseBar:
     Attributes:
         day: The bar's date as Yahoo gives it, in London.
         rate: FRED's rate on that day, or on the trading day before when it has none. None for a
-            share, whose prices from other sources stay out of the repository too.
+            share or a fund, whose prices from other sources stay out of the repository too.
         why: What the bar is.
     """
 
@@ -127,6 +131,10 @@ FALSE_BARS: Mapping[str, tuple[FalseBar, ...]] = {
     ),
     "BBOX.L": (
         FalseBar(date(2026, 12, 21), None, "a false close, above the high of its own bar (#4569)"),
+    ),
+    "XSCDX": (  # the net asset value of SCD
+        FalseBar(date(2010, 10, 1), None, "8.6% down, and like funds rose 0.6% to 1.0% (#5012)"),
+        FalseBar(date(2012, 4, 2), None, "5.5% down, and like funds rose 1.0% to 1.2% (#5012)"),
     ),
 }
 _DAYS = {symbol: frozenset(b.day for b in bars) for symbol, bars in FALSE_BARS.items()}
