@@ -296,5 +296,6 @@ def rent_levels(data: bytes, months: int) -> Floats:
         if row["B"] in CODES and month < months:
             first = CODES.index(row["B"]) * len(TYPES)
             for n, (_, _, column) in enumerate(TYPES.values()):
-                out[first + n, month] = _level(row.get(column, ""))
+                if column in row:
+                    out[first + n, month] = _level(row[column])
     return out
