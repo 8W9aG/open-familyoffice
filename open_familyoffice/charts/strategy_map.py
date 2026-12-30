@@ -193,11 +193,12 @@ def _draw(rows: Sequence[unit_index.Row], tickers: Mapping[str, Any],
                  "and a small map for each market.")  # fmt: skip
     fig.legend(fig.body_top + 12, [(cls, name) for cls, _, name in GROUPS.values()])
     spots, height = _fitted(places)
+    # Each list has one item for each row, so a mutant of strict is equivalent.
+    dots = list(zip(rows, trades, spots, strict=True))  # pragma: no mutate
     top = float(fig.body_top + 24)
     fig.marks.append(f'<g transform="translate(0 {top:.1f})">')
     for name in GROUPS:
-        fig.marks += [_dot(r, t, *spot) for r, t, spot in zip(rows, trades, spots, strict=True)
-                      if group(r) == name]  # fmt: skip
+        fig.marks += [_dot(r, t, *spot) for r, t, spot in dots if group(r) == name]  # fmt: skip
     fig.marks.append("</g>")
     top += height + HEAD
     # Every small map draws the same faint dots, so they are in the file once.
@@ -208,7 +209,7 @@ def _draw(rows: Sequence[unit_index.Row], tickers: Mapping[str, Any],
     for i, market in enumerate(shown):
         x = 20 + (i % COLUMNS) * (width + GAP)
         y = top + (i // COLUMNS) * (height * scale + HEAD)
-        here = [s for s, t in zip(spots, trades, strict=True) if market in t]
+        here = [spot for _, t, spot in dots if market in t]
         fig.text(x, y, f"{_name(market)}: {len(here)}", "small")
         fig.marks.append(f'<g transform="translate({x:.1f} {y:.1f}) scale({scale:.4f})">'
                          f'<use href="#sm-all"/><path class="sm-here" d="{_path(here)}"/>'

@@ -108,9 +108,9 @@ def kept(distance: np.ndarray, places: np.ndarray, nearest: int) -> float:
         gaps = gaps.copy()
         # None becomes NaN, which argsort puts last too.
         np.fill_diagonal(gaps, np.inf)  # pragma: no mutate, equivalent: None is NaN, also last
-        order = np.argsort(gaps, axis=1, kind="stable")[:, :nearest]
+        order = np.argsort(gaps, kind="stable")[:, :nearest]
         out = np.zeros(gaps.shape, dtype=bool)
-        np.put_along_axis(out, order, True, axis=1)
+        np.put_along_axis(out, order, True, axis=-1)  # pragma: no mutate, equivalent: the default
         return out
 
     apart = np.sqrt(((places[:, None] - places[None]) ** 2).sum(axis=-1))

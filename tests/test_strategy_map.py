@@ -157,6 +157,16 @@ def test_the_drawing_is_the_one_on_record(placed):
     assert str(_chart(rows, returns).svg) == DRAWING.read_text(encoding="utf-8")
 
 
+def test_a_wide_map_is_as_wide_as_the_figure_and_only_as_high_as_it_needs(placed, monkeypatch):
+    rows, returns = _many()
+    monkeypatch.setattr(embedding, "project", lambda d: np.array(
+        [[i % 15, i // 15] for i in range(len(d))], dtype=float))  # fmt: skip
+    svg = str(_chart(rows, returns).svg)
+    dots = re.findall(r'</title><circle class="[^"]+" cx="([\d.]+)" cy="([\d.]+)"', svg)
+    xs, ys = (sorted({float(d[k]) for d in dots}) for k in (0, 1))
+    assert (xs[0], xs[-1]) == (24.0, 736.0) and ys == [24.0, 74.9]  # 712 / 14 apart
+
+
 def test_a_map_fits_its_box_whatever_the_scale_of_the_places(placed, monkeypatch):
     rows, returns = _many()
     want, project = _chart(rows, returns).svg, embedding.project
