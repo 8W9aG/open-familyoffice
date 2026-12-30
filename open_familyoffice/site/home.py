@@ -7,10 +7,12 @@ It also shows the one portfolio that the project paper trades: the portfolio who
 ``live``. The ranking's best portfolio (:func:`unit_index.best`) replaces it only by rule (b),
 which the maintainer chose on #1708. By that rule, the best portfolio's verdict is "paper
 trade", and it has led the ranking for :data:`LEAD`. :func:`led_since` finds when the best
-began to lead, and :func:`due` applies the rule. A live portfolio that only the date of its
-members' choice keeps from "paper trade" isn't replaced by one with a lower Sharpe ratio
-(:func:`kept_live`). The maintainer chose that on #4834. This module only reads. A promotion is a
-change to the registry, in a PR that sets the portfolio and its strategies to ``live``.
+began to lead, and :func:`due` applies the rule. A live portfolio can miss "paper trade"
+only because its members were chosen by their results. Then one with a lower Sharpe ratio
+doesn't replace it (:func:`kept_live`). The maintainer chose that on #4834.
+
+This module only reads. A promotion is a change to the registry, in a PR that sets the
+portfolio and its strategies to ``live``.
 ``scripts/promote.py`` opens that PR when :func:`judge` says that it is due (#1835).
 
 Above them, a chart shows the best net Sharpe ratio so far, over time (:mod:`charts.hill_climb`,
@@ -29,7 +31,7 @@ from typing import Any
 
 from open_familyoffice.charts import hill_climb
 from open_familyoffice.evaluation.evaluation import PROMOTED  # the verdict the best portfolio needs
-from open_familyoffice.evaluation.verdict import only_choice_fails
+from open_familyoffice.evaluation.out_of_sample import only_choice_fails
 from open_familyoffice.phases import judged
 from open_familyoffice.site import hindsight, unit_index
 from open_familyoffice.store.store import Store
@@ -121,9 +123,10 @@ def due(best: Any, live: str | None, since: str | None, now: datetime) -> bool:
 def kept_live(best: Any, live: Any, capped: bool, revisions: Mapping[str, Any]) -> bool:
     """Whether the live portfolio keeps its place against a weaker best one (#4834).
 
-    The ranking sorts by verdict first. So a live portfolio that the date of its members' choice
-    makes a candidate (``verdict.only_choice_fails``) ranks below each portfolio with the verdict
-    :data:`PROMOTED`, however weak. That label alone doesn't change what we paper trade.
+    The ranking sorts by verdict first. The choice of its members alone can make a live portfolio
+    a candidate (``out_of_sample.only_choice_fails``). It then ranks below each portfolio with
+    the verdict :data:`PROMOTED`, however weak. That label alone doesn't change what we paper
+    trade.
 
     Args:
         best: The ranking's best portfolio's row, or None with no portfolio.
@@ -154,8 +157,8 @@ def _capped(unit: Any, evaluations: Sequence[Any], kept: Any, registry: Any) -> 
         registry: The registry.
 
     Returns:
-        ``verdict.only_choice_fails`` of the record that counts (``judged.choose``). False with
-        no record.
+        ``out_of_sample.only_choice_fails`` of the record that counts (``judged.choose``). False
+        with no record.
     """
     last = evaluations[-1] if evaluations else None
     record = judged.choose(last, kept, registry, unit).record
@@ -253,7 +256,7 @@ def paper_trade(
         since: When the best began to lead (:func:`led_since`), or None.
         now: The time to judge the rule at.
         capped: The ids of the live portfolios that only the choice of their members keeps from
-            :data:`PROMOTED` (``verdict.only_choice_fails``).
+            :data:`PROMOTED` (``out_of_sample.only_choice_fails``).
 
     Returns:
         The part.

@@ -37,7 +37,7 @@ from datetime import date
 from open_familyoffice.bootstrap_blocks.gap_test import GapTest, case_gap, excess_check
 from open_familyoffice.costs.cash import TOLERANCE, drawdown_check, excess_sharpe
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
-from open_familyoffice.evaluation.out_of_sample import SELECTION, member_selection
+from open_familyoffice.evaluation.out_of_sample import PAPER, member_selection
 from open_familyoffice.evaluation.stats.metrics import dsr, psr, sharpe
 from open_familyoffice.evaluation.stats.metrics import (
     mean_gross as mean_gross,  # a simulate phase reads it (#3196)
@@ -63,7 +63,6 @@ MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is ju
 MIN_BETS = 1  # the least bets or filled orders of a discrete event run that is judged (#3123)
 MAX_DRAWDOWN = 0.50  # the largest drawdown of a "paper trade", as a share of the peak (#3118)
 GAP_LEVEL = 0.10  # the largest one-sided p-value of the monthly Sharpe gap (#3583), as FWER's
-PAPER = slice(2, 5)  # the places in the checks of those that "paper trade" needs over "candidate"
 LEAKAGE = (
     "it calls a language model, so its backtest has a large amount of leakage: the model may "
     "have seen the outcomes. Its paper test should run longer than other strategies'."
@@ -445,30 +444,6 @@ def _metrics(case: Case, excess: Sequence[Sequence[float]], deflated: float,
         result = pbo(excess, case.pbo_blocks)
         metrics["pbo"] = Estimate(result.pbo, statistics.pstdev(result.logits))
     return metrics
-
-
-def only_choice_fails(verdict: str, checks: Sequence[tuple[str, bool]]) -> bool:
-    """Whether the choice of its members alone keeps a portfolio from "paper trade" (#4834).
-
-    Args:
-        verdict: The portfolio's verdict.
-        checks: Each of its record's checks, in :func:`judge`'s order: its name and whether it
-            passed.
-
-    Returns:
-        True for a "candidate" that passed each check in :data:`PAPER` and failed
-        ``member selection``. :func:`judge` would give it "paper trade" with no
-        ``chosen_by_results`` date.
-
-    Examples:
-        >>> passed = [("a", True), ("b", True), ("c", True), ("d", True), ("e", True)]
-        >>> only_choice_fails("candidate", [*passed, ("member selection", False)])
-        True
-        >>> only_choice_fails("candidate", passed)
-        False
-    """
-    return (verdict == "candidate" and all(passed for _, passed in checks[PAPER])
-            and (SELECTION, False) in checks)  # fmt: skip
 
 
 def judge(case: Case) -> Evaluation:

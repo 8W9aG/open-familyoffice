@@ -27,6 +27,7 @@ from open_familyoffice.evaluation.stats.metrics import annual
 MIN_PERIODS = 36
 NAME = "after the source"  # the check's name
 SELECTION = "member selection"  # the name of member_selection's check (#4253)
+PAPER = slice(2, 5)  # the places in the checks of those that "paper trade" needs over "candidate"
 SECTION = "out of sample"  # the record's key for the split (backtests.Recorded)
 # Each number of a side: its label and its format, for the table.
 ROWS = {"periods": ("Periods", "{:,}"), "sharpe": ("Sharpe ratio, net", "{:+.2f}"),
@@ -269,3 +270,27 @@ def member_selection(case: Any, evaluator: Callable[[Any], Any]) -> Check:
                   "\"paper trade\", so it can't be paper traded on the results that chose its "
                   "members (#4253)")  # fmt: skip
     return Check(SELECTION, passed, reason)
+
+
+def only_choice_fails(verdict: str, checks: Sequence[tuple[str, bool]]) -> bool:
+    """Whether the choice of its members alone keeps a portfolio from "paper trade" (#4834).
+
+    Args:
+        verdict: The portfolio's verdict.
+        checks: Each of its record's checks, in ``verdict.judge``'s order: its name and whether it
+            passed.
+
+    Returns:
+        True for a "candidate" that passed each check in :data:`PAPER` and failed
+        ``member selection``. ``verdict.judge`` would give it "paper trade" with no
+        ``chosen_by_results`` date.
+
+    Examples:
+        >>> passed = [("a", True), ("b", True), ("c", True), ("d", True), ("e", True)]
+        >>> only_choice_fails("candidate", [*passed, ("member selection", False)])
+        True
+        >>> only_choice_fails("candidate", passed)
+        False
+    """
+    return (verdict == "candidate" and all(passed for _, passed in checks[PAPER])
+            and (SELECTION, False) in checks)  # fmt: skip
