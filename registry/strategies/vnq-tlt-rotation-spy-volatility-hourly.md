@@ -6,7 +6,7 @@ Draw `draw-1229165751`: an explore draw for an hourly strategy in the real estat
 
 - **Claim:** REITs earn their premium while US stocks are calm, and long Treasuries earn the flight to quality while stocks are turbulent and bonds still hedge them.
 - **Rule:** Each hour, hold VNQ while SPY's volatility over a week is not well above its volatility over a year, else TLT if it moved against SPY over the month, else bills.
-- **Result:** Sharpe +0.53 against buy and hold's +0.30 from 2004 to 2026, with a drawdown of 48% against 38%; candidate.
+- **Result:** Sharpe +0.53 against buy and hold's +0.29 from 2004 to 2026, with a drawdown of 48% against 38%; candidate.
 
 ## The claim
 
@@ -138,3 +138,7 @@ I would not hold this unit alone. A floor on absolute volatility could keep it o
 ## Literature issues opened
 
 None. Each source has its page in `docs/literature/`.
+
+## Note, 30 December 2026
+
+[`vnq-tlt-rotation-confirmed-calm-hourly`](vnq-tlt-rotation-confirmed-calm-hourly.md) revises this unit, so I ran it again to count two trials. The deflated Sharpe ratio is now 0.991, and the verdict is still `candidate`. The rerun also read two new bars, from 29 December. The returns of all earlier bars are the same. The benchmark's Sharpe ratio is now +0.29, where the text above says +0.30.
