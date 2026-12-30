@@ -1,0 +1,22 @@
+name: PLTR, GLD, and VGIT all-weather risk-parity triad
+description: "Monthly trend-filtered inverse-volatility all-weather triad pairing Palantir Technologies (PLTR), SPDR Gold Shares (GLD), and Vanguard Intermediate-Term Treasury ETF (VGIT), grounded in Klemperer (1995), Moreira and Muir (2017), and docs/tickers/PLTR.md. PLTR exhibits near-zero daily correlation with both gold (0.092 with GLD) and aggregate bonds (0.102 with AGG), allowing inverse-volatility sizing to risk-budget PLTR's 69.34% volatility into a small sleeve that delivers equity convexity at ultra-low market beta. Each month it holds each qualifying ticker whose trailing 200-day return is positive, weighted inversely by trailing 63-day volatility and scaled to a 10% annualized volatility target, holding three-month Treasury bills for excluded sleeves. The benchmark is 1/N of PLTR, GLD, and VGIT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [PLTR, GLD, VGIT]
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.10
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Klemperer (1995); Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
