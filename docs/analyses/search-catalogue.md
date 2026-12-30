@@ -145,6 +145,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 ## Two pages that aren't tests
 
 - `out-of-sample-proof.md` measures how much of the ratio is out of sample.
+- `event-ideas-shanghai-asx.md` lists 40 event trades for Shanghai and Australia, not tested yet.
 - `exotic-ideas.md` ranks the exotic ideas, and lists those that were ruled out before a test.
 
 ## In progress or waiting
