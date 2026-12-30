@@ -15,3 +15,21 @@ A company gives its holders the shares of a part of itself. Many holders never c
 - **Hedge:** IWM and SPY, with the pair's betas for new shares fixed at 0.5 each, because a new share has no history.
 - **Costs:** half of the fitted spread, plus 5 basis points a trade.
 - **Pass:** from 2018, a monthly Sharpe ratio of +0.6 or more, a t-statistic of 2 or more, and a ratio above 0 from 2023. One run.
+
+## Result of SO1: fails, narrowly
+
+186 spin-offs are in the list, and the rule bought 173.
+
+| Years | Sharpe ratio after costs | t |
+| --- | --- | --- |
+| **From 2018** | **+0.62** | **1.9** |
+| From 2023 | +1.39 | |
+| 2010 to 2017 | +0.26 | 0.7 |
+| From 2010 | +0.47 | 2.0 |
+
+- **It passes two of the three limits.** The ratio from 2018 is above 0.6 and the ratio from 2023 is above 0. The t-statistic of 1.9 is below 2, so the rule fails.
+- **One share carries part of it.** Resolute Holdings (RHLD) rose four times. Without it, the ratio from 2018 is +0.52 (t 1.6), and from 2023 it is +1.20.
+- **It would help the portfolio by 0.03 at most.** At a risk of 0.75% a year, the study's portfolio goes from 1.75 to 1.78. Without RHLD, it stays at 1.76.
+- **The mean trade gains 12% above its hedge from 2018** (77 trades, t 1.8), and 8% before 2018 (96 trades, t 1.7).
+- **Limits:** about nine are open at a time. The fitted spread needs 60 sessions of history, so each trade uses the first value after the entry.
+- **What next:** the rule stays as it is, and new spin-offs are its fair test. No other hold or entry was tried.

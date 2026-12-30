@@ -36,8 +36,9 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Small holders in tender offers (odd lots) | +0.39, about six trades a year | `who-pays-us.md` |
 | Bankrupt companies sold short | -0.76 | `exotic-tests.md` |
 | Puts sold on agreed cash takeovers | -0.02 | `exotic-tests.md` |
-| Shares of companies in agreed cash takeovers | +0.24; -0.29 from 2023. A first try with a wrong list had -0.79 | `agreed-takeovers.md` |
+| Shares of companies in agreed cash takeovers | +0.26; -0.26 from 2023. A first try with a wrong list had -0.79 | `agreed-takeovers.md` |
 | Copies of trades by members of Congress | Nine tests, all with a mean below zero | `papers/congress-trades/` |
+| Spin-offs, bought after the first month | +0.62 with a t-statistic of 1.9; +0.52 without its best share | `spin-offs.md` |
 | Options bought before earnings | -2.21 | `exotic-tests.md` |
 | Savings banks after they list, first year | -0.03 | `exotic-tests.md` |
 | Savings banks after three years | +0.74, but the banks hardly trade | `exotic-tests.md` |
@@ -116,6 +117,6 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **In progress:** favourites in Kalshi's political markets (`political-favourites.md`); spin-offs (`spin-offs.md`).
+- **In progress:** favourites in Kalshi's political markets (`political-favourites.md`).
 - **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; the wording of annual reports; short interest; customers and suppliers.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
