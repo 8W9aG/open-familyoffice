@@ -56,6 +56,11 @@ def test_a_close_is_read_back_as_it_traded():
     assert rights_values.as_traded("GUT", stamps, closes) is closes
 
 
+def test_times_and_closes_of_different_lengths_are_refused():
+    with pytest.raises(ValueError, match="shorter"):
+        rights_values.as_traded("SCD", [0.0, 1.0], [1.0])
+
+
 class _Reading:
     """The parts of a reading that ``fund_reads.on_bars`` uses."""
 
