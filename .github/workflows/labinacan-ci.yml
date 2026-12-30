@@ -492,9 +492,10 @@ jobs:
       ${{ !cancelled() && !github.event.pull_request.draft
       && needs.code-changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
-    # With a cold cache, the build took 14.5 min on a slow runner (#2799). Playwright and the
-    # check take about 5 min more. The limit leaves room for a cold run on a slow runner.
-    timeout-minutes: 30
+    # With a cold cache, the build took more than 26.5 min (#5002), and the other steps take
+    # about 6. #5013 makes that build faster. Keep the limit under the 45 minutes that
+    # auto-merge.yml waits.
+    timeout-minutes: 40
     env:
       PLAYWRIGHT_VERSION: 1.65.2
     steps:
