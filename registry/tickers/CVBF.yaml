@@ -1,0 +1,17 @@
+name: "CVB Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CVBF"
+  - dataset: sec-edgar
+    symbol: "354647"
+  - dataset: sec-xbrl
+    symbol: "354647"
+spread:
+  bps: 9.45
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

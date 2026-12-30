@@ -8,6 +8,8 @@ sources:
     symbol: "FUNC"
   - dataset: sec-edgar
     symbol: "763907"
+  - dataset: sec-xbrl
+    symbol: "763907"
 spread:
   bps: 258.3
   since: 2013-01-01

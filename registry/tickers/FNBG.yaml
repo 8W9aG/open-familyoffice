@@ -1,0 +1,12 @@
+name: "Fnb Bancorp Ca"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FNBG"
+  - dataset: sec-edgar
+    symbol: "1163199"
+  - dataset: sec-xbrl
+    symbol: "1163199"

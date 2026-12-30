@@ -1,0 +1,17 @@
+name: "Chemung Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CHMG"
+  - dataset: sec-edgar
+    symbol: "763563"
+  - dataset: sec-xbrl
+    symbol: "763563"
+spread:
+  bps: 250.23
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

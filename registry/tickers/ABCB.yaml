@@ -1,0 +1,17 @@
+name: "Ameris Bancorp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ABCB"
+  - dataset: sec-edgar
+    symbol: "351569"
+  - dataset: sec-xbrl
+    symbol: "351569"
+spread:
+  bps: 46.12
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

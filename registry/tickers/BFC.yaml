@@ -1,0 +1,12 @@
+name: "Bank First Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BFC"
+  - dataset: sec-edgar
+    symbol: "1746109"
+  - dataset: sec-xbrl
+    symbol: "1746109"

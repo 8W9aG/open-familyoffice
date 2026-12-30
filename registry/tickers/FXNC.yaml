@@ -8,3 +8,5 @@ sources:
     symbol: "FXNC"
   - dataset: sec-edgar
     symbol: "719402"
+  - dataset: sec-xbrl
+    symbol: "719402"

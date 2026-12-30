@@ -1,0 +1,17 @@
+name: "Banner Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BANR"
+  - dataset: sec-edgar
+    symbol: "946673"
+  - dataset: sec-xbrl
+    symbol: "946673"
+spread:
+  bps: 21.36
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

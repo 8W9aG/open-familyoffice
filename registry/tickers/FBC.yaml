@@ -8,6 +8,8 @@ sources:
     symbol: "FBC"
   - dataset: sec-edgar
     symbol: "1033012"
+  - dataset: sec-xbrl
+    symbol: "1033012"
 spread:
   bps: 15.8
   since: 2013-01-01

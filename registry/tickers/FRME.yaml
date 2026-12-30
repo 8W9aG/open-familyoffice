@@ -1,0 +1,17 @@
+name: "First Merchants Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FRME"
+  - dataset: sec-edgar
+    symbol: "712534"
+  - dataset: sec-xbrl
+    symbol: "712534"
+spread:
+  bps: 32.14
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

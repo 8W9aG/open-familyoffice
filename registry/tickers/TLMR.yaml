@@ -1,0 +1,12 @@
+name: "Talmer Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TLMR"
+  - dataset: sec-edgar
+    symbol: "1360683"
+  - dataset: sec-xbrl
+    symbol: "1360683"

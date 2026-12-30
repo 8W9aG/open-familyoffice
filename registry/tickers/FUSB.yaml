@@ -1,0 +1,12 @@
+name: "First US Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FUSB"
+  - dataset: sec-edgar
+    symbol: "717806"
+  - dataset: sec-xbrl
+    symbol: "717806"

@@ -1,0 +1,17 @@
+name: "OmniAmerican Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OABC"
+  - dataset: sec-edgar
+    symbol: "1470795"
+  - dataset: sec-xbrl
+    symbol: "1470795"
+spread:
+  bps: 51.45
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

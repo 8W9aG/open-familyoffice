@@ -1,0 +1,12 @@
+name: "FinWise Bancorp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FINW"
+  - dataset: sec-edgar
+    symbol: "1856365"
+  - dataset: sec-xbrl
+    symbol: "1856365"

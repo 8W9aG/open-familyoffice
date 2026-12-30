@@ -1,0 +1,12 @@
+name: "Avidbank Holdings Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AVBH"
+  - dataset: sec-edgar
+    symbol: "1443575"
+  - dataset: sec-xbrl
+    symbol: "1443575"

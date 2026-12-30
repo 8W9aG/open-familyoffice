@@ -1,0 +1,12 @@
+name: "Metropolitan Bank Holding Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MCB"
+  - dataset: sec-edgar
+    symbol: "1476034"
+  - dataset: sec-xbrl
+    symbol: "1476034"

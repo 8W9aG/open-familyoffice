@@ -1,0 +1,17 @@
+name: "LSB Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LSBI"
+  - dataset: sec-edgar
+    symbol: "930405"
+  - dataset: sec-xbrl
+    symbol: "930405"
+spread:
+  bps: 348.47
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

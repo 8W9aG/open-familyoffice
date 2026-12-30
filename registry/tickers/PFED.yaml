@@ -1,0 +1,12 @@
+name: "Park Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PFED"
+  - dataset: sec-edgar
+    symbol: "1013554"
+  - dataset: sec-xbrl
+    symbol: "1013554"

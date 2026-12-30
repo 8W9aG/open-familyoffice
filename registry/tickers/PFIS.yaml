@@ -1,0 +1,12 @@
+name: "Peoples Financial Services Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PFIS"
+  - dataset: sec-edgar
+    symbol: "1056943"
+  - dataset: sec-xbrl
+    symbol: "1056943"

@@ -1,0 +1,12 @@
+name: "Blue Hills Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BHBK"
+  - dataset: sec-edgar
+    symbol: "1601545"
+  - dataset: sec-xbrl
+    symbol: "1601545"

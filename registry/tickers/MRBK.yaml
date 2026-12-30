@@ -1,0 +1,12 @@
+name: "Meridian Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MRBK"
+  - dataset: sec-edgar
+    symbol: "1750735"
+  - dataset: sec-xbrl
+    symbol: "1750735"

@@ -1,0 +1,12 @@
+name: "Reliant Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CUBN"
+  - dataset: sec-edgar
+    symbol: "1606440"
+  - dataset: sec-xbrl
+    symbol: "1606440"

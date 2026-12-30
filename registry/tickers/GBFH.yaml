@@ -1,0 +1,12 @@
+name: "GBank Financial Holdings Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GBFH"
+  - dataset: sec-edgar
+    symbol: "1791145"
+  - dataset: sec-xbrl
+    symbol: "1791145"

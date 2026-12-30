@@ -1,0 +1,17 @@
+name: "Colony Bankcorp Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CBAN"
+  - dataset: sec-edgar
+    symbol: "711669"
+  - dataset: sec-xbrl
+    symbol: "711669"
+spread:
+  bps: 320.21
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

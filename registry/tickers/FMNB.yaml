@@ -1,0 +1,17 @@
+name: "Farmers National Banc Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FMNB"
+  - dataset: sec-edgar
+    symbol: "709337"
+  - dataset: sec-xbrl
+    symbol: "709337"
+spread:
+  bps: 99.34
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

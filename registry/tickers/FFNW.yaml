@@ -1,0 +1,17 @@
+name: "First Financial Northwest Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FFNW@..2025-04-22"
+  - dataset: sec-edgar
+    symbol: "1401564"
+  - dataset: sec-xbrl
+    symbol: "1401564"
+spread:
+  bps: 52.27
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08
