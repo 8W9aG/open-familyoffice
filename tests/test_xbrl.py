@@ -512,3 +512,26 @@ def test_a_proxy_statement_s_quarter_and_balance_are_left_out():
     }}}  # fmt: skip
     assert xbrl.quarters(doc, "revenue_q") == [("2023-03-31", "2023-05-01", 10.0)]
     assert xbrl.facts(doc, "assets") == [("2023-12-31", "2024-02-01", 9.0)]
+
+
+@pytest.mark.parametrize("end, filed, good", [
+    ("2025-12-31", "2026-02-01", True), ("2026-02-01", "2026-02-01", True),
+    ("2026-02-02", "2026-02-01", False), ("2027-07-17", "2026-07-23", False),
+    ("20251231", "2026-02-01", False), ("soon", "2026-02-01", False)])  # fmt: skip
+def test_a_period_is_reported_only_once_it_has_ended(end, filed, good):  # #4805
+    assert xbrl.reported(end, filed) is good
+
+
+def test_a_fact_of_a_period_that_had_not_ended_is_left_out():
+    counts = [_fact("2027-07-17", "2026-07-23", 7e8), _fact("2026-04-17", "2026-04-23", 6e8)]
+    sales = [_fact("2026-12-31", "2026-02-01", 9.0, "2026-01-01"),
+             _fact("2025-12-31", "2026-02-01", 5.0, "2025-01-01"),
+             _fact("2026-03-31", "2026-02-01", 2.0, "2026-01-01")]  # fmt: skip
+    document = {"facts": {
+        "dei": {"EntityCommonStockSharesOutstanding": {"units": {"shares": counts}}},
+        "us-gaap": {"Revenues": {"units": {"USD": sales}}}}}  # fmt: skip
+    assert xbrl.facts(document, "shares_outstanding") == [("2026-04-17", "2026-04-23", 6e8)]
+    assert xbrl.facts(document, "revenue") == [("2025-12-31", "2026-02-01", 5.0)]
+    assert xbrl.flows_of(document, ["Revenues"], "") == [
+        ("2025-01-01", "2025-12-31", "2026-02-01", 5.0)]  # fmt: skip
+    assert xbrl.quarters(document, "revenue_q") == []

@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.data.filings import narrative
+from open_familyoffice.data.filings import narrative, narrative_reply
 from open_familyoffice.data.markets.fetchers import PARTIAL, FetchSkipped
 
 SYMBOL = "1.deepseek-flash.v1"
@@ -46,7 +46,7 @@ class Model:
         self.asked.append(text)
         if text not in self.fails:
             return {"stories": STORIES}, model_id
-        if isinstance(self.bad, Exception):
+        if isinstance(self.bad, BaseException):
             raise self.bad
         return self.bad, model_id
 
@@ -77,13 +77,16 @@ def test_after_the_wait_the_filing_is_asked_about_again(tmp_path):
     stamp = datetime.fromisoformat(_mark(tmp_path).read_text())
     assert datetime.now(UTC) - stamp < timedelta(minutes=5)
     good = Model((), None)
-    _mark(tmp_path).write_text((stamp - narrative.RETRY_AFTER + timedelta(hours=1)).isoformat())
+    _mark(tmp_path).write_text(
+        (stamp - narrative_reply.RETRY_AFTER + timedelta(hours=1)).isoformat()
+    )
     with pytest.raises(FetchSkipped):
         _pull(tmp_path, good)
     assert good.asked == []
-    _mark(tmp_path).write_text((stamp - narrative.RETRY_AFTER).isoformat())
+    _mark(tmp_path).write_text((stamp - narrative_reply.RETRY_AFTER).isoformat())
     assert len(_pull(tmp_path, good)) == 2
     assert good.asked == ["second"]
+    assert not _mark(tmp_path).exists()  # the reading is kept, so nothing waits
 
 
 def test_with_no_earlier_bar_the_error_itself_is_raised(tmp_path):
@@ -100,6 +103,40 @@ def test_a_failure_that_is_no_reply_does_not_wait(tmp_path, why):
         assert len(skipped.value.bars) == 1
     assert model.asked == ["first", "second", "second"]
     assert not _mark(tmp_path).exists()
+
+
+class _Stopped(BaseException):
+    """What a stopped tick raises: no ``except Exception`` catches it."""
+
+
+@pytest.mark.parametrize("why", [TimeoutError("timed out"), ConnectionResetError("reset"),
+                                 _Stopped()])  # fmt: skip
+def test_a_call_that_was_cut_off_waits_because_it_can_be_paid(tmp_path, why):  # #4805
+    model = Model({"second"}, why)
+    with pytest.raises((FetchSkipped, _Stopped)):
+        _pull(tmp_path, model)
+    assert datetime.now(UTC) - datetime.fromisoformat(_mark(tmp_path).read_text()) < timedelta(
+        minutes=5
+    )
+    with pytest.raises(FetchSkipped, match=f"{SECOND}: no reading, asked again from"):
+        _pull(tmp_path, model)
+    assert model.asked == ["first", "second"]
+    # By its name in the folder, because a file system can ignore the case.
+    assert {p.name for p in _mark(tmp_path).parent.iterdir()} == {
+        f"{FIRST}.json", f"{SECOND}.failed"}  # fmt: skip
+
+
+def test_the_time_is_written_before_the_model_is_asked(tmp_path):
+    seen = []
+
+    def ask():
+        seen.append((tmp_path / "x.failed").is_file())
+        return {"stories": STORIES}, "m"
+
+    payload, model, stories = narrative_reply.ask_once(tmp_path / "x.failed", FIRST, ask)
+    assert seen == [True] and (payload, model) == ({"stories": STORIES}, "m")
+    assert [s.name for s in stories] == ["bear", "base", "bull"]
+    assert (tmp_path / "x.failed").is_file()  # the caller removes it once the reading is kept
 
 
 def test_the_key_is_sent_without_its_newline(monkeypatch):

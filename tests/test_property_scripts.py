@@ -182,6 +182,19 @@ def test_a_file_that_came_in_part_is_not_kept(tmp_path):
     assert sorted(p.name for p in tmp_path.iterdir()) == ["a.csv", "b.part"]
 
 
+def test_a_file_over_the_limit_is_refused_and_leaves_nothing(tmp_path, monkeypatch):  # #4805
+    monkeypatch.setattr(files, "LARGEST", 3)
+    assert files.download("https://x", tmp_path / "a", lambda _: _Reply(b"abc"))["bytes"] == 3
+    with pytest.raises(ValueError, match="^b.csv: more than 3 bytes came$"):
+        files.download("https://x", tmp_path / "b.csv", lambda _: _Reply(b"abcd"))
+    assert [p.name for p in tmp_path.iterdir()] == ["a"]
+
+
+def test_every_file_is_pulled_over_https():
+    urls = [*pull.FILES.values(), files.SALES, files.ONS, files.BANK]
+    assert all(url.startswith("https://") for url in urls)
+
+
 def test_a_page_is_opened_with_a_browser_s_name(monkeypatch):
     seen = []
     monkeypatch.setattr(files.urllib.request, "urlopen",

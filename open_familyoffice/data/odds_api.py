@@ -335,6 +335,22 @@ def quotes(division: str, get: Get = request,
     return rows
 
 
+def _goals(event: Mapping[str, Any]) -> dict[str, int]:
+    """The score of each team of an event.
+
+    Args:
+        event: The event of a scores reply.
+
+    Returns:
+        The goals by the team's name. Empty when the event has no score, or one that can't be
+        read, so that one bad match loses no other (#4805).
+    """
+    try:
+        return {s["name"]: int(s["score"]) for s in event.get("scores") or []}
+    except (KeyError, TypeError, ValueError):
+        return {}
+
+
 def results(division: str, get: Get = request) -> list[dict[str, Any]]:
     """Each match of a division completed in the last :data:`DAYS_FROM` days, with its score.
 
@@ -344,12 +360,13 @@ def results(division: str, get: Get = request) -> list[dict[str, Any]]:
 
     Returns:
         One row per completed match: ``id``, ``kickoff``, ``home``, ``away``,
-        ``home_goals`` and ``away_goals``. A match not yet completed is left out.
+        ``home_goals`` and ``away_goals``. A match not yet completed, or whose
+        score is not a number, is left out.
     """
     query = {"daysFrom": str(DAYS_FROM), "dateFormat": "iso"}
     rows = []
     for event in _ask(division, SCORES, query, get):
-        goals = {s["name"]: int(s["score"]) for s in event.get("scores") or []}
+        goals = _goals(event)
         home, away = event["home_team"], event["away_team"]
         if event.get("completed") and home in goals and away in goals:
             rows.append({"id": event["id"], "kickoff": event["commence_time"], "home": home,

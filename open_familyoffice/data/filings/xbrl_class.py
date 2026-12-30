@@ -16,7 +16,6 @@ import json
 import math
 import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Mapping
-from datetime import date
 from typing import Any
 
 from labinacan.progress import Progress
@@ -136,26 +135,6 @@ def _matching_contexts(root: ET.Element, share_class: str) -> dict[str, tuple[st
     return matched
 
 
-def _reported(end: str, filed: str) -> bool:
-    """Whether a period had ended when its filing came (#4800).
-
-    A filer can write a wrong year. The next pull reads the filings since the newest bar, so a bar
-    in the future would hide every later filing.
-
-    Args:
-        end: The period's end, as the filing writes it.
-        filed: The filing date, YYYY-MM-DD.
-
-    Returns:
-        False for a day after ``filed``, or for a text that isn't a date.
-    """
-    try:
-        day = date.fromisoformat(end[:10]).isoformat()
-    except ValueError:
-        return False
-    return day == end[:10] and day <= filed  # Python also reads a date with no hyphens
-
-
 def parse_instance(
     raw: bytes, share_class: str, filed: str, form: str
 ) -> list[tuple[str, str, str, dict[str, Any]]]:
@@ -185,7 +164,7 @@ def parse_instance(
             continue
         ref = el.attrib.get("contextRef", "")  # pragma: no mutate, equivalent: no id is empty
         period = contexts.get(ref)
-        if period is None or not _reported(period[1], filed):
+        if period is None or not xbrl.reported(period[1], filed):
             continue
         try:
             value = float((el.text or "").strip())  # pragma: no mutate, equivalent: both ValueError

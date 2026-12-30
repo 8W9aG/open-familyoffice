@@ -21,6 +21,9 @@ from typing import ParamSpec, TypeVar
 P = ParamSpec("P")
 T = TypeVar("T")
 
+# The seconds that a source may use in one tick, also when each fetch passes (#4805). The most that
+# one used was about 950 s, in the 26 hours to 2026-12-29. A tick may take 7,200 s.
+TOTAL = 2700.0
 LIMIT = 900.0  # seconds; the longest pull that passed on Modal took 463 s (2026-12-22)
 # A dataset that reads a site for each family of its symbols, such as "ecb" of "ecb.rate". Each
 # family has its own time, so one bank's hanging site can't use up another's (#4522).
@@ -97,22 +100,25 @@ def time_limit(seconds: float) -> Iterator[None]:
 
 
 class SourceLimit:
-    """The time that each source may lose to failed fetches in one tick.
+    """The time that each source may lose to failed fetches in one tick, and may use in all.
 
-    A fetch that passes costs its source nothing. A fetch that fails or hangs costs the time
-    that it took. A source with no time left fails at once, so its other series don't each
-    wait for the limit. The next tick has a new limit and tries again. In a dataset of
-    :data:`BY_FAMILY`, each family of symbols is a source of its own.
+    A fetch that fails or hangs loses the time that it took. Every fetch uses its time, so a
+    source that answers slowly can't take the whole tick (#4805). A source with no time left
+    fails at once, so its other series don't each wait for the limit. The next tick has
+    a new limit and tries again. In a dataset of :data:`BY_FAMILY`, each family of symbols is a
+    source of its own.
     """
 
-    def __init__(self, seconds: float = LIMIT) -> None:
-        """Start with no time lost.
+    def __init__(self, seconds: float = LIMIT, total: float = TOTAL) -> None:
+        """Start with no time lost or used.
 
         Args:
             seconds: The time that each source may lose.
+            total: The time that each source may use, lost or not.
         """
-        self.seconds = seconds
+        self.seconds, self.total = seconds, total
         self.lost: dict[str, float] = {}
+        self.used: dict[str, float] = {}
 
     def guard(self, dataset: str, fetch: Callable[P, T]) -> Callable[P, T]:
         """Put a source's fetcher under the limit.
@@ -143,19 +149,23 @@ class SourceLimit:
             source = dataset
             if dataset in BY_FAMILY:
                 source = f"{dataset}/{str(args[0]).partition('.')[0]}"
-            left = self.seconds - self.lost.get(source, 0.0)
-            if left <= 0:
+            lost, used = self.lost.get(source, 0.0), self.used.get(source, 0.0)
+            if lost >= self.seconds:
                 raise SourceHung(f"{source} lost {self.seconds:.0f} s in this tick")
+            if used >= self.total:
+                raise SourceHung(f"{source} used {self.total:.0f} s in this tick")
             started = time.monotonic()
             try:
-                with time_limit(left):
+                with time_limit(min(self.seconds - lost, self.total - used)):
                     return fetch(*args, **kwargs)
             except SourceHung:
                 # The timer and this clock can differ a little, so set the whole limit.
                 self.lost[source] = self.seconds
                 raise
             except Exception:
-                self.lost[source] = self.seconds - left + time.monotonic() - started
+                self.lost[source] = lost + time.monotonic() - started
                 raise
+            finally:
+                self.used[source] = used + time.monotonic() - started
 
         return guarded

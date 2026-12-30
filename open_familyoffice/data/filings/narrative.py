@@ -20,7 +20,7 @@ import re
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -45,6 +45,8 @@ from open_familyoffice.data.filings.narrative_prompt import (
 from open_familyoffice.data.filings.narrative_prompt import (
     validate_stories as validate_stories,
 )
+from open_familyoffice.data.filings.narrative_reply import RETRY_AFTER as RETRY_AFTER
+from open_familyoffice.data.filings.narrative_reply import ask_once
 from open_familyoffice.data.filings.spinoffs import FILING_URL, SUBMISSIONS_URL, Get
 from open_familyoffice.data.markets import web
 from open_familyoffice.rules import dcf
@@ -69,7 +71,6 @@ MIN_YEAR = 2020  # earliest 10-K acceptance year pulled for the initial historic
 # so that the thinking never cuts the JSON short.
 MAX_TOKENS = 65_536
 TIMEOUT_SECONDS = 120
-RETRY_AFTER = timedelta(days=1)  # the wait after a reply that gave no reading: each call is paid
 SAFE_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 XBRL_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 
@@ -319,34 +320,6 @@ def _filing_parts(root: Path, cik: int, filing: filings.Filing, get: Get) -> dic
     return {"full": filings.clean(raw)}
 
 
-def _reply(
-    failed: Path, accession: str, ask: Callable[[], tuple[dict[str, Any], str]]
-) -> tuple[dict[str, Any], str, tuple[dcf.StoryInputs, ...]]:
-    """Ask the model about one filing, at most once in :data:`RETRY_AFTER` while it fails (#4520).
-
-    Args:
-        failed: The file that holds the time of the last reply that gave no reading.
-        accession: The filing's accession number, for the error.
-        ask: Calls the model.
-
-    Returns:
-        The payload, the model that replied and the validated stories.
-
-    Raises:
-        ValueError: The reply gave no reading, now or less than :data:`RETRY_AFTER` ago.
-    """
-    if failed.is_file():
-        again = datetime.fromisoformat(failed.read_text()) + RETRY_AFTER
-        if datetime.now(UTC) < again:  # pragma: no mutate, equal only to the microsecond
-            raise ValueError(f"{accession}: no reading, asked again from {again.isoformat()}")
-    try:
-        payload, returned_model = ask()
-        return payload, returned_model, validate_stories(payload)
-    except (ValueError, TypeError, AttributeError, KeyError) as error:  # a reply of a wrong shape
-        write_atomic(failed, datetime.now(UTC).isoformat())
-        raise ValueError(f"{accession}: {type(error).__name__}: {error}") from error
-
-
 def read_or_call(
     root: Path,
     cik: int,
@@ -380,8 +353,9 @@ def read_or_call(
         return validate_stories(cached)
     system_prompt = PROMPTS[prompt_version]
     user_content = format_input(cik, filing, parts, snapshot)
-    payload, returned_model, stories = _reply(
-        target.with_suffix(".failed"),
+    failed = target.with_suffix(".failed")
+    payload, returned_model, stories = ask_once(
+        failed,
         filing.accession,
         lambda: caller(system_prompt, user_content, model_id),
     )
@@ -404,6 +378,7 @@ def read_or_call(
     }
     # Whole, so that a pull that is stopped leaves no part of a file (#3624).
     write_atomic(target, json.dumps(artifact, indent=2, sort_keys=True))
+    failed.unlink()
     return stories
 
 

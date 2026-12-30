@@ -1,0 +1,1 @@
+- Onboarded `XAR` (SPDR S&P Aerospace & Defense ETF) with offshore-fund status, three literature reviews, `docs/tickers/XAR.md`, 10 backtested `xar-*` strategies, and a deep-dive post.

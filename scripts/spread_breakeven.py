@@ -283,7 +283,7 @@ def main() -> None:  # pragma: no cover (network and harness)  # long-function: 
         # the multiple changes each record's context fingerprint. The pull runs now, not at
         # ``at``, or its bars look known at ``at`` (#2834).
         statuses = pull_strategy(registry, unit, CACHE, FETCHERS, datetime.now(UTC))
-        failed = failed_reads(statuses, [*unit.datasets, *filed(registry, unit)])
+        failed = failed_reads(statuses, [*unit.datasets, *filed(registry, unit)], unit.horizon)
         if failed:
             raise SystemExit(f"{strategy}: the pull failed for {', '.join(failed)}; rerun")
         data = records(registry, Store(CACHE / strategy), [unit])
