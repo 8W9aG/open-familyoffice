@@ -1,0 +1,25 @@
+name: NOC versus LMT strategic prime-contractor duel
+description: "Monthly dual-momentum rotation between Northrop Grumman (NOC) and Lockheed Martin (LMT), grounded in Rogerson (1989), Antonacci (2014), and docs/tickers/NOC.md. Both firms anchor U.S. strategic deterrence and tactical aviation (B-21 and Sentinel versus F-35 and PAC-3) while cycling on distinct multi-year procurement awards across a 45-year common history. Each month it ranks NOC and LMT by trailing 126-day return, holding the leader scaled to an 18% annualized volatility target (63-day window) only when its trailing 200-day return is positive, otherwise holding three-month Treasury bills. The benchmark is 1/N of NOC and LMT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [NOC, LMT]
+parameters:
+  mom_window: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.18
+  top_n: 1
+  zero: 0.0
+rule:
+  score: return(price, mom_window)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_n
+    target_volatility: target_vol
+source:
+  cite: Rogerson (1989); Antonacci (2014)
+  sample_end: 2013
+  published: 2014
