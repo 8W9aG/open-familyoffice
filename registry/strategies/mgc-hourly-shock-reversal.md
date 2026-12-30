@@ -6,7 +6,7 @@ Draw `draw-1227070318`: an explore draw (`strategies`, `futures`, `hourly`). It 
 
 - **Claim:** Large one-hour moves in micro gold futures (`MGC`) reverse over the next four hours and beat bills.
 - **Rule:** Hold `MGC` long for four hours after a drop beyond three hourly standard deviations, short after a rise, else bills.
-- **Result:** Return −0.8% a year against bills' +4.2% from 2024 to 2026, Sharpe −0.63, with a drawdown of 12%; rejected.
+- **Result:** Return −0.8% a year against bills' +4.2% from 2024 to 2026, Sharpe −0.64, with a drawdown of 12%; rejected.
 
 ## The claim
 
