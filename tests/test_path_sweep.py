@@ -1,6 +1,6 @@
 """The Monte Carlo path chart: its two halves, its paths and its script's data (#4992)."""
 
-# Reads data: site
+# Reads data: open_familyoffice/charts/path_sweep.js
 
 from __future__ import annotations
 
