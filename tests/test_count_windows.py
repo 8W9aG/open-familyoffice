@@ -232,3 +232,53 @@ def test_a_band_on_its_own_clock_does_not_share_a_signal_with_one_on_the_bars():
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr("open_familyoffice.sizing.band.newest", lambda *_: [])
         assert [band.state(args, c, 0, read) for c in (ctx, own, earlier)] == [1.0, -1.0, 0.0]
+
+
+OWN, A, B = (f"return({x}, one)" for x in ("price", "ticker(A)", "ticker(B)"))
+BEAT = f"sum({HOUR} >= $low and {HOUR} < $high and ({OWN} > {A} or {OWN} > {B}), month)"
+BEHIND = f"sum({HOUR} >= $low and {HOUR} < $high and ({OWN} < {A} or {OWN} < {B}), month)"
+VERSUS = f"difference({BEAT}, {BEHIND})"
+
+
+class Later(Traded):
+    """Two tickers whose closes differ. B lists 30 bars after A."""
+
+    def ticker(self, ticker):
+        return super().ticker(ticker)[30 if ticker == "B" else 0 :]
+
+
+def _versus(ticker, bars=90):
+    closes = {"A": _closes(bars), "B": _closes(bars, 2)}
+    return Context(Later(closes, step=timedelta(hours=1)), ("A", "B"), P, ticker, on_bars=True)
+
+
+@pytest.mark.parametrize("ticker", ["A", "B"])
+@pytest.mark.parametrize("text", ["ticker(B)", "ratio(price, ticker(B))", VERSUS])
+@pytest.mark.parametrize(("count", "back"), [(20, 0), (20, 5), (90, 0), (90, 4), (5, 58)])
+def test_a_window_of_another_ticker_equals_one_read_a_bar(ticker, text, count, back):
+    node, ctx = expr.parse(text), _versus(ticker)
+    got = count_windows.newest(node, count, ctx, back)
+    assert got == _per_bar(node, count, ctx, back)
+    # The values stop where B's bars start, also on the bars of A.
+    longest = 60 if text != VERSUS else 52
+    assert len(got) == max(0, min(count, longest - back))
+
+
+def test_a_ticker_that_has_not_listed_is_left_to_the_caller():
+    node = expr.parse("ticker(B)")
+    assert count_windows.newest(node, 5, _versus("A", bars=30), 0) == []
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_a_band_against_another_ticker_is_unchanged(seed, monkeypatch):
+    node = expr.parse(f"band({VERSUS}, open, close, hold)")
+    closes = {"A": _closes(140, seed), "B": _closes(140, seed + 50)}
+    ctx = {t: Context(Later(closes, step=timedelta(hours=1)), ("A", "B"), P, t, on_bars=True)
+           for t in closes}  # fmt: skip
+    fast = {t: [value(node, c, back) for back in range(60)] for t, c in ctx.items()}
+    # A rise of one against the other is a fall of the other against the one.
+    assert fast["A"] == [-x for x in fast["B"]]
+    assert len(set(fast["A"])) > 1
+    monkeypatch.setattr("open_familyoffice.sizing.band.newest", lambda *_: [])
+    fresh = replace(ctx["A"], arrays={}, cache={}, history={})
+    assert fast["A"] == [value(node, fresh, back) for back in range(60)]
