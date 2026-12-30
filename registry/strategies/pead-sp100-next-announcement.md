@@ -6,7 +6,7 @@ Draw `draw-1209075517`: a revise draw for a daily strategy in the equities marke
 
 - **Claim:** A positive earnings surprise predicts a gain in the days through the next quarterly release.
 - **Rule:** Hold the top 10 S&P 100 members by positive SUE from 80 to 100 days after their last release, else bills.
-- **Result:** Sharpe +0.07 against buy-and-hold's +1.00 from 2011 to 2026, with a drawdown of 49% against 36%; rejected.
+- **Result:** Sharpe -0.11 against buy-and-hold's +0.99 from 2011 to 2026, with a drawdown of 63% against 36%; rejected.
 
 ## The claim
 
@@ -88,3 +88,15 @@ It was in the market on 49.6% of the days (1,874 days). Turnover was 17.5% of ca
 ## Literature issues opened
 
 - None. Bernard and Thomas (1989) and McLean and Pontiff (2016) are reviewed in `docs/literature/`. Frazzini and Lamont (2007), on the earnings announcement premium, is already open as #1365.
+
+## Note, 2026-12-30: rerun after a fix to the dates of the earnings surprises (#4916)
+
+Before, a release could take the surprise of the quarter before the one that it reports, when the new 10-Q was not filed yet. `since(earnings)` then counted from the wrong surprise. Now a release waits for its own quarter's EPS. This run is as of the same time as the earlier record, on the same data. With the old pairing, the same run gives the earlier record's returns. So the fix alone changes the return on 2,100 of 3,805 shared periods. With the correct dates, the days through the next release lost money after costs. The check on the maximum drawdown now fails too, because the drawdown is over the cap of 50%. This makes the thesis's failure clearer.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.49% | −3.27% |
+| Sharpe ratio, net | +0.074 | −0.115 |
+| Maximum drawdown | −48.9% | −62.9% |
+| Deflated Sharpe ratio | 0.283 | 0.046 |

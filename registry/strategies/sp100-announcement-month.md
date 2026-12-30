@@ -6,7 +6,7 @@ Draw `draw-1216063652`: an explore draw for a weekly strategy in the equities ma
 
 - **Claim:** S&P 100 stocks earn more in the weeks around their expected quarterly results.
 - **Rule:** Each week, hold the members 70 to 120 days after their last release or within 6 days of one, in equal shares.
-- **Result:** Sharpe +0.62 against buy-and-hold's +0.99 from 2009 to 2026, with a drawdown of 39% against 36%; candidate.
+- **Result:** Sharpe +0.52 against buy-and-hold's +0.99 from 2009 to 2026, with a drawdown of 35% against 36%; candidate.
 
 ## The claim
 
@@ -73,3 +73,15 @@ It held stocks on 93.9% of the periods. Turnover was 15.7% of capital a period, 
 ## Literature issues opened
 
 - None. Frazzini and Lamont (2007) is already open as #1365. Its review would give the paper's sample end, so that a rerun could split the test there.
+
+## Note, 2026-12-30: rerun after a fix to the dates of the earnings surprises (#4916)
+
+Before, a release could take the EPS change of the quarter before the one that it reports, when the new 10-Q was not filed yet. `since(earnings)` then counted from the 8-K. Now it counts from the filing of the quarter's own EPS, which is often days or weeks later. This run is as of the same time as the earlier record, on the same data. With the old pairing, the same run gives the earlier record's returns. So the fix alone changes the return on 2,074 of 4,377 shared periods. So part of the earlier Sharpe ratio came from the wrong dates. The thesis still fails: the strategy is below 1/N and buy-and-hold. The window also starts later than the release for more companies, as *What it did without* says.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +11.78% | +9.76% |
+| Sharpe ratio, net | +0.619 | +0.517 |
+| Maximum drawdown | −39.3% | −34.5% |
+| Deflated Sharpe ratio | 0.995 | 0.985 |

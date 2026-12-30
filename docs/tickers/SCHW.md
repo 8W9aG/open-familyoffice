@@ -230,7 +230,7 @@ Papers with open issues and no review yet:
 | `sp100-weekly-reversal` | 2008 | −45.3% | −3.54 | none | **rejected** |
 
 - **Rules that read net income** (`accruals-sp100`, the Piotroski strategies) read a false value for `SCHW` from 2026-04-07 (#2695). The records do not show how each rule ranked `SCHW` then.
-- **The results-day rules** (`pead-sp100-sue`, `pead-sp100-next-announcement`) take a surprise at the later of `8-K 2.02 close` and the filing of its EPS. The first is a session late for `SCHW`, but the second decides 16 of its 17 surprise bars ([release-lag](../analyses/release-lag.md), #2696).
+- **The results-day rules** (`pead-sp100-sue`, `pead-sp100-next-announcement`) take a surprise at the later of `8-K 2.02 close` and the filing of its EPS. The first is a session late for `SCHW`, but the second decides all 16 of its surprise bars ([release-lag](../analyses/release-lag.md), #2696).
 - **The emotion and HAR strategies** read `gdelt`, which matches `SCHW` by the name `charles schwab` (section 3).
 
 **Portfolios.** Two hold one of these strategies: `equities-quarterly-invvol` holds `graham-defensive`, and `equities-daily-four-rules-hrp` holds `pead-sp100-sue`. Neither has a record in `backtests/` under its own name.
