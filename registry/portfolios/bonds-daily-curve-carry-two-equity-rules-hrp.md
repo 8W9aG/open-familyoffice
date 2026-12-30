@@ -123,3 +123,15 @@ Before 2026-12-19, the portfolio asked every member for new targets each time it
 | Sharpe ratio, net | +0.334 | +0.349 |
 | Maximum drawdown | -36.3% | -35.7% |
 | Deflated Sharpe ratio | 0.997 | 0.998 |
+
+## Note, 2026-12-30: rerun after a fix to the dates of the earnings surprises (#4916)
+
+The member `pead-sp100-sue` read some earnings surprises from the quarter before the one that a release reports. #4916 fixed that and reran the strategy. This run is as of the same time as the earlier record, on the same data. With the old pairing, the same run gives the earlier record's returns. So the fix alone changes the return on 1,562 of 16,347 shared periods. Only this sleeve's returns change. The thesis still fails, because the book is still not above each member alone.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Return a year, net | +6.40% | +6.42% |
+| Sharpe ratio, net | +0.349 | +0.353 |
+| Maximum drawdown | −35.7% | −35.9% |
+| Deflated Sharpe ratio | 0.998 | 0.998 |
