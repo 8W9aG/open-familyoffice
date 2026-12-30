@@ -102,7 +102,7 @@ Nobody runs it now. These people held the posts when the company was sold, or sh
 
 > **The series has a false return of +5,751% on 2017-10-12.** The vendor has no bars from 2016-01-20 to 2017-08-30. It then repeats the first share's last close, USD 0.2584, on bars with no volume. On 2017-10-12 the second share trades at USD 15.12. The holders of the first share had lost everything two months before. #5041 has the fault and a possible fix.
 
-- **The first share's last months are missing.** It traded as `NESC` and `NESCQ` for another 19 months, and then became worth nothing. The series shows neither.
+- **The first share's last months are missing.** It traded as `NESC` and `NESCQ` for about another 19 months, and then became worth nothing. The series shows neither.
 - **Splits:** the 1-for-10 reverse split of December 2013 is in all the earlier prices. A price of USD 72.60 in 2007 was USD 7.26 on the day. So a rule with a price floor must undo it.
 - **The end:** the last bar is the last day of trading, and there are no stale bars after it. The vendor doesn't record the Select shares that holders received.
 - **Survivorship:** the dataset's survivorship is `unknown` (`registry/datasets/alpha-vantage-prices.yaml`).
