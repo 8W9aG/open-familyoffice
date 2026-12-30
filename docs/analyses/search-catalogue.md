@@ -41,6 +41,8 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Spin-offs, bought after the first month | +0.62 with a t-statistic of 1.9; +0.52 without its best share | `spin-offs.md` |
 | New shares of companies that leave bankruptcy | +0.76, but +0.27 without oil companies, and -0.72 before 2018 | `after-bankruptcy.md` |
 | Companies that rewrite their annual report | -0.16; +0.42 before costs | `annual-report-wording.md` |
+| Five figures from the annual report, on 2,000 stocks, long and short | +0.02; -0.33 before 2018 | `company-accounts-wide.md` |
+| Dividends that start (buy) and stop (sell short) | -0.37 | `company-accounts-wide.md` |
 | Options bought before earnings | -2.21 | `exotic-tests.md` |
 | Savings banks after they list, first year | -0.03 | `exotic-tests.md` |
 | Savings banks after three years | +0.74, but the banks hardly trade | `exotic-tests.md` |
@@ -146,9 +148,10 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **Next:** odds far from the average in other sports. It needs The Odds API's past prices, which are paid, so the maintainer decides.
+- **Next:** shares of companies that call in their warrants (`warrant-redemptions.md`).
+- **Not wanted:** odds in other sports. It needs paid prices. On 31 December, the maintainer chose to focus on equities.
 - **Dropped without a test:** bond funds that trade under their NAV in a stress. The junk-bond fund `JNK` closed 1% or more under its NAV on only 11 days from 2018, in 2020 and 2022. Two events can't prove a rule. The terms of BlackRock's site also forbid automated downloads.
 - **Dropped without a test:** the market on days with large dividend payments. A discussant of the paper puts the gain at about 1.5% a year. The market moves by about 7% a year on a fifth of its days, so the ratio can't pass about 0.2. Pay dates also start only in about 2020 in our data.
 - **From a web search on 30 December:** property and credit funds when they first list; the market on days with large dividend payments; spread positions in commodity futures; exchange-traded notes far above their value. Coins before a release of tokens need dates that cost USD 300 a month.
-- **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; short interest; customers and suppliers.
+- **Waiting:** buybacks; short interest; customers and suppliers. The first form 13D on ordinary companies was in `filing-events.md`, with a t of 1.1 to 2017.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
