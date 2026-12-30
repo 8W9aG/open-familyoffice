@@ -283,7 +283,7 @@ uv run pytest tests/test_paper_figures.py tests/test_papers.py tests/test_unit_p
 
 ### 2026-12-31
 
-The harness ran the rule again on corrected data (#5012). The verdict is still "paper trade", and no conclusion of this paper changes. The figures above are from the first record.
+The harness ran the rule again, without three faults in the data (#5012). The verdict is still "paper trade", and no conclusion of this paper changes. The figures above are from the first record.
 
 - **What was wrong:** when a fund sells rights to its holders, its price falls by the right's value. Yahoo's closes of nine funds counted that fall as a loss. The fund `SCD` also lacked two payouts, and had two false net asset values.
 - **What changed:** the daily Sharpe ratio of the whole record went from +0.493 to +0.492. The monthly ratio went from +0.871 to +0.870 from March 2004, from +1.265 to +1.264 from 2018, and from +0.520 to +0.516 from 2023.
