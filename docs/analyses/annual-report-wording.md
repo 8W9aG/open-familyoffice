@@ -17,3 +17,19 @@ Cohen, Malloy and Nguyen (`docs/literature/lazy-prices.md`) find that a company 
 - **Hedge and costs:** as in `filing-events.md`, with 3% a year to borrow each short share.
 - **Pass:** from 2018, a monthly Sharpe ratio of +0.6 or more, a t-statistic of 2 or more, and a ratio above 0 from 2023. One run.
 - **Also reported:** each side alone, and 2009 to 2017.
+
+## Result: fails
+
+39,858 pairs of reports were compared. The middle company keeps 85% to 91% of its words from year to year. About 246 stocks are held and 237 are sold short at a time.
+
+| Book | From 2018 | t | From 2023 | 2009 to 2017 |
+| --- | --- | --- | --- | --- |
+| **LP1, after costs** | **-0.16** | **-0.5** | -0.00 | -0.56 |
+| LP1, before costs | +0.42 | +1.2 | +0.49 | +0.25 |
+| Reports that changed least, bought, after costs | +0.41 | +1.2 | +0.06 | +0.60 |
+| Reports that changed most, sold short, after costs | -0.56 | -1.7 | -0.06 | -0.97 |
+
+- **The effect is small before costs,** at 2.0% a year from 2018, and costs take 2.7%.
+- **The short side doesn't work.** The paper finds most of its gain there. Here the rewritten reports' stocks lost 0.9% a trade to 2017, and gained nothing for a short seller after costs.
+- **It agrees with `lazy-prices-sp100`.** The size of the company isn't the reason that test failed.
+- **Limits:** only annual reports are used, and the paper also uses quarterly ones. Only one measure of similarity was run.

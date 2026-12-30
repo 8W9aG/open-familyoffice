@@ -39,6 +39,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Shares of companies in agreed cash takeovers | +0.26; -0.26 from 2023. A first try with a wrong list had -0.79 | `agreed-takeovers.md` |
 | Copies of trades by members of Congress | Nine tests, all with a mean below zero | `papers/congress-trades/` |
 | Spin-offs, bought after the first month | +0.62 with a t-statistic of 1.9; +0.52 without its best share | `spin-offs.md` |
+| Companies that rewrite their annual report | -0.16; +0.42 before costs | `annual-report-wording.md` |
 | Options bought before earnings | -2.21 | `exotic-tests.md` |
 | Savings banks after they list, first year | -0.03 | `exotic-tests.md` |
 | Savings banks after three years | +0.74, but the banks hardly trade | `exotic-tests.md` |
@@ -120,6 +121,6 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **In progress:** the wording of annual reports.
+- **In progress:** one event at two prices, on Kalshi and Polymarket.
 - **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; short interest; customers and suppliers.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
