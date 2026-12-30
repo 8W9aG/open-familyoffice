@@ -1,0 +1,17 @@
+{
+  "id": "draw-1230081350",
+  "drawn_at": "2026-12-30T08:13:50.803898+00:00",
+  "seed": 803898,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "monthly",
+  "unit": "polymarket-btc-monthly-taker-flow-fade",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1230081350"
+}
