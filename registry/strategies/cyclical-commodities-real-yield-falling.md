@@ -2,6 +2,12 @@
 
 Draw `draw-1230164213`: a revise draw in commodities, at a quarterly horizon. It revises `cyclical-commodities-two-year-rising`, in the same family. This thesis was written before any test of this rule.
 
+## In brief
+
+- **Claim:** cyclical commodities earn more than bills after the real yield falls, because holding them then costs less.
+- **Rule:** each quarter, hold DBA, DBB and DBE in thirds while the 10-year TIPS yield is below its value six months before, else bills.
+- **Result:** Sharpe +0.27 against the three funds' +0.12 from 2007 to 2026, with a drawdown of 52% against 68%; rejected.
+
 ## Thesis
 
 **What failed.** The first rule held DBA, DBB and DBE while the nominal 2-year Treasury yield was above its value six months before. It lost money in each part of the sample. Its write-up gives the reason. The nominal yield rises late in a recovery, so the rule bought after the gain. It held through late 2008 and through the fall in oil from mid-2014, and it was out for the recovery from mid-2020. A rise in a nominal yield mixes two things: more expected inflation, which goes with dearer commodities, and a higher real yield, which makes them dearer to hold. The first rule bought both.
@@ -33,3 +39,47 @@ Draw `draw-1230164213`: a revise draw in commodities, at a quarterly horizon. It
 **The result expected.** A Sharpe ratio above the three funds held long, from 2007 to 2026, with a smaller drawdown. The rule should be in from late 2007 to mid-2008, out for most of 2014 and 2015, in from mid-2020 to 2021, and out for most of 2022 and 2023. It gives up the rise of early 2022.
 
 **What refutes it.** A Sharpe ratio not above the benchmark's, or a verdict below `candidate`. It is also refuted if its spells in the market do no better than random spells of the same length, or if the gain comes from one of the spans 2007 to 2009, 2010 to 2019 and 2020 to 2026 only.
+
+## Result
+
+**The test.** `uv run python scripts/backtest.py cyclical-commodities-real-yield-falling --family`, the family's second trial, from 2007-04-03 to 2026-12-29 (4,967 daily periods). The record is `backtests/cyclical-commodities-real-yield-falling.json`. The figures in the table are net of costs and before UK tax.
+
+| | The rule | The three funds held |
+| --- | --- | --- |
+| Return a year | +4.2% | +2.1% |
+| Sharpe ratio | +0.27 | +0.12 |
+| Maximum drawdown | 52% | 68% |
+
+The verdict is **rejected**. Four checks fail:
+
+- **Deflated Sharpe ratio.** It is 0.710 over the family's two trials, against the level of 0.95.
+- **StepM.** It does not reject a zero alpha.
+- **Excess after costs and tax.** After UK tax, the monthly Sharpe ratio is 0.008 below the benchmark's (one-sided p 0.56).
+- **Maximum drawdown.** It is 52.3%, over the cap of 50%.
+
+**The thesis did not hold.** The daily Sharpe ratio before tax is above the funds', as the thesis expected, but the verdict is below `candidate`, which the thesis said would refute it. The gate also shows no clear skill at timing. The rule was in the market 55% of the time, and its spells there did no better than chance allows (p 0.18 against random spells of the same length). So the higher return may come from holding the funds for less time while they did poorly.
+
+| Span | The rule: Sharpe, return a year | The funds: Sharpe, return a year |
+| --- | --- | --- |
+| 2007 to 2009 | +0.36, +7.1% | +0.13, +1.6% |
+| 2010 to 2019 | -0.05, -0.6% | -0.24, -3.7% |
+| 2020 to 2026 | +0.65, +10.3% | +0.55, +11.1% |
+
+The rule has the higher Sharpe ratio in each span, so the gain is not from one span only. But it lost money from 2010 to 2019.
+
+**What the change of signal fixed, and what it did not.**
+
+- **2008: fixed.** The rule held from January to September 2008 and lost 4.1%. It was out for the fourth quarter, the worst of the crash. The funds lost 34% in the year, and the rule lost 6%.
+- **2014 and 2015: not fixed.** The thesis expected the rule to be out for most of these years. It held from July to December 2014 (-20.0%) and from April to September 2015 (-14.1%). The 10-year real yield was below its level six months before at both dates, while oil fell. So a falling real yield can go with weak demand, and then commodities fall too.
+- **2020 and 2021: partly.** It held from April 2019 to March 2021 (+3.2%), through the crash of March 2020 and the recovery. It was out from April to September 2021, and made 15% in 2021 against the funds' 36%.
+- **2022: better than expected.** It held the first quarter of 2022, was out from April, and made 23% in the year against the funds' 9%.
+
+Two spells carry much of the later gain: October 2021 to March 2022 (+23.2%) and July 2025 to March 2026 (+33.9%). Sixteen spells in 20 years are few, so no one of these readings is firm.
+
+**After the source.** All of the test is after Frankel's paper of December 2006, so the `after the source` check passes on the whole span and says nothing more than the table does.
+
+**The first rule's record.** It was run again to count this trial. Its Sharpe ratio is -0.13, its deflated Sharpe ratio falls to 0.118, and it stays rejected.
+
+**What the unit had to do without.** The DB funds start in 2007, so the test sees few cycles in the real yield. The rule reads a 10-year yield, because no shorter real yield is registered. FRED's 5-year TIPS yield (DFII5) would be nearer to the cost of holding inventory, but it would be another trial, and there is no sign that it would fix 2014. The rule cannot tell a real yield that falls because policy is easy from one that falls because growth is weak. That is the main gap that this trial shows.
+
+**Literature.** The thesis cites Frankel, whose review is open as #3824. No new issue was needed.
