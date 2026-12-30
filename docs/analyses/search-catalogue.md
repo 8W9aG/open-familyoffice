@@ -78,6 +78,8 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Funds sold for tax in December | +0.44; the pool already earns it | `who-pays-us.md` |
 | Trend in bond funds with stale prices | +0.69 from 2016 before a 1% fee, -0.12 after | `stale-nav-trend.md` |
 | Funds sold short when they sell new shares at a premium | -0.66 | `funds-selling-shares.md` |
+| New preferred shares in their first weeks | +0.37, -0.04 from 2023 | `new-preferred-shares.md` |
+| Foreign companies that end their US listing | +0.10, 15 trades | `ended-us-listings.md` |
 | Merger-arbitrage funds | +0.20 | `fund-risk-premiums.md` |
 | Trend funds, market-neutral funds | +0.21 and +0.45, unproved | `fund-risk-premiums.md` |
 | Junk bonds that were once investment grade ("fallen angels") | +0.01 | `who-pays-us.md` |
@@ -126,6 +128,6 @@ This page lists each idea of the search from 27 December 2026, with its result a
 ## In progress or waiting
 
 - **Next:** odds far from the average in other sports. It needs The Odds API's past prices, which are paid, so the maintainer decides.
-- **New ideas that need no payment:** bond funds that trade under their NAV in a stress; shares of foreign companies whose US listing ends; new preferred shares in their first weeks.
+- **Dropped without a test:** bond funds that trade under their NAV in a stress. The junk-bond fund `JNK` closed 1% or more under its NAV on only 11 days from 2018, in 2020 and 2022. Two events can't prove a rule. The terms of BlackRock's site also forbid automated downloads.
 - **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; short interest; customers and suppliers.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
