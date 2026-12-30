@@ -304,7 +304,8 @@ def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registr
 
     Returns:
         For a strategy or a portfolio: ``row`` (:class:`Row`), which has its verdict and the
-        verdict's source, and ``judged``, the choice of its record. Empty for the other kinds.
+        verdict's source, and ``judged``, the choice of its record without the periods' values
+        (:meth:`judged.Choice.without_rows`). Empty for the other kinds.
     """
     if kind not in KINDS:
         return {}
@@ -318,7 +319,7 @@ def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registr
         saved = kept(kind, unit, folder, registry)
         choice = judged.choose(record, saved, registry, unit)
         line = row(unit, choice.record, saved, scores.get(unit.id), dates.get(unit.id))
-        out[unit.id] = {"row": line, "judged": choice}
+        out[unit.id] = {"row": line, "judged": choice.without_rows()}
     return out
 
 

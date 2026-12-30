@@ -274,6 +274,8 @@ def test_an_evaluation_with_no_backtest_gives_the_row(tmp_path, monkeypatch):
     monkeypatch.setattr(si, "added", lambda _root, _kind: {})
     found = si.facts("strategies", [SimpleNamespace(id="a")], tmp_path, tmp_path, None, tmp_path)
     assert found["a"]["row"].verdict == "candidate" and found["a"]["row"].score == 0.25
+    kept = found["a"]["judged"].record  # the build holds it for every unit (#5018)
+    assert kept.verdict == "candidate" and record.series and kept.series == ()
 
 
 def test_a_time_is_put_in_utc_whatever_its_zone():
