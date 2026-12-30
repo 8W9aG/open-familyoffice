@@ -74,7 +74,7 @@ The rules don't change after the test, whatever the result.
 
 The test: `scripts/backtest_portfolios.py --betting eight-sources-three-releases --as-of 2026-12-19T01:53:45.872555+00:00`, which is the time of the parent's record. A first start stopped before any result, because the store had no calendar of consumer-price releases. I added the calendar, and then there was one run. The record has 63,085 periods, from 1990-10-02 to 2026-12-19. Its returns are net of costs and before UK tax. The verdict is **candidate**, which is the cap for members chosen by their results. Every other check that decides the verdict passes.
 
-I pooled the same runs of the members again under the spec of `eight-sources-past-risk`. That gave its record, to the record's rounding. Each member's returns also match its own record. All three Kalshi members have a size from 2023-02-01, so the comparison starts in March 2023 and has 46 months. The last one ends on 19 December 2026.
+I pooled the same runs of the members again under the spec of `eight-sources-past-risk`. That gave its record, to the record's rounding. Each member's returns also match its own record, with a largest gap of 0.002% in one day. All three Kalshi members have a size from 2023-02-01, so the comparison starts in March 2023 and has 46 months. The last one ends on 19 December 2026.
 
 | March 2023 to December 2026 | This pool | `eight-sources-past-risk` |
 |---|---:|---:|
