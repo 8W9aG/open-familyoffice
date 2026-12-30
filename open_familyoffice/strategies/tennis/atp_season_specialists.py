@@ -1,21 +1,25 @@
 """Back for a quarter the ATP players who beat their odds the most in that quarter of past years.
 
 The ATP calendar gives each calendar quarter its own courts. The first has hard courts and then
-the clay of South America. The second has clay and grass. The third has mostly hard courts, and
-the fourth has hard courts, many of them indoors.
+the clay of South America. The second has clay and grass. The third has mostly hard courts. The
+fourth has hard courts, and many of them are indoors.
 
-A player's surprise in a match is his result, 1 for a win or 0 for a loss, minus the chance that
-the closing prices gave him, without the margin (:func:`atp_odds_momentum.home_chance`). Only a
-completed match with prices counts.
+A player's surprise in a match is his result minus his chance. The result is 1 for a win or 0 for
+a loss. The chance comes from the closing prices without the margin
+(:func:`atp_odds_momentum.home_chance`). Only a completed match with prices counts.
 
-A player's tilt to a quarter is his mean surprise in the same quarter of the last ``years`` years,
-minus his mean surprise in the other quarters of that window. So a player who beat his odds all
-year round has no tilt. The rule makes a list on the first match date of each calendar quarter,
-before that date's matches. It ranks the players with at least ``min_matches`` counted matches in
-both parts of the window by their tilt, and lists the best ``share`` of them, rounded down. The
-list stays for the whole quarter. In each match with exactly one listed player, the rule bets one
-unit on him, at the closing price (``sports.matches.AT_START``). The forecast for the scoring
-checks is the closing prices, as probabilities scaled to sum to 1.
+The window is the last ``years`` years. A player's tilt to a quarter is the difference between two
+means. The first is his mean surprise in the same quarter of those years. The second is his mean
+surprise in their other quarters. So a player who beat his odds all year round has no tilt.
+
+The rule makes a list on the first match date of each calendar quarter, before that date's
+matches. It ranks the players by their tilt. Only a player with at least ``min_matches`` counted
+matches in both parts of the window has a rank. It lists the best ``share`` of them, rounded down.
+The list stays for the whole quarter.
+
+In each match with exactly one listed player, the rule bets one unit on him. The bet is at the
+closing price (``sports.matches.AT_START``). The forecast for the scoring checks is the closing
+prices, as probabilities scaled to sum to 1.
 """
 
 from __future__ import annotations
