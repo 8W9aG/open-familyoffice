@@ -1,6 +1,6 @@
 """The home page's hill climb of the best net Sharpe ratio so far (#4978)."""
 
-# Reads data: site
+# Reads data: site, tests/fixtures/hill_climb.svg
 
 import re
 from dataclasses import replace

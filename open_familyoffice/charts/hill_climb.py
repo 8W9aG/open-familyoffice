@@ -243,7 +243,7 @@ def chart(rows: Mapping[str, Sequence[unit_index.Row]]) -> HillClimb | None:
         top += HEIGHT + GAP
     fig.motion += CSS
     # An image's children are hidden from a screen reader, and this one has links.
-    svg = fig.render().replace('role="img"', 'role="group"', 1)
+    svg = fig.render().replace('role="img"', 'role="group"')
     above = {kind: sum(_sharpe(r) > _sharpe(found[kind][-1]) for r in shown[kind])
              if found[kind] else 0 for kind in shown}  # fmt: skip
     return HillClimb(Markup(svg), found, {kind: len(shown[kind]) for kind in shown}, above,  # noqa: S704 (every text is escaped)
