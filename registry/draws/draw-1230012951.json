@@ -1,0 +1,42 @@
+{
+  "id": "draw-1230012951",
+  "drawn_at": "2026-12-30T01:29:51.751667+00:00",
+  "seed": 751667,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "CADUSD",
+      "CHFUSD",
+      "JPYUSD",
+      "USDCAD",
+      "USDCHF"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "tennis-data",
+      "databento-cme",
+      "norgate-futures",
+      "spinco-prices-av",
+      "the-odds-api"
+    ],
+    "ideas": [
+      "AUDUSD (data_through 2026-12-25): **Post-RBA rate-surprise drift on hourly bars.** Read `dukascopy` hourly bars and `macro-calendar` `rba.decision`. Hold `AUDUSD` for 24 to 72 hours after a scheduled RBA decision in the direction of the first hour's post-release move, and bills otherwise. Source: Eichenbaum and Evans (1995, #4265) and `macro-calendar`. Refuted if net Sharpe after Dukascopy spreads fails to beat bills or fails the permutation test against random entry hours from `data_through` onward. `data_through: 2026-12-25`.",
+      "AUDUSD (data_through 2026-12-25): **Single-pair carry-direction filter.** Hold `AUDUSD` long when `IR3TIB01AUM156N` exceeds `IR3TIB01USM156N` and its three-month change is non-negative, else hold bills. Unlike the rejected multi-currency sorts (`fx-carry-change`), this tests whether carry sign plus direction avoids prolonged negative-carry drawdowns on one pair with minimal turnover. Source: [Carry](../literature/carry.md) and `fx-carry-change`. Refuted if net Sharpe after carry and costs does not beat buying and holding `AUDUSD` over the full sample and from `data_through` onward. `data_through: 2026-12-25`.",
+      "AUDUSD (data_through 2026-12-25): **Volatility-scaled `AUDUSD` over multi-week holds.** Scale `AUDUSD` exposure inversely to trailing 20-day realized volatility (capped at 1.0) so exposure drops automatically during condition-4 turbulence. Rebalance only when target weight shifts by more than 15 percentage points, avoiding binary VIX switching (`aud-calm-filter`). Source: [Carry Trades and Global Foreign Exchange Volatility](../literature/carry-fx-volatility.md) and section 4's volatility clustering. Refuted if net Sharpe fails to beat buying and holding `AUDUSD` after spreads and carry, or fails the deflated Sharpe check in the `aud-calm-filter` family. `data_through: 2026-12-25`.",
+      "AUDUSD (data_through 2026-12-25): **Metal-basket confirmation with iron ore.** Once the registry adds an iron-ore series (#2059), pair it with copper (`HG`) and hold `AUDUSD` long when both metals trend up over 63 days, else bills. Source: Chen and Rogoff (2003, #2059) and `aud-copper-trend`. Refuted if adding iron ore fails to raise net Sharpe above `aud-copper-trend` or fails the deflated Sharpe check in the `aud-calm-filter` family from `data_through` onward. `data_through: 2026-12-25`.",
+      "CADUSD (data_through 2026-12-11): **The two central banks' decision days.** Hold `CADUSD` only on the bars that hold a Bank of Canada or an FOMC decision. Hold it long when the rate gap rose since the last decision, and short when it fell. Source: the `macro-calendar` dataset and the carry channel ([review](../literature/carry.md)). Refuted if, from `data_through` on, the rule's mean on decision bars is not above its mean on random bars (permutation test). Also refuted if its Sharpe is not above bills' after spreads and carry. `data_through: 2026-12-11`."
+    ]
+  },
+  "need": 1.0,
+  "branch": "experiment/draw-1230012951"
+}
