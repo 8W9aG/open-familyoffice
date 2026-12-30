@@ -1,0 +1,22 @@
+name: GOOG, NOC, and GLD platform-defense-gold orthogonal triad
+description: "Monthly trend-filtered inverse-volatility triad pairing Alphabet Class C (GOOG), Northrop Grumman (NOC), and SPDR Gold Shares (GLD), grounded in Armstrong (2006), Rogerson (1989), and Moskowitz, Ooi, and Pedersen (2012). The three sleeves draw from orthogonal cash-flow engines: digital advertising and cloud platforms, multi-year sovereign defense procurement (0.56 SPY beta), and zero-beta physical gold. Each month it holds each qualifying ticker whose trailing 200-day return is positive, weighted inversely by trailing 63-day volatility and scaled to a 14% annualized volatility target, holding three-month Treasury bills for excluded sleeves. The benchmark is 1/N of GOOG, NOC, and GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [GOOG, NOC, GLD]
+parameters:
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.14
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Armstrong (2006); Rogerson (1989); Moskowitz, Ooi, and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
