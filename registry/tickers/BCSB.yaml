@@ -1,0 +1,17 @@
+name: "BCSB Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BCSB"
+  - dataset: sec-edgar
+    symbol: "1391137"
+  - dataset: sec-xbrl
+    symbol: "1391137"
+spread:
+  bps: 91.12
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

@@ -1,0 +1,12 @@
+name: "Northpointe Bancshares Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NPB"
+  - dataset: sec-edgar
+    symbol: "1336706"
+  - dataset: sec-xbrl
+    symbol: "1336706"

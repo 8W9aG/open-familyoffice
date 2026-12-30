@@ -8,6 +8,8 @@ sources:
     symbol: "SMMF"
   - dataset: sec-edgar
     symbol: "811808"
+  - dataset: sec-xbrl
+    symbol: "811808"
 spread:
   bps: 386.94
   since: 2013-01-01

@@ -1,0 +1,12 @@
+name: "First Community Financial Partners Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FCFP"
+  - dataset: sec-edgar
+    symbol: "1469134"
+  - dataset: sec-xbrl
+    symbol: "1469134"

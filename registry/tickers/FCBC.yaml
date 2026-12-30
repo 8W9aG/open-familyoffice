@@ -1,0 +1,17 @@
+name: "First Community Bankshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FCBC"
+  - dataset: sec-edgar
+    symbol: "859070"
+  - dataset: sec-xbrl
+    symbol: "859070"
+spread:
+  bps: 53.8
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

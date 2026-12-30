@@ -1,0 +1,12 @@
+name: "Commercial Bancgroup Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CBK"
+  - dataset: sec-edgar
+    symbol: "1981546"
+  - dataset: sec-xbrl
+    symbol: "1981546"

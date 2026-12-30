@@ -1,0 +1,12 @@
+name: "Partners Bancorp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PTRS"
+  - dataset: sec-edgar
+    symbol: "832090"
+  - dataset: sec-xbrl
+    symbol: "832090"

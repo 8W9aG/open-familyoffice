@@ -1,0 +1,17 @@
+name: "West Bancorporation"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WTBA"
+  - dataset: sec-edgar
+    symbol: "1166928"
+  - dataset: sec-xbrl
+    symbol: "1166928"
+spread:
+  bps: 112.83
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

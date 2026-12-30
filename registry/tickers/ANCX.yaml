@@ -1,0 +1,17 @@
+name: "Access National Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ANCX"
+  - dataset: sec-edgar
+    symbol: "1176316"
+  - dataset: sec-xbrl
+    symbol: "1176316"
+spread:
+  bps: 90.28
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

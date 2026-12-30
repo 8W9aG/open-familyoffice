@@ -1,0 +1,12 @@
+name: "Spirit of Texas Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "STXB"
+  - dataset: sec-edgar
+    symbol: "1499453"
+  - dataset: sec-xbrl
+    symbol: "1499453"

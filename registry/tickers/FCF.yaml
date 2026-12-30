@@ -1,0 +1,17 @@
+name: "First Commonwealth Financial Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FCF"
+  - dataset: sec-edgar
+    symbol: "712537"
+  - dataset: sec-xbrl
+    symbol: "712537"
+spread:
+  bps: 13.9
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

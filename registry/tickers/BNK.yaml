@@ -1,0 +1,12 @@
+name: "C1 Financial Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BNK"
+  - dataset: sec-edgar
+    symbol: "1609132"
+  - dataset: sec-xbrl
+    symbol: "1609132"

@@ -1,0 +1,12 @@
+name: "Bank7 Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BSVN"
+  - dataset: sec-edgar
+    symbol: "1746129"
+  - dataset: sec-xbrl
+    symbol: "1746129"

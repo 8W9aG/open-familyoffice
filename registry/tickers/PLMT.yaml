@@ -1,0 +1,17 @@
+name: "Palmetto Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PLMT"
+  - dataset: sec-edgar
+    symbol: "706874"
+  - dataset: sec-xbrl
+    symbol: "706874"
+spread:
+  bps: 322.76
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

@@ -1,0 +1,12 @@
+name: "Green Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GNBC"
+  - dataset: sec-edgar
+    symbol: "1606363"
+  - dataset: sec-xbrl
+    symbol: "1606363"

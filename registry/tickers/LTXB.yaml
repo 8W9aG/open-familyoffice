@@ -1,0 +1,12 @@
+name: "LegacyTexas Financial Group Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LTXB"
+  - dataset: sec-edgar
+    symbol: "1487052"
+  - dataset: sec-xbrl
+    symbol: "1487052"

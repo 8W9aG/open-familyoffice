@@ -1,0 +1,12 @@
+name: "Veritex Holdings Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VBTX"
+  - dataset: sec-edgar
+    symbol: "1501570"
+  - dataset: sec-xbrl
+    symbol: "1501570"

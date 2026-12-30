@@ -1,0 +1,12 @@
+name: "Finward Bancorp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FNWD"
+  - dataset: sec-edgar
+    symbol: "919864"
+  - dataset: sec-xbrl
+    symbol: "919864"

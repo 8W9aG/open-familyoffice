@@ -1,0 +1,12 @@
+name: "Entegra Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ENFC"
+  - dataset: sec-edgar
+    symbol: "1522327"
+  - dataset: sec-xbrl
+    symbol: "1522327"

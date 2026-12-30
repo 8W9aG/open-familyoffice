@@ -8,6 +8,8 @@ sources:
     symbol: "HAFC"
   - dataset: sec-edgar
     symbol: "1109242"
+  - dataset: sec-xbrl
+    symbol: "1109242"
 spread:
   bps: 18.54
   since: 2013-01-01

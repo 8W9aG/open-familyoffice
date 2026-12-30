@@ -1,0 +1,12 @@
+name: "Red River Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RRBI"
+  - dataset: sec-edgar
+    symbol: "1071236"
+  - dataset: sec-xbrl
+    symbol: "1071236"

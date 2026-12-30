@@ -1,0 +1,12 @@
+name: "CB Financial Services Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CBFV"
+  - dataset: sec-edgar
+    symbol: "1605301"
+  - dataset: sec-xbrl
+    symbol: "1605301"

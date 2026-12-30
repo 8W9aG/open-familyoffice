@@ -1,0 +1,12 @@
+name: "Eagle Financial Services Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "EFSI"
+  - dataset: sec-edgar
+    symbol: "880641"
+  - dataset: sec-xbrl
+    symbol: "880641"

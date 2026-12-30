@@ -1,0 +1,12 @@
+name: "Great Western Bancorp Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "GWB"
+  - dataset: sec-edgar
+    symbol: "1613665"
+  - dataset: sec-xbrl
+    symbol: "1613665"

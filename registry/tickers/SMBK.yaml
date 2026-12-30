@@ -1,0 +1,12 @@
+name: "SmartFinancial Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SMBK"
+  - dataset: sec-edgar
+    symbol: "1038773"
+  - dataset: sec-xbrl
+    symbol: "1038773"

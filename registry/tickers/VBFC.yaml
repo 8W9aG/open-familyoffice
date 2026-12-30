@@ -1,0 +1,17 @@
+name: "Village Bank & Trust Financial Corporation"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VBFC"
+  - dataset: sec-edgar
+    symbol: "1290476"
+  - dataset: sec-xbrl
+    symbol: "1290476"
+spread:
+  bps: 592.91
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

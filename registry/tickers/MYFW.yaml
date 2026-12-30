@@ -1,0 +1,12 @@
+name: "First Western Financial Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MYFW"
+  - dataset: sec-edgar
+    symbol: "1327607"
+  - dataset: sec-xbrl
+    symbol: "1327607"

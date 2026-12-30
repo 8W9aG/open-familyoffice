@@ -1,0 +1,12 @@
+name: "Alerus Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ALRS"
+  - dataset: sec-edgar
+    symbol: "903419"
+  - dataset: sec-xbrl
+    symbol: "903419"

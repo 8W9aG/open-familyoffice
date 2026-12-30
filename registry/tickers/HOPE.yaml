@@ -1,0 +1,12 @@
+name: "Hope Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HOPE"
+  - dataset: sec-edgar
+    symbol: "1128361"
+  - dataset: sec-xbrl
+    symbol: "1128361"

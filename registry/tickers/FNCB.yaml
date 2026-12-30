@@ -1,0 +1,12 @@
+name: "FNCB Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FNCB"
+  - dataset: sec-edgar
+    symbol: "1035976"
+  - dataset: sec-xbrl
+    symbol: "1035976"

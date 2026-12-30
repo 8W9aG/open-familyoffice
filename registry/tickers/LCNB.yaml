@@ -1,0 +1,17 @@
+name: "LCNB Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LCNB"
+  - dataset: sec-edgar
+    symbol: "1074902"
+  - dataset: sec-xbrl
+    symbol: "1074902"
+spread:
+  bps: 174.38
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

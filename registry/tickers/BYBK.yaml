@@ -1,0 +1,17 @@
+name: "Bay Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BYBK"
+  - dataset: sec-edgar
+    symbol: "859222"
+  - dataset: sec-xbrl
+    symbol: "859222"
+spread:
+  bps: 680.28
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

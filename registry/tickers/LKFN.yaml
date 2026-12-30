@@ -1,0 +1,17 @@
+name: "Lakeland Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LKFN"
+  - dataset: sec-edgar
+    symbol: "721994"
+  - dataset: sec-xbrl
+    symbol: "721994"
+spread:
+  bps: 46.06
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

@@ -1,0 +1,12 @@
+name: "Firstsun Capital Bancorp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FSUN"
+  - dataset: sec-edgar
+    symbol: "1709442"
+  - dataset: sec-xbrl
+    symbol: "1709442"
