@@ -61,3 +61,7 @@ Expected: a little less than the estimate, because the harness gave less than th
 ## What it can't show
 
 It has the limits of its parent. The fee to borrow a new stock is an estimate from option prices, and a stock with no options is left out. The spread of each new stock is fitted to the SEC's spreads of 2013. The members were chosen on these years, so the ratio to expect from here is lower.
+
+## The rerun of 2026-12-31
+
+The harness ran the portfolio again after a correction to the data of two members (#5012). They are `closed-end-fund-discounts-within-type` and `rights-offering-funds-short`. The returns of the other members are the same as before. The verdict is the same. The monthly Sharpe ratio from 2018 is still 1.847, and no other ratio moved by more than 0.002. The tables above are from the first run.
