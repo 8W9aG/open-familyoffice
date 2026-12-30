@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** Gold earns its return while its rises are more violent than its falls.
+- **Rule:** Each hour, hold GLD while the variance of its rising hours over a month is above that of its falling hours, else bills.
+- **Result:** Sharpe +0.45 against buy and hold's +0.49 from 2004 to 2026, with a drawdown of 24% against 46%; candidate.
+
 ## The claim
 
 Gold earns its return while its rises are more violent than its falls. So a book that holds GLD only while the variance of its rising hours is above that of its falling hours, over the last month, earns a higher Sharpe ratio than GLD bought and held. It also has a smaller drawdown.
@@ -42,3 +48,53 @@ Two things speak against it:
 Expected: a smaller drawdown than GLD's, mostly from 2013, and a Sharpe ratio close to GLD's. Gold rose for most of the sample, so each month in bills has a cost.
 
 The thesis is refuted if the net Sharpe ratio is at or below that of GLD held, or if the largest drawdown is not smaller.
+
+## The result
+
+I ran the spec once with `scripts/backtest.py gold-upside-variance-hourly`, on 38,754 hourly bars from 2004-12-20 to 2026-12-29. The figures come from `backtests/gold-upside-variance-hourly.json`, and the returns are after costs.
+
+| | This unit | GLD bought and held |
+| --- | ---: | ---: |
+| Return a year | +6.9% | +9.5% |
+| Volatility a year | 12.3% | 17.9% |
+| Sharpe ratio | +0.45 | +0.49 |
+| Largest drawdown | 23.8% | 45.8% |
+
+- **Verdict label: candidate.** The deflated Sharpe ratio is 0.984 against the level 0.95, over 1 trial, and the drawdown is under the cap of 50%. That test asks only whether the Sharpe ratio is above 0. It does not ask whether the rule beats gold.
+- **It does not beat gold.** StepM does not reject a zero alpha. After costs and tax, the monthly Sharpe ratio over bills is 0.08 below buy and hold's (one-sided p = 0.94).
+- **The timing is weak evidence.** The book was in gold 48% of the time, over 175 trades. In the exposure null, 24% of random exposures did at least as well (p = 0.241). So it does not qualify for the shared pool.
+- **Costs.** They take 10% of the Sharpe ratio before costs.
+- **The drawdowns.** The unit's ran from October 2012 to December 2015, and GLD's from September 2011 to December 2015. In 2013 the unit lost 8.7% and GLD lost 28.3%.
+- **The price of waiting.** GLD rose 24.0% in 2009, 24.8% in 2020 and 26.6% in 2024. The unit made −5.8%, +1.3% and +5.1%.
+
+**Did the thesis hold?** No. It needed a higher Sharpe ratio and a smaller drawdown. The drawdown is about half of GLD's, but the Sharpe ratio is 0.04 lower, which refutes the thesis.
+
+**After the source.** From Baur's publication on 2012-03-31, the unit's Sharpe ratio is +0.46 against GLD's +0.37. Before it, the ratios were +0.83 and +0.95. The mean return after it is still slightly below GLD's, so the harness does not count the edge as held. The later span starts near gold's peak and holds its long fall, which favours any rule that is often in bills.
+
+## Is it only a trend rule?
+
+Mostly, yes. I made this split after I saw the result, so it is hindsight and not a test. It compares the rule's state with the sign of GLD's own return over the same 147 bars. The returns are simple means a year over bills, before costs, with one standard error in brackets.
+
+| The rule | GLD's last month | Share of bars | GLD over bills |
+| --- | --- | ---: | ---: |
+| Holds gold | up | 42% | +14.9% (5.9) |
+| Holds gold | down | 5% | +2.7% (15.2) |
+| Holds bills | up | 13% | −0.9% (10.6) |
+| Holds bills | down | 39% | +6.9% (6.1) |
+
+- **The two signals agree in 81% of the bars.** So most of what the rule does, a one-month trend would do too.
+- **The difference between the states is about one standard error.** GLD made 13.6% (5.5) a year over bills while the rule held it, and 4.9% (5.3) while it did not.
+- **The rule trades less than the trend.** The sign of the month's return switched 1,064 times. The unit made 175 trades, because its band opens and closes at different lines. Before costs, the Sharpe ratio was +0.53 for the rule and +0.46 for the trend. Gold held had +0.51 over the same bars. These gaps are too small to rank them.
+
+## What it had to do without
+
+- **Bars at night.** GLD trades in the US session only. So 21 of the 147 returns are nights, each far larger than an hour's move. They weigh heavily in both halves of the variance. Gold futures trade almost around the clock and would show where in the night the move fell.
+- **Quoted spreads before 2024.** GLD pays an estimate from its bars' ranges until then.
+
+The spec has no `wanted` entry, because neither would change the finding that the signal is mostly a trend.
+
+## Literature issues opened
+
+- #5025: Bollerslev, Li and Zhao (2020), on good and bad volatility.
+
+Baur (2012) has a page in `docs/literature/`.
