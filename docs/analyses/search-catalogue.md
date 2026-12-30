@@ -134,6 +134,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Commodity funds ranked by speculators' spread positions | +0.20 from 2018, +0.64 before | `commodity-spread-positions.md` |
 | The last half-hour of `SPY` after a day of negative dealer gamma | -0.11 from 2018, +0.67 before | `popular-data-sources.md` |
 | Bitcoin and ether while the supply of stablecoins grows fast | +0.48 from 2018; +0.49 without the signal | `stablecoin-supply.md` |
+| Small company bonds on the exchange, held to their end | +0.37 from 2020; +0.81 before a missing bankruptcy was put back | `small-listed-bonds.md` |
 | The Empire State factory survey | -0.37 from 2018 | `popular-data-sources.md` |
 
 ## Two pages that aren't tests
