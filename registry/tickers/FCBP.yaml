@@ -1,0 +1,12 @@
+name: "First Choice Bancorp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FCBP"
+  - dataset: sec-edgar
+    symbol: "1716697"
+  - dataset: sec-xbrl
+    symbol: "1716697"

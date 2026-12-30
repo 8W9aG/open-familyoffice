@@ -1,0 +1,25 @@
+name: GOOG and MSFT hyperscaler cloud-AI momentum duel
+description: "Monthly dual-momentum rotation between Alphabet Class C (GOOG) and Microsoft (MSFT), grounded in Armstrong (2006), Moskowitz, Ooi, and Pedersen (2012), and docs/tickers/GOOG.md. Cloud infrastructure and generative-AI investment cycles periodically shift leadership between the two hyperscalers, whose 2026 daily correlation dropped to 0.23. Each month it ranks GOOG and MSFT by trailing 126-day return and holds the single leader whenever its trailing 200-day return is positive, scaled to an 18% annualized volatility target using 63-day realized volatility, holding three-month Treasury bills otherwise. The benchmark is 1/N of GOOG and MSFT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [GOOG, MSFT]
+parameters:
+  mom_window: 126
+  trend_window: 200
+  vol_window: 63
+  target_vol: 0.18
+  top_n: 1
+  zero: 0.0
+rule:
+  score: return(price, mom_window)
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    top: top_n
+    target_volatility: target_vol
+source:
+  cite: Armstrong (2006); Moskowitz, Ooi, and Pedersen (2012)
+  sample_end: 2009
+  published: 2012

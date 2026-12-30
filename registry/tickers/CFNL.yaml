@@ -1,0 +1,17 @@
+name: "Cardinal Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CFNL"
+  - dataset: sec-edgar
+    symbol: "1060523"
+  - dataset: sec-xbrl
+    symbol: "1060523"
+spread:
+  bps: 18.05
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

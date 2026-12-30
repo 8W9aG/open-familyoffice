@@ -1,0 +1,12 @@
+name: "Middlefield Banc Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MBCN"
+  - dataset: sec-edgar
+    symbol: "836147"
+  - dataset: sec-xbrl
+    symbol: "836147"

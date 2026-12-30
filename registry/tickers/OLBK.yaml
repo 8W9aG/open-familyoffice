@@ -1,0 +1,17 @@
+name: "Old Line Bancshares Inc MD"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OLBK"
+  - dataset: sec-edgar
+    symbol: "1253317"
+  - dataset: sec-xbrl
+    symbol: "1253317"
+spread:
+  bps: 132.98
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

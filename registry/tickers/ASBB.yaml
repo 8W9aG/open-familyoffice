@@ -1,0 +1,17 @@
+name: "ASB Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ASBB"
+  - dataset: sec-edgar
+    symbol: "1520300"
+  - dataset: sec-xbrl
+    symbol: "1520300"
+spread:
+  bps: 190.44
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

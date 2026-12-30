@@ -1,0 +1,12 @@
+name: "Live Oak Bancshares Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LOB"
+  - dataset: sec-edgar
+    symbol: "1462120"
+  - dataset: sec-xbrl
+    symbol: "1462120"

@@ -69,12 +69,45 @@
 {% endif %}
 {% endmacro %}
 
+{# The best net Sharpe ratio so far, over time (#4978): the chart, what it counts, and a list of each new best. #}
+{% macro hill_climb(c) %}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">The climb so far</h2>
+  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ "{:,}".format(c.drawn.strategies) }} strategies and {{ "{:,}".format(c.drawn.portfolios) }} portfolios, each at its present net Sharpe ratio a year, from its evaluation or its backtest. Only the verdicts "candidate" and "paper trade" move the line.{% for kind, n in c.above.items() if n %} {{ n }} of the {{ kind }} {% if n == 1 %}is above the end of the line and doesn't{% else %}are above the end of the line and don't{% endif %} count.{% endfor %} A portfolio whose pool sizes use hindsight has an open ring, and doesn't count. The best of more tries rises by luck alone, so a higher line is not proof of a better strategy. The deflated Sharpe ratio (DSR) corrects only for the tries in a unit's own family, not for all of these.</p>
+  <figure class="mt-4 overflow-x-auto">{{ c.svg }}</figure>
+  {% if c.outside %}<p class="mt-2 text-xs text-slate-600 dark:text-slate-400">{{ c.outside }} {{ "unit is" if c.outside == 1 else "units are" }} past an end of the axis, and {{ "sits" if c.outside == 1 else "sit" }} on its edge.</p>{% endif %}
+  <details class="mt-2 text-sm">
+    <summary class="cursor-pointer">Each new best</summary>
+    {% for kind, rows in c.bests.items() if rows %}
+    <h3 class="mt-3 font-semibold">{{ kind | capitalize }}</h3>
+    <ul class="mt-1 space-y-1">
+      {% for r in rows %}
+      <li class="tabular-nums">{{ shown(r.added) }}: <a class="{{ link }}" href="{{ root }}{{ kind }}/{{ r.unit.id }}.html">{{ r.unit.name }}</a>, Sharpe {{ number(r.sharpe, "{:+.2f}") }}, DSR {{ number(r.dsr, "{:.2f}") }} {{ verdict(r) }}</li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </details>
+</section>
+{% endmacro %}
+
+{# The map of the strategies by the correlation of their returns (#4987). #}
+{% macro strategy_map(m) %}
+<section class="mt-10">
+  <h2 class="text-lg font-semibold">Which strategies earn alike</h2>
+  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">Each dot is one of {{ "{:,}".format(m.drawn) }} strategies, the rejected ones too. Strategies whose weekly net returns over Treasury bills move together form tight clusters. A loose cloud holds strategies that have little to do with any other. {{ "{:.1%}".format(m.alike) }} of the pairs have a correlation of {{ m.strong }} or more, and the median pair's is {{ number(m.median, "{:+.2f}") }}. The small maps show the same dots, with one market's strategies marked in each.</p>
+  <figure class="mt-4 overflow-x-auto">{{ m.svg }}</figure>
+  <p class="mt-2 max-w-prose text-xs text-slate-600 dark:text-slate-400">The map is approximate. UMAP places the dots, and it keeps close neighbours together better than it keeps long distances. Of each strategy's {{ m.nearest }} most alike, {{ "{:.0%}".format(m.kept) }} are among its {{ m.nearest }} nearest dots. The axes have no meaning. A pair with less than {{ m.weeks }} weeks in common counts as uncorrelated.{% if m.left_out %} {{ m.left_out }} {{ "strategy has" if m.left_out == 1 else "strategies have" }} no correlation to measure, and {{ "isn't" if m.left_out == 1 else "aren't" }} here.{% endif %} <a class="{{ link }}" href="{{ root }}strategies/top.html">The list of every strategy</a> has the same links.</p>
+</section>
+{% endmacro %}
+
 {% block content %}
 <section>
   <h1 class="text-3xl font-semibold tracking-tight">{{ site_title }}</h1>
   <p class="mt-3 text-lg text-slate-600 dark:text-slate-400">{{ description[0] | upper }}{{ description[1:] }}</p>
 </section>
 {% if home is defined %}
+{% if climbed %}{{ hill_climb(climbed) }}{% endif %}
+{% if mapped %}{{ strategy_map(mapped) }}{% endif %}
 {{ newest_list("strategies", newest.strategies, "New strategies", "All strategies") }}
 {{ newest_list("portfolios", newest.portfolios, "New portfolios", "All portfolios") }}
 <section class="mt-10">

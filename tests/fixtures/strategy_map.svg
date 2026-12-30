@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 824" width="760" height="824" role="group">
+<title>A map of the strategies by the correlation of their weekly net returns, and a small map for each market.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+.sm-other{fill:var(--neutral)}a .sm-other{fill-opacity:.55}.sm-candidate{fill:var(--c2)}a .sm-candidate{fill-opacity:.8}.sm-paper{fill:var(--c3);stroke:var(--surface);stroke-width:2}.sm-all,.sm-here{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}.sm-all{stroke:var(--wash);stroke-width:1.5}.sm-here{stroke:var(--c1);stroke-width:2.5}a:hover circle,a:focus-visible circle{stroke:var(--ink);stroke-width:2;fill-opacity:1}</style>
+<rect class="bg" width="760" height="824" rx="10"/>
+<text x="20.0" y="30.0" class="title">The strategies, by how alike their returns are</text>
+<text x="20.0" y="50.0" class="sub">Each dot is one strategy. The strategies in a tight cluster earn alike.</text>
+<circle class="sm-other" cx="25.0" cy="82.0" r="5"/>
+<text x="35.0" y="86.0">Rejected or reference</text>
+<circle class="sm-candidate" cx="189.6" cy="82.0" r="5"/>
+<text x="199.6" y="86.0">Candidate</text>
+<circle class="sm-paper" cx="275.0" cy="82.0" r="5"/>
+<text x="285.0" y="86.0">Paper trade or live</text>
+<g transform="translate(0 98.0)">
+<a href="strategies/none.html" tabindex="-1" aria-hidden="true"><title>None: equities, no verdict</title><circle class="sm-other" cx="434.0" cy="24.0" r="2.2"/></a>
+<a href="strategies/s04.html" tabindex="-1" aria-hidden="true"><title>S04: bonds, rejected, Sharpe +0.50</title><circle class="sm-other" cx="542.0" cy="24.0" r="2.2"/></a>
+<a href="strategies/s05.html" tabindex="-1" aria-hidden="true"><title>S05: crypto, rejected, Sharpe +0.50</title><circle class="sm-other" cx="650.0" cy="24.0" r="2.2"/></a>
+<a href="strategies/s06.html" tabindex="-1" aria-hidden="true"><title>S06: commodities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="110.0" cy="132.0" r="2.2"/></a>
+<a href="strategies/s07.html" tabindex="-1" aria-hidden="true"><title>S07: futures, rejected, Sharpe +0.50</title><circle class="sm-other" cx="218.0" cy="132.0" r="2.2"/></a>
+<a href="strategies/s08.html" tabindex="-1" aria-hidden="true"><title>S08: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="326.0" cy="132.0" r="2.2"/></a>
+<a href="strategies/s09.html" tabindex="-1" aria-hidden="true"><title>S09: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="434.0" cy="132.0" r="2.2"/></a>
+<a href="strategies/s10.html" tabindex="-1" aria-hidden="true"><title>S10: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="542.0" cy="132.0" r="2.2"/></a>
+<a href="strategies/s11.html" tabindex="-1" aria-hidden="true"><title>S11: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="650.0" cy="132.0" r="2.2"/></a>
+<a href="strategies/s12.html" tabindex="-1" aria-hidden="true"><title>S12: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="110.0" cy="240.0" r="2.2"/></a>
+<a href="strategies/s13.html" tabindex="-1" aria-hidden="true"><title>S13: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="218.0" cy="240.0" r="2.2"/></a>
+<a href="strategies/s14.html" tabindex="-1" aria-hidden="true"><title>S14: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="326.0" cy="240.0" r="2.2"/></a>
+<a href="strategies/s15.html" tabindex="-1" aria-hidden="true"><title>S15: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="434.0" cy="240.0" r="2.2"/></a>
+<a href="strategies/s16.html" tabindex="-1" aria-hidden="true"><title>S16: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="542.0" cy="240.0" r="2.2"/></a>
+<a href="strategies/s17.html" tabindex="-1" aria-hidden="true"><title>S17: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="650.0" cy="240.0" r="2.2"/></a>
+<a href="strategies/s18.html" tabindex="-1" aria-hidden="true"><title>S18: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="110.0" cy="348.0" r="2.2"/></a>
+<a href="strategies/s19.html" tabindex="-1" aria-hidden="true"><title>S19: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="218.0" cy="348.0" r="2.2"/></a>
+<a href="strategies/s20.html" tabindex="-1" aria-hidden="true"><title>S20: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="326.0" cy="348.0" r="2.2"/></a>
+<a href="strategies/s21.html" tabindex="-1" aria-hidden="true"><title>S21: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="434.0" cy="348.0" r="2.2"/></a>
+<a href="strategies/s22.html" tabindex="-1" aria-hidden="true"><title>S22: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="542.0" cy="348.0" r="2.2"/></a>
+<a href="strategies/s23.html" tabindex="-1" aria-hidden="true"><title>S23: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="650.0" cy="348.0" r="2.2"/></a>
+<a href="strategies/s24.html" tabindex="-1" aria-hidden="true"><title>S24: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="110.0" cy="456.0" r="2.2"/></a>
+<a href="strategies/s25.html" tabindex="-1" aria-hidden="true"><title>S25: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="218.0" cy="456.0" r="2.2"/></a>
+<a href="strategies/s26.html" tabindex="-1" aria-hidden="true"><title>S26: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="326.0" cy="456.0" r="2.2"/></a>
+<a href="strategies/s27.html" tabindex="-1" aria-hidden="true"><title>S27: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="434.0" cy="456.0" r="2.2"/></a>
+<a href="strategies/s28.html" tabindex="-1" aria-hidden="true"><title>S28: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="542.0" cy="456.0" r="2.2"/></a>
+<a href="strategies/s29.html" tabindex="-1" aria-hidden="true"><title>S29: equities, rejected, Sharpe +0.50</title><circle class="sm-other" cx="650.0" cy="456.0" r="2.2"/></a>
+<a href="strategies/cand.html" tabindex="-1" aria-hidden="true"><title>Cand: real estate, candidate, Sharpe -0.50</title><circle class="sm-candidate" cx="326.0" cy="24.0" r="3.2"/></a>
+<a href="strategies/paper.html" aria-label="Paper: equities, fx, paper trade, Sharpe +1.25"><title>Paper: equities, fx, paper trade, Sharpe +1.25</title><circle class="sm-paper" cx="110.0" cy="24.0" r="6"/></a>
+<a href="strategies/live.html" aria-label="Live: equities, rejected"><title>Live: equities, rejected</title><circle class="sm-paper" cx="218.0" cy="24.0" r="6"/></a>
+</g>
+<defs><path id="sm-all" class="sm-all" d="M110.0 24.0h.01M218.0 24.0h.01M326.0 24.0h.01M434.0 24.0h.01M542.0 24.0h.01M650.0 24.0h.01M110.0 132.0h.01M218.0 132.0h.01M326.0 132.0h.01M434.0 132.0h.01M542.0 132.0h.01M650.0 132.0h.01M110.0 240.0h.01M218.0 240.0h.01M326.0 240.0h.01M434.0 240.0h.01M542.0 240.0h.01M650.0 240.0h.01M110.0 348.0h.01M218.0 348.0h.01M326.0 348.0h.01M434.0 348.0h.01M542.0 348.0h.01M650.0 348.0h.01M110.0 456.0h.01M218.0 456.0h.01M326.0 456.0h.01M434.0 456.0h.01M542.0 456.0h.01M650.0 456.0h.01"/></defs>
+<text x="20.0" y="604.0" class="small">Equities: 25</text>
+<g transform="translate(20.0 604.0) scale(0.1768)"><use href="#sm-all"/><path class="sm-here" d="M110.0 24.0h.01M218.0 24.0h.01M434.0 24.0h.01M326.0 132.0h.01M434.0 132.0h.01M542.0 132.0h.01M650.0 132.0h.01M110.0 240.0h.01M218.0 240.0h.01M326.0 240.0h.01M434.0 240.0h.01M542.0 240.0h.01M650.0 240.0h.01M110.0 348.0h.01M218.0 348.0h.01M326.0 348.0h.01M434.0 348.0h.01M542.0 348.0h.01M650.0 348.0h.01M110.0 456.0h.01M218.0 456.0h.01M326.0 456.0h.01M434.0 456.0h.01M542.0 456.0h.01M650.0 456.0h.01"/></g>
+<text x="166.4" y="604.0" class="small">Bonds: 1</text>
+<g transform="translate(166.4 604.0) scale(0.1768)"><use href="#sm-all"/><path class="sm-here" d="M542.0 24.0h.01"/></g>
+<text x="312.8" y="604.0" class="small">FX: 1</text>
+<g transform="translate(312.8 604.0) scale(0.1768)"><use href="#sm-all"/><path class="sm-here" d="M110.0 24.0h.01"/></g>
+<text x="459.2" y="604.0" class="small">Commodities: 1</text>
+<g transform="translate(459.2 604.0) scale(0.1768)"><use href="#sm-all"/><path class="sm-here" d="M110.0 132.0h.01"/></g>
+<text x="605.6" y="604.0" class="small">Real estate: 1</text>
+<g transform="translate(605.6 604.0) scale(0.1768)"><use href="#sm-all"/><path class="sm-here" d="M326.0 24.0h.01"/></g>
+<text x="20.0" y="714.9" class="small">Crypto: 1</text>
+<g transform="translate(20.0 714.9) scale(0.1768)"><use href="#sm-all"/><path class="sm-here" d="M650.0 24.0h.01"/></g>
+<text x="166.4" y="714.9" class="small">Futures: 1</text>
+<g transform="translate(166.4 714.9) scale(0.1768)"><use href="#sm-all"/><path class="sm-here" d="M218.0 132.0h.01"/></g>
+</svg>

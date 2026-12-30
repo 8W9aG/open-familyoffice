@@ -1,0 +1,12 @@
+name: "John Marshall Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "JMSB"
+  - dataset: sec-edgar
+    symbol: "1710482"
+  - dataset: sec-xbrl
+    symbol: "1710482"

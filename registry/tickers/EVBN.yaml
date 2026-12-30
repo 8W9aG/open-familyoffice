@@ -1,0 +1,17 @@
+name: "Evans Bancorp Inc"
+market: equities
+venue: NYSE MKT
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "EVBN"
+  - dataset: sec-edgar
+    symbol: "842518"
+  - dataset: sec-xbrl
+    symbol: "842518"
+spread:
+  bps: 67.74
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

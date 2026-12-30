@@ -1,0 +1,12 @@
+name: "Amalgamated Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AMAL"
+  - dataset: sec-edgar
+    symbol: "1823608"
+  - dataset: sec-xbrl
+    symbol: "1823608"

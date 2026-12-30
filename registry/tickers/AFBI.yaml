@@ -1,0 +1,12 @@
+name: "Affinity Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AFBI"
+  - dataset: sec-edgar
+    symbol: "1823406"
+  - dataset: sec-xbrl
+    symbol: "1823406"

@@ -8,6 +8,8 @@ sources:
     symbol: "UNTY"
   - dataset: sec-edgar
     symbol: "920427"
+  - dataset: sec-xbrl
+    symbol: "920427"
 spread:
   bps: 236.83
   since: 2013-01-01

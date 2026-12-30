@@ -1,0 +1,12 @@
+name: "Cambridge Bancorp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CATC"
+  - dataset: sec-edgar
+    symbol: "711772"
+  - dataset: sec-xbrl
+    symbol: "711772"

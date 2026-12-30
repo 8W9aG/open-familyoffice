@@ -1,0 +1,12 @@
+name: "Civista Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CIVB"
+  - dataset: sec-edgar
+    symbol: "944745"
+  - dataset: sec-xbrl
+    symbol: "944745"

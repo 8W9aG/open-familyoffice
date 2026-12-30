@@ -1,0 +1,12 @@
+name: "Avidia Bancorp Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "AVBC"
+  - dataset: sec-edgar
+    symbol: "2058758"
+  - dataset: sec-xbrl
+    symbol: "2058758"

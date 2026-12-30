@@ -1,0 +1,33 @@
+name: UK property shares after a good month for US property shares
+description: "Rapach, Strauss and Zhou (2013) find that the US stock market's return of one month predicts other countries' returns of the next month, from 1980 to 2010, because investors abroad take in US news late. This rule carries that to property shares. At the start of each week it holds IUKP.L (iShares UK Property UCITS ETF) when the price of VNQ (US REITs) rose over the last 21 daily bars, and three-month Treasury bills otherwise. VNQ is read and not held. The window is the paper's one month, not tuned. Property shares and the weekly step are this test's choices, not the paper's. Prices in pence are converted to dollars. The benchmark is IUKP.L bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [IUKP.L]
+reads: [VNQ]
+benchmark: IUKP.L
+parameters:
+  month: 21
+  zero: 0
+rule:
+  score: price
+  when: return(ticker(VNQ), month) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Rapach, Strauss and Zhou (2013)
+  sample_end: 2010-12-31
+  published: 2013
+wanted:
+  - dataset: IUKP.L quoted bid/ask spread
+    provider: London Stock Exchange, or iShares
+    access: free
+    adds: "The fund's usual quoted spread, in place of the harness's estimate from daily ranges, which charged about 36 basis points for each purchase or sale."
+    expected: "Lower costs for a rule that trades weekly. The verdict would stay rejected, because the edge has the wrong sign before costs."
+    impact: medium
+  - dataset: ftse-epra-nareit-uk-total-return
+    provider: FTSE Russell
+    access: paid
+    adds: "Daily total returns of UK listed property from before 2013, where IUKP.L's prices start."
+    expected: "Tests whether UK property shares followed US ones inside the source's sample, which ends in 2010."
+    impact: medium

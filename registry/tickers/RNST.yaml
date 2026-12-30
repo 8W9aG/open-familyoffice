@@ -1,0 +1,17 @@
+name: "Renasant Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RNST"
+  - dataset: sec-edgar
+    symbol: "715072"
+  - dataset: sec-xbrl
+    symbol: "715072"
+spread:
+  bps: 38.08
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

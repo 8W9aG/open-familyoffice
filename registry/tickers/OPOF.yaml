@@ -1,0 +1,17 @@
+name: "Old Point Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OPOF"
+  - dataset: sec-edgar
+    symbol: "740971"
+  - dataset: sec-xbrl
+    symbol: "740971"
+spread:
+  bps: 147.87
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

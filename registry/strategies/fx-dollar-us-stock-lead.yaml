@@ -1,0 +1,22 @@
+name: Seven currencies on the side of the stock market that led over a year, quarterly
+description: "Tests whether investors who chase returns move the dollar. At the start of each quarter it compares the 252-day return of foreign developed stocks (EFA, in dollars) with that of US stocks (SPY). When foreign stocks led, it holds seven currencies priced in US dollars (EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD, CHFUSD) all long, and when US stocks led, all short, in equal shares. EFA and SPY are read, never held. It takes the opposite side of gbp-uk-equity-rebalancing, so it is a trial in that family. EFA is priced in dollars, so the signal is part currency momentum. Each pair earns or pays its carry and pays its spread and IBKR's FX commission. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: gbp-uk-equity-rebalancing
+benchmark: cash
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD, CHFUSD]
+reads: [EFA, SPY]
+parameters:
+  window: 252
+rule:
+  score: difference(return(ticker(EFA), window), return(ticker(SPY), window))
+  sizing:
+    weights: equal
+    side: sign
+wanted:
+  - dataset: country stock indices in local currency
+    provider: MSCI
+    access: paid
+    adds: "Daily total-return indices of the euro area, the UK, Australia, New Zealand, Japan, Canada and Switzerland, each in its own currency."
+    expected: "Separates the stock return from the currency's, and gives each pair its own country's signal in place of one bet on the dollar."
+    impact: medium

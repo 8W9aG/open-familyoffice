@@ -357,10 +357,15 @@ def test_a_read_gives_the_bytes_and_the_time_and_keeps_them(monkeypatch):
     assert dtcc.read("https://example.com/a") == want
     assert dtcc.read("https://example.com/a") == want
     assert asked == [("https://example.com/a", web.AGENT, 60)]
-    monkeypatch.setattr(dtcc, "MAX", 3)
+    monkeypatch.setattr(dtcc, "ZIPPED", 3)
     with pytest.raises(ValueError, match="https://example.com/b: the reply is over 3 bytes"):
         dtcc.read("https://example.com/b")
     dtcc.read.cache_clear()
+
+
+def test_the_kept_files_take_at_most_64_megabytes():  # #4805
+    assert dtcc.read.cache_info().maxsize == dtcc.KEPT
+    assert dtcc.KEPT * dtcc.ZIPPED == 64 * 1024 * 1024
 
 
 # The registry.

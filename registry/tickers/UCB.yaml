@@ -1,0 +1,12 @@
+name: "United Community Banks Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "UCB"
+  - dataset: sec-edgar
+    symbol: "857855"
+  - dataset: sec-xbrl
+    symbol: "857855"

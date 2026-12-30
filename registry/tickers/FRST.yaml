@@ -1,0 +1,12 @@
+name: "Primis Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FRST"
+  - dataset: sec-edgar
+    symbol: "1325670"
+  - dataset: sec-xbrl
+    symbol: "1325670"

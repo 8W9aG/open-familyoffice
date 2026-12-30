@@ -1,0 +1,17 @@
+name: "Pathward Financial Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CASH"
+  - dataset: sec-edgar
+    symbol: "907471"
+  - dataset: sec-xbrl
+    symbol: "907471"
+spread:
+  bps: 73.64
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

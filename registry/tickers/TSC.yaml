@@ -1,0 +1,17 @@
+name: "Tristate Capital Holdings Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TSC"
+  - dataset: sec-edgar
+    symbol: "1380846"
+  - dataset: sec-xbrl
+    symbol: "1380846"
+spread:
+  bps: 64.17
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

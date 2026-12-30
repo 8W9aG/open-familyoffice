@@ -1,0 +1,12 @@
+name: "Level One Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "LEVL"
+  - dataset: sec-edgar
+    symbol: "1412707"
+  - dataset: sec-xbrl
+    symbol: "1412707"

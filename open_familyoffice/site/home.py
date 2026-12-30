@@ -10,6 +10,10 @@ trade", and it has led the ranking for :data:`LEAD`. :func:`led_since` finds whe
 began to lead, and :func:`due` applies the rule. This module only reads. A promotion is a
 change to the registry, in a PR that sets the portfolio and its strategies to ``live``.
 ``scripts/promote.py`` opens that PR when :func:`judge` says that it is due (#1835).
+
+Above them, a chart shows the best net Sharpe ratio so far, over time (:mod:`charts.hill_climb`,
+#4978). Below it, a map shows which strategies earn alike (:mod:`charts.strategy_map`, #4987).
+``site.units_section`` draws the map, from the returns that it has read already.
 """
 
 from __future__ import annotations
@@ -21,6 +25,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.charts import hill_climb
 from open_familyoffice.evaluation.evaluation import PROMOTED  # the verdict the best portfolio needs
 from open_familyoffice.phases import judged
 from open_familyoffice.site import hindsight, unit_index
@@ -282,6 +287,7 @@ def page(
         and its best portfolio, by the id. ``lead``: :data:`LEAD` in weeks. ``described``:
         :data:`DESCRIBED`. ``shown``: :func:`unit_index.shown`, which formats a date.
         ``past_only``: :func:`hindsight.past_only` of the portfolios (#4439).
+        ``climbed``: :func:`hill_climb.chart` of the rows, or None (#4978).
     """
     trade = judge(registry, rows["portfolios"], root, store, folder, now)
     ids = sorted({r.unit.id for r in (trade.live, trade.best) if r is not None})
@@ -290,4 +296,5 @@ def page(
     return {"home": True, "trade": trade, "parts": parts, "lead": LEAD.days // 7,
             "described": DESCRIBED, "shown": unit_index.shown,
             "past_only": hindsight.past_only(rows["portfolios"]),
+            "climbed": hill_climb.chart(rows),
             "newest": {kind: newest(rows[kind]) for kind in unit_index.KINDS}}  # fmt: skip

@@ -1,0 +1,12 @@
+name: "Byline Bancorp Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BY"
+  - dataset: sec-edgar
+    symbol: "1702750"
+  - dataset: sec-xbrl
+    symbol: "1702750"

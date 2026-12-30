@@ -1,0 +1,17 @@
+name: "International Bancshares Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "IBOC"
+  - dataset: sec-edgar
+    symbol: "315709"
+  - dataset: sec-xbrl
+    symbol: "315709"
+spread:
+  bps: 20.27
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

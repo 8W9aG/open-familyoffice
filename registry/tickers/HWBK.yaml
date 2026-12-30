@@ -1,0 +1,17 @@
+name: "Hawthorn Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "HWBK"
+  - dataset: sec-edgar
+    symbol: "893847"
+  - dataset: sec-xbrl
+    symbol: "893847"
+spread:
+  bps: 471.09
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

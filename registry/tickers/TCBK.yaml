@@ -1,0 +1,17 @@
+name: "Trico Bancshares"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TCBK"
+  - dataset: sec-edgar
+    symbol: "356171"
+  - dataset: sec-xbrl
+    symbol: "356171"
+spread:
+  bps: 59.01
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

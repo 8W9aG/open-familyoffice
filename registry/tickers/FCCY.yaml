@@ -8,6 +8,8 @@ sources:
     symbol: "FCCY"
   - dataset: sec-edgar
     symbol: "1141807"
+  - dataset: sec-xbrl
+    symbol: "1141807"
 spread:
   bps: 263.88
   since: 2013-01-01
