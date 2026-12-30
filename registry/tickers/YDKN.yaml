@@ -8,6 +8,10 @@ sources:
     symbol: "YDKN"
   - dataset: alpha-vantage-listing-fees
     symbol: "YDKN"
+  - dataset: sec-edgar
+    symbol: "1366367"
+  - dataset: sec-xbrl
+    symbol: "1366367"
 # Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
 spread:
   bps: 27.22

@@ -1,0 +1,12 @@
+name: "Middleburg Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MBRG"
+  - dataset: sec-edgar
+    symbol: "914138"
+  - dataset: sec-xbrl
+    symbol: "914138"

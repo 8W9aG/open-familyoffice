@@ -1,0 +1,12 @@
+name: "FB Financial Corp"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FBK"
+  - dataset: sec-edgar
+    symbol: "1649749"
+  - dataset: sec-xbrl
+    symbol: "1649749"

@@ -1,0 +1,17 @@
+name: "Bar Harbor Bankshares Inc"
+market: equities
+venue: AMEX
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BHB"
+  - dataset: sec-edgar
+    symbol: "743367"
+  - dataset: sec-xbrl
+    symbol: "743367"
+spread:
+  bps: 142.81
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

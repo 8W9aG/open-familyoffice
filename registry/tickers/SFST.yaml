@@ -1,0 +1,17 @@
+name: "Southern First Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SFST"
+  - dataset: sec-edgar
+    symbol: "1090009"
+  - dataset: sec-xbrl
+    symbol: "1090009"
+spread:
+  bps: 185.81
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

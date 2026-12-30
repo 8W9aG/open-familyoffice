@@ -1,0 +1,12 @@
+name: "National Commerce Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "NCOM"
+  - dataset: sec-edgar
+    symbol: "1609951"
+  - dataset: sec-xbrl
+    symbol: "1609951"

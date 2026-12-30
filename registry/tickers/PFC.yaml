@@ -1,0 +1,12 @@
+name: "Premier Financial Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "PFC"
+  - dataset: sec-edgar
+    symbol: "946647"
+  - dataset: sec-xbrl
+    symbol: "946647"

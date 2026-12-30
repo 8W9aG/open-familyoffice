@@ -1,0 +1,12 @@
+name: "Atlantic Capital Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "ACBI"
+  - dataset: sec-edgar
+    symbol: "1461755"
+  - dataset: sec-xbrl
+    symbol: "1461755"

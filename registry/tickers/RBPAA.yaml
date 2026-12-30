@@ -1,0 +1,17 @@
+name: "Royal Bancshares of Pennsylvania Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "RBPAA"
+  - dataset: sec-edgar
+    symbol: "922487"
+  - dataset: sec-xbrl
+    symbol: "922487"
+spread:
+  bps: 510.33
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

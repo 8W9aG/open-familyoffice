@@ -8,6 +8,8 @@ sources:
     symbol: "MBTF"
   - dataset: sec-edgar
     symbol: "1118237"
+  - dataset: sec-xbrl
+    symbol: "1118237"
 spread:
   bps: 128.88
   since: 2013-01-01

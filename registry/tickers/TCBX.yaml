@@ -1,0 +1,12 @@
+name: "Third Coast Bancshares Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "TCBX"
+  - dataset: sec-edgar
+    symbol: "1781730"
+  - dataset: sec-xbrl
+    symbol: "1781730"

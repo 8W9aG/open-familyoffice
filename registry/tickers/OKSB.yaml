@@ -1,0 +1,17 @@
+name: "Southwest Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "OKSB"
+  - dataset: sec-edgar
+    symbol: "914374"
+  - dataset: sec-xbrl
+    symbol: "914374"
+spread:
+  bps: 53.19
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

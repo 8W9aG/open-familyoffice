@@ -1,0 +1,12 @@
+name: "Western New England Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "WNEB"
+  - dataset: sec-edgar
+    symbol: "1157647"
+  - dataset: sec-xbrl
+    symbol: "1157647"

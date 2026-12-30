@@ -1,0 +1,12 @@
+name: "Virginia National Bankshares Corp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "VABK"
+  - dataset: sec-edgar
+    symbol: "1572334"
+  - dataset: sec-xbrl
+    symbol: "1572334"

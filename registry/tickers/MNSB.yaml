@@ -1,0 +1,12 @@
+name: "MainStreet Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MNSB"
+  - dataset: sec-edgar
+    symbol: "1693577"
+  - dataset: sec-xbrl
+    symbol: "1693577"

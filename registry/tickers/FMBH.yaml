@@ -1,0 +1,12 @@
+name: "First Mid Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FMBH"
+  - dataset: sec-edgar
+    symbol: "700565"
+  - dataset: sec-xbrl
+    symbol: "700565"

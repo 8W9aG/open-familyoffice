@@ -1,0 +1,12 @@
+name: "Bridgewater Bancshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "BWB"
+  - dataset: sec-edgar
+    symbol: "1341317"
+  - dataset: sec-xbrl
+    symbol: "1341317"

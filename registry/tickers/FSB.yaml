@@ -1,0 +1,12 @@
+name: "Franklin Financial Network Inc"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "FSB"
+  - dataset: sec-edgar
+    symbol: "1407067"
+  - dataset: sec-xbrl
+    symbol: "1407067"

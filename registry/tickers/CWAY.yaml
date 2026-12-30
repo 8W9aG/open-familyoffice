@@ -1,0 +1,12 @@
+name: "COASTWAY BANCORP INC"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CWAY"
+  - dataset: sec-edgar
+    symbol: "1585023"
+  - dataset: sec-xbrl
+    symbol: "1585023"

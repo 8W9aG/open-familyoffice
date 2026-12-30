@@ -8,6 +8,8 @@ sources:
     symbol: "CFBK"
   - dataset: sec-edgar
     symbol: "1070680"
+  - dataset: sec-xbrl
+    symbol: "1070680"
 spread:
   bps: 506.75
   since: 2013-01-01

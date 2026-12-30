@@ -1,0 +1,12 @@
+name: "MetroCity Bankshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MCBS"
+  - dataset: sec-edgar
+    symbol: "1747068"
+  - dataset: sec-xbrl
+    symbol: "1747068"

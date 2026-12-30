@@ -1,0 +1,12 @@
+name: "Carter Bankshares Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CARE"
+  - dataset: sec-edgar
+    symbol: "1829576"
+  - dataset: sec-xbrl
+    symbol: "1829576"

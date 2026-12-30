@@ -1,0 +1,17 @@
+name: "Sandy Spring Bancorp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SASR"
+  - dataset: sec-edgar
+    symbol: "824410"
+  - dataset: sec-xbrl
+    symbol: "824410"
+spread:
+  bps: 50.02
+  since: 2013-01-01
+  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
+  checked: 2026-12-08

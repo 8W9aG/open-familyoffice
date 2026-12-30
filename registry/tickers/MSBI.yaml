@@ -1,0 +1,12 @@
+name: "Midland States Bancorp Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "MSBI"
+  - dataset: sec-edgar
+    symbol: "1466026"
+  - dataset: sec-xbrl
+    symbol: "1466026"

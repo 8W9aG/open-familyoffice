@@ -1,0 +1,12 @@
+name: "South Plains Financial Inc"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "SPFI"
+  - dataset: sec-edgar
+    symbol: "1163668"
+  - dataset: sec-xbrl
+    symbol: "1163668"

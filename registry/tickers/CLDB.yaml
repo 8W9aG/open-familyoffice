@@ -1,0 +1,12 @@
+name: "Cortland Bancorp"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CLDB"
+  - dataset: sec-edgar
+    symbol: "774569"
+  - dataset: sec-xbrl
+    symbol: "774569"

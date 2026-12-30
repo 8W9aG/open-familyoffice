@@ -1,0 +1,12 @@
+name: "Capitol Bancorp Ltd"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+sources:
+  - dataset: alpha-vantage-prices
+    symbol: "CBCRQ"
+  - dataset: sec-edgar
+    symbol: "840264"
+  - dataset: sec-xbrl
+    symbol: "840264"
