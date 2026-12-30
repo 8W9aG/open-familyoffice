@@ -169,3 +169,33 @@ def test_one_hang_uses_up_a_source_s_time():
         limit.guard("kalshi", time.sleep)(60)
     assert limit.lost == {"kalshi": 0.05}
     assert SourceLimit().seconds == time_limit.LIMIT == 900
+
+
+def test_good_fetches_use_up_a_source_s_total(monkeypatch):  # #4805
+    clock, limit = Clock(monkeypatch), SourceLimit(100, total=150)
+    good = limit.guard("kalshi", clock.takes(60))
+    assert good("A") == ("A", None) and good("B") == ("B", None) and good("C") == ("C", None)
+    assert clock.limits == [100, 90, 30]  # what is left of the total, once it is less
+    with pytest.raises(SourceHung, match=r"^kalshi used 150 s in this tick$"):
+        good("D")
+    assert limit.guard("fred", clock.takes(1))("X") == ("X", None)
+
+
+def test_a_failed_fetch_counts_in_the_total_too(monkeypatch):
+    clock, limit = Clock(monkeypatch), SourceLimit(100, total=150)
+    with pytest.raises(OSError, match="down"):
+        limit.guard("kalshi", clock.takes(70, OSError("down")))("A")
+    good = limit.guard("kalshi", clock.takes(80))
+    good("B")
+    assert clock.limits == [100, 30]
+    with pytest.raises(SourceHung, match=r"^kalshi used 150 s in this tick$"):
+        good("C")
+
+
+def test_a_slow_source_is_stopped_at_its_total():
+    limit = SourceLimit(60, total=0.05)
+    with pytest.raises(SourceHung, match=r"^stopped after 0 s$"):
+        limit.guard("kalshi", time.sleep)(60)
+    with pytest.raises(SourceHung, match="in this tick$"):
+        limit.guard("kalshi", time.sleep)(0)
+    assert SourceLimit().total == time_limit.TOTAL == 2700

@@ -24,7 +24,6 @@ import base64
 import functools
 import json
 import re
-import struct
 import time
 import urllib.request
 from collections.abc import Callable, Iterator, Sequence
@@ -35,6 +34,7 @@ from typing import Any, TypeVar
 
 import duckdb
 from labinacan.progress import Progress
+from pumpfun_chain import Call, launches, rpc, signatures
 from sql_text import literal
 
 STAGING = Path.home() / ".cache/open-familyoffice/volume-staging/pumpfun/memecoins/pumpfun"
@@ -42,12 +42,12 @@ REPO = "Slinky21/Pumpfun_v2_dataset"
 COMMIT = "5e7101aa39db6d16b6f05335d1ec9e0be8d03bc4"
 TREE = f"https://huggingface.co/api/datasets/{REPO}/tree/{COMMIT}?recursive=true&limit=1000"
 FILES = f"https://huggingface.co/datasets/{REPO}/resolve/{COMMIT}/"
-RPC = "https://api.mainnet-beta.solana.com"
-MINT_AUTHORITY = "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM"
 START, END = datetime(2026, 8, 9, tzinfo=UTC), datetime(2026, 9, 2, tzinfo=UTC)  # of the launches
 FOLLOW = timedelta(days=31)  # how long the trades are kept after the last launch
 SHARD = timedelta(hours=6)
-PAGE = 1000  # the most signatures that one request gives
+# This limit is here, and not from data/markets/web.py. That module makes urllib refuse a redirect
+# to another host, and :func:`stored` needs Hugging Face's.
+LISTING = 16 * 1024 * 1024  # the most bytes of the list of files, which has 0.3 MB
 WORKERS = 4  # the public RPC refuses more requests at once
 MISSED, CHECKED = 1_500, 6_000  # how many missed and archived launches are read from the chain
 ACCOUNTS = 100  # the most accounts that one request gives
@@ -72,138 +72,9 @@ TABLES = {
             "{wallet} FROM {file} JOIN (SELECT DISTINCT pool, mint FROM "
             "read_parquet('{root}/graduate/*.parquet')) USING (pool)",
 }  # fmt: skip
-# Anchor writes an event as an instruction to the program itself: these 8 bytes, then the
-# event's own 8 bytes, then its fields.
-EVENT = bytes.fromhex("e445a52e51cb9a1d1b72a94ddeeb6376")
-ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
-Call = Callable[[str, list[Any]], Any]
 Shard = tuple[str, dict[str, Any], dict[str, Any]]  # a span's name, first and last launch
 T = TypeVar("T")
 R = TypeVar("R")
-
-
-def b58decode(text: str) -> bytes:
-    """The bytes of a base58 string.
-
-    Args:
-        text: The string.
-
-    Returns:
-        The bytes, with a zero byte for each leading ``1``.
-    """
-    number = 0
-    for char in text:
-        number = number * 58 + ALPHABET.index(char)
-    body = number.to_bytes((number.bit_length() + 7) // 8, "big")
-    return b"\0" * (len(text) - len(text.lstrip("1"))) + body
-
-
-def b58encode(data: bytes) -> str:
-    """The base58 string of some bytes, such as an address.
-
-    Args:
-        data: The bytes.
-
-    Returns:
-        The string.
-    """
-    number, text = int.from_bytes(data, "big"), ""
-    while number:
-        number, digit = divmod(number, 58)
-        text = ALPHABET[digit] + text
-    return "1" * (len(data) - len(data.lstrip(b"\0"))) + text
-
-
-def rpc(method: str, params: list[Any], tries: int = 8,
-        sleep: Callable[[float], None] = time.sleep) -> Any:  # fmt: skip
-    """Ask Solana's public RPC, and wait when it refuses.
-
-    Args:
-        method: The method's name.
-        params: Its parameters.
-        tries: How many times to ask.
-        sleep: How to wait.
-
-    Returns:
-        The ``result`` of the answer.
-
-    Raises:
-        RuntimeError: Every try failed.
-    """
-    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
-    headers = {"Content-Type": "application/json", "User-Agent": "research-client"}
-    problem: object = None
-    for n in range(tries):
-        if n:
-            sleep(min(2.0**n, 30))
-        try:
-            request = urllib.request.Request(RPC, body, headers)
-            with urllib.request.urlopen(request, timeout=60) as reply:  # noqa: S310
-                answer = json.load(reply)
-        except (OSError, ValueError) as error:
-            problem = error
-            continue
-        if "error" not in answer:
-            return answer["result"]
-        problem = answer["error"]
-    raise RuntimeError(f"{method} failed {tries} times: {problem}")
-
-
-def signatures(before: str, until: str, call: Call = rpc) -> Iterator[dict[str, Any]]:
-    """Every transaction that names the mint authority between two others, newest first.
-
-    Args:
-        before: The signature after the last one.
-        until: The signature before the first one.
-        call: How to ask the RPC.
-
-    Yields:
-        Each one's signature, slot, block time and whether it succeeded.
-    """
-    while True:
-        span = {"limit": PAGE, "before": before, "until": until}
-        page = call("getSignaturesForAddress", [MINT_AUTHORITY, span])
-        for row in page:
-            yield {"signature": row["signature"], "slot": row["slot"], "time": row["blockTime"],
-                   "ok": row["err"] is None}  # fmt: skip
-        if len(page) < PAGE:
-            return
-        before = page[-1]["signature"]
-
-
-def launches(transaction: dict[str, Any]) -> list[dict[str, Any]]:
-    """The launches in one transaction, from the events that pump.fun's program writes.
-
-    Args:
-        transaction: The RPC's answer to ``getTransaction``.
-
-    Returns:
-        One row for each launch, with the archive's column names.
-    """
-    found = []
-    for group in transaction["meta"]["innerInstructions"]:
-        for instruction in group["instructions"]:
-            data = b58decode(instruction.get("data", ""))
-            if not data.startswith(EVENT):
-                continue
-            at, texts = len(EVENT), []
-            for _ in range(3):  # the name, the symbol and the address of the picture
-                size = struct.unpack_from("<I", data, at)[0]
-                texts.append(data[at + 4 : at + 4 + size].decode(errors="replace"))
-                at += 4 + size
-            mint, account, user, creator = (b58encode(data[at + n * 32 : at + n * 32 + 32])
-                                           for n in range(4))  # fmt: skip
-            stamp, tokens, quote = struct.unpack_from("<qQQ", data, at + 128)
-            # The real token reserve, the supply and the token's program come before the flag.
-            mayhem = len(data) > at + 200 and data[at + 200] == 1
-            found.append({
-                "block_time": datetime.fromtimestamp(stamp, UTC).isoformat(),
-                "slot": transaction["slot"], "mint": mint, "bonding_curve": account,
-                "creator": creator, "tx_signer": user,
-                "token_name": texts[0], "symbol": texts[1], "virtual_sol_reserves": quote,
-                "virtual_token_reserves": tokens, "is_mayhem_mode": mayhem,
-            })  # fmt: skip
-    return found
 
 
 def connect(path: str | Path = ":memory:") -> duckdb.DuckDBPyConnection:
@@ -353,9 +224,15 @@ def archive(root: Path) -> None:
 
     Args:
         root: The staging folder.
+
+    Raises:
+        ValueError: The list of files is larger than :data:`LISTING`.
     """
     with urllib.request.urlopen(TREE, timeout=60) as reply:  # noqa: S310
-        tree = json.load(reply)
+        text = reply.read(LISTING + 1)
+    if len(text) > LISTING:
+        raise ValueError(f"the archive's list of files is over {LISTING} bytes")
+    tree = json.loads(text)
     for kind in TABLES:  # the swaps come last, because their query reads the graduations
         (root / kind).mkdir(parents=True, exist_ok=True)
         todo = [p for p in listed(kind, tree) if not (root / kind / Path(p).name).exists()]
