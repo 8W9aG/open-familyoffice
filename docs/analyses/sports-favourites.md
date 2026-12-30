@@ -22,3 +22,12 @@ Bürgi, Deng and Whelan (`docs/literature/kalshi-makers-takers.md`) find that ch
 - **Pass, all needed:** a monthly Sharpe ratio of +0.76 or more, from the first month with ten bets. For bets on games in 2026, a mean net return above 0 with a t-statistic of 2 or more. A mean net return above 0 for the games before 2026.
 - **Also reported, without a decision:** results by price, by "yes" and "no", and by sport.
 - **Limit known now:** the entry is at the same quote as the signal, not at a later one.
+
+## The sample, fixed before any price or outcome was read
+
+Kalshi has 486,412 of these markets, on 215,316 games. All their prices would take many hours to pull, so a sample is used:
+
+- **Games with 50,000 contracts or more in total:** 10,685 from 2025, and about 95,800 from 2026. All those of 2025 are used, and a tenth of those of 2026. A hash of the event's symbol picks them.
+- **One market a game,** picked by the hash of its symbol, in place of the one with the most contracts. In a game between two sides, each market is the mirror of the other, and the rule can buy "yes" or "no".
+- **Effect on the ratio:** the whole of 2026 would have ten times the bets. So the figures for 2026 are given for each bet too.
+- One series, `KXESOCCERGAME`, couldn't be listed.
