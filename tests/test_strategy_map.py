@@ -170,7 +170,7 @@ def test_a_wide_map_is_as_wide_as_the_figure_and_only_as_high_as_it_needs(placed
 def test_a_map_fits_its_box_whatever_the_scale_of_the_places(placed, monkeypatch):
     rows, returns = _many()
     want, project = _chart(rows, returns).svg, embedding.project
-    monkeypatch.setattr(embedding, "project", lambda d: project(d) / 1000 - 3)
+    monkeypatch.setattr(embedding, "project", lambda d: project(d) / 1000 + [5, -3])
     assert _chart(rows, returns).svg == want
 
 

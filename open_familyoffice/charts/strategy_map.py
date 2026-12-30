@@ -215,7 +215,7 @@ def _draw(rows: Sequence[unit_index.Row], tickers: Mapping[str, Any],
                          f'<use href="#sm-all"/><path class="sm-here" d="{_path(here)}"/>'
                          "</g>")  # fmt: skip
         fig.bottom = y + height * scale - EDGE  # the figure adds more room than it needs here
-    fig.motion += CSS
+    fig.motion = CSS
     # An image's children are hidden from a screen reader, and this one has links.
     return Markup(fig.render().replace('role="img"', 'role="group"'))  # noqa: S704 (every text is escaped)
 
