@@ -103,6 +103,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Kalshi daily temperatures, two rules | -1.35 and -1.53 over all years | `kalshi-temperature-markets.md` |
 | Favourites in Kalshi's political markets | +0.08 over 27 months; -2.2% a bet in 2026 | `political-favourites.md` |
 | Kalshi football contracts below the bookmakers' average | 24 bets in 19 months at -31.7%; tested on `main` before this search | `football-odds-dispersion-kalshi` |
+| One event at two prices, on Kalshi and Polymarket | Not run. A study finds gaps over 3c in 0.09% of matched minutes, and Polymarket is blocked in Australia | `docs/literature/finding-alpha-prediction-markets.md` |
 
 ## Other ways to build the portfolio
 
@@ -121,6 +122,6 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **In progress:** one event at two prices, on Kalshi and Polymarket.
+- **In progress:** closed-end funds that cut their payout.
 - **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; short interest; customers and suppliers.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
