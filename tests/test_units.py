@@ -1072,9 +1072,10 @@ def test_every_cik_sec_edgar_ticker_has_sec_insiders_pulled_daily():
 
     reg = load()
     # An issuer that sold rights names only its CIK, by which a rule finds its offers. AU also
-    # names the CIK of its offer in 2010, which it left in 2023 (#4813).
-    sold = {t for name in ("companies", "funds")
-            for t in reg.baskets[f"rights-offering-{name}"].members}  # fmt: skip
+    # names the CIK of its offer in 2010, which it left in 2023 (#4813). A small bank names it for
+    # its earnings only (#4954).
+    sold = {t for name in ("rights-offering-companies", "rights-offering-funds", "small-banks")
+            for t in reg.baskets[name].members}  # fmt: skip
     issuers = {(t, s.symbol) for t in sold for s in reg.tickers[t].sources
                if Source("sec-insiders", s.symbol) not in reg.tickers[t].sources}  # fmt: skip
     cik_tickers = [

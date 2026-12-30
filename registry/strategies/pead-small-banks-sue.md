@@ -2,6 +2,12 @@
 
 Issue #4954 asked for this test. The idea comes from section 8 of [the report on MVBF](../../docs/tickers/MVBF.md), with `data_through: 2026-12-29`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A small bank's price goes on rising for about 60 sessions after a positive earnings surprise.
+- **Rule:** Each day, hold in equal shares the small US banks that had a positive surprise in the last 87 calendar days.
+- **Result:** Sharpe +0.05 against buy-and-hold's +0.62 from 2012 to 2026, with a drawdown of 60% against 42%; rejected.
+
 ## The claim
 
 A small bank's price goes on rising for about 60 sessions after an earnings release with a positive surprise. So a basket of such banks earns more, net of costs, than the equal-weighted basket of all of them.
@@ -38,3 +44,57 @@ The parameters were set before any return was read. There is one run, and it cou
 I expect a small positive excess before costs, and none after them.
 
 **The claim is refuted if** the mean daily return over the equal-weighted basket, net of costs, isn't above zero by two standard errors. The standard error allows for autocorrelation (Newey and West).
+
+## The result
+
+**The claim is refuted, and the verdict is rejected.** The rule trails the equal-weighted basket by 3.7 bp a day after costs. The Newey–West t-statistic is −4.7, where the claim needed +2.
+
+**There is no signal before costs either.** So a cheaper way to trade doesn't save the rule.
+
+One run was made, on 2026-12-30. The family now has three trials.
+
+| From 2012-11-12 to 2026-12-29, net of costs | Strategy | Buy and hold of the basket | 1/N, reset daily |
+| --- | ---: | ---: | ---: |
+| Total return | +0.5% | +347.4% | +224.5% |
+| Return a year | 0.0% | 11.2% | 8.9% |
+| Volatility | 24.3% | 18.9% | |
+| Sharpe ratio | 0.05 | 0.62 | 0.49 |
+| Maximum drawdown | 59.8% | 41.8% | 44.8% |
+
+These figures are before UK tax. The DSR is 0.09 against the level of 0.95.
+
+### The test
+
+The excess is the strategy's daily return less the basket's, in bp.
+
+| Against | After costs | t | Before costs | t |
+| --- | ---: | ---: | ---: | ---: |
+| Buy and hold of the basket | −3.7 | −4.7 | +0.4 | +0.5 |
+| 1/N, reset daily | −2.9 | −3.7 | −0.5 | −0.7 |
+| Buy and hold, 2014 to 2019 | −5.0 | −4.0 | −1.5 | −1.2 |
+| Buy and hold, 2020 to 2026 | −4.2 | −4.1 | +1.0 | +1.1 |
+
+The answer is the same with 60 lags in the standard error in place of 9.
+
+### The signal, position by position
+
+The rule held a bank 3,279 times, for a median of 59 sessions. Before costs, a position gained 3.1% on average, and 59% of them made money. But the reset basket gained more over the same days: the mean excess is −0.7%, and 43% of the positions beat it. That basket's return before costs is too high, because a daily reset gains from the bounce of penny stocks that hardly trade. So read this as no drift, and not as proof of a fall.
+
+### The costs
+
+- **They took about 10.9% of the capital a year.** They are 79% of the Sharpe ratio before costs.
+- **A fill cost about 54 bp a side,** with a quoted spread or with an estimated one. That is a round trip of about 1.1%, every 60 sessions.
+- **Turnover is 7.9% of the capital a day.** The number of banks held changes in each earnings season, so each share changes too.
+
+## What the test had to do without
+
+- **Few banks at times.** The rule held fewer than 10 banks on 494 of the 3,554 days. About half of those days are before 2014. Without those days, the excess is −3.9 bp a day, with a t-statistic of −4.9.
+- **The surprise isn't the analysts' one.** Alpha Vantage has no consensus for a delisted bank: none of the 40 that we asked for had a quarter. So the rule compares each quarter with the one a year before. A test with the consensus would hold only banks that are still listed.
+- **Some banks are missing.** Those that left before 2014 aren't in the listing. Neither are 20 with no quarterly EPS, or no earnings 8-K, at the SEC. A bank whose name matches two companies is also left out. So the test says nothing about the crisis of 2008.
+- **Six price series are cut.** `CARO`, `OBT`, `OPHC`, `LBC`, `WMPN` and `FFNW` had false bars, which `scripts/small_banks.py` lists. They were found and cut before the run.
+
+## What it means
+
+The result disagrees with Bernard and Thomas's drift in small firms, for this kind of firm and these years. It agrees with [our study of larger stocks](../../docs/analyses/event-surprise-wide.md), which found no drift that held after 2023. It also agrees with the paper's own warning, that the costs of small firms are as large as the drift.
+
+A better spread or a slower trade wouldn't change the verdict, because the excess before costs is about zero. A measure of surprise that fits banks might. For example, it could leave out provisions and sales of a business. That would be a new trial, with its own thesis.
