@@ -6,7 +6,7 @@ Draw `draw-1227223924`: a revise draw for a daily strategy in the real estate ma
 
 - **Claim:** Only a large rise in the real yield hurts REITs, so leave them only then.
 - **Rule:** Each day, hold VNQ, but hold bills from a rise of over 0.5 points in the 10-year TIPS yield over 126 days until it has passed.
-- **Result:** Sharpe +0.58 against VNQ's +0.37 from 2004 to 2026, with a drawdown of 42% against 73%; rejected.
+- **Result:** Sharpe +0.60 against VNQ's +0.37 from 2004 to 2026, with a drawdown of 42% against 73%; candidate.
 
 ## What failed in `vnq-real-yield`
 
@@ -132,3 +132,18 @@ The 2008 spell is also weak evidence for the mechanism. The report on `DFII10` s
 ## Literature issues
 
 None opened. The two studies on REITs have open issues, #1635 and #1636, and this unit reads no other outside source.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | candidate |
+| Return a year, net | +11.09% | +11.49% |
+| Sharpe ratio, net | +0.578 | +0.596 |
+| Maximum drawdown | -42.5% | -42.5% |
+| Costs, of capital | 41.6% | 6.1% |
+| Deflated Sharpe ratio | 0.827 | 0.967 |
+
+The verdict changes from `rejected` to `candidate`.

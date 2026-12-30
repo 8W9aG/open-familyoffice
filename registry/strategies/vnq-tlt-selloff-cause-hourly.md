@@ -4,7 +4,7 @@
 
 - **Claim:** Rising yields hurt REITs only when stocks fall too, and long Treasuries are the refuge when yields fall with stocks.
 - **Rule:** Each hour, hold VNQ until SPY is down 3% over a quarter, then TLT if it is up 3%, else bills, until the change has gone.
-- **Result:** Sharpe +0.23 against buy and hold's +0.28 from 2004 to 2026, with a drawdown of 49% against 38%; rejected.
+- **Result:** Sharpe +0.26 against buy and hold's +0.28 from 2004 to 2026, with a drawdown of 46% against 38%; rejected.
 
 ## What failed in `vnq-bill-yield-hourly`
 
@@ -134,3 +134,18 @@ These figures by period come from the record. The Sharpe ratios are annual, from
 ## Literature issues opened
 
 None. Each source has its page in `docs/literature/`.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.47% | +4.93% |
+| Sharpe ratio, net | +0.235 | +0.261 |
+| Maximum drawdown | -48.5% | -46.3% |
+| Costs, of capital | 21.0% | 8.7% |
+| Deflated Sharpe ratio | 0.709 | 0.847 |
+
+The verdict does not change.

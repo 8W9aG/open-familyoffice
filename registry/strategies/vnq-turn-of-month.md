@@ -6,7 +6,7 @@ Draw `draw-1230060732`: an explore draw for a daily strategy in the real estate 
 
 - **Claim:** US property shares earn most of their return over bills at the turn of the month, so holding them only then beats holding them always.
 - **Rule:** Hold `VNQ` on the last trading day of each month and the first three of the next, else bills.
-- **Result:** Sharpe -0.46 against `VNQ`'s +0.36 from 2004 to 2026, with a drawdown of 63.8% against 73.5%; rejected.
+- **Result:** Sharpe +0.15 against `VNQ`'s +0.36 from 2004 to 2026, with a drawdown of 31.3% against 73.5%; rejected.
 
 ## Pre-test thesis
 
@@ -97,3 +97,18 @@ The net return in the window is about 61 bp a round trip below the gross return.
 - Issue #4950 asks for a review of Wiley and Zumpano (2009).
 - Issue #4951 asks for `VNQ`'s quoted spread.
 - Issue #1314 already tracks McConnell and Xu (2008).
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -3.82% | +2.76% |
+| Sharpe ratio, net | -0.464 | +0.147 |
+| Maximum drawdown | -63.8% | -31.3% |
+| Costs, of capital | 110.5% | 26.0% |
+| Deflated Sharpe ratio | 0.014 | 0.756 |
+
+The verdict does not change.

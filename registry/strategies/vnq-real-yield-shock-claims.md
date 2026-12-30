@@ -6,7 +6,7 @@ Draw `draw-1229071313`: a revise draw for a daily strategy in the real estate ma
 
 - **Claim:** A real-yield shock hurts REITs only when the labor market is softening, measured by rising initial jobless claims rather than `VNQ`'s price.
 - **Rule:** Each day, hold VNQ, but hold bills while a 126-bar 0.5-point `DFII10` shock band is active and 4-week `ICSA` exceeds 26-week `ICSA`.
-- **Result:** Sharpe +0.56 against VNQ's +0.37 from 2004 to 2026, with a drawdown of 42% against 73%; rejected.
+- **Result:** Sharpe +0.57 against VNQ's +0.37 from 2004 to 2026, with a drawdown of 42% against 73%; candidate.
 
 ## What failed in `vnq-real-yield-unpaid-rise`
 
@@ -161,3 +161,18 @@ This trial raises the `vnq-real-yield` family count to four. All four members we
 ## Literature issues
 
 None opened. All cited sources are already covered by `docs/literature/reits-rising-falling-rates.md` (Pierzak 2025), `docs/literature/reit-interest-rate-risk.md` (Banati et al. 2015), and open literature issue #4747 (Reid 2018).
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | candidate |
+| Return a year, net | +11.16% | +11.53% |
+| Sharpe ratio, net | +0.557 | +0.572 |
+| Maximum drawdown | -42.5% | -42.5% |
+| Costs, of capital | 35.2% | 5.5% |
+| Deflated Sharpe ratio | 0.807 | 0.959 |
+
+The verdict changes from `rejected` to `candidate`.

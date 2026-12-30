@@ -14,7 +14,7 @@ As in `futures-hourly-clock-hrp`, each member is the family's latest revision, n
 
 - **Claim:** Three hourly equity ETF rules give one book a higher Sharpe ratio over cash than its best member.
 - **Rule:** Hold `equity-etf-overnight`, `etf-rod-intraday-momentum-timed` and `spy-intraday-momentum-timed`, weighted by hierarchical risk parity over 140 hourly bars.
-- **Result:** Sharpe -14.71 against buy and hold's +0.38 from 2000 to 2026, with a drawdown of 100% against 61%; rejected.
+- **Result:** Sharpe -14.47 against buy and hold's +0.38 from 2000 to 2026, with a drawdown of 100% against 61%; rejected.
 
 ## The claim
 
@@ -91,3 +91,17 @@ The dataset that would make the unit better, Polygon.io's intraday ETF bars, is 
 ## Literature
 
 No new literature issues. Each source is reviewed or has an open issue: `docs/literature/hierarchical-risk-parity.md`, `docs/literature/overnight-intraday-tug-of-war.md` (Lou, Polk and Skouras), `docs/literature/market-intraday-momentum.md` (Gao, Han, Li and Zhou), and #1070 (Baltussen, Da, Lammers and Martens).
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This portfolio holds a strategy that trades `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -99.93% | -99.92% |
+| Sharpe ratio, net | -14.714 | -14.465 |
+| Maximum drawdown | -100.0% | -100.0% |
+| Costs, of capital | 111.8% | 112.2% |
+
+The verdict does not change.

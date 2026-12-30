@@ -6,7 +6,7 @@ Draw `draw-1228201600`: a revise draw for a weekly strategy in real estate. This
 
 - **Claim:** A Treasury yield is too high for REITs only when it is above what the REITs themselves pay.
 - **Rule:** Each week, hold VNQ at 12% volatility while its dividend yield is above the 10-year Treasury yield, else bills.
-- **Result:** Sharpe +0.41 against VNQ's +0.33 from 2006 to 2026, with a drawdown of 27% against 73%; rejected.
+- **Result:** Sharpe +0.44 against VNQ's +0.33 from 2006 to 2026, with a drawdown of 27% against 73%; candidate.
 
 ## What failed in `vnq-rate-cap-trend`
 
@@ -140,3 +140,18 @@ This trial raises the family's count to two. The first member was run again as o
 ## Literature issues
 
 None was opened. Each source has a page in `docs/literature/`. This was an unattended run with no web search.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | candidate |
+| Return a year, net | +5.71% | +6.14% |
+| Sharpe ratio, net | +0.406 | +0.443 |
+| Maximum drawdown | -27.1% | -27.1% |
+| Costs, of capital | 20.2% | 2.5% |
+| Deflated Sharpe ratio | 0.949 | 0.970 |
+
+The verdict changes from `rejected` to `candidate`.

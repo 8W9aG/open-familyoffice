@@ -15,7 +15,7 @@ As in `equities-hourly-clock-hrp`, the `pre-fomc-drift` member is the family's l
 
 - **Claim:** Four daily equity rules give one book a higher Sharpe ratio over cash than its best member.
 - **Rule:** Hold `equity-turn-of-month`, `fomc-cycle-even-weeks`, `pead-sp100-sue` and `vnq-real-yield`, weighted by hierarchical risk parity over 63 daily bars.
-- **Result:** Sharpe +0.12 against buy-and-hold's +0.69 from 1962 to 2026, with a drawdown of 65% against 52%, and a DSR of 0.836; rejected.
+- **Result:** Sharpe +0.30 against buy-and-hold's +0.69 from 1962 to 2026, with a drawdown of 42% against 52%, and a DSR of 0.991; candidate.
 
 ## The claim
 
@@ -171,3 +171,17 @@ The member `pead-sp100-sue` read some earnings surprises from the quarter before
 | Sharpe ratio, net | +0.121 | +0.121 |
 | Maximum drawdown | −64.6% | −64.6% |
 | Deflated Sharpe ratio | 0.835 | 0.836 |
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This portfolio holds a strategy that trades `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | candidate |
+| Return a year, net | +5.19% | +7.41% |
+| Sharpe ratio, net | +0.121 | +0.296 |
+| Maximum drawdown | -64.6% | -41.6% |
+| Costs, of capital | 4761.3% | 4698.0% |
+
+The verdict changes from `rejected` to `candidate`.

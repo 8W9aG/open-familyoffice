@@ -6,7 +6,7 @@ Draw `draw-1228053552`: a revise draw for an hourly strategy in the real estate 
 
 - **Claim:** When REITs fall much more than stocks in a day, part of the gap is price pressure, and it closes over the next week.
 - **Rule:** Hold SPY at half of the book, and VNQ in its place for five sessions after VNQ trails SPY by 1.5 points at 15:30.
-- **Result:** Sharpe +0.23 against SPY's +0.40 from 2000 to 2026, with a drawdown of 42% against 56%; rejected.
+- **Result:** Sharpe +0.28 against SPY's +0.40 from 2000 to 2026, with a drawdown of 40% against 56%; rejected.
 
 ## What failed in `vnq-late-selloff-rebound-hourly`
 
@@ -124,3 +124,18 @@ Subtracting `SPY` did not isolate price pressure. The two large spells of 2008 s
 ## Literature issues
 
 None opened. The main source has an open issue, #1070, and the other two have their pages.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.06% | +4.62% |
+| Sharpe ratio, net | +0.234 | +0.281 |
+| Maximum drawdown | -41.8% | -40.0% |
+| Costs, of capital | 31.7% | 11.7% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

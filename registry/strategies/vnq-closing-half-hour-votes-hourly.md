@@ -6,7 +6,7 @@ Draw `draw-1228043706`: a revise draw for an hourly strategy in the real estate 
 
 - **Claim:** When most of the last 40 closing half-hours of REITs rose, steady buying is under way, and it lasts for weeks.
 - **Rule:** Hold VNQ from when its closing half-hours show over 5 more rises than falls in 40 sessions until the count is level, else bills.
-- **Result:** Sharpe −0.07 against VNQ's +0.30 from 2004 to 2026, with a drawdown of 74% against 75%; rejected.
+- **Result:** Sharpe −0.05 against VNQ's +0.30 from 2004 to 2026, with a drawdown of 74% against 75%; rejected.
 
 ## What failed in `equity-etf-closing-half-hour-periodicity`
 
@@ -127,3 +127,18 @@ The revision mended the cost, and that showed that cost was not the only fault. 
 ## Literature issues
 
 None opened. Both sources have their pages in `docs/literature/`.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -1.37% | -1.01% |
+| Sharpe ratio, net | -0.073 | -0.054 |
+| Maximum drawdown | -74.0% | -73.6% |
+| Costs, of capital | 10.9% | 4.2% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

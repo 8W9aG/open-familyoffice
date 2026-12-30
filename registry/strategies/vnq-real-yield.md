@@ -6,7 +6,7 @@ Draw `draw-1203093640`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** REITs fall when the real yield rises, and real yields move in long trends.
 - **Rule:** Each day, hold VNQ if the 10-year TIPS yield is below its level 20 days before, else bills.
-- **Result:** Sharpe −0.20 against VNQ's +0.37 from 2004 to 2026, with a drawdown of 70% against 73%; rejected.
+- **Result:** Sharpe +0.20 against VNQ's +0.37 from 2004 to 2026, with a drawdown of 49% against 73%; rejected.
 
 ## The claim
 
@@ -71,3 +71,18 @@ The rule was in VNQ on 50.7% of the days, near the half that the thesis expected
 
 - Banati, van Hofwegen, Wander and Tremblay (2015): issue #1635.
 - Pierzak (2025), Nareit: issue #1636.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -3.65% | +3.24% |
+| Sharpe ratio, net | -0.202 | +0.204 |
+| Maximum drawdown | -70.0% | -49.0% |
+| Costs, of capital | 123.5% | 31.6% |
+| Deflated Sharpe ratio | 0.003 | 0.475 |
+
+The verdict does not change.

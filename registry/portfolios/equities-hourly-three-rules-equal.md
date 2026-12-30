@@ -6,7 +6,7 @@ Draw `draw-1204021806`: a revise draw for `equities-hourly-clock-hrp`, an hourly
 
 - **Claim:** With equal weights in place of HRP, three hourly equity ETF rules give one book a higher Sharpe ratio over cash than its best member.
 - **Rule:** Hold `equity-etf-overnight`, `etf-rod-intraday-momentum-timed` and `spy-intraday-momentum-timed`, each with a third of the book at each hourly bar.
-- **Result:** Sharpe -15.17 against buy and hold's +0.38 from 2000 to 2026, with a drawdown of 100% against 61%; rejected.
+- **Result:** Sharpe -14.84 against buy and hold's +0.38 from 2000 to 2026, with a drawdown of 100% against 61%; rejected.
 
 ## What failed in the revised unit
 
@@ -80,3 +80,17 @@ The dataset that would make the unit better, Polygon.io's intraday ETF bars with
 ## Literature
 
 No new literature issues. DeMiguel, Garlappi and Uppal (2009) are reviewed in `docs/literature/optimal-versus-naive-diversification.md`. The members' sources are reviewed or have an open issue, as the revised unit's write-up lists. #1871, not literature: find why `etf-rod-intraday-momentum-timed` loses 99.5% a year on Alpha Vantage's 2024–2026 bars and 26.2% on Yahoo's.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This portfolio holds a strategy that trades `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -97.51% | -97.15% |
+| Sharpe ratio, net | -15.166 | -14.843 |
+| Maximum drawdown | -100.0% | -100.0% |
+| Costs, of capital | 112.5% | 113.1% |
+
+The verdict does not change.

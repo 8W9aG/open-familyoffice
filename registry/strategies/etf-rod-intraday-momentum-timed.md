@@ -6,7 +6,7 @@ A revision of `etf-rod-intraday-momentum` for #1260. `etf-rod-intraday-momentum`
 
 - **Claim:** With the window read from the right bar, the day's move predicts the last half-hour, and the rule beats bills after costs.
 - **Rule:** From 15:30 to 16:00 New York time, hold VNQ, SMH and SPYD long or short by the sign of the return since the last close, else bills.
-- **Result:** Sharpe -17.22 and -99.1% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -17.23 and -98.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## What failed in `etf-rod-intraday-momentum`
 
@@ -47,3 +47,18 @@ The test: `scripts/backtest.py etf-rod-intraday-momentum-timed`, on Yahoo's hour
 The book was in the market 14.2% of the hours. Costs came to 66.5% of capital. The harness reports that the return before costs isn't positive, so the costs take all of the Sharpe ratio.
 
 **The thesis did not hold.** Both refutations apply: the mean excess after costs is below zero, and the DSR is under the level. `etf-rod-intraday-momentum`, on the same feed, made −58.0% net. The signal has no edge before costs, read from either window. SMH and VNQ have no quoted spread, so their costs come from the range estimate, which overstates them on hourly bars. The sign before costs is what refutes the thesis. Two years or so of hourly bars give the test little power either way.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -99.07% | -98.94% |
+| Sharpe ratio, net | -17.219 | -17.228 |
+| Maximum drawdown | -100.0% | -100.0% |
+| Costs, of capital | 97.9% | 97.9% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

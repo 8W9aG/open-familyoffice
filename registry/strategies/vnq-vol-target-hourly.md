@@ -6,7 +6,7 @@ Draw `draw-1228190759`: an explore draw for an hourly strategy in the real estat
 
 - **Claim:** Scaling REITs each hour to a constant volatility, measured on a week of hourly bars, earns a higher Sharpe ratio than holding them.
 - **Rule:** Each hour, hold VNQ at the share that gives 12% volatility on 35 hourly bars, at most 1, kept within a 25% buffer, else bills.
-- **Result:** Sharpe +0.46 against VNQ's +0.31 from 2004 to 2026, with a drawdown of 36% against 75%; rejected.
+- **Result:** Sharpe +0.49 against VNQ's +0.31 from 2004 to 2026, with a drawdown of 35% against 75%; candidate.
 
 ## What failed in `vnq-vol-managed-long-trend`
 
@@ -117,3 +117,18 @@ I would not tune the target, the window or the buffer to pass the deflated Sharp
 ## Literature issues
 
 None opened. Each source has its page in `docs/literature/`.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | candidate |
+| Return a year, net | +6.97% | +7.40% |
+| Sharpe ratio, net | +0.456 | +0.488 |
+| Maximum drawdown | -35.5% | -34.7% |
+| Costs, of capital | 30.8% | 8.7% |
+| Deflated Sharpe ratio | 0.944 | 0.960 |
+
+The verdict changes from `rejected` to `candidate`.

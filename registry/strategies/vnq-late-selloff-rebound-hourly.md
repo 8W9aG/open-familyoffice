@@ -6,7 +6,7 @@ Draw `draw-1227232028`: a revise draw for an hourly strategy in the real estate 
 
 - **Claim:** Part of a large fall in REITs by the close is price pressure, and it comes back over the next week.
 - **Rule:** When VNQ is down more than 2% on the day at 15:30 New York time, hold it from the close for five sessions, else bills.
-- **Result:** Sharpe +0.10 against VNQ's +0.31 from 2004 to 2026, with a drawdown of 63% against 75%; rejected.
+- **Result:** Sharpe +0.16 against VNQ's +0.31 from 2004 to 2026, with a drawdown of 63% against 75%; rejected.
 
 ## What failed in `etf-rod-intraday-momentum`
 
@@ -133,3 +133,18 @@ The rule is a bet on REITs at their most volatile. It took most of the volatilit
 ## Literature issues
 
 None opened. The main source has an open issue, #1070, and Lehmann (1990) has its page.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.90% | +3.18% |
+| Sharpe ratio, net | +0.097 | +0.161 |
+| Maximum drawdown | -63.0% | -62.7% |
+| Costs, of capital | 54.3% | 20.9% |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The verdict does not change.

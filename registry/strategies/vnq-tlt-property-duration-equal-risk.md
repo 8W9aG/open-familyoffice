@@ -6,7 +6,7 @@ Draw `draw-1228064403`: a revise draw for a monthly real estate strategy. It rev
 
 - **Claim:** `VNQ` and `TLT` held together at equal risk earn a higher net Sharpe ratio than the two funds in equal shares.
 - **Rule:** Each month, weight `VNQ` and `TLT` by the inverse of their volatility over 252 days, always invested.
-- **Result:** Sharpe +0.31 against `1/N`'s +0.36 from 2003 to 2026, with a drawdown of 38.1% against 37.8%; rejected.
+- **Result:** Sharpe +0.31 against `1/N`'s +0.39 from 2003 to 2026, with a drawdown of 38.1% against 37.5%; rejected.
 
 ## The claim
 
@@ -85,3 +85,18 @@ The largest drawdown moved from the property crash to the rise in yields after 2
 No literature issue was opened, because `docs/literature/` already reviews each source.
 
 **Note, 2026-12-29.** [`vnq-tlt-while-treasuries-hedge`](vnq-tlt-while-treasuries-hedge.md) revises this unit, so the family now has three trials. This unit's deflated Sharpe ratio falls from 0.888 to 0.871. Its verdict stays **rejected**.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +4.80% | +4.87% |
+| Sharpe ratio, net | +0.306 | +0.312 |
+| Maximum drawdown | -38.1% | -38.1% |
+| Costs, of capital | 3.5% | 0.7% |
+| Deflated Sharpe ratio | 0.871 | 0.890 |
+
+The verdict does not change.

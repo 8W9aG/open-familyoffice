@@ -4,7 +4,7 @@
 
 - **Claim:** Buying `VNQ` after sharp five-day pullbacks in an uptrend captures its negative short-term autocorrelation.
 - **Rule:** Hold `VNQ` at 12% volatility each week when 5-day return is below -2.5% and 200-day return is positive, else bills.
-- **Result:** Sharpe -0.15 against `VNQ`'s +0.33 from 2005 to 2026 (drawdown -24.6% against -73.5%); rejected.
+- **Result:** Sharpe +0.07 against `VNQ`'s +0.33 from 2005 to 2026 (drawdown -17.8% against -73.5%); rejected.
 
 ## Claim
 
@@ -25,3 +25,18 @@ Expected: positive risk-adjusted returns with low time in market. Refuted if wee
 ## Results
 
 Backtested `2005-07-19` to `2026-12-24` (5,394 periods; `backtests/vnq-short-term-pullback-trend.json`). Net return `+1.12%/yr` at `3.99%` volatility, Sharpe `-0.148`, Sortino `-0.191`, maximum drawdown `-24.60%`, mean gross exposure `4.47%`. Buy-and-hold `VNQ` earned `+6.01%/yr`, Sharpe `+0.334`, maximum drawdown `-73.49%`. DSR `0.246`, costs consumed `47%` of pre-cost Sharpe, FF5+Mom alpha `-1.19% ± 0.97%`. Verdict: **rejected**.
+
+## Rerun with a registered spread (2026-12-30, #4951)
+
+This strategy holds `VNQ`, which had no registered spread. Each fill paid an estimate from the bars' ranges, which is mostly volatility (`open_familyoffice/costs/spreads.py`). From 2004-09-23, its inception, `VNQ` now pays Vanguard's quoted 1 bp spread. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.12% | +2.03% |
+| Sharpe ratio, net | -0.148 | +0.069 |
+| Maximum drawdown | -24.6% | -17.8% |
+| Costs, of capital | 26.3% | 4.1% |
+| Deflated Sharpe ratio | 0.246 | 0.625 |
+
+The verdict does not change.

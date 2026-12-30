@@ -61,10 +61,11 @@
 - strategy: vnq-real-yield
   portfolios: [equities-daily-four-rules-hrp]
   opposite: 26
-  differing: 0.07
+  differing: 0.10
   reason: >-
-    The sleeve has 12 times the capital when VNQ lists in 2004, so the volume cap cuts 181 fills,
-    not 14. The strategy run with that capital gives the sleeve on every day.
+    The sleeve has 12 times the capital when VNQ lists in 2004, so the volume cap cuts more fills
+    than in the standalone run (raised from 0.07 after VNQ's 1 bp spread in #4951). The strategy
+    run with that capital gives the sleeve on every day.
 - strategy: tlt-auction-intraday-pressure
   portfolios: [bonds-hourly-events-credit-equal, bonds-hourly-events-credit-minvar]
   opposite: 0
