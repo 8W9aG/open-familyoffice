@@ -1,0 +1,19 @@
+name: GOOG versus SPY market-neutral idiosyncratic momentum spread
+description: "Monthly market-neutral long-short momentum spread between Alphabet Class C (GOOG) and SPDR S&P 500 ETF Trust (SPY), grounded in Edelman, Ostrovsky, and Schwarz (2007), Jegadeesh and Titman (1993), and docs/tickers/GOOG.md. Because GOOG's platform-advertising and cloud-capex cycles periodically diverge sharply from the broad S&P 500, this rule tests whether relative momentum between GOOG and SPY earns positive alpha at near-zero equity beta. Each month it ranks GOOG and SPY by trailing 126-day return, holding the leader long and the laggard short in equal dollar weights. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [GOOG, SPY]
+benchmark: cash
+parameters:
+  mom_window: 126
+  top_n: 1
+rule:
+  score: return(price, mom_window)
+  sizing:
+    weights: equal
+    side: long_short
+    top: top_n
+source:
+  cite: Edelman, Ostrovsky, and Schwarz (2007); Jegadeesh and Titman (1993)
+  sample_end: 2004
+  published: 2007
