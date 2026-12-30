@@ -2,6 +2,12 @@
 
 Draw `draw-1230205807`: an explore draw for a portfolio in prediction markets, at the hourly horizon. The draw suggested `inverse_volatility`. This thesis was written before any test of the portfolio.
 
+## In brief
+
+- **Claim:** Following moves that come with public news, and fading moves that come without it, beats the best member's Sharpe ratio over cash.
+- **Rule:** Hold three hourly rules on Kalshi and Polymarket, each weighted by the inverse of its last 250 days' volatility, set again each day.
+- **Result:** Sharpe +0.94 and +6.3% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.4%; candidate.
+
 ## The claim
 
 A price move in a prediction market means one thing when public news came with it, and the opposite when none did. A portfolio that follows moves after news and fades moves without news has a Sharpe ratio over cash above that of its best member alone.
@@ -74,3 +80,46 @@ The members trade event contracts. The thesis uses no graph edge.
 Expected: a Sharpe ratio over cash from +0.7 to +1.0, a mean gross exposure from 1% to 2%, and a drawdown below 8%. With correlations of 0 and equal risk, two sleeves at +0.91 and +0.20 make about +0.79 together, which is below the best one alone. So the claim needs the Polymarket sleeve's 21 months, or a negative correlation between the two Kalshi sleeves.
 
 The claim is refuted if the portfolio's Sharpe ratio over cash is at or below that of its best member alone on the same calendar. The mechanism is refuted if the correlation between the two Kalshi sleeves' daily excess returns is above +0.3, because the clock then doesn't separate two kinds of move.
+
+## The test
+
+`scripts/backtest_portfolios.py --betting prediction-hourly-news-noise-invvol` ran on a private store. The store held all of Kalshi's Fed, GDP, CPI and payrolls markets, Polymarket's daily Bitcoin markets, the release dates, FRED's `DTB3` and Coinbase's hourly BTC-USD, as they were on the Modal Volume on 30 December 2026. Each sleeve's daily returns are the same as in the member's own record, on every day that both hold.
+
+**The backtest ran twice.** The first run's verdict was "paper trade". Its spec left out `chosen_by_results`, although the section on the members, written before the test, says that two of them were taken over their siblings by their results. The registry requires the field in that case, so the second run sets it, with the date 2026-12-30. The returns didn't change. The change can only make the verdict stricter.
+
+## The result
+
+**Candidate.** From 2 July 2021 to 30 December 2026 (2,008 daily periods), the portfolio made +6.3% a year against bills' +3.7% a year: +40.0% in all, against +22.4%. Its Sharpe ratio was +0.94, or +0.84 over cash, and its largest drawdown 3.4%. These figures are net of costs and before UK tax. One check failed, `member selection`: no return comes after the choice of the members, so nothing yet confirms them. Every other check passed.
+
+**The claim held, but by less than the noise.** All Sharpe ratios below are over cash, on one calendar, at 365 periods a year:
+
+| Span | Portfolio | `kalshi-release-morning-follow` | `kalshi-quiet-dip-maker` | `polymarket-btc-daily-quiet-flow-fade` |
+| --- | --- | --- | --- | --- |
+| July 2021 to December 2026 | +0.84 | +0.77 | +0.19 | +0.59 |
+| July 2021 to 15 March 2025 | +0.25 | +0.68 | −0.75 | cash |
+| 16 March 2025 to December 2026 | +1.72 | +1.85 | +1.06 | +1.03 |
+
+- **The gap over the best member is +0.07 a year.** A bootstrap of 1,000 draws, in blocks of 20 days, puts it from −0.62 to +0.62 (5% to 95%), and at or below 0 in 48% of the draws. So the test can't tell the portfolio from its best member.
+- **In each span alone, the best member did better.** The portfolio leads only over the whole run.
+- **The gain is recent.** The sum of the daily excess returns was −0.6% in 2021, −0.9% in 2022, +2.3% in 2023, +2.2% in 2024, +6.8% in 2025 and +3.9% in 2026.
+- **The fade on Kalshi didn't help.** In a rebuild of the weights from the record, the portfolio without `kalshi-quiet-dip-maker` had +1.00. Without the Polymarket sleeve it had +0.53, and without the news sleeve +0.39. Equal weights gave +0.79. These four are splits seen after the test, not candidates.
+
+**The mechanism wasn't refuted.** The correlation of the two Kalshi sleeves' daily excess returns was −0.19, under the limit of +0.3. The Polymarket sleeve's correlation with each was from −0.00 to +0.05. So the clock does separate two kinds of bet. But only the side that follows news made money on Kalshi over the whole run.
+
+**The deflated Sharpe ratio counts one trial, and that is too few.** The harness gives 0.986. The registry holds 18 portfolios of Kalshi and prediction-market rules, this one included, and one other of them passed. With the variance of those 18 Sharpe ratios, the same formula gives 0.94 for 2 trials, 0.82 for 5 and 0.60 for 18. The level is 0.95. So a count of even two trials would reject the portfolio.
+
+The Sharpe ratio and the drawdown of 3.4% are inside the ranges expected. The harness reports no mean gross exposure for a contract portfolio now, so the expected 1% to 2% was not checked. It counted 551 filled orders. The mean weights were 60% `kalshi-release-morning-follow`, 32% `kalshi-quiet-dip-maker` and 8% `polymarket-btc-daily-quiet-flow-fade`.
+
+## What the portfolio had to do without
+
+- **A long Polymarket history.** That sleeve is cash until March 2025, for 3.7 of the 5.5 years.
+- **Quotes.** All three members fill from trades alone: a resting bid fills only when a later trade crosses it, and a taker pays a later trade's price, not the ask.
+- **An unseen sample.** The members were chosen after their records were read. Only returns after 30 December 2026 can confirm the portfolio.
+
+## Datasets that would make it better
+
+Recorded under `wanted` in the spec: Kalshi's historical order book.
+
+## Literature issues
+
+None opened. Ottaviani and Sørensen (2015) is issue #1682, and the other sources have pages in `docs/literature/`.
