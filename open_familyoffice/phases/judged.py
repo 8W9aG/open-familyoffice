@@ -46,7 +46,12 @@ class Choice:
     repo: int | None
 
     def without_rows(self) -> Choice:
-        """The choice with each evaluation's summary only (:func:`without_rows`)."""
+        """The choice with each evaluation's summary only.
+
+        Returns:
+            The same choice, whose evaluations have no value for each period
+            (:func:`without_rows`).
+        """
         return replace(self, record=without_rows(self.record), old=without_rows(self.old))
 
 
