@@ -13,6 +13,7 @@ from markupsafe import Markup
 
 from open_familyoffice import units
 from open_familyoffice.backtests import BENCHMARK, NET
+from open_familyoffice.evaluation.out_of_sample import SELECTION
 from open_familyoffice.site import home, site
 from open_familyoffice.site import unit_index as si
 from open_familyoffice.store.store import Store
@@ -148,6 +149,66 @@ def test_the_paper_trade_part_with_none_live_a_live_best_and_a_live_other():
     assert (empty.live, empty.best, empty.same, empty.due) == (None, None, False, False)
 
 
+def test_a_live_portfolio_that_only_its_choice_caps_keeps_its_place_against_a_weaker_best():
+    live, weak = _row("live", "candidate", 1.4), _row("weak", "paper trade", 0.9)
+    live.unit.status = "live"
+    lead = "2026-11-01T00:00:00+00:00"  # more than 4 weeks before NOW
+
+    def trade(best, capped=("live",)):
+        found = home.paper_trade([live, best], {}, lead, NOW, capped)
+        assert found.live is live and found.best is best
+        return found.due, found.held
+
+    assert trade(weak) == (False, True)
+    assert trade(weak, capped=()) == (True, False)  # another check fails too: the usual rule
+    assert trade(weak, capped=("other",)) == (True, False)
+    assert trade(_row("equal", "paper trade", 1.4)) == (True, False)
+    assert trade(_row("strong", "paper trade", 1.5)) == (True, False)
+    assert trade(_row("bare", "paper trade", None)) == (True, False)  # nothing to compare
+
+
+def test_the_place_is_judged_by_the_ratios_that_the_ranking_counts():
+    live, best = _row("live", "candidate", 1.6), _row("best", "paper trade", 1.5)
+    past = _row("past", "candidate", 1.4)
+    assert home.kept_live(best, live, True, {})
+    assert not home.kept_live(best, live, True, {"live": past})  # 1.4 without hindsight
+    assert home.kept_live(best, live, True, {"best": past})
+    assert not home.kept_live(best, live, True, {"live": None})  # no figure without hindsight
+    assert not home.kept_live(best, live, True, {"best": None})
+    assert not home.kept_live(best, _row("live", "candidate"), True, {})
+    assert not home.kept_live(best, live, False, {})
+    assert not home.kept_live(None, live, True, {}) and not home.kept_live(best, None, True, {})
+    assert not home.kept_live(best, replace(best, sharpe=2.0), True, {})  # it is the best itself
+
+
+def _checks(**failed):
+    """A record's checks in the verdict's order. Each name in ``failed`` doesn't pass."""
+    names = ("oracle", "dsr", "stepm", "excess", "drawdown", SELECTION)
+    return [(n, n not in failed and n != SELECTION) for n in names]
+
+
+def test_the_record_that_counts_says_whether_only_the_choice_caps(monkeypatch):
+    def capped(evaluations, kept, counts=None):
+        chosen = SimpleNamespace(record=counts)
+        monkeypatch.setattr(home.judged, "choose", lambda last, *a: seen.append(last) or chosen)
+        return home._capped(_unit("p"), evaluations, kept, None)  # noqa: SLF001
+
+    seen = []
+    kept = _kept("candidate", 1.0)
+    assert not capped([], None)
+    assert not capped([], kept)  # a record with no checks
+    kept.record["checks"] = [{"name": n, "passed": ok} for n, ok in _checks()]
+    assert capped([], kept)
+    kept.record["checks"] = [{"name": n, "passed": ok} for n, ok in _checks(stepm=1)]
+    assert not capped([], kept)
+    good, bad = (SimpleNamespace(verdict="candidate",
+                                 checks=[SimpleNamespace(name=n, passed=ok) for n, ok in found])
+                 for found in (_checks(), _checks(excess=1)))  # fmt: skip
+    assert seen == [None] * 4
+    assert capped([bad, good], kept, counts=good) and seen[-1] is good  # the latest one
+    assert not capped([good, bad], kept, counts=bad) and seen[-1] is bad
+
+
 def test_went_live_is_the_last_commit_that_changed_the_status_line(tmp_path):
     reg = tmp_path / "registry"
     (reg / "portfolios").mkdir(parents=True)
@@ -232,6 +293,20 @@ def test_the_home_page_with_a_live_portfolio_that_is_not_the_best(tmp_path):
     assert "and is due to be promoted." in _page(
         tmp_path, due, {"live": _parts(), "best": _parts()}
     )
+
+
+def test_the_home_page_says_why_a_weaker_best_portfolio_waits(tmp_path):
+    live, best = _row("live", "candidate", 1.5), _row("best", "paper trade", 1.0)
+    live.unit.description = best.unit.description = "A pool."
+    both = {"live": _parts(), "best": _parts()}
+    since = "2026-11-01T00:00:00+00:00"
+    page = _page(tmp_path, home.PaperTrade(live, None, best, since, False, True), both)
+    assert "led the ranking since 1 Nov 2026. It doesn't replace Live, which has a higher" in page
+    assert "4 weeks on" not in page and "due to be promoted" not in page
+    page = _page(tmp_path, home.PaperTrade(live, None, best, None, False, True), both)
+    assert "It doesn't replace Live" in page and "led the ranking since" not in page
+    page = _page(tmp_path, home.PaperTrade(live, None, best, since, False), both)
+    assert "It doesn't replace" not in page and "4 weeks on 29 Nov 2026." in page
 
 
 def test_the_home_page_builds_with_no_store_and_shows_the_best_portfolio(root, tmp_path):  # noqa: F811

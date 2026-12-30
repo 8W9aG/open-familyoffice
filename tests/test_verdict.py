@@ -3,6 +3,7 @@
 import random
 import statistics
 from dataclasses import replace
+from datetime import date
 
 import pytest
 
@@ -525,9 +526,28 @@ def test_against_the_bills_the_gap_is_the_rules_own_sharpe_ratio():
     assert v.sharpe_gap(case([rule], bills, 0, bills=bills, sharpe_gap=-0.5)) == -0.5
 
 
-def test_chosen_by_results_caps_paper_trade_until_post_choice_returns_pass():
-    from datetime import date
+def test_only_the_choice_fails_when_every_other_gate_passes():
+    names = ("oracle", "dsr", "stepm", "excess", "drawdown", "position")
 
+    def fails(verdict="candidate", bad=(), choice=False):
+        checks = [(n, n not in bad) for n in names]
+        return v.only_choice_fails(verdict, [*checks, ("member selection", choice), ("clv", False)])
+
+    assert fails()
+    assert not fails(choice=True) and not fails("paper trade") and not fails("rejected")
+    assert not any(fails(bad=(n,)) for n in ("stepm", "excess", "drawdown"))
+    assert not v.only_choice_fails("candidate", [(n, True) for n in names])  # no date is set
+
+    # It agrees with the judge: the same case without the date is a paper trade.
+    bench, rows = world()
+    times = [f"{2020 + k // 240}-{(k % 240) // 20 + 1:02d}-{(k % 20) + 1:02d}" for k in range(T)]
+    good = case(rows, bench, len(rows) - 1, times=times, bills=[0.0001] * T)
+    found = v.judge(replace(good, chosen_on=date(2020, 12, 20)))
+    assert v.judge(good).verdict == "paper trade" and found.verdict == "candidate"
+    assert v.only_choice_fails(found.verdict, [(c.name, c.passed) for c in found.checks])
+
+
+def test_chosen_by_results_caps_paper_trade_until_post_choice_returns_pass():
     bench, rows = world()
     times = [f"{2020 + k // 240}-{(k % 240) // 20 + 1:02d}-{(k % 20) + 1:02d}" for k in range(T)]
     bills = [0.0001] * T

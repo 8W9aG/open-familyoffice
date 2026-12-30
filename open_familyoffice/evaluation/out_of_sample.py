@@ -26,6 +26,7 @@ from open_familyoffice.evaluation.stats.metrics import annual
 # standard error of a Sharpe ratio a period is about 1/√T, so 0.17 at 36 periods.
 MIN_PERIODS = 36
 NAME = "after the source"  # the check's name
+SELECTION = "member selection"  # the name of member_selection's check (#4253)
 SECTION = "out of sample"  # the record's key for the split (backtests.Recorded)
 # Each number of a side: its label and its format, for the table.
 ROWS = {"periods": ("Periods", "{:,}"), "sharpe": ("Sharpe ratio, net", "{:+.2f}"),
@@ -238,7 +239,7 @@ def member_selection(case: Any, evaluator: Callable[[Any], Any]) -> Check:
     after = len(case.times) - first
     if after < 2:
         return Check(
-            "member selection",
+            SELECTION,
             False,
             f"only {after} period(s) end after the choice on {day}, so it can't be paper traded "
             "on the results that chose its members (#4253)",
@@ -267,4 +268,4 @@ def member_selection(case: Any, evaluator: Callable[[Any], Any]) -> Check:
         reason = (f"its {after:,} periods after the choice on {day} are \"{verdict}\", not "
                   "\"paper trade\", so it can't be paper traded on the results that chose its "
                   "members (#4253)")  # fmt: skip
-    return Check("member selection", passed, reason)
+    return Check(SELECTION, passed, reason)
