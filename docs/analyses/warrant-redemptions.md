@@ -49,3 +49,19 @@ The search found 110 calls, and 99 pass the limits on price and volume. Prices o
 - **The list has two faults, and neither depends on a price.** Two calls paid more than USD 0.25 a warrant and stayed in by mistake. About 5,400 filings that the search found, mostly exhibits with contracts, weren't read yet.
 
 **What comes next, fixed now:** each filing left is read, and four more wordings are searched. Each new call that fits WR1 is added, and the two calls are taken out, whatever that does to the result. The rule, the costs and the bar don't change. The figure with the whole list is the one that counts.
+
+## Final result: WR1 fails (2026-12-31)
+
+About 10,700 filings were read. The list has 111 calls, and 98 pass the limits. Four calls were added: Cassava, Corbus, Skillz and Ohio Legacy. Three came out. RGA and Payoneer paid more than USD 0.25 a warrant. Stone Energy's date was a term in a contract and not a call.
+
+| Monthly, after costs | All years | t | Before 2018 | From 2018 | t | From July 2021 | From 2023 | Without 2020 and 2021 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **WR1, fee of 20%** | **+0.31** | **1.5** | -0.45 | **+0.60** | 1.8 | +0.92 | +0.40 | +0.35 |
+| Fee of 50% | +0.14 | 0.7 | -0.51 | +0.34 | 1.0 | +0.68 | +0.17 | +0.24 |
+| Double spread | +0.29 | 1.4 | -0.47 | +0.56 | 1.7 | +0.89 | +0.37 | +0.33 |
+
+- **The t over all years is 1.5, and the rule needs 2.** The other conditions hold, and the first of them only just.
+- **The mean trade is +5.7% before costs** (standard error 1.9%). The same trade 60 sessions earlier is -11.6%. So the shares rise before the call and fall during it.
+- **The trades overlap.** 44 of the 98 are from 2021, so the t of the mean trade counts too many independent trades. The monthly t is the fair one.
+- **2022 gives most of the gain,** with 28.7 of about 43 points from 2018.
+- **It isn't added to the portfolio.** Its correlation with the pool is +0.05, so it is the best lead of this group. New calls in the coming years can prove or refute it.
