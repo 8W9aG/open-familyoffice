@@ -12,9 +12,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import numpy as np
 import pytest
 from labinacan.site import build as site_build
 
+from open_familyoffice.charts import strategy_map
 from open_familyoffice.site import portfolio_fit as pf
 from open_familyoffice.site import site, unit_index
 from open_familyoffice.units import LIVE, PRELIVE
@@ -235,7 +237,9 @@ def test_ranked_keeps_outside_kept_strategies_largest_first() -> None:
 
 def test_the_pages_show_each_strategys_figures(root, tmp_path, monkeypatch):  # noqa: F811
     member, outside = pf.Fit("mix", 0.12, -0.05, True), pf.Fit("mix", None, 0.04, False)
-    monkeypatch.setattr(pf, "fits", lambda registry, folder: {"pair": member, "hold-a": outside})
+    monkeypatch.setattr(
+        pf, "fits", lambda registry, folder, days: {"pair": member, "hold-a": outside}
+    )
     monkeypatch.setattr(pf, "ranked", lambda found, verdicts: [("hold-a", found["hold-a"])])
     out = tmp_path / "dist"
     site_build.build(out, templates=TEMPLATES, sections=(
@@ -254,7 +258,7 @@ def test_the_pages_show_each_strategys_figures(root, tmp_path, monkeypatch):  # 
 
 
 def test_a_page_with_no_figures_has_no_section(root, tmp_path, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(pf, "fits", lambda registry, folder: {
+    monkeypatch.setattr(pf, "fits", lambda registry, folder, days: {
         "pair": pf.Fit("mix", 0.1, None, False)})  # fmt: skip
     out = tmp_path / "dist"
     site_build.build(out, templates=TEMPLATES, sections=(
@@ -301,3 +305,35 @@ def test_base_correlation_skips_the_weeks_that_the_portfolio_has_no_day_in() -> 
     port = _days(_noise(7 * 60, 1)) | _days(_noise(7 * 60, 2), START + timedelta(days=7 * 80))
     other = _days(_noise(7 * 140, 3))  # every day, the gap of 20 weeks included
     assert pf.Base(port).correlation(other) == pytest.approx(pf.weekly_correlation(other, port))
+
+
+def test_the_weekly_matrix_has_each_week_once_and_nan_where_a_strategy_has_none() -> None:
+    monday = date(2020, 1, 6)
+    a = {monday: 0.01, monday + timedelta(days=6): 0.02, monday + timedelta(days=14): 0.05}
+    b = {monday + timedelta(days=7): 0.03}
+    found = pf.weekly_matrix({"a": a, "b": b, "c": {}})
+    nan = math.nan
+    want = [[0.03, nan, 0.05], [nan, 0.03, nan], [nan, nan, nan]]  # the oldest week first
+    assert found == pytest.approx(np.array(want), nan_ok=True)
+    assert pf.weekly_matrix({}).shape == (0, 0)
+
+
+def test_the_section_draws_the_map_from_the_records_it_read(
+    root: Path,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The figures and the map share one read of the records (#4987)."""
+    read = {"flip": _days([0.01, 0.02])}
+    asked: dict[str, Any] = {}
+    monkeypatch.setattr(pf, "strategy_days", lambda registry, folder: read)
+    monkeypatch.setattr(pf, "fits", lambda registry, folder, days: asked.update(fits=days) or {})
+    monkeypatch.setattr(strategy_map, "chart", lambda *args: asked.update(chart=args) or "map")
+    written: dict[str, Any] = {}
+    site.units_section(root, None, tmp_path / "backtests")(
+        lambda rel, template, **context: written.setdefault(rel, context)
+    )
+    rows, tickers, ids, returns = asked["chart"]
+    assert asked["fits"] is read and ids == ["flip"] and returns.shape == (1, 1)
+    assert {type(r) for r in rows} == {unit_index.Row} and "AAA" in tickers
+    assert written["index.html"]["mapped"] == "map"

@@ -12,7 +12,8 @@ change to the registry, in a PR that sets the portfolio and its strategies to ``
 ``scripts/promote.py`` opens that PR when :func:`judge` says that it is due (#1835).
 
 Above them, a chart shows the best net Sharpe ratio so far, over time (:mod:`charts.hill_climb`,
-#4978).
+#4978). Below it, a map shows which strategies earn alike (:mod:`charts.strategy_map`, #4987).
+``site.units_section`` draws the map, from the returns that it has read already.
 """
 
 from __future__ import annotations
