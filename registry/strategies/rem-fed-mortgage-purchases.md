@@ -2,6 +2,12 @@
 
 Draw `draw-1230035958`: an explore draw for a weekly strategy in the real estate market. This thesis was written before any test. No strategy read the Federal Reserve's holdings of mortgage bonds before this one.
 
+## In brief
+
+- **Claim:** A mortgage REIT owns the bonds that the Federal Reserve buys, so it pays best while those holdings grow.
+- **Rule:** Each week, hold `REM` when the Fed's mortgage bond holdings grew by more than about 1% over 13 weeks, else bills.
+- **Result:** Sharpe +0.49 against `REM`'s +0.14 from 2009 to 2026, with a drawdown of 27% against 69%; candidate.
+
 ## The claim
 
 A mortgage REIT owns the bonds that the Federal Reserve buys in a mortgage purchase programme. So `REM`, the iShares Mortgage Real Estate ETF, pays best in the weeks when those holdings grow. Hold `REM` while they grow by more than 1% over 13 weeks, and three-month Treasury bills otherwise. The rule earns more per unit of risk than `REM` bought and held.
@@ -50,3 +56,73 @@ The thesis is refuted if one of these is true:
 - `REM`'s mean return over bills in the weeks held is not above its mean in the other weeks.
 - The mean excess over `REM` after 2009-10-30 is not above 0.
 - The deflated Sharpe ratio is below the harness's level, or StepM does not reject zero alpha.
+
+## The result
+
+The harness ran the rule once, on 2009-01-21 to 2026-12-28, 4,512 daily periods, as the first trial of its family. The run starts when the holdings first rise above 0. The figures are net of costs and before UK tax. Dividends are net of the tax withheld at source. The verdict is **candidate**.
+
+| Metric | Rule, net | `REM` bought and held |
+| --- | --- | --- |
+| A year | +7.6% | +1.9% |
+| Volatility | 14.9% | 24.7% |
+| Sharpe ratio | +0.49 | +0.14 |
+| Max drawdown | -26.5% | -69.0% |
+
+- **Passed:** the deflated Sharpe ratio is 0.981 over 1 trial, against the level of 0.95. StepM rejects zero alpha. The rule held `REM` 36% of the time. Against `REM` at the same exposure on random dates, it is at the 99th percentile.
+- **Failed:** the excess after costs and UK tax. The one-sided p-value is 0.14, and the level is 0.10. This is why the unit isn't a paper trade.
+- **After the source:** from 2009-10-30, the Sharpe ratio is +0.59 against +0.17 for `REM`. Before it, the rule held `REM` on every day, so the two are equal.
+- **Alpha:** +3.2% a year on the five Fama-French factors and momentum, with a standard error of 2.8%. So it isn't clear of zero by two standard errors.
+- **Costs:** 12.2% of capital in all, or 5% of the Sharpe ratio before costs. The harness estimates `REM`'s spread from daily ranges.
+
+A separate replay of the rule from the raw prices gave the same nine spans. It read each value two days after its Wednesday.
+
+## Whether the thesis held
+
+**None of the four conditions refutes it.** The Sharpe ratio is above `REM`'s. `REM` earned +20.1% a year over bills (error 9.8%) in the weeks held, and -5.9% (error 7.3%) in the others. The excess after the source is above 0. The deflated Sharpe ratio and StepM pass.
+
+**But the mechanism isn't shown, for two reasons.** These figures come from the record's daily series, after the test. They are a diagnosis, not a new rule.
+
+### One entry made most of the gain
+
+| Return over bills, a year | Rule | Sharpe | `REM` | Sharpe |
+| --- | --- | --- | --- | --- |
+| All days | +7.0% ± 3.5% | +0.47 | +3.5% ± 5.8% | +0.14 |
+| Without 2020 | +2.7% ± 2.9% | +0.22 | +3.9% ± 4.7% | +0.20 |
+| Without 2009 | +6.0% ± 3.2% | +0.46 | +2.4% ± 5.9% | +0.10 |
+
+The error is one standard error. These Sharpe ratios are over bills.
+
+The rule was in bills through the crash of March 2020, when `REM` fell by more than half. It bought in the week of 6 April, and `REM` then returned 107% by January 2021. In that calendar year the rule made 105.5%, and `REM` lost 21.9%. Without 2020, the rule and `REM` have about the same Sharpe ratio, and the rule's return isn't clear of zero.
+
+The timing owes something to luck. The Federal Reserve announced its new purchases in the middle of March. The holdings passed the 1% line about three weeks later, and one likely reason is that mortgage bonds settle late. That delay kept the rule out of the worst days. A rule that read the announcement could have bought before some of them. I did not test one.
+
+The deflated Sharpe ratio doesn't see this. It treats the 1,638 days held as many bets, but there were three programmes.
+
+### The gain isn't special to mortgages
+
+If the purchases worked through mortgage bonds, `REM` would gain in those weeks and other assets would gain less. They didn't.
+
+| Return over bills, a year | Weeks held | Other weeks |
+| --- | --- | --- |
+| `REM`, mortgage REITs | +20.1% ± 9.8% | -5.9% ± 7.3% |
+| `VNQ`, property owners | +26.5% ± 11.9% | +4.3% ± 6.1% |
+| `SPY`, the S&P 500 | +20.8% ± 6.9% | +10.5% ± 5.3% |
+| `MBB`, agency mortgage bonds | +1.3% ± 1.2% | +0.3% ± 1.5% |
+| `IEF`, 7-10 year Treasuries | -0.2% ± 2.6% | +1.2% ± 2.0% |
+
+These are before costs, with dividends before any tax. Property owners gained more than mortgage REITs, and so did stocks for each unit of risk. The mortgage bonds themselves gained only a little, and not by more than two standard errors. The simplest reading is that the Federal Reserve starts to buy mortgage bonds near the bottom of a crisis, and that risky assets recover then. The rule buys that recovery.
+
+### Year by year
+
+The rule lost 4.7% in 2013 and 9.8% in 2022, holding `REM` for all of 2013 and to the end of May 2022. In both years the market expected the purchases to end while the holdings still grew. That is general knowledge, not a test. It missed most of the gains of 2010, 2012, 2016, 2019 and 2023, while it was in bills. It also missed most of the fall of 2022, and the fall of 22.4% in 2026.
+
+## What it had to do without
+
+- **The dates of the purchases.** The holdings count a bond when it settles. The New York Fed publishes each purchase on the day, and `wanted` records it.
+- **First releases before July 2011.** ALFRED has no earlier copy of the series, so the harness estimates when each earlier value was public. The estimate matters only for the first programme.
+- **A quoted spread for `REM`.** The harness estimates it.
+- **More programmes.** The next one will be the first real test. The holdings have fallen since 2022, so the rule is in bills now.
+
+## Literature issues
+
+None was opened. D'Amico and King (2013) has an open issue, [#1767](https://github.com/8W9aG/open-familyoffice/issues/1767). This was an unattended run with no web search.

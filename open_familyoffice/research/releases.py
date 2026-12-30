@@ -25,6 +25,7 @@ FRED = "fred/"  # the start of a FRED member's key
 DELAYS: Mapping[str, float] = {
     # Weekly. The graph reads a week on its Sunday.
     "CCSA": 11.0, "FINCP": -3.0, "GASREGW": -6.0, "ICSA": 4.0, "NFCI": 3.0, "TREAST": -3.0,
+    "WSHOMCB": -3.0,
     # Monthly.
     "ADPMNUSNERSA": 3.0, "CP0000EZ19M086NEST": 17.0, "CPIAUCSL": 12.5, "FEDFUNDS": 1.0,
     "INDPRO": 16.0, "M2SL": 16.0, "PAYEMS": 5.0, "PCEC96": 29.0, "RRSFS": 16.0,
