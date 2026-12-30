@@ -11,7 +11,7 @@ The maintainer asked for event trades on the Shanghai Stock Exchange. Foreign in
 
 ## The rule CN1
 
-- **Shares:** each Shanghai share with a code from 601000, 603000, 605000 or 688000 up, whose first price is in 2012 or later. The first price gives the listing date. Shares that left the market stay in.
+- **Shares:** each Shanghai share with a code from 601000, 603000, 605000 or 688000 up. Its first price is in 2012 or later. The first price gives the listing date. Shares that left the market stay in.
 - **Trade:** buy at the close of the second session after 12 months from the listing, and again after 36 months. Hold for 20 sessions.
 - **No trade** when the share doesn't trade on the entry day, or closes 9.5% or more above the day before, because it can't be bought at the daily limit. A share that doesn't trade on the exit day leaves on the next day with trades.
 - **Limits:** a mean traded value of CNY 20 million a day over the 60 sessions before the entry.
@@ -56,4 +56,4 @@ The rule ran once, on 2,192 trades in 1,464 shares.
 
 **A change from the rule:** the prices of the fund `510500` start in February 2017 in our source, not in 2013. So the test starts there. The fund also shows a false fall of 12.7% on 29 August 2022, which the test sets to zero.
 
-**Trades left out:** 289 for low traded value, 51 at the daily limit, 59 with a split that the source misses, and 17 with no price on the day.
+**Trades left out:** 289 for low traded value and 51 at the daily limit. Another 59 have a split that the source misses, and 17 have no price on the day.
