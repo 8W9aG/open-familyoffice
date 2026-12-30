@@ -278,3 +278,13 @@ uv run pytest tests/test_paper_figures.py tests/test_papers.py tests/test_unit_p
 | 2024 | +7.08% | 5.22% | +1.77% | +1.76 | 97.8% | 76 / 252 | +0.68 |
 | 2025 | +2.44% | 4.21% | −1.70% | −1.71 | 98.2% | 72 / 250 | +0.18 |
 | 2026 | +4.94% | 3.82% | +1.07% | +1.08 | 97.5% | 93 / 247 | +2.51 |
+
+## Addenda
+
+### 2026-12-31
+
+The harness ran the rule again, without three faults in the data (#5012). The verdict is still "paper trade", and no conclusion of this paper changes. The figures above are from the first record.
+
+- **What was wrong:** when a fund sells rights to its holders, its price falls by the right's value. Yahoo's closes of nine funds counted that fall as a loss. The fund `SCD` also lacked two payouts, and had two false net asset values.
+- **What changed:** the daily Sharpe ratio of the whole record went from +0.493 to +0.492. The monthly ratio went from +0.871 to +0.870 from March 2004, from +1.265 to +1.264 from 2018, and from +0.520 to +0.516 from 2023.
+- **What is left:** for some other funds, the gap to the net asset value is too wide before the day of the right (#5028).

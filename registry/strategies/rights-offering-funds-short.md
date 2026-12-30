@@ -60,3 +60,8 @@ The harness ran the rule once. The verdict is **paper trade**.
 - **Whether the shares can be borrowed isn't known.** Only one offer was checked. Its shares were there on each day.
 - **Survivorship:** most of the funds are those that a free source still has prices for.
 - **Tax:** the record is before tax, because the tax rules here don't cover short positions.
+
+## The value of the rights
+
+- **No trade that could be checked holds a fund over its ex-rights day.** On that day the price falls by the right's value, and a short would seem to gain it. Alpha Vantage gives that value for 35 of the basket's 211 offers. In each of the 35, the day is on or before the entry. The other 176 offers have no value to check.
+- **The record was rerun on 2026-12-31 (#5012).** Yahoo's closes of nine funds did not count the right: `BHK`, `BIT`, `BKT`, `BUI`, `HYT`, `NHS`, `SCD`, `TYG` and `UTF`. The rule reads the days before a trade to size its hedge, so a few hedges changed. No figure on this page changed at the precision shown.
