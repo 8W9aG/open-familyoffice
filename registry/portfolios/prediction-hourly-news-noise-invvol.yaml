@@ -1,0 +1,17 @@
+name: Follow the news and fade the noise in prediction markets, by the hour, under inverse-volatility weights
+description: "Three hourly prediction-market rules as sleeves of one bankroll, split by whether public news just came out. kalshi-release-morning-follow buys the side of a move in Kalshi's Fed and GDP markets in the 6 hours after a CPI, payrolls, PPI or retail sales release. kalshi-quiet-dip-maker bids for a Fed, CPI or payrolls favourite at its five-day low, more than 7 days before its market closes. polymarket-btc-daily-quiet-flow-fade buys the side that the takers didn't buy in Polymarket's daily Bitcoin markets while Bitcoin is quiet. Each sleeve's weight is in inverse proportion to the volatility of its last 250 daily returns less the bill rate, set again each day. The claim is that following moves with news and fading moves without it gives a Sharpe ratio over cash above that of the best member alone. The benchmark is cash."
+status: prelive
+weighting: inverse_volatility
+window: 250
+chosen_by_results: 2026-12-30
+strategies:
+  - strategy: kalshi-release-morning-follow
+  - strategy: kalshi-quiet-dip-maker
+  - strategy: polymarket-btc-daily-quiet-flow-fade
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes, and the queue at each price, in each Fed, GDP, CPI and payrolls market."
+    expected: "Moves after a release read from quotes, taker fills at the ask for the news sleeve, and fills for the dip sleeve's resting bid when the queue ahead of it clears."
+    impact: high
