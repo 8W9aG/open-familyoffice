@@ -2,8 +2,8 @@
   "strategy": "crypto-abnormal-fall-rebound-week",
   "fingerprint": "45415c6dd49308c0d81a1ccdf7b97edc3ddddf8c3d6fa593ba662663a2fb386b",
   "family": "crypto-abnormal-day-momentum",
-  "context": "d05065306d106adc370ca075ca1189911920dfe59f8cc623c8cfc2d7827554b0",
-  "run": "2026-12-04T07:53:23.194759+00:00",
+  "context": "4c9a134790c74027796e82c8115bb41e897b2d38c92696241bcf544e38c0563f",
+  "run": "2026-12-04T14:25:22.786789+00:00",
   "start": "2016-07-27T00:00:00+00:00",
   "end": "2026-12-03T00:00:00+00:00",
   "periods": 3782,
@@ -62,7 +62,7 @@
     {
       "name": "trading speed",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#391): its return before costs isn't positive, so its costs take all of its Sharpe ratio"
+      "reason": "a warning that doesn't change the verdict (#391): its costs take 2515% of its Sharpe ratio before costs, over Carver's limit of a third"
     },
     {
       "name": "tail exponent",
@@ -78,6 +78,11 @@
       "name": "benchmark tickers",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#1184): buy and hold holds every ticker from the start"
+    },
+    {
+      "name": "benchmark",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict reads buy and hold, the harder benchmark. Buy and hold returns 10445.01% in total, and reset at the horizon 8904.12%"
     },
     {
       "name": "data quality",
@@ -499,64 +504,64 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        -0.358277,
-        0.113771
+        -0.357987,
+        0.113678
       ],
       "loadings": {
         "Mkt-RF": [
-          0.59384,
-          0.17553
+          0.593762,
+          0.175506
         ],
         "SMB": [
-          0.00391732,
-          0.110008
+          0.0040805,
+          0.109958
         ],
         "HML": [
-          -0.0740993,
-          0.0876265
+          -0.0741583,
+          0.0876147
         ],
         "RMW": [
-          -0.138788,
-          0.1406
+          -0.138744,
+          0.140606
         ],
         "CMA": [
-          0.217587,
-          0.156305
+          0.217295,
+          0.156204
         ],
         "Mom": [
-          0.0320918,
-          0.0554531
+          0.0320151,
+          0.055435
         ]
       },
-      "r2": 0.0723408,
-      "periods": 2558,
+      "r2": 0.0723353,
+      "periods": 2559,
       "left out": 64
     },
     "Carhart": {
       "alpha": [
-        -0.3607,
-        0.113478
+        -0.360493,
+        0.1134
       ],
       "loadings": {
         "Mkt-RF": [
-          0.586389,
-          0.16901
+          0.586347,
+          0.168996
         ],
         "SMB": [
-          0.0279308,
-          0.116952
+          0.0280438,
+          0.116903
         ],
         "HML": [
-          -0.0294952,
-          0.083137
+          -0.0295773,
+          0.0831025
         ],
         "Mom": [
-          0.0525365,
-          0.0528709
+          0.052461,
+          0.0528452
         ]
       },
-      "r2": 0.0705504,
-      "periods": 2558,
+      "r2": 0.0705476,
+      "periods": 2559,
       "left out": 64
     }
   },

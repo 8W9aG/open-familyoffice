@@ -1,8 +1,8 @@
 {
   "strategy": "bond-risk-premia",
   "fingerprint": "903d7d4242eca532bc47f154989dd8a35341b5823cce4d8e26c392f1a68700a2",
-  "context": "c9bf6af35ed0e870f0c276ea369350114ce96b0ea47894127afcb8cd19305bdc",
-  "run": "2026-12-04T07:08:06.318408+00:00",
+  "context": "c753be713ddea22a3ff1eba5a2e6abed35143c2514a0d6659ca89ae5140a29e9",
+  "run": "2026-12-04T14:11:28.280524+00:00",
   "start": "2008-08-04T04:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 4613,
@@ -72,6 +72,11 @@
       "name": "competitor",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is -0.000043 a period"
+    },
+    {
+      "name": "benchmark",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict reads buy and hold, the harder benchmark. Buy and hold returns 39.50% in total, and reset at the horizon 39.50%"
     },
     {
       "name": "data quality",
@@ -173,64 +178,64 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.00227358,
-        0.0195626
+        0.00208078,
+        0.0195539
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.0438347,
-          0.0122705
+          -0.04379,
+          0.0122666
         ],
         "SMB": [
-          0.0177442,
-          0.0145735
+          0.0178169,
+          0.0145754
         ],
         "HML": [
-          -0.0964991,
-          0.0144575
+          -0.0963686,
+          0.014446
         ],
         "RMW": [
-          0.0313583,
-          0.0199982
+          0.0314904,
+          0.0200002
         ],
         "CMA": [
-          -0.0346936,
-          0.0270666
+          -0.0351811,
+          0.0270409
         ],
         "Mom": [
-          -0.0744946,
-          0.0114
+          -0.0743484,
+          0.011397
         ]
       },
-      "r2": 0.0349155,
-      "periods": 4567,
+      "r2": 0.0348802,
+      "periods": 4568,
       "left out": 45
     },
     "Carhart": {
       "alpha": [
-        0.00277631,
-        0.0195732
+        0.00255892,
+        0.0195629
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.0444124,
-          0.0120323
+          -0.0443336,
+          0.012025
         ],
         "SMB": [
-          0.00874588,
+          0.00876997,
           0.0148163
         ],
         "HML": [
-          -0.101274,
-          0.014481
+          -0.101263,
+          0.0144805
         ],
         "Mom": [
-          -0.0781173,
-          0.0116905
+          -0.0780031,
+          0.011689
         ]
       },
-      "r2": 0.0338923,
-      "periods": 4567,
+      "r2": 0.0338395,
+      "periods": 4568,
       "left out": 45
     }
   },

@@ -1,8 +1,8 @@
 {
   "strategy": "btc-monday",
   "fingerprint": "c18fe5a133b540efda410e19435074528983c092a185835e9b433926864061aa",
-  "context": "293a17c7b6398319f5da5b19977a94efa06ac2aec55cb49af61af653b2571b80",
-  "run": "2026-12-04T11:39:04.204226+00:00",
+  "context": "bd339a29aa8084a2c85b680c2076cc768c67b82e190d6183157479366395153a",
+  "run": "2026-12-04T14:12:38.673591+00:00",
   "start": "2015-07-22T00:00:00+00:00",
   "end": "2026-12-03T00:00:00+00:00",
   "periods": 4153,
@@ -72,6 +72,11 @@
       "name": "competitor",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#961): its mean excess over BTC-USD is -0.003915 a period"
+    },
+    {
+      "name": "benchmark",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict reads buy and hold, the harder benchmark. Buy and hold returns 18751.13% in total, and reset at the horizon 18751.13%"
     },
     {
       "name": "data quality",
@@ -344,10 +349,10 @@
     "dsr": 0.0,
     "sharpe": -0.17268209929445433,
     "sharpe, excess": -0.17786431928853588,
-    "beta, benchmark": 0.09809740355899844,
-    "beta, market": 0.1389927619595532,
-    "beta, market down": 0.2096757354506972,
-    "beta, market up": 0.061076004101857484,
+    "beta, benchmark": 0.09809740355899858,
+    "beta, market": 0.1389927619595533,
+    "beta, market down": 0.20967573545069737,
+    "beta, market up": 0.06107600410185737,
     "excess over competitor": -0.003915000598713958
   },
   "factors": {

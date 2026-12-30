@@ -1,8 +1,8 @@
 {
   "strategy": "copper-gold-treasuries",
   "fingerprint": "dcfb5154fd7032180cd74c08d00346747dfada34581d39214d6ed8c9514b42cf",
-  "context": "d99eb8fab98378479d4998c56593dd0bb3cb7eb84eacdc9b5a1d39138ffa17c4",
-  "run": "2026-12-04T09:06:56.355539+00:00",
+  "context": "7935d239e0b18a9fd73a00c32504388038264c556ee95ce1b93026f62cf45104",
+  "run": "2026-12-04T14:22:33.257448+00:00",
   "start": "2000-12-05T05:00:00+00:00",
   "end": "2026-12-03T05:00:00+00:00",
   "periods": 6547,
@@ -77,6 +77,11 @@
       "name": "tail exponent",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#455): lower tail exponent 3.31 \u00b1 0.18 is more than 2 SE below 4, so kurtosis-based errors may not hold"
+    },
+    {
+      "name": "benchmark",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict reads buy and hold, the harder benchmark. Buy and hold returns -10.08% in total, and reset at the horizon -10.08%"
     },
     {
       "name": "data quality",
@@ -524,69 +529,72 @@
     "dsr": 0.43682911280096504,
     "sharpe": 0.01863641394980378,
     "sharpe, excess": -0.000325419596048014,
-    "beta, benchmark": 0.09051975281171218
+    "beta, benchmark": 0.09051975281171218,
+    "beta, market": -0.033638647271448295,
+    "beta, market down": -0.03486248757990243,
+    "beta, market up": -0.03233710963191134
   },
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.00126954,
-        0.01167
+        0.00138742,
+        0.0116704
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.0341714,
-          0.00721058
+          -0.0341079,
+          0.00720721
         ],
         "SMB": [
-          0.0375627,
-          0.0114693
+          0.0374325,
+          0.0114603
         ],
         "HML": [
-          -0.00608519,
-          0.0126545
+          -0.0060318,
+          0.0126513
         ],
         "RMW": [
-          -0.00226284,
-          0.013127
+          -0.00260217,
+          0.0131005
         ],
         "CMA": [
-          0.0354558,
-          0.0187204
+          0.0348459,
+          0.0186494
         ],
         "Mom": [
-          0.00433965,
-          0.00710685
+          0.00445531,
+          0.00710521
         ]
       },
-      "r2": 0.0171271,
-      "periods": 6489,
+      "r2": 0.0170542,
+      "periods": 6490,
       "left out": 45
     },
     "Carhart": {
       "alpha": [
-        0.00179289,
-        0.0116502
+        0.00185891,
+        0.011651
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.0364487,
-          0.00722307
+          -0.0363447,
+          0.00720996
         ],
         "SMB": [
-          0.0388224,
-          0.0111501
+          0.0387878,
+          0.011149
         ],
         "HML": [
-          0.012408,
-          0.0102142
+          0.0122717,
+          0.0102009
         ],
         "Mom": [
-          0.00741451,
-          0.00716592
+          0.00744605,
+          0.00716641
         ]
       },
-      "r2": 0.0161311,
-      "periods": 6489,
+      "r2": 0.0160942,
+      "periods": 6490,
       "left out": 45
     }
   },

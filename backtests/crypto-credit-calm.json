@@ -1,8 +1,8 @@
 {
   "strategy": "crypto-credit-calm",
   "fingerprint": "1dd3b93f4409461f8c64629a737416f10f83ac5a9817323f17eced8abb0ea139",
-  "context": "d05065306d106adc370ca075ca1189911920dfe59f8cc623c8cfc2d7827554b0",
-  "run": "2026-12-04T13:17:31.073741+00:00",
+  "context": "4c9a134790c74027796e82c8115bb41e897b2d38c92696241bcf544e38c0563f",
+  "run": "2026-12-04T14:25:56.497025+00:00",
   "start": "2024-01-02T00:00:00+00:00",
   "end": "2026-12-03T00:00:00+00:00",
   "periods": 1067,
@@ -77,6 +77,11 @@
       "name": "benchmark tickers",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#1184): buy and hold holds every ticker from the start"
+    },
+    {
+      "name": "benchmark",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict reads buy and hold, the harder benchmark. Buy and hold returns -7.41% in total, and reset at the horizon -9.70%"
     },
     {
       "name": "data quality",

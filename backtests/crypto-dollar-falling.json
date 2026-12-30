@@ -1,8 +1,8 @@
 {
   "strategy": "crypto-dollar-falling",
   "fingerprint": "3dd1705fd299d5701262fb01a2011faf59750438dd6c029df44e1824d7194ff3",
-  "context": "d05065306d106adc370ca075ca1189911920dfe59f8cc623c8cfc2d7827554b0",
-  "run": "2026-12-04T09:55:29.716033+00:00",
+  "context": "4c9a134790c74027796e82c8115bb41e897b2d38c92696241bcf544e38c0563f",
+  "run": "2026-12-04T14:26:06.845842+00:00",
   "start": "2015-10-02T00:00:00+00:00",
   "end": "2026-12-03T00:00:00+00:00",
   "periods": 4081,
@@ -77,6 +77,11 @@
       "name": "benchmark tickers",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1184): buy and hold holds BTC-USD only, from 2015-10-01: ETH-USD list later, and 1/N holds each from its listing"
+    },
+    {
+      "name": "benchmark",
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict reads buy and hold, the harder benchmark. Buy and hold returns 21774.31% in total, and reset at the horizon 21774.31%"
     },
     {
       "name": "data quality",
@@ -489,70 +494,73 @@
     "dsr": 0.9999659891262196,
     "sharpe": 0.0744528256685807,
     "sharpe, excess": 0.07217790610925044,
-    "beta, benchmark": 0.521498462728703,
+    "beta, benchmark": 0.5214984627287028,
+    "beta, market": 0.5006205579389191,
+    "beta, market down": 0.5446646530095328,
+    "beta, market up": 0.45229505465610426,
     "excess over competitor": -0.0001056994310228125
   },
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.729582,
-        0.175923
+        0.729056,
+        0.175938
       ],
       "loadings": {
         "Mkt-RF": [
-          0.477959,
-          0.1953
+          0.477703,
+          0.195256
         ],
         "SMB": [
-          0.325127,
+          0.325114,
           0.125455
         ],
         "HML": [
-          0.0843452,
-          0.118389
+          0.0850227,
+          0.118371
         ],
         "RMW": [
-          -0.14029,
-          0.144635
+          -0.140374,
+          0.144628
         ],
         "CMA": [
-          -0.0502854,
-          0.184056
+          -0.0510193,
+          0.183932
         ],
         "Mom": [
-          0.154992,
-          0.0596376
+          0.155534,
+          0.0595942
         ]
       },
-      "r2": 0.03693,
-      "periods": 2763,
+      "r2": 0.036918,
+      "periods": 2764,
       "left out": 64
     },
     "Carhart": {
       "alpha": [
-        0.726244,
-        0.175286
+        0.725706,
+        0.175292
       ],
       "loadings": {
         "Mkt-RF": [
-          0.490128,
-          0.188546
+          0.489928,
+          0.188521
         ],
         "SMB": [
-          0.372708,
-          0.137428
+          0.3728,
+          0.137421
         ],
         "HML": [
-          0.112723,
-          0.107468
+          0.113154,
+          0.107488
         ],
         "Mom": [
-          0.156159,
-          0.0561983
+          0.156678,
+          0.056156
         ]
       },
-      "r2": 0.0365776,
-      "periods": 2763,
+      "r2": 0.0365653,
+      "periods": 2764,
       "left out": 64
     }
   },
