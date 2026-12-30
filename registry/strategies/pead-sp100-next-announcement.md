@@ -91,7 +91,7 @@ It was in the market on 49.6% of the days (1,874 days). Turnover was 17.5% of ca
 
 ## Note, 2026-12-30: rerun after a fix to the dates of the earnings surprises (#4916)
 
-Before, a release could take the surprise of the quarter before the one that it reports, when the new 10-Q was not filed yet. `since(earnings)` then counted from the wrong surprise. Now a release waits for its own quarter's EPS. This run is as of the same time as the earlier record, on the same data. With the old pairing, the same run gives the earlier record's returns. So the fix alone changes the return on 2,100 of 3,805 shared periods. So with the correct dates, the days through the next release lost money after costs. The check on the maximum drawdown now fails too, because the drawdown is over the cap of 50%. This makes the thesis's failure clearer.
+Before, a release could take the surprise of the quarter before the one that it reports, when the new 10-Q was not filed yet. `since(earnings)` then counted from the wrong surprise. Now a release waits for its own quarter's EPS. This run is as of the same time as the earlier record, on the same data. With the old pairing, the same run gives the earlier record's returns. So the fix alone changes the return on 2,100 of 3,805 shared periods. With the correct dates, the days through the next release lost money after costs. The check on the maximum drawdown now fails too, because the drawdown is over the cap of 50%. This makes the thesis's failure clearer.
 
 | | Before | After |
 |---|---|---|

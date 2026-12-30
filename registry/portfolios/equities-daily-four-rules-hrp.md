@@ -15,7 +15,7 @@ As in `equities-hourly-clock-hrp`, the `pre-fomc-drift` member is the family's l
 
 - **Claim:** Four daily equity rules give one book a higher Sharpe ratio over cash than its best member.
 - **Rule:** Hold `equity-turn-of-month`, `fomc-cycle-even-weeks`, `pead-sp100-sue` and `vnq-real-yield`, weighted by hierarchical risk parity over 63 daily bars.
-- **Result:** Sharpe +0.12 against buy-and-hold's +0.69 from 1962 to 2026, with a drawdown of 65% against 52%, and a DSR of 0.835; rejected.
+- **Result:** Sharpe +0.12 against buy-and-hold's +0.69 from 1962 to 2026, with a drawdown of 65% against 52%, and a DSR of 0.836; rejected.
 
 ## The claim
 
@@ -159,3 +159,15 @@ From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe
 | Sharpe ratio, net | +0.111 | +0.121 |
 | Maximum drawdown | -65.4% | -64.6% |
 | Deflated Sharpe ratio | 0.814 | 0.835 |
+
+## Note, 2026-12-30: rerun after a fix to the dates of the earnings surprises (#4916)
+
+The member `pead-sp100-sue` read some earnings surprises from the quarter before the one that a release reports. #4916 fixed that and reran the strategy. This run is as of the same time as the earlier record, on the same data. With the old pairing, the same run gives the earlier record's returns. So the fix alone changes the return on 1,618 of 16,347 shared periods. Only this sleeve's returns change, and they gain little, so the book changes little. The thesis still fails.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +5.18% | +5.19% |
+| Sharpe ratio, net | +0.121 | +0.121 |
+| Maximum drawdown | −64.6% | −64.6% |
+| Deflated Sharpe ratio | 0.835 | 0.836 |
