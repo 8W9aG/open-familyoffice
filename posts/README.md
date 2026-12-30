@@ -58,3 +58,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-30: [Equal-Weight Jets at 0.07 Beta: Harvesting Diversification Return Around XAR](xar-equal-weight-jets-point-zero-seven-beta/README.md)
 - 2026-12-30: [Stealth Bombers at 0.13 Beta: Forty-Four Years of Northrop Grumman](noc-stealth-bombers-at-point-one-three-beta/README.md)
 - 2026-12-30: [Zero Votes, 0.11 Beta, and Nine Percent Alpha: Twenty-Two Years of Alphabet Class C Across Ten Systematic Tests](goog-zero-votes-point-one-one-beta/README.md)
+- 2026-12-30: [Sixty-Nine Percent Volatility, Zero-Point-Zero-Zero-Two Beta: Taming Palantir's Right Tail](pltr-sixty-nine-vol-zero-beta/README.md)
