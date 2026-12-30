@@ -1,0 +1,34 @@
+name: Leave the fund that is bought into the close, REITs or stocks, hourly
+description: "A revision of equity-etf-closing-half-hour-periodicity that reads the closing half-hours of VNQ (US real estate investment trusts) against those of SPY (the S&P 500), and steps away from the fund that is bought. For each fund, it counts the closing half-hours in which it beat the other fund, less those in which it trailed it, over the last 280 hourly bars (40 sessions). A fund counts as bought from when its count is above 5 until it is at or below 0. The strategy holds each fund that is not bought, in equal shares, with half of the book, and three-month Treasury bills with the rest. A closing bar is one whose next bar starts before 10:00 New York time, so an early close counts too. The idea is that steady buying at the close by funds with money to place pushes a price too high, and that it comes back. The window and the lines are those of vnq-closing-half-hour-votes-hourly, whose result suggested the sign. The hourly bars come from Alpha Vantage. The benchmark is the two funds in equal shares. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: equity-etf-closing-half-hour-periodicity
+tickers: [VNQ, SPY]
+parameters:
+  one: 1
+  zero: 0
+  open_end: 10
+  month: 280
+  open: 5
+  close: 0
+  hold: 280
+  gross: 0.5
+  buffer: 0.1
+rule:
+  score: price
+  when: band(difference(sum(clock(America/New_York) < $open_end and (return(price, one) > return(ticker(SPY), one) or return(price, one) > return(ticker(VNQ), one)), month), sum(clock(America/New_York) < $open_end and (return(price, one) < return(ticker(SPY), one) or return(price, one) < return(ticker(VNQ), one)), month)), open, close, hold) <= $zero
+  sizing:
+    weights: equal
+    side: long
+    gross: gross
+    buffer: buffer
+source:
+  cite: The record of vnq-closing-half-hour-votes-hourly, after Brown, Davies and Ringgenberg (2021)
+  sample_end: 2026-12-24
+wanted:
+  - dataset: VNQ and SPY daily shares outstanding
+    provider: Vanguard and State Street, or ETF Global
+    access: paid
+    adds: "The creations and redemptions of both funds each day, a direct measure of the flow that the rule infers from closing prices."
+    expected: "A test of the source's own signal, money into one fund against another, without the news that a half-hour's return also holds."
+    impact: medium
