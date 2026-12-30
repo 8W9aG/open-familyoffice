@@ -95,6 +95,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Trade ahead of balanced funds' rebalancing | +0.10 | `rebalancing-flow.md` |
 | Roll cost of commodity funds | +0.12 | `commodity-fund-roll.md` |
 | VIX futures basis | -0.44; worked until 2014 | `vix-basis-and-extra-leagues.md` |
+| New coins sold short, day 30 to day 180 | +0.01 from 2020 | `new-coins.md` |
 | Hedged crypto carry, four rules | Best +0.46 over all years, below 0 after the paper | `crypto-carry-screen.md` |
 
 ### Betting and prediction markets
@@ -130,5 +131,6 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 - **Next:** odds far from the average in other sports. It needs The Odds API's past prices, which are paid, so the maintainer decides.
 - **Dropped without a test:** bond funds that trade under their NAV in a stress. The junk-bond fund `JNK` closed 1% or more under its NAV on only 11 days from 2018, in 2020 and 2022. Two events can't prove a rule. The terms of BlackRock's site also forbid automated downloads.
+- **From a web search on 30 December:** closed-end funds that announce a wind-up or a conversion; property and credit funds when they first list; the market on days with large dividend payments; spread positions in commodity futures; exchange-traded notes far above their value. Coins before a release of tokens need dates that cost USD 300 a month.
 - **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; short interest; customers and suppliers.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
