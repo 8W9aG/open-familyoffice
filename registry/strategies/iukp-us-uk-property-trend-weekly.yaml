@@ -1,0 +1,34 @@
+name: UK property shares when US and UK property 12-month trends agree
+description: "Revises iukp-us-property-lead-weekly to fix its 84-round-trip weekly cost drag and blindness to UK-specific shocks. At the start of each week it holds IUKP.L (iShares UK Property UCITS ETF) when both VNQ (US REITs) and IUKP.L rose over the last 252 daily bars, and three-month Treasury bills otherwise. VNQ is read and not held. Replaces the 21-day US lead of Rapach, Strauss and Zhou (2013) with the 12-month time-series momentum horizon of Moskowitz, Ooi and Pedersen (2012) plus local trend confirmation. Prices in pence are converted to dollars. The benchmark is IUKP.L bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: iukp-us-property-lead-weekly
+tickers: [IUKP.L]
+reads: [VNQ]
+benchmark: IUKP.L
+parameters:
+  year: 252
+  zero: 0
+rule:
+  score: price
+  when: return(ticker(VNQ), year) > $zero and return(price, year) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Rapach, Strauss and Zhou (2013)
+  sample_end: 2010-12-31
+  published: 2013
+wanted:
+  - dataset: IUKP.L quoted bid/ask spread
+    provider: London Stock Exchange, or iShares
+    access: free
+    adds: "The fund's usual quoted spread, in place of the harness's estimate from daily ranges, which charges about 36 basis points per side."
+    expected: "Replaces the range-estimated spread with measured London Stock Exchange spreads for weekly rebalances."
+    impact: medium
+  - dataset: ftse-epra-nareit-uk-total-return
+    provider: FTSE Russell
+    access: paid
+    adds: "Daily total returns of UK listed property from before 2013, where IUKP.L's prices start."
+    expected: "Extends the test across the 2007-2009 property crash and inside the source sample ending in 2010."
+    impact: medium
