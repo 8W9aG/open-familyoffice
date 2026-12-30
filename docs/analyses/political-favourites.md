@@ -31,3 +31,21 @@ One run. To pass, the rule needs all of these:
 3. A mean net return above 0 for bets entered before 2026.
 
 These are reported but don't decide: results by price, by "yes" and "no", and by time held, and the slope of the calibration.
+
+## Result: fails
+
+The data has 20,748 markets, of which 16,997 had settled. The rule made 1,964 bets in 1,399 series.
+
+| Bets entered | Bets | Mean net return a bet | t | Won | Mean price |
+| --- | --- | --- | --- | --- | --- |
+| Before 2026 | 686 | +1.2% | +0.8 | 87.3% | 84.1c |
+| **In 2026** | **1,278** | **-2.2%** | **-1.7** | **83.5%** | **85.1c** |
+| All | 1,964 | -1.0% | -1.0 | 84.9% | 84.7c |
+
+The monthly Sharpe ratio is **+0.08** over 27 months, and the bar is +0.76. The rule fails limits 1 and 2.
+
+- **The prices are fair now.** The slope of the calibration at the entry prices is 1.08, with a standard error of 0.15. A slope of 1 is a fair price, and the paper's strongest case is 1.83.
+- **The small gain before 2026 doesn't go on.** That is the paper's own period.
+- **"Yes" favourites lose 5.0% a bet** (636 bets, t -2.8), and "no" favourites gain 0.9% (1,328 bets, t +0.8). This was seen after the test, so it is not a rule.
+- **A fault in the marks:** on some days the quotes are empty or very wide, such as 2026-01-01. This gave -8.5% in December 2025 and +8.2% in January 2026. With marks only from quotes of 10c or less, both months are normal and the ratio is +0.15. No bet changes.
+- **Limits:** the test counts a bet on each event as separate, but many events of one day share one cause. Most skipped signals had too little trading on the entry day.

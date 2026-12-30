@@ -100,6 +100,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Horse races at Betfair's starting price | None reached the bar; from 2018 not read | `betfair-starting-prices.md` |
 | Kalshi petrol and mortgage rates against public prices | Both fail | `kalshi-lagging-prices.md` |
 | Kalshi daily temperatures, two rules | -1.35 and -1.53 over all years | `kalshi-temperature-markets.md` |
+| Favourites in Kalshi's political markets | +0.08 over 27 months; -2.2% a bet in 2026 | `political-favourites.md` |
 
 ## Other ways to build the portfolio
 
@@ -118,6 +119,6 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **In progress:** favourites in Kalshi's political markets (`political-favourites.md`).
+- **In progress:** sports prices on Kalshi against bookmakers' prices.
 - **Waiting:** activists in ordinary companies; changes in dividends and buybacks; rules on company accounts; the wording of annual reports; short interest; customers and suppliers.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
