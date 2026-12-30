@@ -10,9 +10,9 @@ A warrant is a right to buy a new share at a fixed price. Many companies can red
 
 ## The rule WR1
 
-- **Events:** each form 8-K from 2004 that announces the redemption of all of a company's public warrants, or of a whole class. It must state the redemption date, from 10 to 75 days after the filing. A later filing on the same redemption isn't a new event. The redemption of a shell company's shares isn't an event.
+- **Events:** each form 8-K from 2004 that announces the redemption of all of a company's public warrants, or of a whole class. It must state the redemption date, from 10 to 75 days after the filing. A later filing on the same redemption isn't a new event. The redemption of a shell company's shares isn't an event. A redemption at more than USD 0.25 a warrant isn't one either, because its holders can wait for the cash. This last limit came from reading two filings, before any price was read.
 - **Trade:** sell the share short at the close of the second session after the filing. Buy it back at the close of the redemption date, or of the last session before it.
-- **Only shares that can be traded:** a price of USD 3 or more, and a mean dollar volume of USD 1 million a day over the 60 sessions before the entry. A share with fewer sessions uses those that it has, and needs at least 20.
+- **Only shares that can be traded:** a price of USD 3 or more, and a mean dollar volume of USD 1 million a day. The mean is over the 60 sessions before the entry, or over the 20 or more that exist.
 - **Size:** 10% of the capital a trade. With more than five open, they share 50% equally.
 - **Hedge:** a long position in `IWM` equal to the short. Many of these shares are too new for a regression.
 - **Costs:** the fitted half spread of `lock-up-expiry.md` plus 5 basis points a trade, and a borrow fee of 20% a year. The stress is 50%.
