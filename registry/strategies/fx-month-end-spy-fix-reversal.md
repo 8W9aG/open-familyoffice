@@ -2,6 +2,12 @@
 
 Draw `draw-1230180125`: a revise draw for a daily strategy in the fx market, on `fx-month-end-own-equity-reversal`. This is the fourth trial in the family of `fx-month-end-equity-hedge`. This thesis was written before any test of this rule.
 
+## In brief
+
+- **Claim:** The euro's and the pound's move into the month-end London fix, on the side of SPY's month, is partly given back by noon on the next weekday.
+- **Rule:** From the month's last London fix to noon on the next weekday, hold EURUSD and GBPUSD short if SPY rose that month and long if it fell, else bills.
+- **Result:** Sharpe +0.14 and +2.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 6.5%; rejected.
+
 ## What failed before, and what this revision changes
 
 The three earlier members trade the equity hedgers' order at the month-end London fix on daily bars. All are rejected. The unit that this draw revises names three faults:
@@ -66,3 +72,58 @@ Nothing that bears on the rule. Section 4 of `docs/tickers/EURUSD.md` says that 
 
 - **Expected:** the push is about 6 basis points a month, the mean of the two pairs. If the source's 72% held, the reversal would be about 4 basis points before costs. If a fifth comes back, as in `month-end-fix-move-fade`, it would be about 1. Two fills cost 2 to 2.7. So the return is near that of bills, and the most likely label is rejected.
 - **Refuted:** a mean return before costs on the positions held at or below 0. Then the push that goes with SPY's month isn't a temporary one, and equity hedgers' price pressure doesn't explain it.
+
+## The test
+
+`uv run python scripts/backtest.py fx-month-end-spy-fix-reversal`, on Dukascopy's hourly bars from 2003-05-05 to 2026-12-30 (147,707 periods). Idle cash earned the three-month bill rate, and a held pair earned or paid its carry. A fill paid half of the bar's quoted spread or of 1 bp, whichever is wider, and IBKR's spot-FX commission. The unit was run once, and the rule did not change after the thesis.
+
+Before the run, the hold was checked on the calendar alone, without prices. All 283 month-ends have a position, and 263 of them close at noon. The others close from one hour before to three hours after noon, around holidays, clock changes and missing bars.
+
+## The result
+
+**Rejected.** The record is `backtests/fx-month-end-spy-fix-reversal.json`. Its figures are net of costs and before UK tax.
+
+| | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | +59.8% | +52.7% |
+| Return a year | +2.0% | +1.8% |
+| Volatility | 1.5% | 0.1% |
+| Sharpe ratio over bills | +0.14 | |
+| Max drawdown | -6.5% | 0.0% |
+
+- **The checks.** The deflated Sharpe ratio is 0.037 over the family's 4 trials, against the level 0.95. StepM doesn't reject a zero alpha. The monthly Sharpe gap over bills has a one-sided p of 0.24, against the level of 10%. The same exposure at random times did as well in 29% of draws.
+- **Costs.** They came to 8.5% of capital, about 3.0 basis points a month-end, against the 2 to 2.7 expected. About 1.7 basis points a month-end over bills was left after them.
+- **After the source.** Only 42 hours fall after 2026-12-28, and the rule held nothing in them. So nothing here is out of sample.
+
+**The move before costs.** A separate check on the same bars, outside the harness, gives the mean over 283 month-ends, in basis points. The push is the hour from 15:00 to 16:00 on the side of SPY's month. The reversal is the move from 16:00 to noon against it.
+
+| Month-ends | Push, EURUSD | Push, GBPUSD | Reversal, EURUSD | Reversal, GBPUSD | Reversal, the book |
+| --- | --- | --- | --- | --- | --- |
+| All 283 | +3.5 (t = 2.5) | +8.7 (t = 5.2) | +7.3 (t = 2.8) | +1.1 (t = 0.3) | +4.2 (t = 1.6) |
+| To 2012 (116) | +5.8 (t = 2.5) | +9.1 (t = 3.1) | +7.2 (t = 1.6) | -3.9 (t = -0.7) | +1.6 (t = 0.4) |
+| After 2012 (167) | +2.0 (t = 1.1) | +8.4 (t = 4.3) | +7.4 (t = 2.5) | +4.6 (t = 1.2) | +6.0 (t = 2.0) |
+| From 2020 (83) | -0.6 (t = -0.2) | +4.8 (t = 1.5) | +3.6 (t = 0.8) | +0.5 (t = 0.1) | +2.0 (t = 0.5) |
+
+- **By its own test, the thesis isn't refuted.** The mean before costs is above 0, and near the 4 basis points that the source implies. But a t of 1.6 can't tell it from 0.
+- **The mechanism isn't supported.** The reversal should be largest where the push is. The pound has the larger push and gives almost none of it back. The euro has the smaller push, and moves back by twice as much as it was pushed.
+- **The signal adds nothing.** The same hours held always short earned +5.3 basis points (t = 2.0), more than the rule's +4.2. SPY rose in 185 of the 283 months, so the rule is short in most of them. In the months after a rise, it earned +7.2 (t = 2.2). In the 98 months after a fall, when it is long, it lost 1.6 (t = -0.4). So what it earned is a rise of the dollar after the month-end fix, whatever SPY did.
+- **That rise belongs to the month-end.** On the other weekdays, the same hours held always short earned -0.4 basis points (t = -0.7, 5,572 days). This was found after the test. A unit that trades it would carry this look as hindsight, and `usd-fix-reversal-month-end` has traded nearly the opposite side after the fix: it is long the euro and the pound then.
+
+With this unit, the family has tried the reversal with three signals, on daily and on hourly bars. None separates it from 0 after costs. The next revision should not try another equity signal.
+
+## What the unit had to do without
+
+- **A clean test.** The signal was chosen on the same month-ends. Only later ones can test it.
+- **Dividends.** The rule reads SPY's price. SPY pays about 0.4% four times a year, so in a nearly flat month the sign can be wrong.
+- **SPY's price at the time of the fix.** The signal is read at 15:00 London time, half an hour after New York opens in most months. So it is the close of the day before.
+- **A holiday calendar.** `month_end(weekdays)` counts an exchange holiday as a weekday.
+
+No dataset is listed under `wanted`. The euro's move is larger than the push it should undo, so finer prices or a better equity index would not repair the mechanism.
+
+## The family
+
+The three earlier members were rerun as of their records' own times, to count the fourth trial. All stay rejected.
+
+## Literature
+
+Issue #1857 already asks for the review of Melvin and Prins (2015). Serfaty (2026) has its page. No new source was read.
