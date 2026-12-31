@@ -71,6 +71,74 @@ To repeat this check, read the Form 4 and 4/A XML for CIK 1163668 with
 date with the unadjusted daily low, high and volume from Alpha Vantage.
 Check the footnotes of the matching filings for “private transaction”.
 
+## Thirteen drug companies
+
+[biotech-ten-pct-owner-buyers](../../registry/strategies/biotech-ten-pct-owner-buyers.md) and
+[biotech-insider-net-buyers](../../registry/strategies/biotech-insider-net-buyers.md) read the
+purchases of 13 drug companies (#5101). Small ones sell new shares to their large owners, and
+such a purchase carries the code P too. From 2006 through 30 December 2026, insiders of the 13
+reported 1,225 purchases, each counted once. None matched a sale by another owner. Of the
+35 flagged, 33 had a price outside the day's range or a size above its volume, or both,
+in the four companies below. The other two are a wrong date (ABBV) and a 401(k) plan (AMGN).
+
+| Company | Purchases | Flagged | Offering or private, by the filing | Also by other documents |
+| --- | ---: | ---: | ---: | ---: |
+| KOD | 320 | 9 | 14 | 15 |
+| OCUL | 75 | 6 | 7 | 10 |
+| EYPT | 51 | 17 | 2 | 5 |
+| REGN | 551 | 1 | 0 | 1 |
+| The other nine | 228 | 2 | 0 | 0 |
+| All 13 | 1,225 | 35 | 23 | 31 |
+
+The flags and the footnotes disagree in both directions. EYPT has 13 purchases on 4 December
+2023 at prices above the day's high of $22.44, and the filing calls them open-market
+trades. Four of KOD's six purchases on 18 December 2026 were bought from two of its officers
+in private, at $126.00. They have no flag. The officers reported their sales as totals, so no
+sale matches a purchase.
+
+Eight purchases were in an offering or private, but their filings don't say so. The company's
+prospectus or 8-K gives the same price for seven of them: KOD's and OCUL's first offerings at $10.00 and
+$13.00, EYPT's sale to EW Healthcare Partners at $1.10 and its offering at $17.00. For
+REGN, Sanofi bought 1,017,401 shares at $28.00. That is the price that the
+[prospectus](https://www.sec.gov/Archives/edgar/data/872589/000095012310092368/y86999ae424b5.htm)
+assumed, and 2.8 times the day's volume. No document that I read names Sanofi as a buyer.
+
+These checks use Yahoo's daily bars with later splits undone, not Alpha Vantage's. To repeat
+them, run `pull` and then `count --list` of `scripts/insider_offering_study.py`.
+
+### What the two rules lose without them
+
+A week changes when a rule's condition on insiders has another answer without the purchases.
+For the second rule, this leaves out its trend condition. No other company has such a week.
+
+| Company | Ten-percent rule: weeks open | Without the 23 | Without all 31 | Net-buyers rule: weeks open | Without the 23 | Without all 31 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| KOD | 218 | 46 | 72 | 208 | 46 | 72 |
+| OCUL | 344 | 29 | 82 | 373 | 33 | 60 |
+| EYPT | 87 | 13 | 39 | 302 | 13 | 50 |
+| REGN | 261 | 0 | 17 | 212 | 0 | 25 |
+
+I ran `biotech-ten-pct-owner-buyers` again at its record's time, with the same parameters. The
+run with all its purchases gives the record's own numbers. The run without the 23 uses only
+what each filing says on its own day, so one could trade it. The run without all 31 is a
+diagnostic, because I sorted the other eight by hand.
+
+| | All purchases | Without the 23 | Without all 31 |
+| --- | ---: | ---: | ---: |
+| Verdict | candidate | candidate | candidate |
+| Return a year | 9.97% | 9.90% | 8.67% |
+| Sharpe ratio | 0.47 | 0.50 | 0.46 |
+| Deflated Sharpe ratio (bar: 0.95) | 0.984 | 0.989 | 0.982 |
+| Exposure-matched null, p (bar: 0.05) | 0.001 | 0.002 | 0.006 |
+| Maximum drawdown | −62.2% | −58.2% | −58.2% |
+| Mean gross exposure | 31.6% | 29.3% | 27.4% |
+| Excess over the benchmark, each period held | +0.0096% | +0.0031% | −0.0004% |
+
+The verdict doesn't depend on these purchases. The small excess over the 13 stocks in the
+periods held does: it is gone without them. Each deflated ratio counts one trial, and these
+two runs aren't in the record's count. I didn't run `biotech-insider-net-buyers` again,
+because it is rejected.
+
 ## Price sample
 
 The following USD equities had one unambiguous SEC issuer ID per symbol
