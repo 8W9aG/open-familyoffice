@@ -6,12 +6,14 @@ import json
 import socket
 import sys
 import time
+import tomllib
 import types
 import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -1010,3 +1012,10 @@ def test_two_splits_after_a_bar_both_adjust_it_and_each_bar_is_new_york_s_midnig
         time.tzset()
     assert [b.values["Close"] for b in bars] == [20.0, 20.0, 20.0]  # over 3 x 2, then over 2
     assert [b.time for b in bars][0] == "2020-01-02T05:00:00+00:00"
+
+
+def test_certifi_is_a_direct_dependency():
+    from packaging.requirements import Requirement
+
+    project = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())
+    assert "certifi" in {Requirement(dep).name for dep in project["project"]["dependencies"]}

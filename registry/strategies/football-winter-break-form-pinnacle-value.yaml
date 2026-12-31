@@ -1,0 +1,27 @@
+name: Back the team in worse form before the winter break when a soft price beats Pinnacle's fair odds
+description: "A revision of football-winter-break-form, which backed the team in worse pre-break form at any price and lost 3.6% per unit staked to the bookmaker margin. It keeps the twelve divisions (E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and G1), the 14-day winter break in December, January or February, the 9-match pre-break form, the 9-match post-break window and the 0.5 points-per-match gap, and adds a price check. Pinnacle's pre-closing home, draw and away odds, scaled to sum to 1, give the fair probabilities. When one team's pre-break form is at least 0.5 points per match below its opponent's and both teams have played fewer than 9 matches since the break, it bets one unit, 1% of the bankroll, on that team to win at the best pre-closing price among the other individual bookmakers in football-data's files, only when that price is above the fair odds. Draws, the other team and other matches aren't bet. No bet without Pinnacle's prices, or from 23 July 2025, when football-data says Pinnacle's odds became out of date. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-winter-break-form
+horizon: quarterly
+status: prelive
+basket: football-divisions
+benchmark: cash
+parameters:
+  min_break_days: 14
+  form_matches: 9
+  after_matches: 9
+  min_gap: 0.5
+  min_edge: 0.0
+  unit_stake: 0.01
+wanted:
+  - dataset: betfair-exchange-historical-odds
+    provider: Betfair Historical Data
+    access: paid
+    adds: Exchange prices with matched volume and commission, at which a winning bettor is not limited
+    expected: Tests the rule at prices that a trader can keep getting, and after July 2025, when Pinnacle's prices stop
+    impact: high
+  - dataset: football-january-transfers
+    provider: Transfermarkt (each club's arrivals and departures in the January transfer window)
+    access: free
+    adds: Each club's January signings, departures and their market values, for E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and G1
+    expected: Tells which teams changed most during the winter break, so the rule backs a team in bad form only when it strengthened
+    impact: medium

@@ -26,7 +26,7 @@ from open_familyoffice.baskets import Basket
 from open_familyoffice.costs import a_shares, contracts, uk_reits
 from open_familyoffice.costs.borrow import Borrow, borrow
 from open_familyoffice.costs.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
-from open_familyoffice.costs.pairs import FX, Rates, rates
+from open_familyoffice.costs.pairs import FX, Rates, rates, real_exchange_rate
 from open_familyoffice.costs.quotes import Spread, spread
 from open_familyoffice.evaluation import search, source_dates
 from open_familyoffice.fields import (
@@ -140,6 +140,7 @@ class Ticker:
     title_names: tuple[str, ...] = ()  # allowlisted page-title names for GDELT (#3447)
     exact_aliases: tuple[str, ...] = ()  # GDELT's names for it, legal suffix kept (#4316)
     rates: Rates | None = None  # a tradable currency pair's, and only a pair's (#1081)
+    real_exchange_rate: str | None = None  # a pair's base currency's, as a ticker id (#5079)
     fees: str | None = None  # the costs.VENUES key whose fee each fill pays, if not the run's
     events: str | None = None  # the ticker of the events that cancel a taker's order (#2852)
     hourly: Source | None = None  # hourly bars source when not the first (#1360)
@@ -312,10 +313,10 @@ def _ticker(path: Path, data: Any) -> Ticker:
             the venue or the currency is too long for a tag (:func:`fields.tag`).
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
-    optional = {
-        "contract", "chain", "tradable", "spread", "wikipedia", "aliases", "title_names", "fees",
-        "exact_aliases", "rates", "hourly", "team", "dividend_source", "share_class", "events",
-        "share_count", "value_field", "replication", "a_share", "borrow", "uk_reit"}  # fmt: skip
+    optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "title_names",
+        "fees", "exact_aliases", "rates", "hourly", "team", "dividend_source", "share_class",
+        "events", "share_count", "value_field", "replication", "a_share", "borrow", "uk_reit",
+        "real_exchange_rate"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -341,13 +342,13 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   title_names=fields.aliases(path, f.get("title_names", []), "title_names"),
                   exact_aliases=fields.aliases(path, f.get("exact_aliases", []), "exact_aliases"),
                   rates=rates(path, f.get("rates"), market == FX and tradable),
-                  a_share=a_shares.parse(path, f), uk_reit=uk_reits.parse(path, f),
-                  fees=uk_reits.fees(f) or a_shares.fees(f), events=f.get("events"),
-                  team=fields.team(path, f["team"]) if "team" in f else None, hourly=hourly,
-                  dividend_source=fields.country(path, "dividend_source", f),
-                  share_class=fields.share_class(path, f),
+                  real_exchange_rate=real_exchange_rate(path, f, market == FX and tradable),
+                  a_share=a_shares.parse(path, f), share_class=fields.share_class(path, f),
+                  uk_reit=uk_reits.parse(path, f), fees=uk_reits.fees(f) or a_shares.fees(f),
+                  team=fields.team(path, f["team"]) if "team" in f else None,
+                  dividend_source=fields.country(path, "dividend_source", f), hourly=hourly,
                   share_count=fields.share_class(path, f, "share_count"),
-                  value_field=fields.key(path, "value_field", f),
+                  value_field=fields.key(path, "value_field", f), events=f.get("events"),
                   replication=contracts.replication(path, f.get("replication")),
                   borrow=borrow(path, f["borrow"]) if "borrow" in f else None)  # fmt: skip
 

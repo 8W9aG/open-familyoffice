@@ -74,6 +74,9 @@ class Match:
         ended: How a tennis match ended, such as :data:`atp.RETIRED`. Every match of another sport
             is :data:`atp.COMPLETED`, and so is a match before its result.
         full_sets: The sets of a tennis match that were played to their end.
+        best_of: The most sets that a tennis match can have, 3 or 5. None when the row doesn't say,
+            and in every other sport. It is known before the match, so :meth:`blind` keeps it. A
+            fixture of the paper trade doesn't have it yet.
     """
 
     division: str
@@ -88,6 +91,7 @@ class Match:
     away_shots: int | None = None
     ended: str = atp.COMPLETED
     full_sets: int = 0
+    best_of: int | None = None
 
     @property
     def key(self) -> tuple[str, str, str]:
@@ -184,7 +188,8 @@ class Match:
             and the fields that say how a tennis match ended at their defaults.
         """
         pre = {k: v for k, v in self.odds.items() if f".{football.PRE}." in k}
-        return Match(self.division, self.season, self.played, self.home, self.away, None, None, pre)
+        return Match(self.division, self.season, self.played, self.home, self.away, None, None, pre,
+                     best_of=self.best_of)  # fmt: skip
 
 
 def season(kickoff: datetime, division: str) -> str:
@@ -334,4 +339,5 @@ def from_row(row: Mapping[str, Any]) -> Match:
                  str(row["home"]), str(row["away"]), row.get("home_goals"),
                  row.get("away_goals"), _odds(row),
                  _shots(row.get("home_quarters")), _shots(row.get("away_quarters")),
-                 str(row.get("ended", atp.COMPLETED)), int(row.get("full_sets", 0)))  # fmt: skip
+                 str(row.get("ended", atp.COMPLETED)), int(row.get("full_sets", 0)),
+                 row.get("best_of"))  # fmt: skip
