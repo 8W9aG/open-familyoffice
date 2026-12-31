@@ -112,7 +112,7 @@ I replayed the same rule on the same matches outside the harness. The replay giv
 
 This agrees with the prior in the thesis. An uneven margin makes favourites cheaper than longshots, but Pinnacle doesn't price them at a loss. It also adds to the write-up of `football-flb-calibration-quadratic-pooled`: that unit's profit needed the best price, because the same curve at a sharp price earns about zero.
 
-The run also refreshed the records of the family's fourteen earlier trials, so each now counts fifteen trials. No verdict changed: all of them were already rejected.
+The family's fourteen earlier trials were rerun with this one. Ten records now count fifteen trials. The other four units placed no bets, so they have no deflated Sharpe ratio, and their records did not change. No verdict changed: all fourteen were already rejected.
 
 ## What it did without
 
