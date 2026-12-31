@@ -151,6 +151,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Large Australian shares the session before a Reserve Bank decision | -0.31 from 2018 | `asx-event-rules.md` |
 | Australian banks against property trusts after inflation data | -0.11 from 2018 | `asx-event-rules.md` |
 | Australian shares before a dividend with a tax credit | -0.46 from 2018; +0.34 before costs | `asx-event-rules.md` |
+| Australian investment companies that are cheap for themselves | -0.79 from 2018; about 0 before costs | `asx-investment-companies.md` |
 
 ## Four pages that aren't tests
 
@@ -161,7 +162,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **Waiting for files:** Australian investment companies under their asset value. The ASX has monthly reports from 2017, but its terms forbid scripts. A person can save them for private research.
+- **Next:** shares that funds must sell when investors leave (arXiv 2605.30672). First comes a check of its gain a trade against its costs.
 - **Waiting for prices:** Chinese companies listed in both Shanghai and Hong Kong. Our price source has no Hong Kong shares.
 - **Dropped without a test:** short sales of new Australian listings, and of small Australian companies in a rights offer. An undated page of Interactive Brokers lists 153 of 2,630 Australian securities as available to borrow. Small new shares are unlikely to be among them.
 - **Later:** shares that funds must sell when investors leave (arXiv 2605.30672). It needs about 12 GB of holdings files, from late 2019 only.

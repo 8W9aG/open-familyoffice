@@ -35,3 +35,24 @@ All of these, on monthly returns after costs:
 - a mean month before costs of more than twice the comparison's.
 
 The correlation with the portfolio and with our US fund rule is also reported. One more run waits a month longer before each trade, to show how much depends on the date.
+
+## The result: LC1 fails
+
+The rule ran once, on 107 months from January 2018 to November 2026. It held about 14 companies of the 42 that passed the limits in a mean month.
+
+| Measure | Result | Bar |
+| --- | --- | --- |
+| Sharpe ratio from 2018, after costs | -0.79 | +0.6 |
+| t-statistic | -2.3 | 3 |
+| Sharpe ratio, 2018 to 2022 | -0.74 | above 0 |
+| Sharpe ratio from 2023 | -0.86 | above 0 |
+| Mean month before costs | -0.03% (standard error 0.22%) | |
+| All the companies, mean month before costs | -0.32% (standard error 0.19%) | |
+
+- **The signal ranks the companies well.** Before costs, the rule beats all the companies by 0.29% a month, with a t-statistic of 2.9.
+- **The whole group lost against its hedge.** The median discount grew from 3.8% in December 2017 to 12.7% in November 2026. A buyer of cheap companies lost as they became cheaper.
+- **Costs take what the signal earns.** The rule trades 62% of its capital a month, which costs about 0.31% at 50 basis points.
+- **A short of the dear companies would remove the group's loss.** The other half of our US rule does that. The companies are small, so few of them are likely to be available to borrow.
+- **Other costs don't change the verdict.** The ratio is -0.55 at 25 basis points and -1.25 at 100. A month's delay gives -0.76.
+- **The overlap with what we hold is nil.** The correlation is 0.00 with the portfolio and 0.01 with our US fund rule.
+- **Missing returns:** 18 company-months had no return in the next report, and they count as 0.
