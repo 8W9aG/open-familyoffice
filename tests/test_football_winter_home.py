@@ -1,11 +1,14 @@
 """Tests for the winter-quarter home football strategy."""
 
+# Reads data: units
+
 from __future__ import annotations
 
 from datetime import date
 
 import pytest
 
+from open_familyoffice import units
 from open_familyoffice.betting import betting
 from open_familyoffice.strategies.football.seasonal import football_winter_home as fwh
 
@@ -83,3 +86,14 @@ def test_months_from_wraps_over_the_turn_of_the_year(
 ) -> None:
     assert fwh.months_from(first_month, span) == months
     assert fwh.months_from(fwh.FIRST_MONTH, fwh.SPAN) == fwh.MONTHS
+
+
+def test_sc3_opening_quarter_uses_the_best_home_price() -> None:
+    unit = units.load().strategies["football-sc3-opening-home"]
+    step = betting.step_for(unit)
+    assert step is fwh.step
+    for month in range(1, 13):
+        match = _match(BOOKS, date(2024, month, 1))
+        forecasts, _ = step([], [match], unit.parameters)
+        expected = (betting.Bet(0, 1.0, "WH", 2.1),) if 8 <= month <= 10 else ()
+        assert forecasts[0].bets == expected

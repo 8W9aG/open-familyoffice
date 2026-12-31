@@ -227,9 +227,10 @@ def append_revisions(
                 bars.append(Bar(line["time"], line["values"]))
             else:
                 found["skipped"] += 1
-        if apply:
-            store.record(source, bars, now)
-            if bars:
-                store.acted(CORRECTIONS, series_key(source), now)
+        if apply and bars:
+            # A correction can restore values that an earlier one replaced. The count is of the
+            # lines written, not of the lines asked for (#5084).
+            found[done] = sum(store.record(source, bars, now, restore=True))
+            store.acted(CORRECTIONS, series_key(source), now)
         report[f"{source.dataset}/{source.symbol}"] = dict(found)
     return report

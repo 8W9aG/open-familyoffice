@@ -34,7 +34,7 @@ import sqlite3
 import sys
 import time
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any, ParamSpec, TypeVar
 
@@ -47,7 +47,7 @@ SAVE_SECONDS = 10.0
 # changes what a file holds.
 CREATE = "CREATE TABLE IF NOT EXISTS memo (key TEXT PRIMARY KEY, value BLOB)"  # pragma: no mutate
 INSERT = "INSERT OR IGNORE INTO memo VALUES (?, ?)"  # pragma: no mutate, equivalent: case
-SELECT = "SELECT key, value FROM memo"  # pragma: no mutate, equivalent: case
+SELECT = "SELECT value FROM memo WHERE key = ?"  # pragma: no mutate, equivalent: case
 
 P = ParamSpec("P")
 R = TypeVar("R")
@@ -167,7 +167,7 @@ def key(args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
 
 
 class _Memo:
-    """One function's results: read from its file at its first call, and new ones to save."""
+    """One function's unsaved results. Read saved results one key at a time."""
 
     def __init__(self, fn: Callable[..., Any]) -> None:
         """Start with no results read.
@@ -177,9 +177,8 @@ class _Memo:
         """
         self.fn = fn
         self.name = f"{fn.__module__}.{fn.__qualname__}"
-        # The folder that :attr:`_stored` was read from. Any value that is not a folder works.
+        # The folder where this function saves its pending results.
         self._folder: Path | None = None  # pragma: no mutate, equivalent: never a folder
-        self._stored: dict[str, bytes] = {}  # pragma: no mutate, equivalent: set by lookup
         # lookup sets it before any use, and save keeps nothing while it is empty.
         self._new: dict[str, bytes] = {}  # pragma: no mutate, equivalent: set by lookup
         self._version: str | None = None  # read at the first call, as the code then is
@@ -198,14 +197,13 @@ class _Memo:
         return folder / f"{self.name}-{self._version}.sqlite"
 
     def load(self, folder: Path) -> None:
-        """Read the function's file once when switching to ``folder``.
+        """Select the folder for new results.
 
         Args:
             folder: The active memo's folder.
         """
-        if self._folder != folder:  # the first call in this folder: read the file once
+        if self._folder != folder:
             self._folder, self._new = folder, {}
-            self._stored = _read(self.path(folder))
 
     def lookup(self, folder: Path, found: str) -> bytes | None:
         """The pickled result of one call, or None when it hasn't run.
@@ -218,7 +216,15 @@ class _Memo:
             The bytes.
         """
         self.load(folder)
-        return self._new.get(found, self._stored.get(found))
+        if found in self._new:
+            return self._new[found]
+        path = self.path(folder)
+        if not path.is_file():
+            return None
+        # The tearsheet file alone holds hundreds of MB. Read just this call (#5087).
+        with closing(sqlite3.connect(path, timeout=30)) as db:  # pragma: no mutate, lock wait
+            row = db.execute(SELECT, (found,)).fetchone()
+        return row[0] if row is not None else None
 
     def keep(self, found: str, result: Any) -> bytes:
         """Keep a new result, to add to the file at the next :meth:`save`.
@@ -245,25 +251,7 @@ class _Memo:
             db.execute(CREATE)
             db.executemany(INSERT, self._new.items())
         db.close()  # the context manager commits, but leaves the connection open
-        self._stored.update(self._new)
         self._new = {}
-
-
-def _read(path: Path) -> dict[str, bytes]:
-    """Every result in a function's file, or none when there is no file yet.
-
-    Args:
-        path: The file.
-
-    Returns:
-        The pickled results, by key.
-    """
-    if not path.is_file():
-        return {}
-    with sqlite3.connect(path, timeout=30) as db:  # pragma: no mutate, equivalent: lock wait
-        rows = dict(db.execute(SELECT))
-    db.close()
-    return rows
 
 
 def _save_all() -> None:

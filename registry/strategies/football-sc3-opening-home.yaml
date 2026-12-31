@@ -1,0 +1,18 @@
+name: Back home wins in the opening quarter of Scottish League Two
+description: Back the home team in SC3 from August through October at the best individual bookmaker price before each match. Stake 1% of the bankroll per bet. Hold cash outside this window.
+family: football-winter-home
+horizon: quarterly
+status: prelive
+tickers: [SC3]
+benchmark: cash
+parameters:
+  first_month: 8
+  span: 3
+  unit_stake: 0.01
+wanted:
+  - dataset: scottish-league-two-lineups
+    provider: Transfermarkt match reports
+    access: free
+    adds: Starting lineups and prior appearances at each ground
+    expected: Check whether the home advantage is larger when fewer visiting players have played at the ground
+    impact: medium

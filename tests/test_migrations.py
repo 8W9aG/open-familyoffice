@@ -173,3 +173,35 @@ def test_corrections_are_appended_as_revisions_and_change_no_stored_line(tmp_pat
     }
     assert _text(store, one) == after
     assert store.last_action("corrections", "sec-insiders/1") == now
+
+
+def test_a_correction_restores_a_value_that_an_earlier_one_replaced(tmp_path):
+    store, one, day = Store(tmp_path), Source("sec-insiders", "1"), "2025-01-01"
+    right, wrong = {"sells": 186.0, "known": 100.0}, {"sells": 0.0, "known": 100.0}
+    first, second, now, later = (datetime(2026, 12, d, tzinfo=UTC) for d in (11, 23, 30, 31))
+    store.record(one, [Bar(day, right)], first)
+    store.record(one, [Bar(day, wrong)], second)
+    before = _text(store, one)
+    # A pull that returns the older vintage again writes nothing.
+    assert store.record(one, [Bar(day, right)], now) == (0, 0)
+    assert _text(store, one) == before
+    path = _corrections(tmp_path, ("1", day, wrong, right))
+    report = migrations.append_revisions(store, path, now, apply=True)
+    assert report == {"sec-insiders/1": {"appended": 1}}
+    assert store.raw_records(one)[2:] == [
+        {"time": day, "values": right, "seen_at": now.isoformat()}
+    ]
+    assert store.bars(one)[-1].values["sells"] == 186.0
+    again = migrations.append_revisions(store, path, later, apply=True)
+    assert again == {"sec-insiders/1": {"already there": 1}}
+
+
+def test_the_report_counts_the_lines_written_not_the_lines_asked_for(tmp_path):
+    store, one, day = Store(tmp_path), Source("sec-insiders", "1"), "2025-01-01"
+    store.record(one, [Bar(day, {"sells": 4.0})], datetime(2026, 1, 1, tzinfo=UTC))
+    row = ("1", day, {"sells": 4.0}, {"sells": 2.0})
+    path = _corrections(tmp_path, row, row)  # the file holds one correction twice
+    now = datetime(2026, 12, 31, tzinfo=UTC)
+    report = migrations.append_revisions(store, path, now, apply=True)
+    assert report == {"sec-insiders/1": {"appended": 1}}
+    assert len(store.raw_records(one)) == 2
