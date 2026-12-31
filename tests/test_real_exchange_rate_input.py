@@ -11,10 +11,10 @@ from open_familyoffice.costs import a_shares, pairs
 from open_familyoffice.costs.pairs import Rates
 from open_familyoffice.evaluation.harness import strategy_policy
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.grammar import own_series
-from open_familyoffice.rules import expr, spec
+from open_familyoffice.grammar import own_series, window_slices
+from open_familyoffice.rules import expr, interpreter_context, spec
 from open_familyoffice.rules.interpreter import Context, Short, clock_of, interpret, value
-from open_familyoffice.store.store import KNOWN
+from open_familyoffice.store.store import KNOWN, Bar
 from open_familyoffice.strategies import own
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -174,3 +174,35 @@ def test_a_ticker_file_keeps_the_fields_read_beside_the_real_rate():
     board = next(b for b in a_shares.BOARDS if b != a_shares.STAR)
     china = {"market": "equities", "currency": a_shares.CURRENCY, "a_share": board}
     assert units._ticker(path, base | china).a_share == board
+
+
+def test_a_block_s_error_names_the_ticker_s_file():
+    base = {"name": "N", "venue": "V", "currency": "USD", "regulated": True,
+            "sources": [{"dataset": "prices", "symbol": "S"}]}  # fmt: skip
+    share = base | {"market": "equities"}
+    assert units._ticker(Path("S.yaml"), share | {"share_count": "B"}).share_count == "B"
+    for fields in (share | {"real_exchange_rate": "RBX"}, share | {"team": 3}):
+        with pytest.raises(RegistryError, match="^S.yaml: "):
+            units._ticker(Path("S.yaml"), fields)
+
+
+def test_only_inputs_on_the_bars_or_with_their_own_clock_are_sliced():
+    ctx = Context(strategies.Data(_registry(), {}), ("P1",), {"months": 2}, "P1", T0)
+    assert window_slices.sliceable({"price": {}}, ctx)
+    assert window_slices.sliceable(REAL, ctx)
+    lag = {"lag": {"of": {"price": {}}, "bars": "months"}}
+    for node in (lag, {"regime": {}}, {"calm": {}}):
+        assert not window_slices.sliceable(node, ctx)
+
+
+def test_a_change_below_a_bar_node_reads_its_own_clock_as_of_that_bar():
+    bars = [Bar((T0 + i * DAY).isoformat(), {"Close": 100.0 + i}) for i in range(6)]
+    data = strategies.Data(_registry(), {PX["P1"]: bars})
+    ctx = Context(data, ("P1",), {"months": 2}, "P1", T0 + 5 * DAY)
+    price = {"price": {}}
+    on_bars, back = interpreter_context._clocked(price, "price", replace(ctx, on_bars=False), 3)
+    assert (on_bars.on_bars, back) == (True, 3)
+    below = replace(ctx, on_bars=True)
+    own_clock, back = interpreter_context._clocked(CHANGE, "return", below, 2)
+    assert (own_clock.on_bars, own_clock.asof, back) == (False, below.cutoff(2), 0)
+    assert own_clock.asof is not None
