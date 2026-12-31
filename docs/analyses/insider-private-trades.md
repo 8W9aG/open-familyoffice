@@ -97,9 +97,9 @@ in private, at $126.00. They have no flag. The officers reported their sales as 
 sale matches a purchase.
 
 Eight purchases were in an offering or private, but their filings don't say so. The company's
-prospectus or 8-K gives the same price for seven of them: KOD's and OCUL's first offerings at $10.00 and
-$13.00, EYPT's sale to EW Healthcare Partners at $1.10 and its offering at $17.00. For
-REGN, Sanofi bought 1,017,401 shares at $28.00. That is the price that the
+prospectus or 8-K gives the same price for seven of them: KOD's and OCUL's first offerings at
+$10.00 and $13.00, EYPT's sale to EW Healthcare Partners at $1.10 and its offering at $17.00.
+For REGN, Sanofi bought 1,017,401 shares at $28.00. That is the price that the
 [prospectus](https://www.sec.gov/Archives/edgar/data/872589/000095012310092368/y86999ae424b5.htm)
 assumed, and 2.8 times the day's volume. No document that I read names Sanofi as a buyer.
 
@@ -111,7 +111,7 @@ them, run `pull` and then `count --list` of `scripts/insider_offering_study.py`.
 A week changes when a rule's condition on insiders has another answer without the purchases.
 For the second rule, this leaves out its trend condition. No other company has such a week.
 
-| Company | Ten-percent rule: weeks open | Without the 23 | Without all 31 | Net-buyers rule: weeks open | Without the 23 | Without all 31 |
+| Company | Ten-percent rule: weeks open | Changed without the 23 | Changed without all 31 | Net-buyers rule: weeks open | Changed without the 23 | Changed without all 31 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | KOD | 218 | 46 | 72 | 208 | 46 | 72 |
 | OCUL | 344 | 29 | 82 | 373 | 33 | 60 |
@@ -120,8 +120,9 @@ For the second rule, this leaves out its trend condition. No other company has s
 
 I ran `biotech-ten-pct-owner-buyers` again at its record's time, with the same parameters. The
 run with all its purchases gives the record's own numbers. The run without the 23 uses only
-what each filing says on its own day, so one could trade it. The run without all 31 is a
-diagnostic, because I sorted the other eight by hand.
+what each filing says on its own day, so one could trade it. But I settled the words that the
+script looks for after I read the footnotes. The run without all 31 is a diagnostic,
+because I sorted the other eight by hand.
 
 | | All purchases | Without the 23 | Without all 31 |
 | --- | ---: | ---: | ---: |
