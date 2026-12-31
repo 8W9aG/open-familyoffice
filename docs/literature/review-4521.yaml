@@ -1,0 +1,4 @@
+credit: "When do prophets profit in prediction markets? (arXiv 2607.06166)"
+section: "Forecasts, calibration and scoring"
+status: "planned"
+why: "For a convex score generator G, the position equals the gradient at the forecast minus the gradient at market prices."

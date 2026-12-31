@@ -1,0 +1,4 @@
+credit: "Joly (2026, trends-research)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "Four futures signals retain a positive historical Sharpe after a multiple-testing adjustment."

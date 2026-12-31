@@ -1,0 +1,4 @@
+credit: "Experience Mirage (2026, arXiv:2612.45911)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "Agents record either realized returns or incremental performance against a reference such as keeping prior holdings."
