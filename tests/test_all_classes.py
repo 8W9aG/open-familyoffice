@@ -180,7 +180,7 @@ def test_a_ticker_names_the_classes_it_counts():
 
 def test_the_fields_beside_it_are_still_read():
     fee = {"percent": 1.5, "source": "https://example.com/fees", "checked": date(2026, 12, 27)}
-    assert _charter(borrow=fee).borrow.percent == 1.5
+    assert _charter(borrow=fee).borrow.rate == pytest.approx(0.015)
     assert _charter().borrow is None
     london = _charter(market="real estate", currency="GBX", uk_reit=True)
     assert (london.uk_reit, _charter().uk_reit) == (True, False)
