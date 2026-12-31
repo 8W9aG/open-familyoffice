@@ -4,6 +4,12 @@ Draw `draw-1231085405`: an explore draw for an hourly strategy in the prediction
 
 This thesis was committed before any test. Only signals were counted first, on the trades to 30 December 2026: how many hours had a move of 3c, 5c or 10c, and how many of those one wallet made. No payout and no later price was read. The count set `move` at 5c, because 10c left 328 signals in 181 markets, and 5c gives 1,062 signals in 294 markets.
 
+## In brief
+
+- **Claim:** When one wallet moves a Polymarket Fed price by 5c in an hour, the move goes too far.
+- **Rule:** Each hour, buy the side that fell, at 15c to 85c, 1 to 90 days before the close, with 2% of the bankroll, and hold it to its payout.
+- **Result:** Sharpe +0.00 and +4.4% a year, against bills' +4.5% a year, from 2023 to 2026, with a drawdown of 8.9%; rejected.
+
 ## The claim
 
 When the price of a Polymarket Fed market moves by 5c or more within an hour, and one wallet bought at least 80% of the dollars on the side that rose, the move goes too far. The side that fell then wins more often than its price says, by more than Polymarket's taker fee and the bill rate. So the bankroll's mean excess return over bills is above 0.
@@ -49,3 +55,62 @@ This is the idea of `kalshi-hourly-jump-fade` on a new venue with a new filter. 
 Expected: a gain of a few cents a contract after fees, and a small one on the bankroll, because one hour's trades on the unpopular side are few.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects the rule. A loss on each dollar staked would say that a lone wallet's push is information, not haste.
+
+## The test
+
+`scripts/backtest.py polymarket-fed-lone-wallet-jump-fade` replayed the rule on the 1,223 markets of `POLYMARKET-FED` from 8 December 2023 to 31 December 2026, 1,120 daily periods, with `open_familyoffice/betting/event_replay.py`. The replay decided each hour. The rule is `open_familyoffice/strategies/polymarket/wallets/polymarket_fed_lone_wallet_jump_fade.py`, which finds the move with the function of `kalshi-hourly-jump-fade`. It ran once, with the parameters of the thesis. The trades came from the Modal Volume on 31 December 2026.
+
+The family now has three trials. The two Kalshi members ran again at their own dates to count the third. Both are still rejected, with the same returns.
+
+## The result
+
+**Rejected, and the claim is refuted.** The rule made +4.4% a year net of costs and before UK tax, against bills' +4.5%. The Sharpe ratio was +0.00, the volatility 3.8% a year and the largest drawdown 8.9%. The mean excess over bills was 0.000% a day. Three checks failed:
+
+- The deflated Sharpe ratio was 0.333 over the family's 3 trials, under the level of 0.95.
+- StepM did not reject a zero alpha at a family-wise error of 10%.
+- After UK tax, the monthly Sharpe ratio's gap over bills had a p-value of 0.535 over 37 months, above the level of 0.10.
+
+The rule gave 1,062 orders in 294 markets, and 176 markets filled. 143 of these have settled and 33 are open. The mean gross exposure was 1.6%. The rest of this section comes from a script outside the repo. It ran after the test, and its daily returns match the record.
+
+**The price came back a little, but not for this rule.** These are the mean prices of the side bought, over the 143 settled positions:
+
+| Time | Price |
+| --- | --- |
+| Before the lone wallet's hour | 55.7c |
+| At the decision, after the push | 45.0c |
+| Paid, with the fee | 48.3c |
+| Last trade within 24 hours of the decision | 46.5c |
+| Payout | 49.7c |
+
+So the price fell by 10.7c and recovered 1.5c in a day. The fills cost 3.3c more than the price at the decision, which is more than that recovery. The payout was 4.7c above the price at the decision, but only 1.4c above the cost. With 143 positions, that gap can't be told from zero.
+
+**The money was in the wrong positions.** Each dollar staked lost 1.5%, although the mean position won a little more often than it cost. The positions closed on 51 dates, and the outcomes of one meeting settle together. A bootstrap over those dates gives a 90% interval of -35% to +28% for the return on each dollar, so the sample is far too small to show a gain or a loss.
+
+| Group | Positions | Mean cost with fee | Won | Return on each dollar |
+| --- | --- | --- | --- | --- |
+| Bought in 2024 | 19 | 56.0c | 57.9% | -25.2% |
+| Bought in 2025 | 45 | 50.0c | 60.0% | +33.0% |
+| Bought in 2026 | 78 | 45.4c | 41.0% | -4.1% |
+| Lone wallet spent 100 to 250 dollars | 51 | 47.0c | 47.1% | +38.1% |
+| Lone wallet spent 250 to 1,000 dollars | 50 | 49.6c | 54.0% | +2.7% |
+| Lone wallet spent 1,000 dollars or more | 42 | 48.4c | 47.6% | -9.9% |
+
+One position was bought in 2023, for 19 dollars. The worst closing date, 16 September 2026, lost 4,787 dollars on four positions, which is more than the net loss of 525 dollars on all of them. These groups were not in the thesis, so they are not evidence for a new rule.
+
+## Did the thesis hold?
+
+**No.** A lone wallet's push was mostly not haste that others soon put right: the price kept most of the move a day later. The wallet filter also gave no better result than fading every jump on Kalshi, where `kalshi-hourly-jump-fade` made about the bill rate too. This test didn't run the jumps that many wallets made, so it can't say whether those revert less.
+
+**After the source.** Sung et al. was published in 2019, so the whole test is after it, and the edge did not hold.
+
+## What the unit had to do without
+
+- **An order book.** The rule reads the last trade, which may be at the bid or at the ask. Part of the 3.3c between the decision and the fill is that spread. Quotes would show how much of each push was only a trade that crossed it.
+- **Larger fills.** The median settled position cost 36 dollars, where a full stake is about 2,000. Only 9 of the 176 positions cost more than 1,900 dollars.
+- **Owners of wallets.** One trader can use many addresses, so a push by one person can look like many wallets. The rule then skips it.
+- **The tag's history.** The markets are those that have the tag `fed-rates` today. The data don't say when a market got it.
+- **Two payouts.** Two closed markets have no payout in the store.
+
+## Literature
+
+Sung et al. (2019) is already issue #1743, and the other two sources are reviewed in `docs/literature/`. No new source was cited, so no literature issue was opened.

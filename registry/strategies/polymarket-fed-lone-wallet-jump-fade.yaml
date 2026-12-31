@@ -24,5 +24,5 @@ wanted:
     provider: a third-party archive of Polymarket's order book
     access: paid
     adds: "The best bid and ask with their sizes before and after each push."
-    expected: "A push read from the quotes, not from the last trade, and fills at the ask right after it."
+    expected: "A push read from the quotes, not from the last trade, and fills at the ask right after it. Here the fills cost 3.3c more than the price at the decision, and the price recovered 1.5c in a day."
     impact: high
