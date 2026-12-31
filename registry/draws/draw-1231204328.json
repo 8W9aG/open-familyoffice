@@ -1,0 +1,42 @@
+{
+  "id": "draw-1231204328",
+  "drawn_at": "2026-12-31T20:43:28.320759+00:00",
+  "seed": 320759,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "AAAU",
+      "DBA",
+      "DBE",
+      "USO",
+      "DBB"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "dtcc-swaps",
+      "spinco-prices",
+      "optionsdx",
+      "ons-private-rents",
+      "squiggle"
+    ],
+    "ideas": [
+      "AAAU (data_through 2026-12-29): **Inverse-volatility `AAAU` + `SPY` barbell (`data_through: 2026-12-29`):** Motivated by Baur and Lucey (2010) ([review](../literature/gold-hedge-or-safe-haven.md)). Refutation test: monthly inverse-volatility blend of `AAAU` and `SPY` fails to beat 1/N Sharpe or cut maximum drawdown after costs.",
+      "AAAU (data_through 2026-12-29): **Real-rate barbell pairing `AAAU` with `TLT` (`data_through: 2026-12-29`):** Motivated by Erb and Harvey (2013) ([review](../literature/golden-dilemma.md)). Refutation test: equal or inverse-volatility allocation to `AAAU` and `TLT` fails to improve risk-adjusted return over `TLT` and 1/N.",
+      "AAAU (data_through 2026-12-29): **All-weather 3-asset stack (`AAAU` + `SPY` + `VGIT`, `data_through: 2026-12-29`):** Motivated by low stock-gold correlation and bond diversification. Refutation test: inverse-volatility stack fails DSR candidate threshold or lags 1/N Sharpe.",
+      "AAAU (data_through 2026-12-29): **Volatility-managed `AAAU` trend (`data_through: 2026-12-29`):** Motivated by `asymmetric-volatility-gold` ([review](../literature/asymmetric-volatility-gold.md)) and `time-series-momentum`. Refutation test: scaling `AAAU` exposure by 20-day volatility when above its 126-day trend fails to beat passive `AAAU` Sharpe after 3 bps spreads.",
+      "AAAU (data_through 2026-12-29): **Hard-asset barbell (`AAAU` + `SLV` or `BTC-USD`, `data_through: 2026-12-29`):** Motivated by monetary debasement hedging. Refutation test: inverse-volatility blend fails to improve Sharpe or drawdown over standalone `AAAU`."
+    ]
+  },
+  "need": 0.25,
+  "branch": "experiment/draw-1231204328"
+}
