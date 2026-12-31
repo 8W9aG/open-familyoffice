@@ -64,3 +64,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-31: [How Kinetic Partners Invests: What a $340 Million Holding Hides](kinetic-partners/README.md)
 - 2026-12-31: [What Prediction Markets Expect in 2027: A Long Wait for Hormuz](geopolitics-2027/README.md)
 - 2026-12-31: [Forty-Seven Years and 0.01 Correlation: Why Abbott Laboratories Needs Gold, Not Timing](abt-forty-seven-years-and-zero-point-zero-one-correlation/README.md)
+- 2026-12-31: [Zero Equity Beta at 67% Volatility: Eleven Years of Bitcoin Across Ten Uncorrelated Engines](btc-zero-equity-beta-hard-asset-engines/README.md)

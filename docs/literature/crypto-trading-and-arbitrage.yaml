@@ -1,0 +1,4 @@
+credit: Makarov & Schoar, 2020
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: Cross-exchange Bitcoin arbitrage spreads exceeded $1B in 2017–2018 due to capital controls, while common order flow drove 80–85% of returns, justifying our single-venue Coinbase data and cross-asset diversification.
