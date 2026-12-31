@@ -94,7 +94,8 @@ Its faults, as the store shows them:
   no row for a club that comes up from the third tier, which has no registered source.
 
 What it can't show: line moves between the two stamps, the stakes or limits at each price,
-lineups and injuries, attendance, point deductions, the play-offs and the third tier. The
+and lineups and injuries. It also can't show attendance, point deductions, the play-offs or
+the third tier. The
 football strategies' `wanted` blocks list several of these. Examples are official point
 deductions (`football-relegation-zone-home-run-in`) and each bookmaker's quotes with their
 times (`football-odds-dispersion-named-books`).
@@ -158,7 +159,7 @@ SP2 has none. The figures here are counts from the store's match rows, as of
 - **The exchange close.** Over 1,107 matches and before commission, one unit on every home
   team returned −0.3% (standard error 3.5%). On every draw it returned −8.2% (4.7%), and on
   every away team −0.2% (5.2%). So the away team's loss does not show at the exchange since
-  August 2024, but two and a half seasons are too short to say that it ended.
+  August 2024. But two and a half seasons are too short to say that it ended.
 - **Kalshi.** The three asks sum to a median of 1.03 at the decision time and 1.02 at
   kickoff, before the fee. The median spread is 3 cents and then 1 cent. The
   median match had 16 contracts traded at the decision time, and 4,118 at kickoff.
@@ -171,9 +172,9 @@ SP2 has none. The figures here are counts from the store's match rows, as of
 The price of a match is the bookmakers' estimate of the three outcomes plus their margin.
 A bettor earns only where that estimate is wrong by more than the margin. The literature in
 `docs/literature/` says the close is hard to beat. Angelini and De Angelis find the mean
-odds efficient in all 11 European leagues they test. Spain is one of three leagues that they call
-inefficient at the best odds, but the review finds that no mean return there is
-significant ([review](../literature/football-betting-efficiency.md)). Štrumbelj shows how
+odds efficient in all 11 European leagues they test. They call
+Spain one of three inefficient leagues at the best odds. But the review finds that no mean
+return there is significant ([review](../literature/football-betting-efficiency.md)). Štrumbelj shows how
 to take a probability out of odds with a margin
 ([review](../literature/shin-betting-odds.md)). Walsh and Joshi argue that a betting model
 must be chosen by calibration, not accuracy
@@ -208,11 +209,11 @@ hourly tick paper trades it. Its ledger names no SP2 bet, in the Volume's copy o
 
 Every other strategy that bets SP2 has the verdict "rejected":
 
-- **Above zero in SP2:** `football-goal-difference-table` (+20.5% over 210 bets, and most of
-  the rule's gain), `football-relegation-zone-home-run-in` (+6.5% over 375, standard error
-  6.7%), `football-relegation-sensitive-games-second-divisions` and
-  `football-relegation-desired-result` (+7.9% over 25, standard error about 20%), and
-  `football-cod-overreaction-contrast` (+4.9% over 1,151, standard error 5.1%).
+- **Above zero in SP2:** `football-goal-difference-table` returned +20.5% over 210 bets, most
+  of the rule's gain. `football-relegation-zone-home-run-in` returned +6.5% over 375
+  (standard error 6.7%). `football-cod-overreaction-contrast` returned +4.9% over 1,151
+  (5.1%). `football-relegation-sensitive-games-second-divisions` and
+  `football-relegation-desired-result` each returned +7.9% over 25 bets (about 20%).
 - **Below zero in SP2:** `football-head-to-head-dominance` (−25.5% over 181 bets),
   `football-away-favourites` (−7.2% over 1,646), `football-relegated-clubs-opponents`
   (−5.8%), `football-strong-favourites-other-divisions` (−4.5%),
@@ -319,9 +320,9 @@ in its family when built.
   draw, and the home team alone only broke even. A lay on the Betfair exchange pays one small
   margin and the commission. `football-home-longshot-lay` tested the home side of this, and
   the project rejected it. So a test counts as a trial of its family. Source: section 4 and
-  [Angelini and De Angelis](../literature/football-betting-efficiency.md). Refuted if away
-  teams at these prices lose no more than draws at these prices in the other eleven
-  divisions of `football-divisions`, over 2012 to July 2025. The exchange close since 2024
+  [Angelini and De Angelis](../literature/football-betting-efficiency.md). Refuted if, in the
+  other divisions over 2012 to July 2025, away teams at these prices lose no more than draws
+  at the same prices. The exchange close since 2024
   already points against it: +3.3% over 490 bets. `data_through: 2026-12-21`.
 - **Goal difference against the table, on new matches only.** SP2 gave most of the gain of
   `football-goal-difference-table`, whose replay ended on 31 May 2026. The 2026/27 season is
