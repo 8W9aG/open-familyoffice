@@ -52,23 +52,15 @@ from open_familyoffice.storage.state import STATE as STATE
 from open_familyoffice.storage.state import TickState
 from open_familyoffice.storage.time_limit import held
 from open_familyoffice.store import filed_payouts, rights_values
-from open_familyoffice.store.records import (
-    KNOWN as KNOWN,
-)
-from open_familyoffice.store.records import (
-    known_lines as known_lines,
-)
-from open_familyoffice.store.records import (
-    known_times as known_times,
-)
+from open_familyoffice.store.records import KNOWN as KNOWN
+from open_familyoffice.store.records import known_lines as known_lines
+from open_familyoffice.store.records import known_times as known_times
 from open_familyoffice.store.records import (
     latest_values,
     line_text,
     parsed_lines,
 )
-from open_familyoffice.store.records import (
-    public as public,
-)
+from open_familyoffice.store.records import public as public
 from open_familyoffice.units import ID, Source
 
 OBSERVATIONS = "observations"  # the folder of each series' values
