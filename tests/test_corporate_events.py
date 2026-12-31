@@ -1,6 +1,7 @@
 """A company's whole history of EDGAR events, which the older pages hold (#2762)."""
 
 import json
+import urllib.error
 from datetime import UTC, datetime
 
 import pytest
@@ -84,6 +85,23 @@ def test_pages_older_than_the_earliest_day_are_not_read(edgar):
     assert len(edgar_pages.older(filings, "2005-01-03", fetchers._sec)) == 2  # that day counts
     assert len(edgar_pages.older(filings, "2005-01-04", fetchers._sec)) == 1
     assert edgar_pages.older({"recent": {}}, "", fetchers._sec) == []  # a small company
+
+
+def test_a_filer_s_pages_start_with_the_recent_block_and_a_missing_filer_has_none(edgar):
+    urls, _ = edgar
+    found = edgar_pages.pages(19617, "2005-01-04", fetchers._sec)
+    assert found == [DOCUMENTS[MAIN]["filings"]["recent"], DOCUMENTS[urls[1]]]
+    assert urls == list(DOCUMENTS)[:2]
+
+    def refused(code):
+        def get(url):
+            raise urllib.error.HTTPError(url, code, "no", {}, None)
+
+        return get
+
+    assert edgar_pages.pages(1, "", refused(404)) == []
+    with pytest.raises(urllib.error.HTTPError, match="500"):
+        edgar_pages.pages(1, "", refused(500))
 
 
 def _pull(store, now, fetch=fetchers.FETCHERS["sec-edgar"], source=BANK):
