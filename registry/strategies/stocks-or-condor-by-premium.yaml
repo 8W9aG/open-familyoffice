@@ -1,0 +1,32 @@
+name: Stocks after a wide variance premium, the iron condor after an ordinary one
+description: "At the start of each quarter, takes the variance premium: the VIX (FRED VIXCLS, as known then) less SPY's realised volatility over the last 21 trading days. While the premium is above its median over the last five years, it holds SPY. While the premium is above zero but at or below that median, it holds CBOE-CNDR, which sells a one-month 20-delta put and call on the S&P 500 and buys a 5-delta put and call each month. Otherwise it holds three-month Treasury bills. Bollerslev, Tauchen and Zhou (2009) report that a larger premium predicts a larger S&P 500 return over the next quarter. Revises iron-condor-premium-above-normal, which held the condor after a wide premium, when stocks have the higher forecast. The parameter unit is 1 over 100 times the square root of 252, and dividing by it puts a daily standard deviation in the VIX's units. CBOE-CNDR is a Cboe index copied with listed options, and the harness charges its rolls. The benchmark is the two held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: cboe-cndr-variance-premium
+tickers: [CBOE-CNDR, SPY]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  window: 21
+  unit: 0.00062994
+  normal: 1260
+  one: 1
+  zero: 0
+rule:
+  # A price over a ticker's price is exactly 1 only for that ticker, so each half names one ticker.
+  score: price
+  when: >-
+    (ratio(price, ticker(SPY)) >= $one and ratio(price, ticker(SPY)) <= $one and
+    difference(series(fred.VIXCLS), ratio(volatility(ticker(SPY), window), $unit)) >
+    median(difference(series(fred.VIXCLS), ratio(volatility(ticker(SPY), window), $unit)), normal)) or
+    (ratio(price, ticker(CBOE-CNDR)) >= $one and ratio(price, ticker(CBOE-CNDR)) <= $one and
+    difference(series(fred.VIXCLS), ratio(volatility(ticker(SPY), window), $unit)) > $zero and
+    difference(series(fred.VIXCLS), ratio(volatility(ticker(SPY), window), $unit)) <=
+    median(difference(series(fred.VIXCLS), ratio(volatility(ticker(SPY), window), $unit)), normal))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Bollerslev, Tauchen and Zhou (2009)
+  sample_end: 2007-12-31
+  published: 2009-02-12
