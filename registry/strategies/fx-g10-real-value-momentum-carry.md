@@ -107,4 +107,4 @@ The three trials now say much the same thing. Quarterly sorts of these currencie
 
 ## Literature issues opened
 
-- #5082: Menkhoff, Sarno, Schmeling and Schrimpf (2017), Currency value.
+- Menkhoff, Sarno, Schmeling and Schrimpf (2017), Currency value (#5082).
