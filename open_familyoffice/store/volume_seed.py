@@ -232,8 +232,8 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
     That is a later last pull than the local one (#2426), or a correction that the local cache
     hasn't taken (#4892). A refresh keeps the lines that this machine pulled
     (:func:`merged`, #2841). The series takes the Volume's last pull with it, unless the local one
-    is later. It also takes the time of the Volume's last correction, and
-    the Volume's note that a company's whole history was read (``corporate_events.noted``).
+    is later. It also takes the Volume's notes: the time of its last correction, and
+    that a company's whole history was read (``corporate_events.noted``).
 
     Args:
         volume: The Volume.
@@ -280,13 +280,23 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
                 write_atomic(target, found)  # a reader never sees a part of it (#3198)
             if pulled is not None and (later or not local):  # so a series that the tick pulled
                 shared.pulled(source, pulled, horizon)  # within its horizon is "not due"
-            if corrected is not None:
-                shared.acted(CORRECTIONS, key, corrected)
-            whole = _time(state, "actions", f"{HISTORY}/{key}")
-            if whole is not None:  # so this machine doesn't read the older pages again (#2762)
-                shared.acted(HISTORY, key, whole)
+            _take_notes(shared, state, key)
             out[key] = REFRESHED if local else SEEDED
     return out
+
+
+def _take_notes(shared: Store, state: dict[str, dict[str, str]], key: str) -> None:
+    """Copy the Volume's notes on a series, after the local cache took its lines.
+
+    Args:
+        shared: The local shared cache.
+        state: The Volume's state.
+        key: The series' key (:func:`store.series_key`).
+    """
+    for kind in (CORRECTIONS, HISTORY):  # HISTORY: the older pages aren't read again (#2762)
+        noted = _time(state, "actions", f"{kind}/{key}")
+        if noted is not None:
+            shared.acted(kind, key, noted)
 
 
 def seed_apart(shared: Store, needed: Iterable[tuple[Source, str]],

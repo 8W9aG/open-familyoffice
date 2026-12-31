@@ -121,7 +121,10 @@ def test_a_failed_read_of_an_older_page_leaves_no_note(edgar, monkeypatch, tmp_p
     assert len(store.bars(BANK)) == 4
 
 
-@pytest.mark.parametrize("source", [Source("sec-edgar", "spin-offs"), Source("sec-xbrl", "19617.x")])
+OTHERS = [Source("sec-edgar", "spin-offs"), Source("sec-xbrl", "19617.eps_diluted")]
+
+
+@pytest.mark.parametrize("source", OTHERS)
 def test_other_series_read_on_from_their_last_value(source, tmp_path):
     store, lasts = Store(tmp_path), []
     store.record(source, [Bar(OLD, {"value": 1.0})], datetime(2026, 12, 1, tzinfo=UTC))
