@@ -9,9 +9,9 @@ owner. This study reads each purchase with the footnotes that its own filing giv
 - ``count`` flags each purchase as ``docs/analyses/insider-private-trades.md`` does, sorts it
   by its footnotes, and prints the counts. ``--list`` also prints each purchase to read.
 - ``gates`` counts the weeks in which each rule's gate changes without those purchases.
-- ``trial`` runs a rule at its record's time: as it is (``--run control``), without the
-  purchases that their filings state (``stated``) or without all that are known (``all``). It
-  takes them out of ``buys`` in memory, so no store and no record changes.
+- ``trial`` runs a rule at its record's time. ``--run control`` keeps every purchase.
+  ``stated`` leaves out those that their filings state, and ``all`` leaves out all that are
+  known. It takes them out of ``buys`` in memory, so no store and no record changes.
 
 Run them in this order, with the folder of the zips (``2006q1_form345.zip`` and later):
 
@@ -60,16 +60,16 @@ SAYS_OFFERING = re.compile(
 SAYS_PRIVATE = re.compile(
     r"private(ly)?\b|(securities|stock|share|unit) purchase agreement|subscription agreement"
     r"|(from|with|by) the (issuer|company)\b|\bone unit\b", re.IGNORECASE)  # fmt: skip
-# Filings read by hand (#5101). Their own footnotes don't say where the shares came from, but
-# the company's prospectus or 8-K does, or its price and closing day fit the offering's.
+# Filings read by hand (#5101). Their own footnotes don't say where the shares came from. The
+# company's prospectus or 8-K does, or its price and closing day fit the offering's.
 ELSEWHERE = {
-    "0000899243-18-026451": OFFERING,  # KOD's IPO at $10.00: 424B4 of 2018-10-05
-    "0000899243-18-009028": PRIVATE,  # EYPT's first tranche at $1.10: 8-K of 2018-03-29
-    "0000929638-23-003419": OFFERING,  # EYPT at $17.00: 424B5 of 2023-12-07
-    "0001209191-14-049771": OFFERING,  # OCUL's IPO at $13.00: 424B4 of 2014-07-25
-    "0001209191-14-051456": OFFERING,  # the same
-    "0001209191-15-023756": OFFERING,  # the same, reported in 2015
-    "0001181431-10-050881": OFFERING,  # REGN at $28.00: 424B5 of 2010-10-08
+    "0000899243-18-026451": OFFERING,  # KOD's IPO at $10.00: 424B4 of 2018-10-05.
+    "0000899243-18-009028": PRIVATE,  # EYPT's first tranche at $1.10: 8-K of 2018-03-29.
+    "0000929638-23-003419": OFFERING,  # EYPT at $17.00: 424B5 of 2023-12-07.
+    "0001209191-14-049771": OFFERING,  # OCUL's IPO at $13.00: 424B4 of 2014-07-25.
+    "0001209191-14-051456": OFFERING,  # the same.
+    "0001209191-15-023756": OFFERING,  # the same, reported in 2015.
+    "0001181431-10-050881": OFFERING,  # REGN at $28.00: 424B5 of 2010-10-08.
 }
 # The words match, but the purchase was on an exchange: "a private Australian company" owns it.
 MISREAD = {"0000904454-12-000536"}
@@ -410,6 +410,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--run", choices=RUNS, default="stated", help="the run of trial")
     parser.add_argument("--list", action="store_true", help="print each purchase to read")
     args: Any = parser.parse_args(argv)
+    # Only pull needs the network. The other stages read the file that it saves.
     if args.stage == "pull":
         if args.zips is None:
             parser.error("pull needs --zips")

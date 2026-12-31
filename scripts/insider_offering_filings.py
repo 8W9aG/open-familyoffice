@@ -217,6 +217,7 @@ def from_edgar(ciks: Collection[int], later: Sequence[Quarter],
             return read[url]
 
         found[cik] = insiders.from_filings(cik, later, keep, since)
+        # A parsed filing keeps no footnotes, so they come from the XML that was read for it.
         for filing in found[cik]:
             folder = f"/{filing.accession.replace('-', '')}/"
             for data in [d for url, d in read.items() if folder in url]:

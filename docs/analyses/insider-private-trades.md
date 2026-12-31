@@ -97,8 +97,8 @@ in private, at $126.00. They have no flag. The officers reported their sales as 
 sale matches a purchase.
 
 Eight purchases were in an offering or private, but their filings don't say so. The company's
-prospectus or 8-K gives the same price for seven of them: KOD's and OCUL's first offerings at
-$10.00 and $13.00, EYPT's sale to EW Healthcare Partners at $1.10 and its offering at $17.00.
+prospectus or 8-K gives the same price for seven of them. KOD first sold shares at $10.00 and
+OCUL at $13.00. EYPT sold shares to EW Healthcare Partners at $1.10, and in an offering at $17.00.
 For REGN, Sanofi bought 1,017,401 shares at $28.00. That is the price that the
 [prospectus](https://www.sec.gov/Archives/edgar/data/872589/000095012310092368/y86999ae424b5.htm)
 assumed, and 2.8 times the day's volume. No document that I read names Sanofi as a buyer.
