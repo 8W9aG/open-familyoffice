@@ -2,6 +2,12 @@
 
 Draw `draw-1231184910`: a revise draw for `iron-condor-premium-above-normal`, a quarterly strategy in the options market. This thesis is committed before any test. It is the tenth trial of the `cboe-cndr-variance-premium` family.
 
+## In brief
+
+- **Claim:** A wide variance premium favours stocks, and an ordinary one favours selling an iron condor.
+- **Rule:** Each quarter, hold SPY after a wide premium, the copied iron condor after an ordinary one, and bills after none.
+- **Result:** Sharpe +0.35 against +0.39 for the two in equal shares from 1998 to 2026, with a drawdown of 41% against 32%; rejected.
+
 ## The claim
 
 At the start of each quarter, take the premium: the VIX less the volatility that `SPY` realised over the last 21 trading days. Its size chooses one of three holdings:
@@ -70,3 +76,87 @@ Refuted if any of these is true, after costs and on the same days:
 - The Sharpe ratio is at or below that of `SPY` held.
 - The mean return of `SPY` over bills is no higher in the quarters that start with a wide premium than in the other quarters. This is the direct test of the source's forecast.
 - The rule lands at or below the median of random holdings with the same exposure.
+
+## The test
+
+`uv run python scripts/backtest.py stocks-or-condor-by-premium`, on 2026-12-31 (UTC). It ran on daily bars from 1998-04-02 to 2026-12-30 (7,231 periods, 345 months), with the spreads and the monthly roll cost. It ran the rule once, and no parameter changed after the thesis. It is the tenth trial of its family, so the nine other members ran again too.
+
+## The result
+
+**Verdict: `rejected`.** The deflated Sharpe ratio is 0.477 over 10 trials, below the level of 0.95. These checks fail too:
+
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- After costs and tax, the monthly Sharpe ratio over bills is 0.080 below that of the benchmark (one-sided p = 0.95).
+
+The table is from the record, except its last column, which is my own sum from the stored prices. It is net of costs and before UK tax, and the dividends of `SPY` are net of the tax withheld at source.
+
+| 1998 to 2026 | The rule | The two in equal shares | SPY held |
+| --- | --- | --- | --- |
+| Total | +374% | +391% | +903% |
+| Return a year | +5.6% | +5.7% | +8.4% |
+| Volatility | 13.5% | 11.5% | 19.4% |
+| Sharpe ratio | +0.35 | +0.39 | |
+| Sharpe ratio, no adjustment for autocorrelation | +0.31 | +0.35 | +0.40 |
+| Max drawdown | −41.2% | −31.7% | −55.4% |
+
+- **Exposure:** it held `SPY` for 45% of the days, the condor for 35%, both in equal shares for 3%, and bills for 17%.
+- **Factors:** the beta to the market is 0.47. The alpha after the Fama–French five factors and momentum is −0.5% a year (standard error 1.7%).
+- **Shared pool:** it doesn't qualify.
+
+**Did the thesis hold?** No. Two of its four refutations came true.
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Sharpe ratio above the two in equal shares | No, +0.35 against +0.39. The 95% interval of the gap is −0.28 to +0.20 |
+| Sharpe ratio above that of `SPY` | No, +0.31 against +0.40. The 95% interval of the gap is −0.33 to +0.15 |
+| `SPY` returned more over bills after a wide premium than in the other quarters | Yes, +2.0% a quarter against +1.2%. The gap is 0.8 points with a standard error of 1.6, so it shows nothing |
+| Above the median of random holdings | Yes, the 91st percentile (p = 0.09) |
+
+The intervals come from a circular block bootstrap with blocks of 21 days and 2,000 draws, on the ratios with no adjustment.
+
+**The premium barely sorted the quarters.** I rebuilt the premium at the start of each quarter, on the clock of `SPY`. Returns are over bills, a quarter, with standard errors in brackets.
+
+| Premium at the quarter's start | Quarters | `SPY` | `CBOE-CNDR` |
+| --- | --- | --- | --- |
+| Wide | 54 | +2.0% (1.1) | +0.4% (0.5) |
+| Ordinary | 41 | +0.9% (1.1) | +0.4% (0.5) |
+| None | 20 | +1.8% (2.7) | −1.3% (0.8) |
+
+- **Stocks did almost as well with no premium as with a wide one.** The source's fitted line gives a negative return there. The rule sat in bills in the second quarter of 2020, when `SPY` beat bills by 25.7%, in the second of 2009 (13.9%) and in the first of 2019 (12.8%). Realised volatility is highest just after a crash, so the premium is lowest when a rebound may start.
+- **The condor was a poor place to wait.** In the ordinary state it earned half of what `SPY` did. That state was chosen with hindsight, and it still did not help.
+- **The worst quarters came after a wide premium.** `SPY` lost to bills by 20.5% in the first quarter of 2020, by 16.4% in the third of 2001 and by 14.5% in the fourth of 2018. The thesis named this risk.
+
+**The two tickers did not read the same premium.** The thesis expected this near a line, and it mattered more than I thought. Cboe's bars start before those of `SPY`, so the condor's half of the rule reads the premium about one day late. The delay changed the holding in 11 of the 115 quarters:
+
+- In four they left the rule in bills while the premium was positive: the first of 2012, the fourth of 2015, and the first quarters of 2022 and 2023.
+- In four they held the condor while the premium was at or below zero on the later reading: the fourth of 2008, the third of 2012, the second of 2023 and the third of 2026.
+- In three they held both: the third of 2005, the second of 2013 and the second of 2016.
+
+With one clock, my approximate rebuild gives a Sharpe ratio of +0.40, with no adjustment and no switching costs. That equals `SPY` held, at +0.40, and is above the two in equal shares, at +0.35. I computed this after the test, so it is not a result and I did not run it as a trial. It does show how fragile the rule is: a delay of one day in a signal that is read once a quarter moves the Sharpe ratio by 0.09.
+
+**By span**, the Sharpe ratios over bills, with no adjustment, are:
+
+| Span | The rule | The two in equal shares | SPY held | CBOE-CNDR held |
+| --- | --- | --- | --- | --- |
+| April 1998 to 2007 | +0.20 | +0.26 | +0.13 | +0.50 |
+| 2008 and 2009 | −0.28 | −0.13 | −0.18 | +0.30 |
+| 2010 to 2019 | +0.69 | +0.59 | +0.87 | −0.23 |
+| 2020 to 2026 | +0.30 | +0.45 | +0.60 | −0.20 |
+
+**After the source.** The edge did not hold. After 2007-12-31, the harness gives a Sharpe ratio of +0.53 against +0.58 for the benchmark. The harness's check passes, because the mean excess is +0.002% a period. Those ratios don't subtract bills.
+
+**What the revision fixed, and what it did not.** The return rose from +2.1% a year for the drawn unit to +5.6%. That comes from holding stocks for part of the time, and stocks held all of the time gave more, for each unit of risk too.
+
+**What comes next.** Ten trials have now read this premium from the VIX and daily closes, and none passed. In this test, neither stocks nor the condor paid clearly more in one state than in another. I would not try an eleventh on the same daily signal. If a later rule compares a Cboe index with `SPY`, only one ticker's bars should decide, as in `sell-calls-ordinary-premium`.
+
+## What it had to do without
+
+- **Realised variance from five-minute returns,** which the source uses. This rule uses daily closes.
+- **Costs before 2008.** The condor's roll cost is a mean of quotes from 2008 to 2026, so it is probably too low for the early years.
+- **Live index values before 2015.** Cboe back-tested the earlier ones.
+
+The family's root unit, `cboe-cndr-variance-premium`, lists the paid datasets that would fill the first two gaps. So this spec lists none again.
+
+## Literature
+
+Both sources have their reviews in `docs/literature/`, so this draw opens no literature issue. This was an unattended run, and it read no new source.
