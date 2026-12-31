@@ -1,0 +1,4 @@
+credit: "The GT-Score"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "Sheppert compares profit, Sharpe, Sortino and GT objectives on daily Yahoo data."
