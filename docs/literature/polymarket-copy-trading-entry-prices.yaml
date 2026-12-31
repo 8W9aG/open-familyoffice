@@ -1,0 +1,5 @@
+credit: Burz, Chiru & Rebedea, 2026
+section: Market microstructure & costs
+status: planned
+why: On 1,470 prospective Polymarket copy-trades, archived prices plus 1c show +20.53% per trade, while flooring at the leader's price gives -0.58% and usable USD 100 order books give -7.18%; two wallets drive 90.41% of copies, mostly after UMA proposals. Strengthens #4125 (L2 fill check) and motivates #5146 (UMA proposal timing).
+title: Realistic entry prices in Polymarket copy trading
