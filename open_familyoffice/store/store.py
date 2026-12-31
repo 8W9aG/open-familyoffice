@@ -278,9 +278,7 @@ class Store(GraphVersions, TickState):
             bars: The bars that the pull returned.
             now: When the tick saw them.
             horizon: Their horizon, which picks the series' file.
-            restore: Whether a bar can give its time values that an earlier line holds and a
-                later one replaced. Only a correction does so (#5084). A pull can return old
-                vintages again, and these must not count as revisions.
+            restore: Whether to write replaced values again, as only a correction does (#5084).
 
         Returns:
             How many bars were new, and how many were revised.
