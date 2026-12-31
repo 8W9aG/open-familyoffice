@@ -420,3 +420,20 @@ def test_replay_reads_the_standing_before_advancing_the_history(standings):
     kept = {"a": _kept("candidate", 0.5)}
     since = home.led_since(units, {}, {"b": history()}, kept, "b")
     assert since == "2026-10-01T00:00:00+00:00"
+
+
+def test_ticker_links_request_only_usable_edges(root, tmp_path, monkeypatch):  # noqa: F811
+    def builds(self, name, when, *, usable_only=False):
+        assert (self.root, name, when, usable_only) == (tmp_path, site.NAME, NOW, True)
+        return {"granger": (NOW, [link])}
+
+    def collect(nodes, edges):
+        assert edges == [link]
+        raise StopIteration
+
+    link = SimpleNamespace(usable=True, source="x", target="y", q=0.01, method="granger", lag=1)
+    monkeypatch.setattr(Store, "builds", builds)
+    monkeypatch.setattr(site.site_graph, "nodes", lambda *args: {"x": None, "y": None})
+    monkeypatch.setattr(site.site_graph, "by_ticker", collect)
+    with pytest.raises(StopIteration):
+        site.units_section(root, tmp_path, now=NOW)(None)
