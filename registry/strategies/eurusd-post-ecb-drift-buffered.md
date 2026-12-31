@@ -6,7 +6,7 @@ Draw `draw-1226144504`. This unit revises [`eurusd-post-ecb-drift`](eurusd-post-
 
 - **Claim:** The euro's drift after each ECB decision beats bills when each position is opened and closed once.
 - **Rule:** Hold EURUSD for five days after each decision, by the sign of its three-hour reaction, with a trading buffer, else bills.
-- **Result:** Sharpe +0.34 and +3.1% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 7.7%; rejected.
+- **Result:** Sharpe +0.32 and +3.1% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 7.7%; rejected.
 
 ## The claim
 

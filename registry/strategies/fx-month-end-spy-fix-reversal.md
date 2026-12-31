@@ -6,7 +6,7 @@ Draw `draw-1230180125`: a revise draw for a daily strategy in the fx market, on 
 
 - **Claim:** The euro's and the pound's move into the month-end London fix, on the side of SPY's month, is partly given back by noon on the next weekday.
 - **Rule:** From the month's last London fix to noon on the next weekday, hold EURUSD and GBPUSD short if SPY rose that month and long if it fell, else bills.
-- **Result:** Sharpe +0.14 and +2.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 6.5%; rejected.
+- **Result:** Sharpe +0.13 and +2.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 6.5%; rejected.
 
 ## What failed before, and what this revision changes
 
