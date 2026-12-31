@@ -152,6 +152,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Australian banks against property trusts after inflation data | -0.11 from 2018 | `asx-event-rules.md` |
 | Australian shares before a dividend with a tax credit | -0.46 from 2018; +0.34 before costs | `asx-event-rules.md` |
 | Australian investment companies that are cheap for themselves | -0.79 from 2018; about 0 before costs | `asx-investment-companies.md` |
+| Companies that an investor asks to sell themselves (13D, Item 4) | -0.21 from 2018; -3.0% a trade before costs | `activist-reasons.md` |
 
 ## Four pages that aren't tests
 
@@ -163,7 +164,6 @@ This page lists each idea of the search from 27 December 2026, with its result a
 ## In progress or waiting
 
 - **Dropped before a test:** shares that funds must sell when investors leave (arXiv 2605.30672). Its gain covers its costs: 0.48% a month before them and 0.44% after 0.25% a trade. But its t of 3.1 over 22 years is a Sharpe ratio of only about 0.66, and 0.61 after those costs. The paper says that its signal isn't known in real time. Our data starts in late 2019, so seven years at that ratio give a t of about 1.6. It can't pass the bar of 3.
-- **In progress:** the reasons that activist investors give for a purchase. The rule is in `activist-reasons.md`, and was fixed before any price was read. The filings are being collected.
 - **Next:** changes in the text of 8-K filings of small companies, against each company's own past filings. Then buybacks, short interest, and customers and suppliers. Each gets the same check of its proof before any data.
 - **Ruled out as a source for a backtest:** the news feed of Alpha Vantage, read on 31 December. It gives no article in any year for `SIVB`, `FRC`, `TWTR`, `ATVI` and `XLNX`, so a test would see only the survivors. Its coverage also grows late: `PLXS` has 2 to 7 articles in most years, and 444 in 2026. A change of the text over time would measure the sources, and not the company.
 - **Waiting for prices:** Chinese companies listed in both Shanghai and Hong Kong. Our price source has no Hong Kong shares.

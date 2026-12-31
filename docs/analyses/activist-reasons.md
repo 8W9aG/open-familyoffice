@@ -50,3 +50,25 @@ In a second sample of 50, about 37 were real requests, and eight of the others w
 
 - **Fixed patterns read the text,** and no language model does, because a model can know how a famous case ended. A pattern makes mistakes, so 50 random matches are read by eye before any price, with the names hidden.
 - **The trades overlap for a year,** so the number of independent events is smaller than the number of trades.
+
+## Result: AS1 fails
+
+The final patterns gave 313 requests at 287 companies, and 92 cases for the comparison. In a third sample of 50, about 43 were real requests.
+
+| | Asked for a sale (AS1) | Asked for a board seat |
+| --- | --- | --- |
+| Trades | 119 | 45 |
+| Sharpe ratio, all years | −0.20 (t −0.9) | +0.42 (t +1.9) |
+| Before 2018 | −0.19 | −0.05 |
+| From 2018 | −0.21 | +1.01 |
+| From 2023 | −0.08 | +0.77 |
+| Mean trade before costs | −3.0% (standard error 3.9%) | +18.7% (standard error 11.3%) |
+| Middle trade before costs | −6.7% | +6.4% |
+
+- **The loss comes before costs,** so lower costs can't save it.
+- **The likely reason is time.** The papers measure the gain around the filing. This rule buys after the first close, when that gain is in the price. Then a company that finds no buyer falls.
+- **The comparison isn't a new strategy.** Its good years are hindsight, a few trades make its mean, and it earns nothing before 2018.
+
+**Faults fixed after the first run.** The price files of three bought companies went on after their last trade, with false prices. A trade now ends at the first five sessions without volume. The file for the old Gannett was that of its buyer, so that trade is out. The verdict was the same in each run.
+
+**Limit.** Prices are missing for 99 of the 313 cases, and 90 of these are from before 2018. Some of those companies were bought, so the result before 2018 can be too low. From 2018, 9 of 89 are missing, and the rule loses there too.
