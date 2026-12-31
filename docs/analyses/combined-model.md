@@ -36,3 +36,29 @@ Nearly all of these failed alone. No signal is left out because of its result, a
 - a ratio above 0 before 2018, and above 0 from 2023.
 
 We saw the years from 2018 many times, and we knew these signals. So a pass is a candidate for the harness, not a proof. The result before costs is reported, but it can't make a pass.
+
+## Result: CM1 fails, but not on its costs
+
+The test runs from January 2012 to December 2026. It ran one time. Two checks came first, on made-up returns. The model found a strong planted signal, and found nothing in random returns (−0.20 before costs, t −0.8).
+
+| | All years | To 2017 | From 2018 | From 2023 | A year |
+| --- | --- | --- | --- | --- | --- |
+| **CM1 after costs** | **+0.42 (t +1.6)** | +0.77 | +0.32 | +0.07 | +7.4% |
+| CM1 before costs | +0.55 (t +2.1) | +1.04 | +0.40 | +0.14 | +9.7% |
+
+- **The costs no longer decide.** Each dollar traded earns 50 basis points and costs 11. The middle holding time is 21 sessions.
+- **The forecast is weak and fades.** Its rank correlation with the result is 0.019 to 2017, 0.010 from 2018 and 0.010 from 2023.
+- **The risk is uneven.** The rule takes the largest forecasts, which belong to the most volatile shares. The yearly result goes from −17.0% to +25.8%.
+- **The slow signals lead at the end.** For 2026 the largest weights are the past year's return, volatility and the growth of the share count.
+- **The first learning years are short.** The list of shares starts in spring 2008, so the first model has under four years of data. Insider data ends in March 2026.
+
+## The rule CM2, fixed after CM1 and before its own result
+
+This is a second try on the same years, so its bar is higher. It keeps the shares, signals, model, delay and years of CM1. It changes only how the forecast becomes a position:
+
+- **No bet on volatility:** each day, a regression across the shares removes from the forecast (in units of each share's volatility) its links to the volatility rank and to the past sensitivity to the market.
+- **Order:** the largest gap between forecast and cost, divided by the share's volatility, goes first.
+- **Size:** 2% of the capital times the middle volatility of the list, divided by the share's own. It stays between 1% and 3%, and is fixed when the trade opens.
+- **Costs:** as in CM1, but with the minimum fee of USD 1 on each trade, so a small trade costs more.
+
+A pass needs +0.6 from 2018, a t-statistic of 3 or more over all years, and a ratio above 0 before 2018 and from 2023. There is no third version on these years.
