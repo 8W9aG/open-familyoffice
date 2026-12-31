@@ -62,3 +62,29 @@ This is a second try on the same years, so its bar is higher. It keeps the share
 - **Costs:** as in CM1, but with the minimum fee of USD 1 on each trade, so a small trade costs more.
 
 A pass needs +0.6 from 2018, a t-statistic of 3 or more over all years, and a ratio above 0 before 2018 and from 2023. There is no third version on these years.
+
+## Result: CM2 passes three of its four conditions, and misses the t-statistic
+
+It ran one time. On random returns it gave +0.23 before costs (t +0.9).
+
+| | All years | To 2017 | From 2018 | From 2023 | A year |
+| --- | --- | --- | --- | --- | --- |
+| **CM2 after costs** | **+0.69 (t +2.7)** | +0.58 | +0.75 | +0.63 | +5.0% |
+| CM2 before costs | +0.95 (t +3.7) | +1.02 | +0.93 | +0.77 | +6.9% |
+
+- **Verdict:** a fail by the rule, because the bar was a t-statistic of 3. It isn't rounded up.
+- **The even risk did the work.** The volatility goes from 17.5% to 7.2% a year, and the largest fall from 30.0% to 10.2%.
+- **Both sides earn before costs.** The bought side gives +0.47, and the side sold short +0.84.
+- **It is a second try.** We chose its changes after CM1, on the same years. Its true ratio is probably lower.
+
+## Beside the best portfolio
+
+This check was not fixed before the result, so it is a description and not a test. The portfolio is `fifteen-sources-new-listings`, less bills. Both parts are sized by their volatility over the 36 months before. The correlation from 2018 is −0.17.
+
+| Share of the risk in CM2 | 0% | 6% | 15% | 25% | 35% | 50% |
+| --- | --- | --- | --- | --- | --- | --- |
+| Monthly Sharpe ratio from 2018 | 1.78 | 1.85 | 1.95 | 2.03 | 2.06 | 1.91 |
+
+- **The goal isn't met.** The harness has not run this, and we read the share of the risk after the result.
+- **An equal share isn't enough.** One part in sixteen gives 1.85.
+- **Small accounts can't hold it at this size.** The portfolio has a volatility of only 1.8% a year. A quarter of the risk is then about 8% of the capital in CM2. At USD 100,000 its trades would be about USD 160, and the fee of USD 1 would take the gain. CM2 needs about USD 100,000 for itself.
