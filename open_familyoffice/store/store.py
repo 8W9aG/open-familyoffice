@@ -270,7 +270,7 @@ class Store(GraphVersions, TickState):
         return self._lines(self._series(source, horizon))
 
     def record(self, source: Source, bars: list[Bar], now: datetime,
-               horizon: str = DAILY) -> tuple[int, int]:  # fmt: skip
+               horizon: str = DAILY, *, restore: bool = False) -> tuple[int, int]:  # fmt: skip
         """Add the bars of a pull that are new, or whose values changed, with ``now``.
 
         Args:
@@ -278,6 +278,9 @@ class Store(GraphVersions, TickState):
             bars: The bars that the pull returned.
             now: When the tick saw them.
             horizon: Their horizon, which picks the series' file.
+            restore: Whether a bar can give its time values that an earlier line holds and a
+                later one replaced. Only a correction does so (#5084). A pull can return old
+                vintages again, and these must not count as revisions.
 
         Returns:
             How many bars were new, and how many were revised.
@@ -298,7 +301,7 @@ class Store(GraphVersions, TickState):
                 raise ValueError(f"{source.dataset}/{source.symbol} {bar.time}: non-finite value")
             if known.get(bar.time) == bar.values:
                 continue
-            if KNOWN in bar.values and bar.values in vintages.get(bar.time, []):
+            if not restore and KNOWN in bar.values and bar.values in vintages.get(bar.time, []):
                 continue  # a vintage kept already, which an older one follows in the pull
             try:  # a stored time that can't be read would stop every read of the series
                 datetime.fromisoformat(bar.time)
