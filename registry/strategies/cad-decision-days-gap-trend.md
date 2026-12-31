@@ -4,7 +4,7 @@
 
 - **Claim:** On Bank of Canada and FOMC decision days, CADUSD moves on the side of the three-month change in the rate gap.
 - **Rule:** Hold CADUSD on the close before each decision, long when the rate gap rose over 63 bars and short when it fell.
-- **Result:** Sharpe −0.33 over bills from 2003 to 2026, in the market 5.7% of days, with a drawdown of 14.5%; rejected.
+- **Result:** Sharpe −0.28 over bills from 2003 to 2026, in the market 5.7% of days, with a drawdown of 14.6%; rejected.
 
 ## The claim
 

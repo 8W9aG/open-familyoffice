@@ -4,7 +4,7 @@
 
 - **Claim:** The yen and the franc gain against the dollar while US stocks are below their level a year ago, so holding them only then beats bills.
 - **Rule:** Each month, hold JPYUSD and CHFUSD in equal shares while SPY's close is below its close 252 bars before, else bills.
-- **Result:** Return +2.2% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of +0.00 and a drawdown of 15%; rejected.
+- **Result:** Return +2.2% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of +0.01 and a drawdown of 15%; rejected.
 
 ## The claim
 

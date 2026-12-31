@@ -4,7 +4,7 @@
 
 - **Claim:** CADUSD keeps moving with the change in the Canada–US rate gap, so following that change beats holding the pair.
 - **Rule:** Each day, hold CADUSD long when the rate gap rose over 63 bars and short when it fell.
-- **Result:** Sharpe -0.17 against CADUSD's -0.05 from 2003 to 2026, with a drawdown of 46% against 34%; rejected.
+- **Result:** Sharpe -0.13 against CADUSD's -0.05 from 2003 to 2026, with a drawdown of 36% against 34%; rejected.
 
 ## The claim
 

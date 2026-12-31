@@ -4,7 +4,7 @@
 
 - **Claim:** Exporters’ hedges may sustain trends in the Swiss franc.
 - **Rule:** Each week, go long CHFUSD after a gain over 252 bars and short after a loss.
-- **Result:** From 2004 to 2026 the rule lost 2.18% a year against a gain of 1.85% for bills, with a 61.5% drawdown; rejected.
+- **Result:** From 2004 to 2026 the rule lost 2.12% a year against a gain of 1.85% for bills, with a 61.0% drawdown; rejected.
 
 ## Thesis
 

@@ -4,7 +4,7 @@
 
 - **Claim:** CHFUSD earns more for its risk unless US money-market rates rose over the last three months.
 - **Rule:** Each month, hold CHFUSD unless the US three-month interbank rate is above its value three months before, else bills.
-- **Result:** Sharpe +0.06 against CHFUSD's +0.04 from 2003 to 2026, with a drawdown of 23% against 34%; rejected.
+- **Result:** Sharpe +0.07 against CHFUSD's +0.05 from 2003 to 2026, with a drawdown of 22% against 34%; rejected.
 
 ## The claim
 

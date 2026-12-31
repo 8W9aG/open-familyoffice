@@ -6,7 +6,7 @@ Draw `draw-1227155407`: an explore draw for a monthly strategy in the fx market.
 
 - **Claim:** Of the Swiss franc and the yen, the one with the higher short rate earns more than the other, without the usual crash risk of carry.
 - **Rule:** Each month, hold the higher-carry one of CHFUSD and JPYUSD long and the other short, in equal halves.
-- **Result:** Sharpe -0.32, with a return of -0.2% a year against bills' +1.8% from 2003 to 2026, and a drawdown of 37%; rejected.
+- **Result:** Sharpe -0.20, with a return of +0.5% a year against bills' +1.8% from 2003 to 2026, and a drawdown of 37%; rejected.
 
 ## The claim
 
