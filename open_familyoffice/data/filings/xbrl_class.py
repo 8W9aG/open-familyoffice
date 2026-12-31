@@ -210,7 +210,7 @@ def cover_counts(
     """
     spec = _class_concepts()["EntityCommonStockSharesOutstanding"]
     rows: list[tuple[str, str, str, dict[str, Any]]] = []
-    for end, by_class in _cover_classes(raw, spec[1], filed).items():
+    for end, by_class in _cover_classes(raw, spec[1], filed, code).items():
         untagged = by_class.pop("", None)
         if code == xbrl.COMMON:
             total = by_class.get(COMMON_MEMBER, untagged)
@@ -237,12 +237,13 @@ def _total(classes: list[float], untagged: float | None) -> float:
     return total + untagged
 
 
-def _cover_classes(raw: bytes, concept: str, filed: str) -> dict[str, dict[str, float]]:
+def _cover_classes(raw: bytes, concept: str, filed: str, code: str) -> dict[str, dict[str, float]]:
     """The cover page's share count by date and class.
 
     Args:
         raw: Raw XML bytes of the XBRL instance document.
         concept: The count's local XBRL name.
+        code: Whether to require all classes or read common stock alone.
         filed: The filing date, YYYY-MM-DD.
 
     Returns:
@@ -261,6 +262,7 @@ def _cover_classes(raw: bytes, concept: str, filed: str) -> dict[str, dict[str, 
             name = members.get(AXIS, "").rpartition(":")[2]
             instant = ctx.findtext(f"{XBR_NS}period/{XBR_NS}instant", default="").strip()
             contexts[ctx.attrib["id"]] = (name, instant)
+    incomplete: set[str] = set()
     counts: dict[str, dict[str, float]] = {}
     for el in root:
         local = el.tag.rpartition("}")[2]  # pragma: no mutate, equivalent: Clark tag has one }
@@ -270,9 +272,14 @@ def _cover_classes(raw: bytes, concept: str, filed: str) -> dict[str, dict[str, 
         try:
             value = float((el.text or "").strip())
         except ValueError:
-            continue
-        if xbrl.reported(end, filed) and math.isfinite(value):
+            value = math.nan
+        if not math.isfinite(value):
+            incomplete.add(end)
+        elif xbrl.reported(end, filed):
             counts.setdefault(end, {})[name] = value
+    if code != xbrl.COMMON:
+        for end in incomplete:
+            counts.pop(end, None)
     return counts
 
 
