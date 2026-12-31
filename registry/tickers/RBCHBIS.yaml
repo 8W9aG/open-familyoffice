@@ -1,0 +1,9 @@
+name: "Real broad effective exchange rate of Switzerland, monthly (BIS)"
+market: economic
+venue: BIS, via FRED
+regulated: false
+currency: CHF
+tradable: false
+sources:
+  - dataset: fred
+    symbol: RBCHBIS

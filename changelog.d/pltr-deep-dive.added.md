@@ -1,1 +1,0 @@
-- Add a `PLTR` deep dive with three literature reviews, quarterly report, ten backtested strategies, and post.

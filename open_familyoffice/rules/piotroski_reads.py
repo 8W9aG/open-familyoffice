@@ -210,7 +210,8 @@ def screen(
         if not ciks:
             continue
         by_field = {
-            f: joined([bars_as_of(store, Source("sec-xbrl", xbrl.symbol(cik, f, info.share_class)),
+            f: joined([bars_as_of(store, Source("sec-xbrl", xbrl.symbol(
+                cik, f, info.share_class, info.share_count)),
                                   at, cache) for cik in ciks])  # pragma: no mutate
             for f in piotroski.XBRL_FIELDS
         }  # fmt: skip

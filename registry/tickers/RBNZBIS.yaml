@@ -1,0 +1,9 @@
+name: "Real broad effective exchange rate of New Zealand, monthly (BIS)"
+market: economic
+venue: BIS, via FRED
+regulated: false
+currency: NZD
+tradable: false
+sources:
+  - dataset: fred
+    symbol: RBNZBIS

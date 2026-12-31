@@ -8,6 +8,237 @@ Changes waiting for the next release are files in [changelog.d/](changelog.d/REA
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-31
+
+### Added
+
+- **Review [The VIX Futures Basis — Evidence and Trading Strategies](docs/literature/review-4095.md).** (#4095)
+- **Review [Trading Volume and Serial Correlation in Stock Returns](docs/literature/review-4118.md).** (#4118)
+- **Review [Dynamic Volume-Return Relation of Individual Stocks](docs/literature/review-4119.md).** (#4119)
+- **Review [Opening Wide, Moving Fast — Polymarket Spread Dynamics](docs/literature/review-4123.md).** (#4123)
+- **Review [Betting on the Beat — Prediction Markets and the Switching Strike in Options](docs/literature/review-4124.md).** (#4124)
+- **Review [Replications and Specification Range Analyses with Selectively Blinded AI Agents](docs/literature/review-4128.md).** (#4128)
+- **Review [Hedge Funds and the Treasury Cash-Futures Disconnect](docs/literature/review-4135.md).** (#4135)
+- **Review [The High-Volume Return Premium](docs/literature/review-4152.md).** (#4152)
+- **Review [How Far Down the Backtest Leaderboard Should You Trust? Search Width, Reporting Bias, and Decision Quality](docs/literature/review-4207.md).** (#4207)
+- **Review [PredictionMarketBench — A SWE-bench-Style Framework for Backtesting Trading Agents on Prediction Markets](docs/literature/review-4208.md).** (#4208)
+- **Review [Empirical Exchange Rate Models of the Seventies — Do They Fit Out of Sample?](docs/literature/review-4264.md).** (#4264)
+- **Review [Some Empirical Evidence on the Effects of Shocks to Monetary Policy on Exchange Rates](docs/literature/review-4265.md).** (#4265)
+- **Review [Expectations and Exchange Rate Dynamics](docs/literature/review-4266.md).** (#4266)
+- **Review [The Price of Political Uncertainty — Theory and Evidence from the Option Market](docs/literature/review-4274.md).** (#4274)
+- **Review [Demand-Based Option Pricing](docs/literature/review-4280.md).** (#4280)
+- **Review [The Purchasing Power Parity Puzzle](docs/literature/review-4305.md).** (#4305)
+- **Review [Cross-Asset Signals and Time Series Momentum](docs/literature/review-4309.md).** (#4309)
+- **Review [Facts and Fantasies about Commodity Futures Ten Years Later](docs/literature/review-4319.md).** (#4319)
+- **Review [Anyone for Tennis (Betting)?](docs/literature/review-4323.md).** (#4323)
+- **Review [Searching for the GOAT of Tennis Win Prediction](docs/literature/review-4324.md).** (#4324)
+- **Review [Are Product Spreads Useful for Forecasting Oil Prices? An Empirical Evaluation of the Verleger Hypothesis](docs/literature/review-4344.md).** (#4344)
+- **Review [The Only Edge Was Memorized in Training — LLM Trading Agents Around Earnings and Bad News](docs/literature/review-4368.md).** (#4368)
+- **Review [The Alpha Illusion — Reported Alpha from LLM Trading Agents Should Not Be Treated as Deployment Evidence](docs/literature/review-4369.md).** (#4369)
+- **Review [Summoning the Oracle to Slay It — Mitigating Look-Ahead Bias in Financial Backtesting with Large Language Models](docs/literature/review-4370.md).** (#4370)
+- **Review [The GT-Score](docs/literature/review-4371.md).** (#4371)
+- **Review [Order Imbalance and Individual Stock Returns — Theory and Evidence](docs/literature/review-4377.md).** (#4377)
+- **Review [The Reliability Horizon — A Temporal Stress Test for Forecast Recalibration](docs/literature/review-4386.md).** (#4386)
+- **Review [The VIX Premium](docs/literature/review-4395.md).** (#4395)
+- **Review [Time-Varying Risk Premiums and the Output Gap](docs/literature/review-4466.md).** (#4466)
+- **Review [Why You Should Never Use the Hodrick-Prescott Filter](docs/literature/review-4467.md).** (#4467)
+- **Review [Liquidity, Resiliency and Market Quality around Predictable Trades — Theory and Evidence](docs/literature/review-4484.md).** (#4484)
+- **Review [Does It Pay to Invest in Art? A Selection-Corrected Returns Perspective](docs/literature/review-4508.md).** (#4508)
+- **Review [Art as an Investment and the Underperformance of Masterpieces](docs/literature/review-4509.md).** (#4509)
+- **Review [Buying Beauty — On Prices and Returns in the Art Market](docs/literature/review-4510.md).** (#4510)
+- **Review [When Do Prophets Profit in Prediction Markets?](docs/literature/review-4521.md).** (#4521)
+- **Review [Agentic Asset Pricing](docs/literature/review-4535.md).** (#4535)
+- **Review [A Zoo of Factors or a Zoo of Choices? A Robustness Perspective](docs/literature/review-4536.md).** (#4536)
+- **Review [NFT Wash Trading — Quantifying Suspicious Behaviour in NFT Markets](docs/literature/review-4539.md).** (#4539)
+- **Review [Predicting the Success of New Crypto-Tokens — The Pump.fun Case](docs/literature/review-4555.md).** (#4555)
+- **Review [Auditing Collector-Generated Graduation Labels on Pump.fun — Measurement Error and Temporal Non-Generalization](docs/literature/review-4556.md).** (#4556)
+- **Review [The Memecoin Phenomenon — An In-Depth Study of Solana’s Blockchain Trends](docs/literature/review-4557.md).** (#4557)
+- **Review [Common Shocks in Stocks and Bonds](docs/literature/review-4580.md).** (#4580)
+- **Review [Two horizons for Bitcoin prediction markets](docs/literature/review-4597.md).** (#4597)
+- **Review [Debt, Agency, and Management Contracts in REITs — The External Advisor Puzzle](docs/literature/review-4617.md).** (#4617)
+- **Review [Momentum Warns You Before It Crashes](docs/literature/review-4623.md).** (#4623)
+- **Review [Where Do Betas Come From? Asset Price Dynamics and the Sources of Systematic Risk](docs/literature/review-4625.md).** (#4625)
+- **Review [Truflation joins FRED](docs/literature/review-4626.md).** (#4626)
+- **Review [Trends Research — Strategy 183, IG VoV Quad Sharpened](docs/literature/review-4627.md).** (#4627)
+- **Review [Persistent Mispricing and the Beta Anomaly](docs/literature/review-4629.md).** (#4629)
+- **Review [Buying the Gap Up After a Weak Close](docs/literature/review-4630.md).** (#4630)
+- **Review [News Sentiment and Commodity Futures Investing](docs/literature/review-4631.md).** (#4631)
+- **Review [House Prices, Money, Credit, and the Macroeconomy](docs/literature/review-4633.md).** (#4633)
+- **Review [Ten mathematical modules for a trading system](docs/literature/review-4634.md).** (#4634)
+- **Review [2027 Outlooks and Top of Mind](docs/literature/outlook-2027-4635.md).** (#4635)
+- **Review [When Charts Help and Mislead — Visual Peer Effects in Stock Markets](docs/literature/review-4641.md).** (#4641)
+- **Review [Trades of the Year 2027](docs/literature/outlook-2027-4642.md).** (#4642)
+- **Review [Short Nuclear, Out of Memory, All-In Health Care](docs/literature/outlook-2027-4644.md).** (#4644)
+- **Review [ConformalQuant: Formally Verified Quantitative Finance](docs/literature/review-4647.md).** (#4647)
+- **Review [LLM Trading Agents Earn Beta, Not Alpha — A Look-Ahead-Free Benchmark](docs/literature/review-4648.md).** (#4648)
+- **Review [Prediction Markets and the Election](docs/literature/review-4651.md).** (#4651)
+- **Review [How FLIPR Forecasts the Midterm Elections](docs/literature/review-4652.md).** (#4652)
+- **Review [Demand for Crash Insurance, Intermediary Constraints, and Risk Premia in Financial Markets](docs/literature/review-4655.md).** (#4655)
+- **Review [The Alchemy of Multibagger Stocks](docs/literature/review-4667.md).** (#4667)
+- **Review [Investment Concentration in Historical Context](docs/literature/review-4673.md).** (#4673)
+- **Review [Morgan Stanley’s 2027 Stock List](docs/literature/outlook-2027-4675.md).** (#4675)
+- **Review [Duquesne’s third-quarter 2026 holdings](docs/literature/review-4678.md).** (#4678)
+- **Review [Goldman Sachs’ 2027 Stock List](docs/literature/outlook-2027-4682.md).** (#4682)
+- **Review [Wall Street’s 2027 AI chip picks](docs/literature/outlook-2027-4683.md).** (#4683)
+- **Review [The Global Industrial Capex Supercycle](docs/literature/review-4685.md).** (#4685)
+- **Review [Why Japan Will Outperform in 2027](docs/literature/outlook-2027-4686.md).** (#4686)
+- **Review [The Volatility Effect: Lower Risk Without Lower Return](docs/literature/review-4690.md).** (#4690)
+- **Review [AI Tidbits — Anthropic models and Google advertising](docs/literature/review-4698.md).** (#4698)
+- **Review [Cybersecurity — Top investor debates and feedback](docs/literature/review-4701.md).** (#4701)
+- **Review [Uranium Equity Insights: Miner Valuations and Physical Uranium](docs/literature/review-4703.md).** (#4703)
+- **Review [The 10 Best Dividend Stocks](docs/literature/review-4704.md).** (#4704)
+- **Review [Gold Session Range Breakout EA MT4](docs/literature/review-4710.md).** (#4710)
+- **Review [The Code of Hedge Funds — How a Quantitative Fund Works, Models, Methods and Systems](docs/literature/review-4712.md).** (#4712)
+- **Review [The Term Structure as a Predictor of Real Economic Activity](docs/literature/review-4716.md).** (#4716)
+- **Review [UBS 2027 Picks](docs/literature/outlook-2027-4718.md).** (#4718)
+- **Review [Wells Fargo’s 2027 Stock List](docs/literature/outlook-2027-4720.md).** (#4720)
+- **Review [Momentum i Sverige 2001–2026](docs/literature/review-4721.md).** (#4721)
+- **Review [Two-Sided Quoting on Rate and Compute Ladders](docs/literature/review-4722.md).** (#4722)
+- **Review [Similar Returns, Similar Holdings? A Partial Membership Approach to Comparing Mutual Funds](docs/literature/review-4723.md).** (#4723)
+- **Review [Global Markets Outlook 2027 — Growing Pains](docs/literature/outlook-2027-4724.md).** (#4724)
+- **Review [2027 market outlook — Resilient markets, evolving risks](docs/literature/outlook-2027-4726.md).** (#4726)
+- **Review [2027 Global Investment Outlook — The Year to Embrace Risk](docs/literature/outlook-2027-4729.md).** (#4729)
+- **Review [Macro Outlook 2027 — Steady Baseline, Downside Risks](docs/literature/outlook-2027-4732.md).** (#4732)
+- **Review [Outlook 2027 — The Price of Progress](docs/literature/outlook-2027-4733.md).** (#4733)
+- **Review [On the Markets](docs/literature/outlook-2027-4734.md).** (#4734)
+- **Review [10 Key Macro and Strategy Views ahead of 2027](docs/literature/outlook-2027-4735.md).** (#4735)
+- **Review [2026: Lessons for 2027](docs/literature/outlook-2027-4736.md).** (#4736)
+- **Review [Man Global Outlook 2027: Walking a Tightrope](docs/literature/outlook-2027-4737.md).** (#4737)
+- **Review [Vanguard Economic and Market Outlook for 2027: The AI Boom’s Critical Next Phase](docs/literature/outlook-2027-4738.md).** (#4738)
+- **Review [2027 Global Outlook: Bouncing Between Scarcity and Abundance](docs/literature/outlook-2027-4741.md).** (#4741)
+- **Review [2027 Investment Outlook: Artificial Intelligence, Real Returns](docs/literature/outlook-2027-4743.md).** (#4743)
+- **Review [Year Ahead 2027: Sustaining Resilience](docs/literature/outlook-2027-4744.md).** (#4744)
+- **Review [Outlook for 2027: From Escalator to Staircase](docs/literature/outlook-2027-4746.md).** (#4746)
+- **Review [For Real Estate, All Rate Rises Are Not Created Equal](docs/literature/review-4747.md).** (#4747)
+- **Review [Trend Following and Momentum Strategies for Global REITs](docs/literature/review-4748.md).** (#4748)
+- **Review [Macro Outlook: The Year Ahead in 13 Sparks](docs/literature/outlook-2027-4749.md).** (#4749)
+- **Review [Viewpoint: 2027, A Decisive Moment for the Markets in a “Show Me” Year](docs/literature/outlook-2027-4752.md).** (#4752)
+- **Review [Outlook 2027: Until the Music Stops](docs/literature/outlook-2027-4753.md).** (#4753)
+- **Review [Volatility-of-Volatility Risk](docs/literature/review-4763.md).** (#4763)
+- **Review [A Comprehensive Appraisal of Style-Integration Methods](docs/literature/review-4778.md).** (#4778)
+- **Review [The House View: Snapshot — 2027: Great Expectations, but Risky Business](docs/literature/outlook-2027-4780.md).** (#4780)
+- **Review [Perspectives: Annual Outlook 2027](docs/literature/outlook-2027-4781.md).** (#4781)
+- **Review [2027 Outlook: A Market That Makes You Earn It](docs/literature/outlook-2027-4785.md).** (#4785)
+- **Review [Outlook 2027: A Way Through](docs/literature/outlook-2027-4787.md).** (#4787)
+- **Review [2027 Global Market Outlook: The Great Scramble for Capital](docs/literature/outlook-2027-4790.md).** (#4790)
+- **Review [2027 Global Market Outlook: Growth Without Goldilocks](docs/literature/outlook-2027-4792.md).** (#4792)
+- **Review [Charting the Year Ahead: Investment Ideas for 2027](docs/literature/outlook-2027-4794.md).** (#4794)
+- **Review [2027 Investment Outlook: Discernment Returns to an AI-Driven Market](docs/literature/outlook-2027-4796.md).** (#4796)
+- **Review [Investment Outlook 2027: Up and Over](docs/literature/outlook-2027-4797.md).** (#4797)
+- **Review [Market Outlook 2027: A Year to Stay BID](docs/literature/outlook-2027-4799.md).** (#4799)
+- **Review [Hedge Funds 2027 Outlook — Dispersion, Discipline and Access](docs/literature/outlook-2027-4801.md).** (#4801)
+- **Review [2027 Private Markets Outlook — The New Architecture of Capital](docs/literature/outlook-2027-4802.md).** (#4802)
+- **Review [2027 Investment Outlook — Where Demand Meets Opportunity](docs/literature/outlook-2027-4803.md).** (#4803)
+- **Review [2027 Outlook — Where Will Capital and Opportunity Converge?](docs/literature/outlook-2027-4825.md).** (#4825)
+- **Review [2027 Outlook — Shifting Gears, Same Direction](docs/literature/outlook-2027-4827.md).** (#4827)
+- **Review [2027 Outlook — Between Disruption and Equilibrium](docs/literature/outlook-2027-4828.md).** (#4828)
+- **Review [Global Market Outlook 2027 — Uneven Terrain, Fresh Horizons](docs/literature/outlook-2027-4829.md).** (#4829)
+- **Review [Global Outlook 2027 — Resilient Growth, Unsettled World](docs/literature/outlook-2027-4831.md).** (#4831)
+- **Review [2027 Investment Outlook — The Price of Power](docs/literature/outlook-2027-4836.md).** (#4836)
+- **Review [The Investment Outlook for 2027 — Testing Resilience](docs/literature/outlook-2027-4837.md).** (#4837)
+- **Review [Tipping Points — 2027 Global Investment Outlook](docs/literature/outlook-2027-4839.md).** (#4839)
+- **Review [2027 Annual Investment Outlook — Beyond Concentration](docs/literature/outlook-2027-4841.md).** (#4841)
+- **Review [2027 Outlook — Long-Term Perspective on Markets and Economies](docs/literature/outlook-2027-4842.md).** (#4842)
+- **Review [Outlook 2027 — Raising the bar](docs/literature/outlook-2027-4845.md).** (#4845)
+- **Review [The Cross Section of Expected REIT Returns](docs/literature/review-4847.md).** (#4847)
+- **Review [Market GPS — Investment Outlook 2027](docs/literature/outlook-2027-4848.md).** (#4848)
+- **Review [Institutional Outlook Survey 2027 — Welcome to the machine](docs/literature/outlook-2027-4853.md).** (#4853)
+- **Review [Global Market Outlook 2027 — Rebalancing for mid-cycle](docs/literature/outlook-2027-4855.md).** (#4855)
+- **Review [ING Global Outlook 2027](docs/literature/outlook-2027-4856.md).** (#4856)
+- **Review [Outlook 2027 — The cycle has further to run](docs/literature/outlook-2027-4858.md).** (#4858)
+- **Review [Global Credit Outlook 2027 — Risk-Reward Reset](docs/literature/outlook-2027-4860.md).** (#4860)
+- **Review [QuantitativeFinance-Bench — Benchmarking AI Agents on Real-World Quantitative Finance Tasks](docs/literature/review-4869.md).** (#4869)
+- **Review [Who Provides Liquidity in Prediction Markets? Theory and Evidence from Polymarket](docs/literature/review-4870.md).** (#4870)
+- **Review [The Great Reconfiguration — Where Resilience Creates Advantage](docs/literature/outlook-2027-4902.md).** (#4902)
+- **Review [Agency Conflicts in Closed-End Funds: The Case of Rights Offerings](docs/literature/review-4904.md).** (#4904)
+- **Review [Managed Distribution Policies in Closed-End Funds and Shareholder Activism](docs/literature/review-4905.md).** (#4905)
+- **Review [Tanker Stocks in 8 Pages](docs/literature/review-4908.md).** (#4908)
+- **Review [Buy-Side Quant Job Advice](docs/literature/review-4911.md).** (#4911)
+- **Review [Martin Luk Podcast Summary](docs/literature/review-4912.md).** (#4912)
+- **Review [IMFNow: The IMF Nowcasting Framework in R](docs/literature/review-4919.md).** (#4919)
+- **Review [Simple Dynamic Stock/Bond/Gold Portfolios](docs/literature/review-4920.md).** (#4920)
+- **Review [Belief in the Law of Small Numbers](docs/literature/review-4922.md).** (#4922)
+- **Review [A Test of the Gambler’s Fallacy: Evidence from Pari-mutuel Games](docs/literature/review-4923.md).** (#4923)
+- **Review [The Long-Run Performance of Initial Public Offerings](docs/literature/review-4924.md).** (#4924)
+- **Review [From Boom to Bust 3](docs/literature/outlook-2027-4933.md).** (#4933)
+- **Review [On the Link Between the US Economic Policy Uncertainty and Exchange Rates](docs/literature/review-4935.md).** (#4935)
+- **Review [The Halloween Indicator, “Sell in May and Go Away”: Another Puzzle](docs/literature/review-4936.md).** (#4936)
+- **Review [How I Build Algorithmic Trading Strategies on Gold](docs/literature/review-4937.md).** (#4937)
+- **Review [Institutional Investment and the Turn-of-the-Month Effect: Evidence from REITs](docs/literature/review-4950.md).** (#4950)
+- **Small US banks don't drift after good earnings.** `pead-small-banks-sue` holds small banks for about 60 sessions after a positive earnings surprise. It trails the equal-weighted basket by 3.7 bp a day after costs, and has no excess before them, so it is rejected. The new basket `small-banks` holds 339 banks, delisted ones included, and [`small_banks.py`](scripts/small_banks.py) chooses them by early size only. `pead-sp100-sue` goes from candidate to rejected, because its family now counts three trials (#4954).
+- **Review [Risk and Return of Equity Index Collar Strategies](docs/literature/review-4961.md).** (#4961)
+- **Review [USDJPY Volume Surge](docs/literature/review-4963.md).** (#4963)
+- **Review [International Stock Return Predictability: What Is the Role of the United States?](docs/literature/review-4964.md).** (#4964)
+- **Review [The Year Everything Started to Change](docs/literature/outlook-2027-4967.md).** (#4967)
+- **Review [Currency Strength Meter 8 Currencies](docs/literature/review-4969.md).** (#4969)
+- **Review [Tracking AI Price Pressures](docs/literature/outlook-2027-4971.md).** (#4971)
+- **Review [The Limits of AI Trading](docs/literature/review-4972.md).** (#4972)
+- **Review [Foundation Models for Quantitative Finance — A Survey of Methods, Applications, and Open Problems](docs/literature/review-4974.md).** (#4974)
+- **The home page shows the best Sharpe ratio so far.** A chart has a dot for every strategy and portfolio at the date it was added, the rejected ones too. A line steps up at each new best, with a link to its page. Only the verdicts "candidate" and "paper trade" move the line ([hill_climb](open_familyoffice/charts/hill_climb.py), #4978).
+- **A review of the only test found of LunarCrush's data on stocks.** Social spikes gave no real edge on 4,063 stocks, and the author says that LunarCrush changes its past values ([review](docs/literature/lunarcrush-social-spikes.md), #4980).
+- **A review of a paper on the mood of social media and the returns of coins.** Mood doesn't lead returns, and the forecast test is one month long ([review](docs/literature/lasso-var-crypto-sentiment.md), #4981).
+- **A review of a public backtest of LunarCrush signals on small coins.** No rule beats its own baseline ([review](docs/literature/lunarcrush-breakout-scanner.md), #4982).
+- **Review [Essays on the Impact of Social Media on Cryptocurrency Returns: Cross-platform Analysis](docs/literature/review-4983.md).** (#4983)
+- **Review [Bullish Sentiment on Price Upward Trend: A Netnographic Study of Cryptocurrency Communities](docs/literature/review-4984.md).** (#4984)
+- **Review [Asset Pricing in the Dark: The Cross Section of OTC Stocks](docs/literature/review-4985.md).** (#4985)
+- **Review [Option Returns: A Tale of the Expiration Rollover Day](docs/literature/review-4986.md).** (#4986)
+- **The home page maps which strategies earn alike.** UMAP places every evaluated strategy by the correlation of its weekly net returns with the others', and each dot links to its page. A small map for each market shows where its strategies sit ([strategy_map](open_familyoffice/charts/strategy_map.py), [embedding](open_familyoffice/charts/embedding.py), #4987).
+- **Review [Learning to Trade Efficiently with Financial World Models](docs/literature/review-4989.md).** (#4989)
+- **Review [Apparent Predictability and Hidden Dynamics of Imperfectly Observed Valuation Gaps](docs/literature/review-4997.md).** (#4997)
+- **Review [Real Returns, Misleading Lessons — Experience Mirage in Financial LLM Agents](docs/literature/review-4998.md).** (#4998)
+- **Review [CompanySim — Beyond Industry Taxonomies with Open Embeddings for Comparable-Company Retrieval](docs/literature/review-4999.md).** (#4999)
+- **Review [Artificial Intelligence and Firm Exposure](docs/literature/review-5021.md).** (#5021)
+- **Review [The Anticipated Jump Risk Premium](docs/literature/review-5022.md).** (#5022)
+- **Review [Good Volatility, Bad Volatility, and the Cross Section of Stock Returns](docs/literature/review-5025.md).** (#5025)
+- **Review [Volatility Percentile Regime](docs/literature/review-5026.md).** (#5026)
+- **Review [Liouville quantum gravity](docs/literature/review-5029.md).** (#5029)
+- **Review [What Is an Information Projection?](docs/literature/review-5030.md).** (#5030)
+- **Review [Lévy processes and the Lévy–Khintchine formula](docs/literature/review-5031.md).** (#5031)
+- **Review [Large deviation theory and Cramér’s theorem](docs/literature/review-5032.md).** (#5032)
+- **Review [The Equity Performance of Firms Emerging from Bankruptcy](docs/literature/review-5042.md).** (#5042)
+- **Review [Investing in Chapter 11 Stocks: Trading, Value, and Performance](docs/literature/review-5043.md).** (#5043)
+- **Review [27 Trades for 2027](docs/literature/outlook-2027-citrini.md).** (#5070)
+- **A post explains the best portfolio.** [Fifteen small edges](posts/what-fifteen-small-edges-teach/README.md) says what the fifteen strategies of `fifteen-sources-new-listings` have in common, what failed around them, and why the result misses 2.0 (#5071).
+- **Review [Situational Awareness LP, Letter 5](docs/literature/salp-letter-5.md).** (#5075)
+- **[How Kinetic Partners invests](posts/kinetic-partners/README.md)** traces the DPC stake through its IPO and compares how long large and small holdings stay in public filings (#5094).
+- **Review [Situational Awareness LP investor letters and holdings](docs/literature/salp-investor-letters.md).** (#780)
+- Add GOOG deep dive with three literature reviews, quarterly report, ten backtested strategies, and post-test analysis.
+- Onboard `NOC` (`registry/tickers/NOC.yaml`), add three defense procurement literature reviews, publish `docs/tickers/NOC.md`, backtest ten `noc-*` strategies, and add the deep-dive post.
+- Add a `PLTR` deep dive with three literature reviews, quarterly report, ten backtested strategies, and post.
+- Onboarded `XAR` (SPDR S&P Aerospace & Defense ETF) with offshore-fund status, three literature reviews, `docs/tickers/XAR.md`, 10 backtested `xar-*` strategies, and a deep-dive post.
+- Add `XME` ticker, HMRC offshore-fund entry, three metals literature reviews, report, ten backtested `xme-*` strategies, and deep-dive post.
+
+### Changed
+
+- **The live portfolio is a candidate, and a weaker one doesn't replace it.** `eight-sources-equal-risk` and `eight-sources-past-risk` now set `chosen_by_results: 2026-12-19`, because their members were chosen with their records known. Both verdicts go from "paper trade" to "candidate", and their returns don't change. When that check alone lowers the live portfolio's verdict, a portfolio with a lower Sharpe ratio no longer replaces it ([`home.py`](open_familyoffice/site/home.py), [`registry/README.md`](registry/README.md), #4834).
+- **Quoted spread for VNQ.** Registered Vanguard's 1 bp median spread from 2004-09-23 in [VNQ.yaml](registry/tickers/VNQ.yaml) and reran 36 strategies and 4 portfolios (#4951).
+- **Breaking.** **The Monte Carlo chart draws its paths from left to right.** It shows the backtest's wealth, then 150 resampled paths from its end. Paths are green above the start and coral below it. A bold line marks the median, and a label gives the share of paths that end below the start. The chart plays once when it scrolls into view, and has a Replay button. With no script, with reduced motion and in print, the finished chart shows ([path_sweep](open_familyoffice/charts/path_sweep.py), #4992). The public names `fan_chart`, `FAN_CSS`, `LOG_FLOOR` and `ordinal` of [`monte_carlo`](open_familyoffice/charts/monte_carlo.py) are gone.
+- Site builds now compute cold Monte Carlo and tearsheet cache misses across worker processes in parallel (#5013).
+- **The site streams graph builds and keeps only standings for promotion history.** [Graph versions](open_familyoffice/graph/graph_versions.py), [home](open_familyoffice/site/home.py) (#5037).
+- **Clarified which insider trades count.** [SEC insider data](registry/datasets/sec-insiders.yaml) include private purchases and sales. The [audit](docs/analyses/insider-private-trades.md) checks for matching sales and compares SPFI purchases with daily prices and volume. Counts are unchanged (#5074).
+- **Capped site builds compute missing results on demand and read saved results one at a time.** [Caches](open_familyoffice/site_cache/caches.py), [memo](open_familyoffice/site_cache/memo.py) (#5087).
+
+### Fixed
+
+- **Share counts no longer stop when a company gives them by class** ([`xbrl_class.py`](open_familyoffice/data/filings/xbrl_class.py), [`xbrl.py`](open_familyoffice/data/filings/xbrl.py), #2723). SEC's `companyfacts` omits a cover page's count that has a share class, so `shares_outstanding` stopped for Charter in 2016 and never started for Meta. A ticker can now set `share_count`, and the reader adds the classes from each 10-K and 10-Q.
+- **A read of the store leaves out a company fact whose period ends after its filing** [`open_familyoffice/data/filings/early_facts.py`, `open_familyoffice/store/store.py`, `tests/test_early_facts.py`] (#4816). The fetcher leaves out such a fact since #4805, but a store that an earlier pull filled still held it. American Airlines' share count for 2027-07-17, filed in July 2026, would have stayed the newest one for a year. `Store.records` now applies the fetcher's own test to each stored line. No backtest record changes. Four dividend lines that the old fetcher dropped still have to go to the Modal Volume (#4994).
+- Match `@hourly` series keys in `failed_reads` and trust certifi's CA bundle in `web.tls_context` so TreasuryDirect verifies under `/etc/ssl/cert.pem` (#4929).
+- **The growth charts no longer grow with the number of periods.** Each line in the growth and drawdown charts keeps the low and the high of each pixel column. So a drawdown of one period still shows. With more trades than pixels across, the trades that start in one pixel share a band. The band is as wide as the time that they held. An hourly portfolio's growth chart falls from up to 14 MB to under 0.1 MB. A deep zoom of a long record now shows columns, not each period ([thin](open_familyoffice/charts/thin.py), #5002).
+- **The returns of nine closed-end funds count the right that they gave their holders** [`open_familyoffice/store/rights_values.py`, `open_familyoffice/store/store.py`, `open_familyoffice/grammar/fund_reads.py`, `tests/test_rights_values.py`] (#5012). Yahoo divided the payouts before the ex-rights day by the right's value, and left the closes as they traded. So the return of that day counted the whole fall: -5.6% for `SCD` on 2025-06-12, where a holder lost 3.8%. The others are `BHK`, `BIT`, `BKT`, `BUI`, `HYT`, `NHS`, `TYG` and `UTF`. `nav(gap)` still compares the price as it traded with the net asset value.
+- **`SCD` has its two missing payouts, and its net asset value has two false days fewer** [`open_familyoffice/store/filed_payouts.py`, `open_familyoffice/storage/false_bars.py`] (#5012). The payouts are $0.10 on 2005-02-11 and $0.25 on 2006-12-20, from the fund's annual reports. The days are 2010-10-01 and 2012-04-02.
+- **The site's build no longer holds every evaluation in memory.** It kept each unit's full record, with the return of every period, until its last page. The strategies alone took 2.8 GiB, and a deploy went above its memory cap. The build now keeps only what the check of the verdicts reads ([judged](open_familyoffice/phases/judged.py), #5018).
+- **A test of the agent loop can't start a real loop.** `run_loop` in [tests/conftest.py](tests/conftest.py) sets `GIT_CEILING_DIRECTORIES`, so git finds no repository above the test's folder, even when pytest's temporary folder is inside a checkout. Each call in [tests/test_agent_loop_worktree.py](tests/test_agent_loop_worktree.py) passes `--runs` (#5024).
+- **A correction can restore a value that an earlier correction replaced.** `append-revisions` dropped such a line, and still counted it as appended. The write of #4867 lost 21 of its 2,116 days in this way. It now writes the line, and its report counts the lines that it wrote. A pull that returns an old vintage again still writes nothing ([store](open_familyoffice/store/store.py), [migrations](open_familyoffice/store/migrations.py), #5084).
+
+### Security
+
+- **Hardening from the v0.18.0 security sweep.** (#4805)
+  - **The hourly tick:** a source may use at most 45 minutes of a tick, also when it answers ([time_limit](open_familyoffice/storage/time_limit.py)). After a call to the model that is cut off, the next one waits a day, because each call can cost money ([narrative_reply](open_familyoffice/data/filings/narrative_reply.py)).
+  - **One bad value loses only itself.** This holds for a malformed order book ([venues](open_familyoffice/order_books/venues.py)) and a score that is not a number ([odds_api](open_familyoffice/data/odds_api.py)). It also holds for a text marker in the ONS's rents ([files](open_familyoffice/property/files.py)). A new month that lacks a rent waits for an edition that has it.
+  - **Refused values:** a company fact whose period ends after its filing ([xbrl](open_familyoffice/data/filings/xbrl.py)), and a row of Binance's depth with no real time or percentage ([binance](open_familyoffice/order_books/binance.py)).
+  - **Sizes:** DTCC's kept files take at most 64 MB ([dtcc](open_familyoffice/data/markets/credit/dtcc.py)). A download of the homes' data has a limit, and Land Registry's files come over https.
+  - **Scripts:** a pump.fun launch counts only when pump.fun's own program wrote its event ([pumpfun_chain](scripts/pumpfun_chain.py)). Two NFT contracts with one symbol and the same first digits get two ticker files ([nft_collections](scripts/nft_collections.py)).
+
 ## [0.18.1] - 2026-12-30
 
 ### Added

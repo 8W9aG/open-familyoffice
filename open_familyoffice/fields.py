@@ -190,12 +190,13 @@ def country(path: Path, name: str, fields: Mapping[str, Any]) -> str | None:
     return value
 
 
-def share_class(path: Path, fields: Mapping[str, Any]) -> str | None:
-    """An optional ticker field naming the traded share class, such as "A" or "B" (#4565).
+def share_class(path: Path, fields: Mapping[str, Any], name: str = "share_class") -> str | None:
+    """An optional ticker field naming a share class, such as "A" or "B" (#4565).
 
     Args:
         path: The ticker's file, for the error.
         fields: The ticker's fields.
+        name: The field: ``share_class``, or ``share_count``, which can also be ``ALL`` (#2723).
 
     Returns:
         The share class code, or None when the ticker has no such field.
@@ -203,12 +204,12 @@ def share_class(path: Path, fields: Mapping[str, Any]) -> str | None:
     Raises:
         RegistryError: It isn't a non-empty code of capital letters and digits.
     """
-    if "share_class" not in fields:
+    if name not in fields:
         return None
-    value = fields["share_class"]
+    value = fields[name]
     if not isinstance(value, str) or not re.fullmatch(r"[A-Z][A-Z0-9]*", value):
         raise RegistryError(
-            f"{path}: share_class {value!r} must be capital letters and digits, such as A or B"
+            f"{path}: {name} {value!r} must be capital letters and digits, such as A or B"
         )
     return value
 

@@ -3111,6 +3111,7 @@ wheels = [
 name = "open-familyoffice"
 source = { editable = "." }
 dependencies = [
+    { name = "certifi" },
     { name = "duckdb" },
     { name = "exchange-calendars" },
     { name = "joblib" },
@@ -3158,6 +3159,7 @@ modal = [
 
 [package.metadata]
 requires-dist = [
+    { name = "certifi" },
     { name = "duckdb", specifier = ">=1.4" },
     { name = "exchange-calendars", specifier = "==4.13.4" },
     { name = "joblib", specifier = ">=1.2" },

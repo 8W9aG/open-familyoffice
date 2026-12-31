@@ -6,7 +6,7 @@ A pre-registered trial for `#811`, from `docs/literature/piotroski-f-score.md`. 
 
 - **Claim:** Among stocks in the top prior-year book-to-market quintile, holding high F-score (8–9) firms beats all cheap firms and the universe.
 - **Rule:** Each quarter, hold in equal shares every point-in-time S&P 100 member in the prior year's top book-to-market quintile whose F-score is 8 or 9.
-- **Result:** Sharpe -0.25 against buy-and-hold's +1.01 from 2010 to 2026, with a drawdown of 55% against 36%; rejected.
+- **Result:** Sharpe -0.16 against buy-and-hold's +1.01 from 2010 to 2026, with a drawdown of 55% against 36%; rejected.
 
 ## The rule and pre-registered trial choices
 
@@ -63,3 +63,5 @@ Running `open-familyoffice piotroski --store <store> --history` from 2012-01-01 
 - **Share-basis caveats:** Since #2311, `Data.filed` puts each filed share count on the basis of the close, so book-to-market and `EQ_OFFER` read no later split. Post-merger subsidiary filings on departed tickers (for example, `DD.OLD`) can distort book-to-market if not gated by `member(sp100)`.
 
 **Note, 2026-12-09 (#2311): rerun with no split look-ahead, still rejected.** Before the fix, the book-to-market used a close that carried later splits and a share count that did not. The rerun gives +2.7% a year and a Sharpe ratio of +0.21 against 1/N's +0.76, with a DSR of 0.206. The run before the fix gave −0.2%, −0.01 and 0.021. The time in the market fell from 22% to 7%. The long-short unit `piotroski-f-score-long-short-sp100` gives the same result as before.
+
+**Note, 2026-12-31 (#2723): rerun with the share counts of companies with several classes, still rejected.** SEC's company-facts file omits a cover count that has a share class. So `shares_outstanding` had stopped or was missing for about 14 members, such as Alphabet, Meta, Mastercard, Nike and Charter. It now comes from the filings' cover pages. The share count sets the book-to-market and the test for new shares. The return goes from −2.0% to −1.3% a year, and the Sharpe ratio from −0.25 to −0.16.

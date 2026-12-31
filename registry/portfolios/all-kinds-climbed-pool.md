@@ -6,7 +6,7 @@ Issues #3481 and #3485. The sections before *The result* were written before the
 
 - **Claim:** Strategies of every kind, sharing one pool of capital and each held only in its market regime, beat the best of them alone.
 - **Rule:** Hold ten strategies at the sizes that the climb found, each only while its regime holds, and use at most 87% of the capital.
-- **Result:** Sharpe +0.63 from 2000 to 2026, below its best member's, with a drawdown of 48%, and a loss against bills in the five years before those that the climb chose from; rejected.
+- **Result:** Sharpe +0.64 from 2000 to 2026, below its best member's, with a drawdown of 48%, and a loss against bills in the five years before those that the climb chose from; rejected.
 
 ## The claim
 
@@ -118,3 +118,18 @@ This table splits the returns over bills by day, as *The result* does.
 - **March 2020 makes the drawdown.** The pool fell 47.9% from 2020-02-14 to 2020-03-18, and lost 18.4% on the last day alone. The `fear` gate lets this sleeve ask for capital only while the VIX is far above its usual level, as it was then. The sleeve's size is 1.38 times its own weights. The drawdown is just inside the cap of 50%.
 - **The climb chose on the wrong returns.** It read the strategy's record from before the correction, in which the sleeve missed these losses. So the choice of this member, its size and its gate rests partly on an error in the data. This rerun doesn't climb again, and the spec doesn't change.
 - **What the earlier sections say is out of date** where they give the pool's returns, its split by period, the shares of its members and the comparison with its best member.
+
+## Rerun with the share counts of companies with several classes (2026-12-31, #2723)
+
+`piotroski-f-score-sp100` had no current share count for companies such as Alphabet, Meta and Charter, because SEC's company-facts file omits a count that has a share class. The counts now come from the filings, and that strategy was rerun. So this pool was rerun too, as of the same time as the earlier record. The claim stays refuted.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +8.37% | +8.42% |
+| Sharpe ratio, net | +0.633 | +0.637 |
+| Maximum drawdown | -47.9% | -47.9% |
+| Excess after costs and tax | fail (p = 0.322) | fail (p = 0.312) |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+The sleeve differs from the earlier one on 62 days, from 2022-10-04 to 2023-01-04. No other member's returns alone moved. The code before the fix, on the same store without the new counts, gives the earlier record exactly.

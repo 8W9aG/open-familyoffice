@@ -1,0 +1,11 @@
+name: Put-writing, with gold or the dollar on trend and the dollar on the two-year yield
+description: "Three weekly rules that are each paid for a different risk, under hierarchical risk parity. put-write-carry-pair-volatility holds the Cboe PutWrite index (CBOE-PUT), and less of it while the Australian dollar is turbulent in yen. gold-dollar-trend-dollar-basket holds the gold fund GLD, unless the dollar index is above its trend and gold is below its own, when it is long the dollar against five currencies. fx-dollar-two-year-yield-trend is long the dollar against seven currencies after the two-year Treasury yield has risen for a year, and short after it has fallen. The weights come from each member's last 252 daily book returns. A member in bills has weight 0. A position is left alone when its target is within a quarter of its size. The claim is a higher Sharpe ratio over bills than the put rule alone, and less than two thirds of its drawdown. The members were chosen with their results known. Orders are netted across members before costs. It is prelive: it trades nothing until promoted."
+status: prelive
+weighting: hrp
+window: 252
+buffer: 0.25
+chosen_by_results: 2026-12-31
+strategies:
+  - strategy: put-write-carry-pair-volatility
+  - strategy: gold-dollar-trend-dollar-basket
+  - strategy: fx-dollar-two-year-yield-trend

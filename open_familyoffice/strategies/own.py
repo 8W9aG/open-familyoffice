@@ -21,7 +21,7 @@ from open_familyoffice.data.markets import cups
 from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.data.markets.options import listing_fees
 from open_familyoffice.evaluation import conditions
-from open_familyoffice.grammar import fund_reads, listings
+from open_familyoffice.grammar import fund_reads, listings, own_series
 from open_familyoffice.rules import dcf, greenwald, piotroski
 from open_familyoffice.rules.spec import (
     EARNINGS,
@@ -171,13 +171,15 @@ def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
         found += fxcarry.sources(registry, strategy.tickers)
     if reports := sorted(cot.reports_in(strategy.rule)):
         found += cot.sources(strategy.tickers, reports)
+    if uses(strategy.rule, own_series.REAL):  # each pair's real effective exchange rate (#5079)
+        found += own_series.sources(registry, strategy.tickers)
     if uses(strategy.rule, "regime") or uses(strategy.rule, "calm"):  # the factors (#1532)
         found += [s for s in conditions.FACTORS if s not in strategy.datasets]
     return found
 
 
 def _xbrl_symbols(registry: Registry, ticker: str, field: str) -> list[str]:
-    """The ``sec-xbrl`` symbols for one ticker and field, with its ``share_class`` (#4565).
+    """The ``sec-xbrl`` symbols for one ticker and field, with its class (#4565, #2723).
 
     Args:
         registry: The registry.
@@ -185,16 +187,19 @@ def _xbrl_symbols(registry: Registry, ticker: str, field: str) -> list[str]:
         field: One of ``xbrl.NAMES``.
 
     Returns:
-        One symbol per CIK window, with ``share_class`` attached for class-scoped fields.
+        One symbol per CIK window, by its ``share_class`` and ``share_count`` (:func:`xbrl.symbol`).
     """
-    share_class = registry.tickers[ticker].share_class
-    return [xbrl.symbol(cik, field, share_class) for cik in _parts(registry, ticker, XBRL)]
+    info = registry.tickers[ticker]
+    return [
+        xbrl.symbol(cik, field, info.share_class, info.share_count)
+        for cik in _parts(registry, ticker, XBRL)
+    ]
 
 
 def _xbrl_sources(
     registry: Registry, tickers: Sequence[str], fields: Sequence[str]
 ) -> list[Source]:
-    """Build ``sec-xbrl`` sources for each ticker's CIKs and fields, with ``share_class`` (#4565).
+    """Build ``sec-xbrl`` sources for each ticker's CIKs and fields, as :func:`_xbrl_symbols`.
 
     Args:
         registry: The registry.
@@ -205,8 +210,8 @@ def _xbrl_sources(
         The ``sec-xbrl`` sources in ticker, CIK, field order.
     """
     return [
-        Source(XBRL, xbrl.symbol(cik, field, registry.tickers[t].share_class))
-        for t in tickers
+        Source(XBRL, xbrl.symbol(cik, field, info.share_class, info.share_count))
+        for t, info in ((t, registry.tickers[t]) for t in tickers)
         for cik in _parts(registry, t, XBRL)
         for field in fields
     ]
@@ -226,6 +231,7 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     ``international-results`` series of each ticker's team (#1912). With ``carry``, they are
     also the two short rates of each currency pair (:func:`fxcarry.sources`, #1415). With
     ``cot``, they are each ticker's CFTC Commitments of Traders reports (:func:`cot.sources`).
+    With ``real_exchange_rate``, they are each pair's series of that name (#5079).
     With ``regime`` or ``calm``, they are also :data:`conditions.FACTORS` that the strategy
     doesn't list in its datasets (#1532).
 
