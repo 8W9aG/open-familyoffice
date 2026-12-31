@@ -19,6 +19,10 @@ from 7 October 2016 through 21 March 2017.
 on 23 March. These notices establish a break at FRED. They do not say that a
 licence expired or that Moody's stopped selling the data.
 
+The [old H.15 series](https://alfred.stlouisfed.org/series?seid=RIMLPBAARNB)
+does include a final yield for 7 October. That observation alone cannot
+establish daily access in the following months.
+
 We could not verify a daily publication of the same Baa yield during the break.
 A daily history available today does not establish when traders could read it.
 We therefore keep the actual vintage dates. Applying the usual two-day lag as
