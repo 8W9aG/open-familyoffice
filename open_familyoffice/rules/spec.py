@@ -12,21 +12,20 @@ Its four parts:
 - ``sizing``: how the scores become shares (:func:`interpreter.size`).
 - ``scale``: a node, optional, that shrinks each share (:func:`regimes.scale.scaled`, #1532).
 
-A node is a mapping with one key, its operator. ``price`` is the ticker's close (with ``days:
-weekdays`` for Mon–Fri in UTC, #823), and ``volume`` its traded volume (#3749). ``series`` reads a
-dataset aligned on bars (:func:`interpreter.clock_of`, #1074). ``clock`` gives the bar hour (#821),
-``month_start`` and ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS
-(#824). Ticker inputs read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``copied``
-(#3385), ``followed`` (#3391), ``views`` (#1334), ``emotion`` (#1986) and ``cup`` (#1912). They also
-read ``carry`` (#1415), ``earnings`` (#915), ``greenwald`` (#806), ``piotroski`` (#811) and
+A node maps one operator to its fields. ``price`` is the ticker's close (``days: weekdays`` is
+Mon–Fri in UTC, #823), and ``volume`` its traded volume (#3749). ``series`` reads a dataset aligned
+on bars (:func:`interpreter.clock_of`, #1074). ``clock`` is the bar hour (#821), ``month_start``
+and ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#824). Inputs read
+``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``copied`` (#3385), ``followed`` (#3391),
+``views`` (#1334), ``emotion`` (#1986) and ``cup`` (#1912). Others are ``carry`` (#1415),
+``real_exchange_rate`` (#5079), ``earnings`` (#915), ``greenwald`` (#806), ``piotroski`` (#811) and
 ``member`` (#865). ``regime`` and ``calm`` read the market's condition from :mod:`conditions`
 (#1532). ``log_range``, ``log_hold``, ``overnight_news``, ``gap`` and ``panel_forecast`` are in
-:mod:`overnight` (#2092). ``period_first`` and ``period_min`` read a child in a block of calendar
-months (:mod:`grammar.periods`, #2470). ``comps`` gives a ticker's value less that of its nearest
-peers (:mod:`grammar.comps`, #2533). Each other node reads children at offset ``back``.
-:func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
-:func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
-parameter's value are two trials of one family. To say something new, add an operator here.
+:mod:`overnight` (#2092). ``period_first`` and ``period_min`` read a child in a block of months
+(:mod:`grammar.periods`, #2470). ``comps`` compares a ticker with its peers (:mod:`grammar.comps`,
+#2533). Other nodes read children at offset ``back``. :func:`interpreter.interpret` reads only
+``data`` up to ``now``, so no rule looks ahead. :func:`family` and :func:`trial` name a rule for
+the ledger. Rules that differ only in a parameter's value are one family.
 """
 
 from __future__ import annotations
@@ -93,6 +92,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "calm": {"model": "text"},  # the filtered probability of the calmest condition (#1532)
     "carry": {},  # a currency pair's base short rate less its quote short rate (#1415)
     "cot": {"report": "text", "field": "text"},  # the ticker's own CFTC COT report
+    "real_exchange_rate": {},  # a pair's base currency's real effective rate (own_series, #5079)
     "earnings": {"field": "text"},
     "greenwald": {"field": "text", "cost_of_capital": "param", "years": "param"},
     "narrative": {"field": "text", "terminal_growth": "param", "forecast_years": "param"},
