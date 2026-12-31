@@ -51,7 +51,7 @@ A slump of two years fills under a quarter of a ten-year window. It pulls the me
 
 ## The result
 
-The test: `uv run python scripts/backtest.py index-futures-output-gap-turn`, the family's second trial, from 2000-10-03 to 2026-12-29 (6,624 daily periods). The figures are net of costs. The parent's column is its own record, which ends four trading days earlier.
+The test: `uv run python scripts/backtest.py index-futures-output-gap-turn`, the family's second trial, from 2000-10-03 to 2026-12-29 (6,624 daily periods). The figures are net of costs. The parent's column is its own record, which ends two trading days earlier.
 
 | | This rule | The parent | `ES` and `NQ` held |
 | --- | ---: | ---: | ---: |
