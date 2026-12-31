@@ -81,8 +81,8 @@ def led_since(
         first = added.get(u.id)
         changes.setdefault(unit_index.utc(first) if first else "", []).append((u, None))
         for record in evaluations.get(u.id, ()):
-            rank = unit_index.standing(u, record, None)
-            changes.setdefault(unit_index.utc(record.at), []).append((u, rank))
+            standing = unit_index.standing(u, record, None)
+            changes.setdefault(unit_index.utc(record.at), []).append((u, standing))
     now: dict[str, unit_index.Standing] = {}
     leader, since = None, None
     for when in sorted(changes):
