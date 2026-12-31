@@ -1,0 +1,7 @@
+name: Equal shares for VNQ volatility targeting and pre-Fed drift
+description: "Each hour half the portfolio targets 12% annual volatility in VNQ and half holds VNQ only before scheduled Fed statements. Idle funds earn the bill rate. The test asks whether pre-announcement returns improve on the stronger member after costs."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: vnq-vol-target-hourly
+  - strategy: vnq-pre-fomc-hourly
