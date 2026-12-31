@@ -1,0 +1,18 @@
+name: Follow the Swiss franc's annual trend each week
+description: "Each week, follow the direction of the Swiss franc against the US dollar over the last 252 daily bars. Repeated hedges by exporters could sustain a trend. The benchmark is bills."
+horizon: weekly
+status: prelive
+benchmark: cash
+tickers: [CHFUSD]
+parameters:
+  lookback: 252
+rule:
+  score:
+    return: {of: {price: {}}, window: lookback}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2011-12-11
