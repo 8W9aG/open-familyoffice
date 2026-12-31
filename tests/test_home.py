@@ -13,6 +13,7 @@ from markupsafe import Markup
 
 from open_familyoffice import units
 from open_familyoffice.backtests import BENCHMARK, NET
+from open_familyoffice.evaluation.out_of_sample import SELECTION
 from open_familyoffice.site import home, site
 from open_familyoffice.site import unit_index as si
 from open_familyoffice.store.store import Store
@@ -148,6 +149,92 @@ def test_the_paper_trade_part_with_none_live_a_live_best_and_a_live_other():
     assert (empty.live, empty.best, empty.same, empty.due) == (None, None, False, False)
 
 
+def test_a_live_portfolio_that_only_its_choice_caps_keeps_its_place_against_a_weaker_best():
+    live, weak = _row("live", "candidate", 1.4), _row("weak", "paper trade", 0.9)
+    live.unit.status = "live"
+    lead = "2026-11-01T00:00:00+00:00"  # more than 4 weeks before NOW
+
+    def trade(best, capped=("live",)):
+        found = home.paper_trade([live, best], {}, lead, NOW, capped)
+        assert found.live is live and found.best is best
+        return found.due, found.held
+
+    assert trade(weak) == (False, True)
+    assert trade(weak, capped=()) == (True, False)  # another check fails too: the usual rule
+    assert trade(weak, capped=("other",)) == (True, False)
+    assert trade(_row("equal", "paper trade", 1.4)) == (True, False)
+    assert trade(_row("strong", "paper trade", 1.5)) == (True, False)
+    assert trade(_row("bare", "paper trade", None)) == (True, False)  # nothing to compare
+
+
+def test_a_live_portfolio_that_leads_is_never_due():
+    live = _row("live", "paper trade", 1.0)
+    live.unit.status = "live"
+    found = home.paper_trade([live], {}, "2026-11-01T00:00:00+00:00", NOW)
+    assert found.same and not found.due and not found.held
+
+
+def test_the_decision_reads_the_live_portfolio_s_own_two_records(root, tmp_path, monkeypatch):  # noqa: F811
+    store = _paper_trade_store(root, tmp_path)
+    _portfolio_record(root, tmp_path)
+    for path in [*(root / "strategies").glob("*.yaml"), root / "portfolios" / "mix.yaml"]:
+        path.write_text(path.read_text().replace("status: prelive", "status: live"))
+    registry, real, kinds, seen = units.load(root), Store.evaluations, [], []
+    monkeypatch.setattr(
+        Store, "evaluations", lambda self, kind, unit: kinds.append(kind) or real(self, kind, unit)
+    )
+    monkeypatch.setattr(home, "_capped", lambda *args: seen.append(args) or False)
+    folder = tmp_path / "backtests"
+    portfolios = list(registry.portfolios.values())
+    facts = si.facts("portfolios", portfolios, store, folder, registry, root)
+    home.judge(registry, [f["row"] for f in facts.values()], root, store, folder, NOW)
+    ((unit, evaluations, kept, given),) = seen  # the live one only
+    assert (unit.id, len(evaluations), given) == ("mix", 1, registry)
+    assert kept.record["portfolio"] == "mix" and set(kinds) == {"portfolios"}
+
+
+def test_the_place_is_judged_by_the_ratios_that_the_ranking_counts():
+    live, best = _row("live", "candidate", 1.6), _row("best", "paper trade", 1.5)
+    past = _row("past", "candidate", 1.4)
+    assert home.kept_live(best, live, True, {})
+    assert not home.kept_live(best, live, True, {"live": past})  # 1.4 without hindsight
+    assert home.kept_live(best, live, True, {"best": past})
+    assert not home.kept_live(best, live, True, {"live": None})  # no figure without hindsight
+    assert not home.kept_live(best, live, True, {"best": None})
+    assert not home.kept_live(best, _row("live", "candidate"), True, {})
+    assert not home.kept_live(best, live, False, {})
+    assert not home.kept_live(None, live, True, {}) and not home.kept_live(best, None, True, {})
+    assert not home.kept_live(best, replace(best, sharpe=2.0), True, {})  # it is the best itself
+
+
+def _checks(**failed):
+    """A record's checks in the verdict's order. Each name in ``failed`` doesn't pass."""
+    names = ("oracle", "dsr", "stepm", "excess", "drawdown", SELECTION)
+    return [(n, n not in failed and n != SELECTION) for n in names]
+
+
+def test_the_record_that_counts_says_whether_only_the_choice_caps(monkeypatch):
+    def capped(evaluations, kept, counts=None):
+        chosen = SimpleNamespace(record=counts)
+        monkeypatch.setattr(home.judged, "choose", lambda *args: seen.append(args) or chosen)
+        return home._capped(unit, evaluations, kept, registry)  # noqa: SLF001
+
+    seen, unit, registry = [], _unit("p"), SimpleNamespace()
+    kept = _kept("candidate", 1.0)
+    assert not capped([], None)
+    assert not capped([], kept)  # a record with no checks
+    kept.record["checks"] = [{"name": n, "passed": ok} for n, ok in _checks()]
+    assert capped([], kept)
+    kept.record["checks"] = [{"name": n, "passed": ok} for n, ok in _checks(stepm=1)]
+    assert not capped([], kept)
+    good, bad = (SimpleNamespace(verdict="candidate",
+                                 checks=[SimpleNamespace(name=n, passed=ok) for n, ok in found])
+                 for found in (_checks(), _checks(excess=1)))  # fmt: skip
+    assert seen == [(None, None, registry, unit), *[(None, kept, registry, unit)] * 3]
+    assert capped([bad, good], kept, counts=good) and seen[-1][0] is good  # the latest one
+    assert not capped([good, bad], kept, counts=bad) and seen[-1][0] is bad
+
+
 def test_went_live_is_the_last_commit_that_changed_the_status_line(tmp_path):
     reg = tmp_path / "registry"
     (reg / "portfolios").mkdir(parents=True)
@@ -234,6 +321,20 @@ def test_the_home_page_with_a_live_portfolio_that_is_not_the_best(tmp_path):
     )
 
 
+def test_the_home_page_says_why_a_weaker_best_portfolio_waits(tmp_path):
+    live, best = _row("live", "candidate", 1.5), _row("best", "paper trade", 1.0)
+    live.unit.description = best.unit.description = "A pool."
+    both = {"live": _parts(), "best": _parts()}
+    since = "2026-11-01T00:00:00+00:00"
+    page = _page(tmp_path, home.PaperTrade(live, None, best, since, False, True), both)
+    assert "led the ranking since 1 Nov 2026. It doesn't replace Live, which has a higher" in page
+    assert "4 weeks on" not in page and "due to be promoted" not in page
+    page = _page(tmp_path, home.PaperTrade(live, None, best, None, False, True), both)
+    assert "It doesn't replace Live" in page and "led the ranking since" not in page
+    page = _page(tmp_path, home.PaperTrade(live, None, best, since, False), both)
+    assert "It doesn't replace" not in page and "4 weeks on 29 Nov 2026." in page
+
+
 def test_the_home_page_builds_with_no_store_and_shows_the_best_portfolio(root, tmp_path):  # noqa: F811
     _portfolio_record(root, tmp_path)  # mix is a candidate in the repo
     section = site.units_section(root, None, tmp_path / "backtests", now=NOW)
@@ -261,7 +362,9 @@ def test_the_home_page_reads_the_store_s_evaluations_and_live_dates(root, tmp_pa
     store.mkdir()
     asked = {}
     monkeypatch.setattr(home, "went_live", lambda r, unit: asked.setdefault(unit, None))
-    monkeypatch.setattr(home, "led_since", lambda *a: asked.update(led=a[2]))
+    monkeypatch.setattr(
+        home, "led_since", lambda *a: asked.update(led={k: list(v) for k, v in a[2].items()})
+    )
     section = site.units_section(root, store, tmp_path / "backtests", now=NOW)
     site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
     assert asked["led"] == {"mix": []} and "mix" in asked  # mix is live, with no evaluation
@@ -405,3 +508,60 @@ def test_the_page_s_tearsheet_parts_come_from_the_same_store_as_the_decision(roo
     context = home.page(registry, rows, root, store, folder, NOW, lambda *args: {"args": args})
     asked = ("portfolios", registry.portfolios["mix"], store, folder, registry)
     assert context["trade"].due and context["parts"] == {"mix": {"args": asked}}
+
+
+def test_replay_reads_the_standing_before_advancing_the_history(standings):
+    def history():
+        record = _evaluation("2026-10-01T00:00:00+00:00", "candidate", 0.9)
+        yield record
+        # A reader may release the evaluation as soon as the replay advances.
+        del record.sharpe
+
+    units = [_unit("a"), _unit("b")]
+    kept = {"a": _kept("candidate", 0.5)}
+    since = home.led_since(units, {}, {"b": history()}, kept, "b")
+    assert since == "2026-10-01T00:00:00+00:00"
+
+
+def test_ticker_links_request_only_usable_edges(root, tmp_path, monkeypatch):  # noqa: F811
+    def builds(self, name, when, *, usable_only=False):
+        assert (self.root, name, when, usable_only) == (tmp_path, site.NAME, NOW, True)
+        return {"granger": (NOW, [link])}
+
+    def collect(nodes, edges):
+        assert set(nodes) == {"x", "y"}
+        assert edges == [link]
+        raise StopIteration
+
+    link = SimpleNamespace(usable=True, source="x", target="y", q=0.01, method="granger", lag=1)
+    monkeypatch.setattr(Store, "builds", builds)
+    monkeypatch.setattr(site.site_graph, "nodes", lambda *args: {"x": None, "y": None})
+    monkeypatch.setattr(site.site_graph, "by_ticker", collect)
+    with pytest.raises(StopIteration):
+        site.units_section(root, tmp_path, now=NOW)(None)
+
+
+def test_judge_reads_each_portfolio_history_as_it_replays_it(tmp_path, monkeypatch, standings):
+    units = [_unit("a"), _unit("b")]
+    registry = SimpleNamespace(portfolios={u.id: u for u in units})
+    rows = [_row("a", "candidate", 0.1), _row("b", "candidate", 0.8)]
+    at = "2026-10-01T00:00:00+00:00"
+    events = []
+    records = {u.id: _kept("candidate", 0.1) for u in units}
+
+    def evaluations(self, kind, key):
+        assert kind == "portfolios"
+        events.append(key)
+        return [_evaluation(at, "candidate", 0.8)]
+
+    def choose(record, saved, source, unit):
+        assert source is registry and saved is records[unit.id]
+        events.append(unit.id)
+        return SimpleNamespace(record=record if unit.id == "b" else None)
+
+    monkeypatch.setattr(Store, "evaluations", evaluations)
+    monkeypatch.setattr(si, "kept", lambda kind, u, *args: records[u.id])
+    monkeypatch.setattr(home.judged, "choose", choose)
+    result = home.judge(registry, rows, tmp_path, tmp_path, tmp_path, NOW)
+    assert events == ["a", "a", "b", "b"]
+    assert result.since == at

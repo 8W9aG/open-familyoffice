@@ -1,0 +1,4 @@
+credit: "Manokhin (2026, ConformalQuant)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "The vendor claims formal guarantees for parts of its investment software and better empirical volatility forecasts."

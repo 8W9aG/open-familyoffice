@@ -1,0 +1,4 @@
+credit: "poxxwavve (2026, X post)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "not applicable"
+why: "The author combines a Roll spread estimate, median pairwise slope and standardized residual with best-quote imbalance."

@@ -289,3 +289,9 @@ The study writes `papers/eight-sources-equal-risk/results.jsonl`. Its rows with 
 | High-yield bonds | 27 | 30 | 17 | 6 | 13 | −7 |
 | Diversified futures | 14 | 12 | 17 | 9 | 19 | −1 |
 | Gold | 10 | 6 | 10 | 9 | 13 | 16 |
+
+## Addenda
+
+### 2026-12-31
+
+**The verdict is now *candidate* (#4834).** The evaluator caps a portfolio whose members were chosen by their own records, until its returns after the choice pass the checks on their own (#4253). This portfolio's members were chosen that way, but its specification is older than that rule and did not say so. It now gives the date of the choice, 19 December 2026. No period of the record ends after that date, so the check `member selection` fails. The returns, the DSR and every other check are unchanged, and so are the findings above. The portfolio stays live as a paper trade, by the maintainer's decision.

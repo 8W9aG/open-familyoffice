@@ -1,0 +1,4 @@
+credit: "Agentic Asset Pricing (SSRN 7831418, 2026)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "The authors divide research into unrestricted exploration up to a model cutoff, registration and evaluation on later data."
