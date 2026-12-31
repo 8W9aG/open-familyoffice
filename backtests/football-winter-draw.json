@@ -3,7 +3,7 @@
   "fingerprint": "bfea7a506e36fa3eaee08c1a6adbd989ea2c578adf51bb592f1107083d7d0eb5",
   "family": "football-winter-home",
   "context": "25670d7cbb02232fe159d2c66db77ea27e47e8724029ab9d274466e8dea40802",
-  "run": "2026-12-16T04:22:30.531741+00:00",
+  "run": "2026-12-31T02:09:31.245383+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6353,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -106,7 +106,7 @@
     "mean gross exposure": 0.0649189359358,
     "time in market": 0.312135998741,
     "capital efficiency": -10.2406788113,
-    "dsr": 1.45506662164e-07,
+    "dsr": 5.90083537588e-14,
     "sharpe": -0.0634193069692,
     "sharpe, excess": -0.0652356852265,
     "autocorrelation": 0.0274725781847,
