@@ -27,6 +27,18 @@ The SEC lists 41,362 first forms 13D from 2003 to 2026. A random sample of 400 f
 - **Costs:** the half spread that our US panel estimates for each share, with the commission, and 2 basis points for the hedge.
 - **Comparison:** first forms 13D that ask for a seat on the board and not for a sale, with the same trade.
 
+## Changes after the texts were read, and before any price
+
+The search found 8,184 filings. The first patterns gave 1,033 trades, but only about 22 of 50 random matches were real requests. The others were news from the company, legal terms or general advice. So the patterns now also ask for these:
+
+- **The investor must ask.** The sentence needs a word such as "urge", "call on", "recommend", "believe" or "should" before the sale.
+- **The company's own news doesn't count,** such as a sentence with "announced" or "press release". A sentence that opposes a sale doesn't count.
+- **The same text for the same company counts once,** when members of one group file it more than once.
+- **A sentence on a proposal that "was defeated" doesn't count.** One investor repeats it in its forms on many other companies.
+- **The comparison uses the same care.** The investor must nominate directors or ask for a seat, and the sentence can't describe a contract.
+
+In a second sample of 50, about 37 were real requests, and eight of the others were the repeated text on the defeated proposal.
+
 ## A pass
 
 - a monthly Sharpe ratio of +0.6 or more from 2018, after costs.
