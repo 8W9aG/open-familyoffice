@@ -246,3 +246,9 @@ uv run pytest tests/test_papers.py tests/test_unit_papers.py tests/test_paper_fi
 ```
 
 The study writes `papers/eight-sources-past-risk/results.jsonl`, with seed 0 for each bootstrap. The rules of size are in `scripts/past_risk_pool.py`. The rows with `kind` set to `split`, `swap`, `size` and `first year` hold the split and the members' parts, and the `path` rows the monthly wealth of Figure 1. The `recorded gap` rows hold the test of the two recorded portfolios. Claude (Anthropic) wrote the portfolio's thesis, ran its backtest, and wrote this paper and its study.
+
+## Addenda
+
+### 2026-12-31
+
+**The verdict is now *candidate* (#4834).** The evaluator caps a portfolio whose members were chosen by their own records, until its returns after the choice pass the checks on their own (#4253). The eight members were chosen that way, but the specifications of this portfolio and its parent are older than that rule and did not say so. Both now give the date of the choice, 19 December 2026, and both are candidates. No period of either record ends after that date. The returns, the DSR and every other check are unchanged, and so are the findings above.
