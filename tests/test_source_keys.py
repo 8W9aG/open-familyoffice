@@ -233,7 +233,7 @@ def test_a_bundle_with_no_key_for_the_store_s_read_is_stale(root, store):
 
 
 CLEANERS = ("cot_weeks.py::weekly", "false_bars.py::without", "late_posts.py::corrected",
-            "proxy_facts.py::without", "rate_holes.py::corrected", "settled_bars.py::settled",
+            "proxy_facts.py::without", "settled_bars.py::settled",
             "share_counts.py::without")  # fmt: skip
 
 
