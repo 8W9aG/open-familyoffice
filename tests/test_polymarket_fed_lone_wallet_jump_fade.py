@@ -63,6 +63,11 @@ def test_step_holds_the_price_band_at_both_ends():
     assert not rule.step(T0, [_c(_pushed())], {"high": 0.44})[0]
 
 
+def test_step_reads_the_last_trades_price_for_the_band():
+    three = _c([_t(3, 0.20, 10, True, 9.0), *_pushed()])
+    assert rule.step(T0, [three], {"low": 0.45, "high": 0.45})[0]
+
+
 def test_step_skips_a_jump_that_many_wallets_made():
     crowd = [_t(2, 0.50, 10, True, 9.0)] + [_t(0.5, 0.55, 300, True, float(i)) for i in range(4)]
     assert rule.step(T0, [_c(crowd)], {})[0] == []
@@ -88,7 +93,7 @@ def test_step_passes_each_parameter():
 def test_lone_push_reads_only_the_side_and_the_window():
     trades = [
         _t(1.5, 0.50, 9000, True, 2.0),  # before the window
-        _t(1, 0.50, 200, True, 1.0),  # at the window's start
+        _t(1, 0.25, 400, True, 1.0),  # at the window's start, 100 dollars
         _t(0.5, 0.50, 9000, False, 3.0),  # the other side
     ]
     assert rule.lone_push(_c(trades), YES, T0 - HOUR, 1.0, 100.0)
@@ -109,6 +114,10 @@ def test_lone_push_never_takes_unnamed_dollars_for_one_wallet():
     assert not rule.lone_push(_c(_pushed(wallet=None)), YES, T0 - HOUR, 0.8, 0.0)
     named = [*_pushed(wallet=None), _t(0.4, 0.55, 1000, True, 1.0)]
     assert not rule.lone_push(_c(named), YES, T0 - HOUR, 0.8, 0.0)  # half of the dollars
+
+
+def test_lone_push_takes_under_a_dollar_when_the_limit_is_zero():
+    assert rule.lone_push(_c([_t(0.5, 0.50, 1, True, 1.0)]), YES, T0 - HOUR, 0.8, 0.0)
 
 
 def test_lone_push_is_false_with_no_buying_of_the_side():
