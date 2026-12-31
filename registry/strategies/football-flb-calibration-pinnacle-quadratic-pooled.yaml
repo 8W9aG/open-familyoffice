@@ -1,0 +1,23 @@
+name: Quadratic football favourite–longshot calibration over twelve divisions, at Pinnacle's price only
+description: "A revision of football-flb-calibration-pinnacle-england, which placed no bets because its straight curve for each English division was smaller than Pinnacle's margin. This unit uses only Pinnacle's pre-match odds. It removes each match's margin in proportion, then fits one quadratic weighted least-squares forecast-error curve on the home and away outcomes of twelve European divisions together, refitted every 90 days with match-clustered standard errors. It bets one unit, 1% of the bankroll, on a home or away team at Pinnacle's price when the 95% lower edge of its calibrated probability is above 1 / Pinnacle's odds. Draws aren't bet, and nothing is bet from 23 July 2025, when Pinnacle's odds in the files are stale. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-flb-calibration
+horizon: quarterly
+status: prelive
+basket: football-divisions
+benchmark: cash
+parameters:
+  z_score: 1.96
+  unit_stake: 0.01
+  min_matches: 1000
+  refit_days: 90
+source:
+  cite: Angelini and De Angelis (2019)
+  sample_end: 2017
+  published: 2019
+wanted:
+  - dataset: exchange-executable-odds
+    provider: Betfair Exchange
+    access: paid
+    adds: Timestamped executable exchange back prices and depth for the twelve European divisions, back to 2012
+    expected: Tests whether a strong favourite's exchange price after commission pays for the bias that the pooled Pinnacle curve finds
+    impact: medium
