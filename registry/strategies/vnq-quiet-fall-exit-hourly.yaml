@@ -1,0 +1,38 @@
+name: REITs at a constant volatility, but out for a week after a quiet fall, hourly
+description: "A revision of etf-rod-intraday-momentum that reads the volume of a fall, to tell forced selling from news. At the 09:30 New York bar it looks at the session before in VNQ (US real estate investment trusts). A quiet fall is a total return over those 7 hourly bars of more than one standard deviation of a session below zero, measured on 147 bars (a month), with a mean volume of at most 1.25 times the month's mean. After a quiet fall it holds three-month Treasury bills for 35 bars (five sessions), and a new one starts the count again. Otherwise it holds VNQ at the share that gives a 12% volatility a year on its last 35 bars, never above 1, and keeps a held position while its target is within 25% of it. The idea is that a fall on heavy volume is price pressure that comes back, while a fall on ordinary volume is news that goes on. The parameters are round numbers and those of vnq-vol-target-hourly, not tuned. The hourly bars come from Alpha Vantage. The benchmark is VNQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: etf-rod-intraday-momentum
+tickers: [VNQ]
+benchmark: VNQ
+parameters:
+  session: 7
+  month: 147
+  fall: -2.65
+  ordinary: 1.25
+  open: 9.5
+  opened: 10.5
+  hold: 35
+  zero: 0
+  window: 35
+  target: 0.12
+  buffer: 0.25
+rule:
+  score: price
+  when: sum(ratio(return(price(all, reinvested), session), volatility(price(all, reinvested), month)) < $fall and ratio(mean(volume, session), mean(volume, month)) <= $ordinary and clock(America/New_York) >= $open and clock(America/New_York) < $opened, hold) <= $zero
+  sizing:
+    weights: equal
+    side: long
+    window: window
+    target_volatility: target
+    buffer: buffer
+source:
+  cite: The records of the family and of vnq-vol-target-hourly, after Campbell, Grossman and Wang (1993)
+  sample_end: 2026-12-24
+wanted:
+  - dataset: DRN and DRV daily shares outstanding and net assets
+    provider: Direxion
+    access: free
+    adds: "The assets of the leveraged real estate funds each day, which give the size of the trade that they must do at the close after a move."
+    expected: "A direct measure of forced selling in REITs, in place of the fund's volume, which can't tell a redemption from a trade on news."
+    impact: medium
