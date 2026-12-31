@@ -4,17 +4,17 @@ The better player wins a longer match more often. The rule asks if the price of 
 match has the extra length in it. It reads a player's level from the prices of best-of-three
 matches only, and never from a result.
 
-The market's view of a match is the log-odds of the home player's chance, after Shin's method
-removes the margin (:func:`atp_odds_momentum.home_chance`). On the first match date of each
-calendar quarter, a ridge regression of the views of the best-of-three matches in the last
-``window`` days rates each player (:func:`fit`). The ratings hold for the whole quarter. The
+The market's view of a match is the log-odds of the home player's chance. Shin's method first
+removes the margin (:func:`atp_odds_momentum.home_chance`). The rule rates each player on the first
+match date of each calendar quarter. It fits a ridge regression to the views of the best-of-three
+matches in the last ``window`` days (:func:`fit`). The ratings hold for the whole quarter. The
 difference of two ratings gives the better player's chance ``p3`` in a best-of-three match.
 :func:`longer` turns it into his chance ``p5`` in a best-of-five match.
 
-In a best-of-five match, the rule bets one unit on the better player when his price needs a chance
-of at least ``p3`` and below ``p5``. So the bet pays at his chance over five sets, and does not pay
-at his chance over three. A price that would also pay over three sets gets no bet, because it
-disagrees with the rating for another reason, such as an injury.
+In a best-of-five match, the rule can bet one unit on the better player. It bets when his price
+needs a chance of at least ``p3`` and below ``p5``. So the bet pays at his chance over five sets,
+and does not pay at his chance over three. A price that would also pay over three sets gets no bet.
+Such a price disagrees with the rating for another reason, such as an injury.
 
 The bet is at the closing price (``sports.matches.AT_START``). The forecast for the scoring checks
 is the closing prices, as probabilities scaled to sum to 1.
