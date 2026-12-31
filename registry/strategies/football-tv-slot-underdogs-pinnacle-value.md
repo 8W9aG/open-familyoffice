@@ -2,6 +2,12 @@
 
 Draw `draw-1231231938`: a revise draw for a daily strategy in the sports betting market, of `football-tv-slot-underdogs`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-tv-slot-underdogs`), the second. The first trial's result stays published.
 
+## In brief
+
+- **Claim:** In a television slot, the underdog returns more than its cost when a soft bookmaker pays more than Pinnacle's fair odds.
+- **Rule:** On a Friday or a Monday with at most 2 matches in a division, back the underdog when its best soft price beats Pinnacle's fair odds.
+- **Result:** Sharpe -0.39 and -1.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 58.3%; rejected.
+
 ## What failed before, and what this revision changes
 
 `football-tv-slot-underdogs` backed the underdog in each E0, E1 and E2 match played nearly alone on a Friday or a Monday. It lost 5.1% per unit staked over 1,509 bets. Three things failed:
@@ -65,3 +71,59 @@ The claim is refuted if any of these holds:
 - The return per unit staked is at or below 0.
 - The mean closing line value is at or below 0.
 - The return per unit staked is no higher than that of the same check on the underdogs of all other matches, over the same divisions and dates. Then the television slot adds nothing to the price check.
+
+## The result
+
+Rejected. The test was `uv run python scripts/backtest.py football-tv-slot-underdogs-pinnacle-value --family`, on 2000-08-11 to 2026-05-31, 6,312 match dates. The rule placed 543 bets, all from 2012 to 2025. Nothing in the rule changed after the thesis.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -15.3% (standard error 7.7%) | Price-matched random bets: -10.6% (p = 0.746); the favourite: -5.7%; the parent: -5.1% |
+| Mean closing line value | +0.8% | 50.3% of the bets beat the closing price. The parent: -3.1% and 33.6% |
+| Bankroll return a year | -1.7% | Bills: +1.9% |
+| Bankroll Sharpe ratio | -0.39 | The parent: -0.22 |
+| Max drawdown | -58.3% | Cap: 50%. The parent: -64.1% |
+| Deflated Sharpe ratio | 0.010 | Level 0.95, over 2 trials |
+
+The returns, the Sharpe ratio and the drawdown are net of costs and before UK tax. The rule also failed StepM, the excess after costs and tax, and the log and Brier scores against the closing price.
+
+A diagnostic outside the harness replayed the same matches. It found the same 543 bets, the same -15.3% and the same +0.8%. It then ran the same check on the underdogs of all other matches. The implied rate is the mean of the fair probabilities.
+
+| Underdogs | Bets | Mean odds | Won | Implied | Return per unit staked | Standard error | Closing line value |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Television slot, price above fair (the rule) | 543 | 5.60 | 20.1% | 22.9% | -15.3% | 7.7% | +0.8% |
+| Other matches, price above fair | 7,728 | 5.50 | 22.8% | 23.4% | -0.7% | 2.4% | +1.3% |
+| Television slot, any price | 4,962 | 4.71 | 22.8% | 23.8% | -9.5% | 2.6% | -4.8% |
+| Other matches, any price | 57,653 | 4.74 | 23.8% | 24.1% | -5.8% | 0.8% | -4.2% |
+
+**The thesis did not hold.** Two of its three refuting conditions are met:
+
+- **The return per unit staked is below 0.** It is two standard errors below, where the prices promised +3.0%.
+- **The television slot adds nothing to the price check.** The same check on other matches returned 14.6 points more. The gap is 1.8 standard errors, with the bets taken as independent.
+
+The third condition is not met. The mean closing line value is above 0, but it is below the +1.3% of other matches.
+
+**What the changes did.** The check did its work on the price: the closing line value rose from -3.1% to +0.8%. It did not make a profit, in a slot or outside one. Shin's method left no gain on underdogs in other matches either (-0.7%). So the loss is not only the scaling error that the thesis named.
+
+**What the test says about the mechanism.** Under the claim, soft prices above Pinnacle's should be more common in a slot. They are less common: 10.9% of the slot's underdogs passed the check, against 13.4% of the others. So there is no sign that soft bookmakers lengthen the underdog for television.
+
+**What not to read into the result.** It is not evidence for backing the favourite in these matches. The underdogs won less often than their fair odds said, but that was seen after the test, and the shortfall is about 1.6 standard errors. By division, the return ran from -58.3% (F2, 31 bets) to +24.4% (G1, 26 bets). The standard errors there are from 19% to 49%, so these splits say nothing. The three divisions of the parent gave 102 bets and -3.0%, with a standard error of 19.8%.
+
+## The family
+
+The family `football-tv-slot-underdogs` now has two trials, and both records count 2. The parent's deflated Sharpe ratio fell from 0.129 to 0.073, and it is still rejected. Two trials found nothing for the underdog in a television slot, with or without a check on the price. Another trial needs new data, not another price rule.
+
+## What the unit did without
+
+- **A list of televised matches.** A Friday or a Monday with at most 2 matches is a proxy. It misses the televised matches of a Saturday or a Sunday, and it takes some matches that were rearranged for other reasons. The parent says that the data has no kick-off time. That is true only before 2019/20: football-data's files have one since then. A slot from kick-off times would cover about six seasons with Pinnacle's prices.
+- **Pinnacle's prices before 2012/13 and after 22 July 2025.** The bankroll holds cash in those years, about half of the run.
+- **The minute of each price.** A soft price above Pinnacle's can be an old one. The test can't tell it from a shaded one.
+- **Stake limits.** The test assumes that each soft bookmaker takes each bet at its quoted price.
+
+## Datasets that would help
+
+Recorded under `wanted` in the YAML: the lists of televised matches in the twelve divisions, and the Betfair exchange's prices and volumes.
+
+## Literature issues
+
+None opened. The thesis cites two reviews that are already in `docs/literature/`, and the unattended run read no new source.

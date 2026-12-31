@@ -1,10 +1,10 @@
 """Back the television-slot underdog when a soft price beats Pinnacle's Shin fair odds.
 
 This revises :mod:`football_tv_slot_underdogs`, which backed the underdog of every match in a
-television slot at any price, and lost to the margin. The slot is that unit's. Pinnacle's
-pre-closing home, draw and away odds, with the margin taken out by Shin's method, give the fair
-probabilities, and the underdog is the team with the lower one. The rule takes the best price on
-the underdog among the bookmakers other than Pinnacle. When that price is above the fair odds by
+television slot at any price, and lost to the margin. The slot is that unit's. The fair
+probabilities are Pinnacle's pre-closing odds with the margin taken out by Shin's method. The
+underdog is the team with the lower fair win probability. The rule takes the best price on the
+underdog among the bookmakers other than Pinnacle. When that price is above the fair odds by
 more than ``min_edge``, the rule bets one unit on the underdog to win. The bet is at that price,
 with that bookmaker.
 

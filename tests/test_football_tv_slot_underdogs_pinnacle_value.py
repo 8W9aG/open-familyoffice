@@ -85,6 +85,7 @@ def test_a_saturday_match_is_forecast_but_not_bet() -> None:
     forecasts, _ = tvp.step([], [_match(LONG, day=SATURDAY)], PARAMS)
     assert [fc.bets for fc in forecasts] == [()]
     assert forecasts[0].probs == tvp.fair_probs(_match({}))
+    assert forecasts[0].match_key == _match(LONG, day=SATURDAY).key
 
 
 def test_the_bound_counts_each_division_apart_and_includes_its_limit() -> None:
@@ -98,6 +99,9 @@ def test_no_bet_from_the_day_pinnacles_odds_are_out_of_date() -> None:
     # Monday 21 July 2025 is the last slot day before 23 July; Friday 25 July is after it.
     assert [len(b) for b in _bets(_match(LONG, day=date(2025, 7, 21)))] == [1]
     assert _bets(_match(LONG, day=date(2025, 7, 25))) == [()]
+    first_stale = tvp.forecast(_match(LONG, day=date(2025, 7, 23)), True, 0.0)
+    assert first_stale is not None
+    assert first_stale.bets == ()
 
 
 def test_equal_teams_have_no_underdog_and_no_bet() -> None:
