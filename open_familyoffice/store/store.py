@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from open_familyoffice.data.filings import early_facts
+from open_familyoffice.data.filings import early_facts, equity_totals
 from open_familyoffice.data.macro.energy import early_gas
 from open_familyoffice.evaluation.evaluation import KINDS, Evaluation
 from open_familyoffice.graph.graph_versions import GRAPHS as GRAPHS
@@ -223,7 +223,8 @@ class Store(GraphVersions, TickState):
         ALFRED's record (:mod:`store.rate_holes`, #2764). It leaves out a share count that a
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
         a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695). It leaves
-        out a company fact whose period ends after its filing (:mod:`filings.early_facts`, #4816).
+        out a company fact whose period ends after its filing (:mod:`filings.early_facts`, #4816),
+        and an equity that a wider total restated (:mod:`filings.equity_totals`, #5138).
         It keeps one Commitments of Traders report a week (:mod:`storage.cot_weeks`, #3979). It
         leaves out a surprise against a lapsed forecast (:mod:`storage.lapsed_forecasts`, #4342).
         It leaves out the lines of EIA's gas report that count too early (:mod:`energy.early_gas`,
@@ -242,6 +243,7 @@ class Store(GraphVersions, TickState):
         lines = lapsed_forecasts.without(source, share_counts.without(source, lines))
         lines = cot_weeks.weekly(source, proxy_facts.without(source, lines))
         lines = early_facts.without(source, early_gas.without(source, lines))
+        lines = equity_totals.without(source, lines)
         if horizon != DAILY:
             return lines
         lines = rights_values.scaled(source, false_bars.without(source, lines))
