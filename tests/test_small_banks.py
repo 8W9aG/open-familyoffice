@@ -189,3 +189,15 @@ def test_a_long_basket_wraps_and_quotes_words_that_yaml_reads_as_true():
     text = script.basket(members)
     assert yaml.safe_load(io.StringIO(text))["members"] == members
     assert max(map(len, text.splitlines()[4:])) <= 100
+
+
+def test_repeated_full_pages_stop_at_the_limit(monkeypatch):
+    monkeypatch.setattr(script, "PAGE", 1)
+    monkeypatch.setattr(script, "MAX_PAGES", 2)
+    pages = iter([_entry(i, "Bank", "VA").encode() for i in (1, 2)])
+    assert script.companies(lambda _: next(pages), "6022") == {"1": "Bank", "2": "Bank"}
+
+
+def test_venue_is_one_yaml_string():
+    venue = 'Yes: "exchange" #1'
+    assert yaml.safe_load(script.new_ticker("NEWB", "1", "Bank", venue, None))["venue"] == venue

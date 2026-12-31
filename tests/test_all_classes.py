@@ -75,8 +75,9 @@ def test_the_classes_of_one_date_add_up():
         ([([(ENTITY, "x:Partnership")], "2026-09-30", "7"), ([A], "2026-09-30", "10")],
          [("2026-09-30", 10.0)]),
         ([([A, (ENTITY, "x:Partnership")], "2026-09-30", "7")], []),
-        ([([A], "2026-09-30", ""), ([B], "2026-09-30", "20")], [("2026-09-30", 20.0)]),
-        ([([A], "2026-09-30", "inf"), ([B], "2026-09-30", "20")], [("2026-09-30", 20.0)]),
+        ([([A], "2026-09-30", ""), ([B], "2026-09-30", "20")], []),
+        ([([A], "2026-09-30", "bad")], []),
+        ([([A], "2026-09-30", "inf"), ([B], "2026-09-30", "20")], []),
         ([([A], "2026-11-07", "10"), ([B], "2026-11-06", "20")], [("2026-11-06", 20.0)]),
     ],
 )  # fmt: skip
@@ -220,3 +221,10 @@ def test_every_reader_asks_for_the_total(tmp_path, monkeypatch):
         assert TOTAL in seen
         assert "1091667.shares_outstanding" not in seen
         assert "1091667.shares_diluted" in seen
+
+
+def test_unreadable_class_loses_only_the_total_for_its_date():
+    facts = [([COMMON], "2026-09-30", "1e9"), ([B], "2026-09-30", "bad"),
+             ([A], "2026-10-01", "10")]  # fmt: skip
+    assert _counts(*facts) == [("2026-10-01", 10)]
+    assert _counts(*facts, code="COMMON") == [("2026-09-30", 1e9)]

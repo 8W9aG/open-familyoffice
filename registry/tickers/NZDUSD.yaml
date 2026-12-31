@@ -9,6 +9,7 @@ sources:
 rates:
   base: IR3TIB01NZM156N
   quote: IR3TIB01USM156N
+real_exchange_rate: RBNZBIS
 spread:
   bps: 3
   since: 2010-09-01

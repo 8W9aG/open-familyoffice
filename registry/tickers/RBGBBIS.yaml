@@ -1,0 +1,9 @@
+name: "Real broad effective exchange rate of the United Kingdom, monthly (BIS)"
+market: economic
+venue: BIS, via FRED
+regulated: false
+currency: GBP
+tradable: false
+sources:
+  - dataset: fred
+    symbol: RBGBBIS
