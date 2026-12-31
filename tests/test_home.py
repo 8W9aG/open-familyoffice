@@ -529,6 +529,7 @@ def test_ticker_links_request_only_usable_edges(root, tmp_path, monkeypatch):  #
         return {"granger": (NOW, [link])}
 
     def collect(nodes, edges):
+        assert set(nodes) == {"x", "y"}
         assert edges == [link]
         raise StopIteration
 
@@ -546,6 +547,7 @@ def test_judge_reads_each_portfolio_history_as_it_replays_it(tmp_path, monkeypat
     rows = [_row("a", "candidate", 0.1), _row("b", "candidate", 0.8)]
     at = "2026-10-01T00:00:00+00:00"
     events = []
+    records = {u.id: _kept("candidate", 0.1) for u in units}
 
     def evaluations(self, kind, key):
         assert kind == "portfolios"
@@ -553,12 +555,12 @@ def test_judge_reads_each_portfolio_history_as_it_replays_it(tmp_path, monkeypat
         return [_evaluation(at, "candidate", 0.8)]
 
     def choose(record, saved, source, unit):
-        assert source is registry and saved is None
+        assert source is registry and saved is records[unit.id]
         events.append(unit.id)
         return SimpleNamespace(record=record if unit.id == "b" else None)
 
     monkeypatch.setattr(Store, "evaluations", evaluations)
-    monkeypatch.setattr(si, "kept", lambda *args: None)
+    monkeypatch.setattr(si, "kept", lambda kind, u, *args: records[u.id])
     monkeypatch.setattr(home.judged, "choose", choose)
     result = home.judge(registry, rows, tmp_path, tmp_path, tmp_path, NOW)
     assert events == ["a", "a", "b", "b"]
