@@ -242,10 +242,10 @@ def _values(
         ``{(period end, filing date): value}``. The first fact of a period and filing wins. A
         sum has a value only for a period and filing with every part.
     """
-    head, plus, rest = concept.partition(SUM)
-    if plus:
-        parts = [_values(document, name, flow, since, least) for name in (head, rest)]
-        return {key: value + parts[1][key] for key, value in parts[0].items() if key in parts[1]}
+    if SUM in concept:
+        parts = [_values(document, name, flow, since, least) for name in concept.split(SUM)]
+        both = set.intersection(*map(set, parts))
+        return {key: sum(part[key] for part in parts) for key in both}
     found: Values = {}
     units = _units(document, concept)
     for unit in UNITS:
@@ -324,7 +324,7 @@ def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tupl
     concepts, flow = FIELDS[field]
     least = MIN_SHARES if field in SHARE_COUNTS else -math.inf
     read = [_values(document, concept, flow, since, least) for concept in concepts]
-    plain = STAND_INS.get(field, len(read))
+    plain = STAND_INS[field] if field in STAND_INS else len(read)
     first = {key: value for values in reversed(read[:plain]) for key, value in values.items()}
     found = _stand_ins([first, *read[plain:]])
     return first_and_restated([(end, filed, value) for (end, filed), value in found.items()])

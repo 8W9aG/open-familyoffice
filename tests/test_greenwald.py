@@ -130,6 +130,8 @@ def test_a_stale_asset_counts_for_nothing_and_a_stale_debt_still_counts():  # #5
     # A stale liability gives no net current assets, and stale equity gives no valuation.
     assert greenwald.evaluate(_sample_bars() | {"liabilities": old}).ncav_per_share is None
     assert greenwald.evaluate(_sample_bars() | {"equity": old}) is None
+    never = {field: bars for field, bars in _sample_bars().items() if field != "equity"}
+    assert greenwald.evaluate(never) is None
 
 
 @pytest.mark.parametrize("field", greenwald.EARNINGS_FIELDS)
