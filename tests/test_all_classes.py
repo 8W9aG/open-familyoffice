@@ -103,6 +103,12 @@ def test_common_leaves_out_the_units_and_their_total(facts, found):
     assert _counts(*facts, code="COMMON") == found
 
 
+def test_a_class_with_no_name_is_a_count_with_no_class():
+    raw = _instance(([(CLASS, "NAME")], "2026-09-30", "10")).replace(b"> NAME <", b"><")
+    rows = xbrl_class.cover_counts(raw, "COMMON", "2026-11-06", "10-Q")
+    assert [row["val"] for *_, row in rows] == [10.0]
+
+
 def test_only_the_cover_count_is_read():
     assert _counts(([A], "2026-09-30", "10"), concept="EntityPublicFloat") == []
 
