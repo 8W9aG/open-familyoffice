@@ -1,0 +1,9 @@
+name: "Real broad effective exchange rate of Japan, monthly (BIS)"
+market: economic
+venue: BIS, via FRED
+regulated: false
+currency: JPY
+tradable: false
+sources:
+  - dataset: fred
+    symbol: RBJPBIS

@@ -1,0 +1,9 @@
+name: "Real broad effective exchange rate of Australia, monthly (BIS)"
+market: economic
+venue: BIS, via FRED
+regulated: false
+currency: AUD
+tradable: false
+sources:
+  - dataset: fred
+    symbol: RBAUBIS

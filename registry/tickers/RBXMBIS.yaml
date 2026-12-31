@@ -1,0 +1,9 @@
+name: "Real broad effective exchange rate of the euro area, monthly (BIS)"
+market: economic
+venue: BIS, via FRED
+regulated: false
+currency: EUR
+tradable: false
+sources:
+  - dataset: fred
+    symbol: RBXMBIS
