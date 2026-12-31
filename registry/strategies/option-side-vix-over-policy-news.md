@@ -110,6 +110,8 @@ The last row uses one formula for all four columns: the mean over the standard d
 
 The intervals come from a circular block bootstrap of the paired daily returns, in blocks of 63 days, with 4,000 draws. They are not adjusted for the number of comparisons. Each one holds 0. So the data don't show that the signal is harmful, only that it gave no help.
 
+**Note, 2026-12-31.** `option-side-policy-news-vix-easing` is trial 3 of this family. The deflated Sharpe ratio over three trials is 0.975, and the verdict is still `candidate`.
+
 **Against the first trial.** On the same dates and by my formula, this rule has +0.45 and the first trial +0.40. Its drawdown is 39% against 47%. I tested no interval for that gap, and both are below equal shares.
 
 **It kept its VIX calls in one crash and sold them in the other.**
