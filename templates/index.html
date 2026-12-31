@@ -114,7 +114,7 @@
   <h2 class="text-lg font-semibold">The portfolio we paper trade</h2>
   {% set best, live = trade.best, trade.live %}
   {% set rule %}A portfolio is promoted when its verdict is "paper trade" and it has led the <a class="{{ link }}" href="{{ root }}portfolios/top.html">ranking</a> for {{ lead }} weeks. It then replaces the one we paper trade, whose record stays on its page.{% endset %}
-  {% set lead_note %}{% if trade.since %}It has led the ranking since {{ shown(trade.since) }}{% if trade.due %}, and is due to be promoted{% elif best.verdict == "paper trade" %}: {{ lead }} weeks on {{ shown(trade.until) }}{% else %}, but its verdict is not "paper trade"{% endif %}.{% endif %}{% endset %}
+  {% set lead_note %}{% if trade.since %}It has led the ranking since {{ shown(trade.since) }}{% if trade.due %}, and is due to be promoted{% elif best.verdict != "paper trade" %}, but its verdict is not "paper trade"{% elif not trade.held %}: {{ lead }} weeks on {{ shown(trade.until) }}{% endif %}.{% endif %}{% if trade.held %} It doesn't replace {{ live.unit.name }}, which has a higher Sharpe ratio. Only the choice of its members by their results keeps {{ live.unit.name }} from the verdict "paper trade".{% endif %}{% endset %}
   {% if live %}
   <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">{% if not trade.same %}The best backtest is <a class="{{ link }}" href="{{ root }}portfolios/{{ best.unit.id }}.html">{{ best.unit.name }}</a>. {% endif %}We paper trade {{ live.unit.name }}{% if trade.live_since %}, live since {{ shown(trade.live_since) }}{% endif %}. {{ rule }}</p>
   {{ portfolio_view(live, true) }}
