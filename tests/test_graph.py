@@ -298,3 +298,25 @@ def test_usable_builds_drop_the_previous_edges_even_when_none_replace_them(tmp_p
         "granger": (feb, []),
         "pcmci": (jan, [edge(method="pcmci")]),
     }
+
+
+def test_graph_builds_report_the_file_and_line_of_a_broken_record(tmp_path):
+    store = Store(tmp_path)
+    at = datetime(2026, 1, 1, tzinfo=UTC)
+    store.save_graph("g", at, [edge()])
+    with (tmp_path / "graphs" / "g.jsonl").open("a") as stream:
+        stream.write("{\n")
+    with pytest.raises(ValueError, match=r"^graphs/g\.jsonl, line 2:"):
+        store.builds("g", at)
+
+
+def test_graph_builds_skip_future_and_older_records_without_stopping(tmp_path):
+    store = Store(tmp_path)
+    jan, feb, mar = (datetime(2026, m, 1, tzinfo=UTC) for m in (1, 2, 3))
+    store.save_graph("g", jan, [edge()])
+    store.save_graph("g", feb, [edge(q=1), edge(size=0.4)])
+    store.save_graph("g", mar, [edge(method="pcmci")])
+    path = tmp_path / "graphs" / "g.jsonl"
+    old, first, second, future = path.read_text().splitlines(keepends=True)
+    path.write_text(future + first + old + second)
+    assert store.builds("g", feb) == {"granger": (feb, [edge(q=1), edge(size=0.4)])}

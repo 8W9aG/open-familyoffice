@@ -248,7 +248,8 @@ class GraphVersions:
         path = self._graph(name)
         latest: Builds = {}
         if (self.root / path).is_file():
-            with (self.root / path).open(encoding="utf-8") as stream:
+            # The default encoding here and the uppercase spelling are also UTF-8.
+            with (self.root / path).open(encoding="utf-8") as stream:  # pragma: no mutate
                 for number, raw in enumerate(stream, 1):
                     line = _parsed(raw, f"{path}, line {number}")
                     at = datetime.fromisoformat(line["as_of"])
