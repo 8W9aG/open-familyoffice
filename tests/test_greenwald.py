@@ -117,6 +117,29 @@ def test_evaluate_exact_math_epv_asset_value_and_franchise():
     assert default_val.book_per_share == pytest.approx(400.0)
 
 
+def test_a_stale_asset_counts_for_nothing_and_a_stale_debt_still_counts():  # #5132
+    now = greenwald.evaluate(_sample_bars())
+    old = [_bar("2023-12-31", 1000.0)]  # two years before the newest filing
+    # The bridge loses the 10 of investments, but it takes the old debt of 1,000 for the 100.
+    invested = greenwald.evaluate(_sample_bars() | {"short_term_investments": old})
+    owed = greenwald.evaluate(_sample_bars() | {"long_term_debt": old})
+    assert invested.epv_per_share == pytest.approx(now.epv_per_share - 1.0)
+    assert owed.epv_per_share == pytest.approx(now.epv_per_share - 90.0)
+    # The return on capital still reads the old balance, for its own year.
+    assert len(invested.rocs) == 4  # 2023 has more investments than capital, so no return
+    # A stale liability gives no net current assets, and stale equity gives no valuation.
+    assert greenwald.evaluate(_sample_bars() | {"liabilities": old}).ncav_per_share is None
+    assert greenwald.evaluate(_sample_bars() | {"equity": old}) is None
+
+
+@pytest.mark.parametrize("field", greenwald.EARNINGS_FIELDS)
+def test_a_company_whose_earnings_stop_years_ago_has_no_valuation(field):  # #5132
+    bars = _sample_bars(years=7)
+    assert greenwald.evaluate(bars) is not None
+    assert greenwald.evaluate(bars | {field: bars[field][:-1]}) is not None  # one year late
+    assert greenwald.evaluate(bars | {field: bars[field][:-2]}) is None
+
+
 def test_evaluate_below_case_optional_fields_and_diluted_shares_fallback():
     bars = {
         "operating_income": [_bar("2024-12-31", 10.0), _bar("2025-12-31", 20.0)],
