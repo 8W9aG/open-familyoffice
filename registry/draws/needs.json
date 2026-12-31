@@ -1,16 +1,16 @@
 {
   "portfolio": "eight-sources-equal-risk",
-  "as_of": "2026-12-30T06:58:24+00:00",
+  "as_of": "2026-12-31T10:18:41+00:00",
   "low": {
-    "bonds": 21,
-    "commodities": 14,
-    "crypto": 10,
-    "equities": 185,
+    "bonds": 27,
+    "commodities": 25,
+    "crypto": 11,
+    "equities": 204,
     "futures": 0,
     "fx": 0,
     "options": 1,
     "prediction markets": 0,
-    "real estate": 4,
+    "real estate": 5,
     "sports betting": 0
   }
 }

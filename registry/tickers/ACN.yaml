@@ -3,6 +3,7 @@ market: equities
 venue: NYSE
 regulated: true
 currency: USD
+share_count: A  # class X has a vote and no claim on earnings or assets (#2723)
 sources:
   - dataset: yahoo-finance
     symbol: ACN

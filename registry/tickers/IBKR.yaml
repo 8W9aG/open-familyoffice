@@ -3,6 +3,7 @@ market: equities
 venue: NASDAQ
 regulated: true
 currency: USD
+share_count: A  # class B has votes, and its holder's claim is on the subsidiary (#2723)
 # U.S. domestic S&P 500 issuer (CIK 1381197); global automated electronic broker
 # earning commissions, net interest income on margin loans and client cash, and
 # securities lending fees.
