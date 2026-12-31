@@ -179,7 +179,7 @@ def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
 
 
 def _xbrl_symbols(registry: Registry, ticker: str, field: str) -> list[str]:
-    """The ``sec-xbrl`` symbols for one ticker and field, with its ``share_class`` (#4565).
+    """The ``sec-xbrl`` symbols for one ticker and field, with its class (#4565, #2723).
 
     Args:
         registry: The registry.
@@ -187,16 +187,19 @@ def _xbrl_symbols(registry: Registry, ticker: str, field: str) -> list[str]:
         field: One of ``xbrl.NAMES``.
 
     Returns:
-        One symbol per CIK window, with ``share_class`` attached for class-scoped fields.
+        One symbol per CIK window, by its ``share_class`` and ``share_count`` (:func:`xbrl.symbol`).
     """
-    share_class = registry.tickers[ticker].share_class
-    return [xbrl.symbol(cik, field, share_class) for cik in _parts(registry, ticker, XBRL)]
+    info = registry.tickers[ticker]
+    return [
+        xbrl.symbol(cik, field, info.share_class, info.share_count)
+        for cik in _parts(registry, ticker, XBRL)
+    ]
 
 
 def _xbrl_sources(
     registry: Registry, tickers: Sequence[str], fields: Sequence[str]
 ) -> list[Source]:
-    """Build ``sec-xbrl`` sources for each ticker's CIKs and fields, with ``share_class`` (#4565).
+    """Build ``sec-xbrl`` sources for each ticker's CIKs and fields, as :func:`_xbrl_symbols`.
 
     Args:
         registry: The registry.
@@ -207,8 +210,8 @@ def _xbrl_sources(
         The ``sec-xbrl`` sources in ticker, CIK, field order.
     """
     return [
-        Source(XBRL, xbrl.symbol(cik, field, registry.tickers[t].share_class))
-        for t in tickers
+        Source(XBRL, xbrl.symbol(cik, field, info.share_class, info.share_count))
+        for t, info in ((t, registry.tickers[t]) for t in tickers)
         for cik in _parts(registry, t, XBRL)
         for field in fields
     ]
