@@ -437,3 +437,28 @@ def test_ticker_links_request_only_usable_edges(root, tmp_path, monkeypatch):  #
     monkeypatch.setattr(site.site_graph, "by_ticker", collect)
     with pytest.raises(StopIteration):
         site.units_section(root, tmp_path, now=NOW)(None)
+
+
+def test_judge_reads_each_portfolio_history_as_it_replays_it(tmp_path, monkeypatch, standings):
+    units = [_unit("a"), _unit("b")]
+    registry = SimpleNamespace(portfolios={u.id: u for u in units})
+    rows = [_row("a", "candidate", 0.1), _row("b", "candidate", 0.8)]
+    at = "2026-10-01T00:00:00+00:00"
+    events = []
+
+    def evaluations(self, kind, key):
+        assert kind == "portfolios"
+        events.append(key)
+        return [_evaluation(at, "candidate", 0.8)]
+
+    def choose(record, saved, source, unit):
+        assert source is registry and saved is None
+        events.append(unit.id)
+        return SimpleNamespace(record=record if unit.id == "b" else None)
+
+    monkeypatch.setattr(Store, "evaluations", evaluations)
+    monkeypatch.setattr(si, "kept", lambda *args: None)
+    monkeypatch.setattr(home.judged, "choose", choose)
+    result = home.judge(registry, rows, tmp_path, tmp_path, tmp_path, NOW)
+    assert events == ["a", "a", "b", "b"]
+    assert result.since == at
