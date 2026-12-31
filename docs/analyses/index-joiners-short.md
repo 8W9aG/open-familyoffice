@@ -24,3 +24,18 @@ The bars of `shanghai-event-rules.md`: +0.6 from 2018, a t-statistic of 3, and a
 - **The list of dates** is complete for the S&P 500 only from 2016, and for the Nasdaq-100 only from 2020.
 - **Missing prices:** 25 of 385 joiners of the S&P 500 and 21 of 196 joiners of the Nasdaq-100 have none.
 - **A placeholder date** of 1 January 2006 in the Nasdaq-100 file is before the start, so it isn't used.
+
+## The result: JN1 fails
+
+The rule ran once, on 464 trades from July 2008 to December 2026. Another 63 events had no price on the day, and 8 were a second index within 60 sessions.
+
+| Measure | Result | Bar |
+| --- | --- | --- |
+| Sharpe ratio from 2018 | -0.15 | +0.6 |
+| t-statistic, all years | -0.5 | 3 |
+| Sharpe ratio before 2018 | -0.10 | above 0 |
+| Sharpe ratio from 2023 | -0.24 | above 0 |
+| Mean short trade before costs | -0.33% (standard error 0.88%) | |
+| The same shares 120 sessions later | +0.56% (standard error 0.72%) | |
+
+The fall of the joiners in China doesn't appear in the US. Costs aren't the reason, because the rule also loses before them.
