@@ -66,7 +66,7 @@ The final patterns gave 313 requests at 287 companies, and 92 cases for the comp
 | Middle trade before costs | −6.7% | +6.4% |
 
 - **The loss comes before costs,** so lower costs can't save it.
-- **The likely reason is time.** The papers measure the gain around the filing. This rule buys after the first close, when that gain is in the price. Then a company that finds no buyer falls.
+- **The likely reason is time.** The papers measure the gain around the filing. This rule buys after the first close, when that gain is in the price. We checked this after the result. The 119 shares beat `IWM` by 5.0% in the 20 sessions up to our purchase, with a standard error of 1.6%. Then a company that finds no buyer falls.
 - **The comparison isn't a new strategy.** Its good years are hindsight, a few trades make its mean, and it earns nothing before 2018.
 
 **Faults fixed after the first run.** The price files of three bought companies went on after their last trade, with false prices. A trade now ends at the first five sessions without volume. The file for the old Gannett was that of its buyer, so that trade is out. The verdict was the same in each run.
