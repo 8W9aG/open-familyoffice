@@ -1,0 +1,40 @@
+# Why did the investor buy? Buying companies that an investor wants sold (2026-12-31)
+
+The maintainer asked us to find the reasons behind the decisions of hedge funds, and not only to copy their positions. An investor who holds over 5% of a US company and wants to influence it must file a form 13D. Item 4 of the form must state the purpose. This page fixes a rule on that purpose before any price is read for it. The rule runs once.
+
+## What is known, from search summaries and not from the papers
+
+- **Brav, Jiang, Partnoy and Thomas (2008),** on 2001 to 2006: the gain around the filing is about 7%. It is nearly 11% when the fund asks for a sale of the company, and near zero when it asks for better governance.
+- **Greenwood and Schor (2009),** on 1993 to 2006: the later gains are high for the companies that are bought. For the others, they can't be told from zero.
+- **Our own test** of all first forms 13D together had a t-statistic of 1.1 to 2017 (`filing-events.md`).
+
+So the reason that pays seems to be a sale of the company. All our prices are from 2007 on, after the years of both papers.
+
+## The count, made before the rule
+
+The SEC lists 41,362 first forms 13D from 2003 to 2026. A random sample of 400 from before 2018 gave 385 with a readable Item 4. Five of them, 1.3%, firmly ask for a sale. That suggests about 500 first forms, with a wide error. Later amendments add more. The patterns below were written from this sample.
+
+## The rule AS1
+
+- **Filings:** forms 13D and their amendments, from 2007.
+- **The request:** a sentence of Item 4 that asks for a sale, a merger, a liquidation or a review of strategic alternatives of the company. A sentence with "may", "might", "could", "from time to time" or "reserves the right" doesn't count, because it is standard text.
+- **Left out:** a filing that names a merger agreement, a tender offer, a voting agreement or a share exchange, because a deal exists already. Closed-end funds and blank-check companies, because other rules cover them.
+- **One trade for each company and investor:** the first filing with a request.
+- **Trade:** buy at the close of the first session after the filing date. Hold for 252 sessions, or until the share stops trading.
+- **Limits:** a price of USD 2 or more, and a mean traded value of USD 500,000 a day over 60 sessions.
+- **Size:** 5% of the capital a trade. With more than 20 open, they share 100% equally.
+- **Hedge:** a short of `IWM` equal to the long, with 0.5% a year for the borrow.
+- **Costs:** the half spread that our US panel estimates for each share, with the commission, and 2 basis points for the hedge.
+- **Comparison:** first forms 13D that ask for a seat on the board and not for a sale, with the same trade.
+
+## A pass
+
+- a monthly Sharpe ratio of +0.6 or more from 2018, after costs.
+- a t-statistic of 2 or more over all years. This is one idea from published work, and not one of a list of 40.
+- a ratio above 0 before 2018, and above 0 from 2023.
+- a mean trade before costs of more than twice the comparison's.
+
+## Limits known before the test
+
+- **Fixed patterns read the text,** and no language model does, because a model can know how a famous case ended. A pattern makes mistakes, so 50 random matches are read by eye before any price, with the names hidden.
+- **The trades overlap for a year,** so the number of independent events is smaller than the number of trades.
