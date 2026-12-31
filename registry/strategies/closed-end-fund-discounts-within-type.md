@@ -47,17 +47,17 @@ The harness ran the rule at USD 100,000. It ran twice, with the same rule. The f
 | --- | --- | --- |
 | Return a year | 5.0% | 4.1% |
 | Volatility | 1.7% | 0.3% |
-| Sharpe ratio over bills, from 1980 | +0.49 | |
+| Sharpe ratio over bills, from 1980 | +0.51 | |
 | Maximum drawdown | 5.4% | 0.0% |
 
 These are the monthly figures over bills, beside those of the study's own model at the same size, on the same corrected data.
 
 | Monthly Sharpe ratio | Harness | t | Return over bills, a year | Study's model |
 | --- | --- | --- | --- | --- |
-| From March 2004 | +0.87 | 4.2 | 1.8% | +1.02 |
+| From March 2004 | +0.89 | 4.2 | 1.8% | +1.02 |
 | From 2018 | +1.26 | 3.8 | 2.4% | +1.11 |
-| From July 2021 | +1.36 | 3.2 | 2.7% | +1.03 |
-| From 2023 | +0.52 | 1.0 | 0.9% | +0.18 |
+| From July 2021 | +1.37 | 3.2 | 2.7% | +1.03 |
+| From 2023 | +0.57 | 1.0 | 0.9% | +0.18 |
 
 **The thesis is not refuted.** The return over bills is above 0 by more than two standard errors. The figure since 2004 is a little under the one expected, and the figure from 2023 is above it. The two series have a monthly correlation of 0.87. What makes the difference between them was not traced.
 
@@ -83,6 +83,14 @@ On 2026-12-31 the harness ran the rule again, because the data had three more fa
 - **`SCD`:** two of its payouts were missing, and two of its net asset values were false.
 
 One fault is left (#5028). For some other funds, the gap to the net asset value is too wide before the day of the right.
+
+## Missing payouts, false net asset values, and persistent premiums
+
+On 2026-12-31 the harness ran the rule again after fixing `RCS`, `PCM`, and persistent premiums in `fund_reads.matched` (#5105). The verdict is still "paper trade". The daily Sharpe ratio over bills went from +0.49 to +0.51, the monthly ratio from March 2004 went from +0.870 to +0.891, the ratio from 2018 went from +1.264 to +1.255, and the ratio from 2023 went from +0.516 to +0.567.
+
+- **Missing payouts:** added ten 1994–1995 `RCS` payouts from SEC Form NSAR-B plus the missing 2022-12-09 payouts for `RCS` and `PCM`.
+- **False net asset values:** left out 2026-12-07 for `XRCSX` and `XPCMX`.
+- **Persistent premiums:** `fund_reads.matched` now keeps a net asset value outside `WIDEST` when it moved by no more than `WIDEST` from the last true value, so persistent premiums such as `GUT`, `PHK`, `RCS`, and `GGT` are no longer frozen.
 
 ## What weakens it
 

@@ -23,9 +23,10 @@ holds no price from Yahoo, because Yahoo's values stay out of the repository (#3
 A share can have a false close too (#4569). The close of BBOX.L on 2026-12-21 is above the high of
 its own bar. Alpha Vantage has a close inside the bar.
 
-A fund's net asset value can be false on a day too (#5012). XSCDX fell by 8.6% on 2010-10-01 and by
-5.5% on 2012-04-02, and was back on the next bar. The fund's price and those of like funds rose on
-both days.
+A fund's net asset value can be false on a day too (#5012, #5105). XSCDX fell by 8.6% on
+2010-10-01 and by 5.5% on 2012-04-02, and was back on the next bar. The fund's price and those of
+like funds rose on both days. XRCSX fell by 8.4% and XPCMX by 6.4% on 2026-12-07, and both were
+back on the next bar. Their prices and six other PIMCO funds' net asset values barely moved.
 
 A series can also have a first true day (:data:`FIRST_DAYS`, #2625). Each daily bar before it is
 false, or has no dividends. Yahoo quotes MGC=F (micro gold futures) at a tenth of its scale up to
@@ -135,6 +136,16 @@ FALSE_BARS: Mapping[str, tuple[FalseBar, ...]] = {
     "XSCDX": (  # the net asset value of SCD
         FalseBar(date(2010, 10, 1), None, "8.6% down, and like funds rose 0.6% to 1.0% (#5012)"),
         FalseBar(date(2012, 4, 2), None, "5.5% down, and like funds rose 1.0% to 1.2% (#5012)"),
+    ),
+    "XRCSX": (  # the net asset value of RCS
+        FalseBar(
+            date(2026, 12, 7), None, "8.4% down, back the next bar, price and peers flat (#5105)"
+        ),
+    ),
+    "XPCMX": (  # the net asset value of PCM
+        FalseBar(
+            date(2026, 12, 7), None, "6.4% down, back the next bar, price and peers flat (#5105)"
+        ),
     ),
 }
 _DAYS = {symbol: frozenset(b.day for b in bars) for symbol, bars in FALSE_BARS.items()}

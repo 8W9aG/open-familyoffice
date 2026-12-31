@@ -65,3 +65,5 @@ It has the limits of its parent. The fee to borrow a new stock is an estimate fr
 ## The rerun of 2026-12-31
 
 The harness ran the portfolio again after a correction to the data of two members (#5012). They are `closed-end-fund-discounts-within-type` and `rights-offering-funds-short`. The returns of the other members are the same as before. The verdict is the same. The monthly Sharpe ratio from 2018 is still 1.847, and no other ratio moved by more than 0.002. The tables above are from the first run.
+
+A further rerun on the same day followed fixes to `RCS` and `PCM` data and persistent premiums in `fund_reads.matched` (#5105), affecting `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.847 to 1.828 from 2018, from 1.428 to 1.415 from July 2021, and from 1.651 to 1.668 from 2023.

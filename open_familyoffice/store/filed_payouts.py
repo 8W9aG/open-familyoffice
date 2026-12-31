@@ -24,6 +24,15 @@ the other eleven payments leave 0.25. The days are Alpha Vantage's. Its amount f
 but it doubles every payment of that year. Yahoo divides each payment of the fund before June 2025
 by 1.019 (:mod:`store.rights_values`), so the two amounts below are divided too.
 
+RCS (PIMCO Strategic Income Fund, formerly RCM Strategic Global Government Fund) paid each month.
+Yahoo has no payment from November 1994 to August 1995, or for December 2022 (#5105). SEC Form
+NSAR-B filings (CIK 0000916183) give 0.7460 dollars a share for the year to January 1995. They
+give 0.8880 (twelve payments of 0.074) for the year to January 1996. Yahoo's six payments of
+0.074 in 1994 leave 0.3020 across November 1994, December 1994 (with 0.080 extra) and January
+1995. Its five payments from September 1995 leave seven of 0.074. Each 1994-1995 day is a
+price-drop day in the 5th-to-13th window. On 2022-12-09, RCS paid 0.051 (Alpha Vantage and PIMCO)
+and PCM paid 0.080 (PIMCO); Yahoo has neither.
+
 The store's files keep the bars as Yahoo sent them. ``Store.records`` adds the payments.
 """
 
@@ -61,6 +70,22 @@ PAYOUTS: Mapping[str, Mapping[str, float]] = {
     "SCD": {
         "2005-02-11": 0.10 / 1.019,
         "2006-12-20": 0.25 / 1.019,
+    },
+    "RCS": {
+        "1994-11-08": 0.074,
+        "1994-12-06": 0.154,
+        "1995-01-11": 0.074,
+        "1995-02-06": 0.074,
+        "1995-03-07": 0.074,
+        "1995-04-10": 0.074,
+        "1995-05-10": 0.074,
+        "1995-06-07": 0.074,
+        "1995-07-06": 0.074,
+        "1995-08-08": 0.074,
+        "2022-12-09": 0.051,
+    },
+    "PCM": {
+        "2022-12-09": 0.08,
     },
 }
 
