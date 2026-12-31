@@ -1,0 +1,13 @@
+name: SPDR S&P Metals & Mining ETF
+market: equities
+venue: NYSE Arca
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: XME
+spread:
+  bps: 4
+  since: 2024-01-01
+  source: https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-metals-mining-etf-xme
+  checked: 2026-12-31
