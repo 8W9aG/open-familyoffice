@@ -123,4 +123,4 @@ The YAML lists two under `wanted`: the Baker Hughes rig count, and back-adjusted
 
 ## Literature
 
-#5135 asks for a review of Anderson, Kellogg and Salant (2018). The project has reviewed the other two sources.
+Issue #5135 asks for a review of Anderson, Kellogg and Salant (2018). The project has reviewed the other two sources.
