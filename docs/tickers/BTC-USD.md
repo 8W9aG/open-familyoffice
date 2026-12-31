@@ -12,7 +12,7 @@ summary: >-
   without observing on-chain flows or ETF creations directly.
 sources:
   - https://bitcoin.org/bitcoin.pdf
-  - https://docs.cdp.coinbase.com/exchange/introduction/welcome
+  - https://www.coinbase.com/exchange
   - https://www.coinbase.com/advanced-fees
   - https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm
   - https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm
