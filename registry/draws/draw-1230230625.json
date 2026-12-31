@@ -1,0 +1,15 @@
+{
+  "id": "draw-1230230625",
+  "drawn_at": "2026-12-30T23:06:25.709474+00:00",
+  "seed": 709474,
+  "kind": "research",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "",
+  "unit": "NES",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "need": null,
+  "branch": "experiment/draw-1230230625"
+}
