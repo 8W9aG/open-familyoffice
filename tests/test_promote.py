@@ -7,16 +7,20 @@ import json
 import shutil
 import subprocess
 import sys
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
 from open_familyoffice import units
+from open_familyoffice.evaluation.evaluation import Check
+from open_familyoffice.evaluation.out_of_sample import SELECTION
 from open_familyoffice.site import home, site
 from open_familyoffice.store.store import Store
 from tests.test_home import _paper_trade_store
 from tests.test_store_from_volume import FakeVolume
+from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
@@ -211,6 +215,28 @@ def test_the_old_live_portfolio_is_retired(repo, volume, github):
     assert _status(where, "portfolios", "a-00") == "retired"
     assert "status: retired  # why\n" in (where / "portfolios" / "a-00.yaml").read_text()
     assert _status(where, "strategies", "pair") == "live"  # mix holds it
+
+
+@pytest.mark.parametrize(("stepm", "due"), [(True, False), (False, True)])
+def test_a_live_portfolio_that_only_its_choice_caps_is_not_replaced(
+    repo, volume, github, tmp_path, stepm, due
+):
+    where = repo / "registry"
+    _set(where, "strategies", "pair", "live")
+    _portfolio(where, "a-00", "live", "pair")
+    names = ("oracle", "dsr", "stepm", "excess", "drawdown")
+    checks = [Check(n, n != "stepm" or stepm, "") for n in names]
+    rows = _series([0.01 * ((-1) ** i) + 0.005 for i in range(60)])  # a higher ratio than mix's
+    found = replace(_record(rows, unit="a-00"), kind="portfolios",
+                    checks=(*checks, Check(SELECTION, False, "")))  # fmt: skip
+    Store(tmp_path / "live").evaluate(found)
+    path = "evaluations/portfolios/a-00.jsonl"
+    volume.files[path] = (tmp_path / "live" / path).read_bytes()
+    trade = promote.decide(volume, LATE, where, repo / "backtests")
+    assert (trade.live.unit.id, trade.best.unit.id) == ("a-00", "mix")
+    assert trade.live.verdict == "candidate" and trade.live.sharpe > trade.best.sharpe
+    assert (trade.due, trade.held) == (due, not due)
+    assert (promote.due(volume, LATE, repo) is not None) == due
 
 
 @pytest.mark.parametrize(

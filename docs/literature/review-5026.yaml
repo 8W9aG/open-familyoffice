@@ -1,0 +1,4 @@
+credit: "Emerald2003 (Dec 2026, MQL5 81414)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "The indicator places the current average true range (ATR) in its recent distribution."

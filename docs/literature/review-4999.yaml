@@ -1,0 +1,4 @@
+credit: "CompanySim (2026, arXiv:2612.46667)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "CompanySim tunes an eight-billion-parameter encoder on compensation peers, bilingual descriptions and industry labels."

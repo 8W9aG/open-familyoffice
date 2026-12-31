@@ -1,0 +1,45 @@
+name: Gold fund held only before scheduled FOMC statements, on 22 years of hourly bars
+description: "A revision of metals-pre-window-gold (draw-1230234239), the eleventh trial in the family metals-macro-announcement. It keeps the FOMC leg of that unit's rule and changes its record. It holds the SPDR Gold Shares fund (GLD) alone from 24 hours before each scheduled FOMC statement (fomc.statement, 14:15 ET to 2012 and 14:00 from 2013) to 2 hours before it, as before(24) and not before(2). On the fund's hourly bars from Alpha Vantage, that holds it from 15:30 ET on the day before to 13:30 ET on the day, so never at the statement. Yahoo keeps about 730 days of hourly futures bars, about 20 statements, too few to judge; GLD's hourly bars go back to November 2004, about 176 statements. Bills otherwise. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: metals-macro-announcement
+tickers: [GLD]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  lead_hours: 24
+  exit_hours: 2
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - before:
+            dataset: macro-calendar
+            symbol: fomc.statement
+            hours: lead_hours
+            field: scheduled
+        - not:
+            of:
+              before:
+                dataset: macro-calendar
+                symbol: fomc.statement
+                hours: exit_hours
+                field: scheduled
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lucca and Moench (2015)
+  sample_end: 2011-03-31
+  published: 2015
+wanted:
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    cost: "$179/month"
+    adds: "Hourly COMEX gold (GC) bars and top-of-book quotes from 2010, for a roll-adjusted continuous series and quoted spreads (#464, #1175)."
+    expected: "About 130 FOMC statements on the futures themselves, so the window can start and end at the hour that the source uses, with real spreads in place of the range estimate."
+    impact: medium
