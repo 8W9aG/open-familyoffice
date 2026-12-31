@@ -263,7 +263,8 @@ def _cover_classes(raw: bytes, concept: str, filed: str) -> dict[str, dict[str, 
             contexts[ctx.attrib["id"]] = (name, instant)
     counts: dict[str, dict[str, float]] = {}
     for el in root:
-        if el.tag.rpartition("}")[2] != concept:
+        local = el.tag.rpartition("}")[2]  # pragma: no mutate, equivalent: Clark tag has one }
+        if local != concept:
             continue
         name, end = contexts.get(el.attrib.get("contextRef", ""), ("", ""))
         try:

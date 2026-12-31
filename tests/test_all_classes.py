@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
@@ -132,6 +132,8 @@ def test_a_document_adds_the_classes_only_for_all():
     everything = xbrl_class.document(1091667, "ALL", replies.__getitem__)
     one = xbrl_class.document(1091667, "A", replies.__getitem__)
     found = [xbrl.series(d, "shares_outstanding") for d in (everything, one)]
+    facts = everything["facts"]["dei"][COUNT]["units"]["shares"]
+    assert [fact["form"] for fact in facts] == ["10-Q"]
     assert found == [[("2026-09-30", "2026-11-06", 114454221.0)],
                      [("2026-09-30", "2026-11-06", 114454220.0)]]  # fmt: skip
 
@@ -174,6 +176,14 @@ def test_a_ticker_names_the_classes_it_counts():
     ticker = _charter(share_count="ALL")
     assert (ticker.share_count, ticker.share_class) == ("ALL", None)
     assert _charter().share_count is None
+
+
+def test_the_fields_beside_it_are_still_read():
+    fee = {"percent": 1.5, "source": "https://example.com/fees", "checked": date(2026, 12, 27)}
+    assert _charter(borrow=fee).borrow.percent == 1.5
+    assert _charter().borrow is None
+    london = _charter(market="real estate", currency="GBX", uk_reit=True)
+    assert (london.uk_reit, _charter().uk_reit) == (True, False)
 
 
 def _registry(ticker: Ticker) -> Registry:
