@@ -1,0 +1,17 @@
+{
+  "id": "draw-1231163142",
+  "drawn_at": "2026-12-31T16:31:42.327436+00:00",
+  "seed": 327436,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "daily",
+  "unit": "kalshi-fed-stock-selloff",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1231163142"
+}
