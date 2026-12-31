@@ -129,27 +129,38 @@ DERIVED = (GROSS_PROFIT, GROSS_PROFIT_COMPLETE)
 NAMES = (*FIELDS, *QUARTERLY, *DERIVED)  # every field that a symbol may name
 # The fields that a multi-class filer tags with StatementClassOfStockAxis (#4565, #2723).
 CLASS_FIELDS = ("eps_diluted", "eps_diluted_q", "shares_diluted", "shares_outstanding")
+COVER_COUNT = "shares_outstanding"  # the cover page's count, which a ticker's share_count reads
+ALL_CLASSES = "ALL"  # the share_count that adds every class of common stock (#2723)
+COMMON = "COMMON"  # the share_count of common stock only, for a cover that lists units too
 CLASS_SEP = ":"  # separates the CIK from the share class, as in "1403161:A.eps_diluted"
 # Each longer period with the shorter one, of the same start, that a quarter is the rest of.
 STEPS = ((HALF, QUARTER), (NINE, HALF), (YEAR, NINE))
 Flow = tuple[str, str, str, float]  # a fact's start, end, filing date and value
 
 
-def symbol(cik: str, field: str, share_class: str | None = None) -> str:
+def symbol(
+    cik: str, field: str, share_class: str | None = None, share_count: str | None = None
+) -> str:
     """The ``sec-xbrl`` symbol for one CIK and field, with its share class when needed (#4565).
 
     Args:
         cik: The CIK, with or without a date window (``symbol_windows``).
         field: One of :data:`NAMES`.
         share_class: The ticker's traded share class, such as "A" or "B", or None.
+        share_count: The classes that :data:`COVER_COUNT` counts: :data:`ALL_CLASSES`, one
+            class's code, or None (#2723). It wins over ``share_class`` for that field only.
 
     Returns:
         ``<CIK>:<class>.<field>`` for a field in :data:`CLASS_FIELDS` when ``share_class`` is
-        set, with the class before any window. Else ``<CIK>.<field>``.
+        set, with the class before any window. The same for :data:`COVER_COUNT` when
+        ``share_count`` is set. Else ``<CIK>.<field>``.
     """
-    if share_class and field in CLASS_FIELDS:
+    code = share_class if field in CLASS_FIELDS else None
+    if share_count and field == COVER_COUNT:
+        code = share_count
+    if code:
         head, at, rest = cik.partition("@")
-        cik = f"{head}{CLASS_SEP}{share_class}{at}{rest}"
+        cik = f"{head}{CLASS_SEP}{code}{at}{rest}"
     return f"{cik}.{field}"
 
 

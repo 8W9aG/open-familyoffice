@@ -433,8 +433,8 @@ def screen(
         if not ciks:
             continue
         by_field = {
-            fld: joined([store.as_of(Source("sec-xbrl", xbrl.symbol(cik, fld, info.share_class)),
-                                     at) for cik in ciks])
+            fld: joined([store.as_of(Source("sec-xbrl", xbrl.symbol(
+                cik, fld, info.share_class, info.share_count)), at) for cik in ciks])
             for fld in XBRL_FIELDS
         }  # fmt: skip
         price_bars = store.as_of(info.sources[0], at) if info.sources else []

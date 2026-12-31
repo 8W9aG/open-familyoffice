@@ -7,6 +7,9 @@ Hathaway tag EPS and shares with that axis, so ``companyfacts`` drops them.
 This module reads a filer's 10-K and 10-Q XBRL instance XMLs through EDGAR submissions. It
 keeps only facts whose context carries ``StatementClassOfStockAxis`` for the requested share
 class, and packs them into the dictionary shape that :func:`xbrl.series` reads.
+
+A code of :data:`COVER_ONLY` can stand in place of a class (#2723). The module then reads only
+the cover page's share count (:func:`cover_counts`).
 """
 
 from __future__ import annotations
@@ -24,8 +27,11 @@ from open_familyoffice.data.filings import spincos, spinoffs, xbrl
 from open_familyoffice.data.filings.spinoffs import FILING_URL, SUBMISSIONS_URL, Get
 
 AXIS = "StatementClassOfStockAxis"  # the XBRL dimension that names the class of common stock
+LATER = "SubsequentEventTypeAxis"  # Ford's 10-Ks add it to a cover count, which it doesn't split
 XBR_NS = "{http://www.xbrl.org/2003/instance}"
 DIM_NS = "{http://xbrl.org/2006/xbrldi}"
+COMMON_MEMBER = "CommonStockMember"  # the member of common stock with no class letter
+COVER_ONLY = (xbrl.ALL_CLASSES, xbrl.COMMON)  # the codes that read only the cover's count
 SKIP_XML = ("FilingSummary.xml", "MetaLinks.xml")  # non-instance XML files in a filing folder
 
 
@@ -179,6 +185,97 @@ def parse_instance(
     return rows
 
 
+def cover_counts(
+    raw: bytes, code: str, filed: str, form: str
+) -> list[tuple[str, str, str, dict[str, Any]]]:
+    """The cover page's share count, over every class or of common stock only (#2723).
+
+    With :data:`xbrl.ALL_CLASSES`, each class counts once for one date. A count with no class can
+    be the total, as in Nike's filings until 2015. It can also be one more class, as in Comcast's
+    of 2009. It is added to the classes unless it is their sum or repeats one of them.
+
+    With :data:`xbrl.COMMON`, it is the count of :data:`COMMON_MEMBER`. Where a cover has no such
+    member, it is the count with no class. BlackRock's covers also list a subsidiary's units, and
+    the total with them.
+
+    Args:
+        raw: Raw XML bytes of the XBRL instance document.
+        code: One of :data:`COVER_ONLY`.
+        filed: The filing date, YYYY-MM-DD.
+        form: The SEC form type, such as ``"10-K"`` or ``"10-Q"``.
+
+    Returns:
+        One ``(taxonomy, concept, unit, fact)`` tuple for each date, as :func:`parse_instance`
+        gives them. A date after ``filed`` is left out.
+    """
+    spec = _class_concepts()["EntityCommonStockSharesOutstanding"]
+    rows: list[tuple[str, str, str, dict[str, Any]]] = []
+    for end, by_class in _cover_classes(raw, spec[1], filed).items():
+        untagged = by_class.pop("", None)
+        if code == xbrl.COMMON:
+            total = by_class.get(COMMON_MEMBER, untagged)
+        else:
+            total = _total(list(by_class.values()), untagged)
+        if total is not None:
+            rows.append((*spec, {"end": end, "filed": filed, "form": form, "val": total}))
+    return rows
+
+
+def _total(classes: list[float], untagged: float | None) -> float:
+    """The shares of every class, with a count that names no class (:func:`cover_counts`).
+
+    Args:
+        classes: Each class's count.
+        untagged: The count with no class, or None.
+
+    Returns:
+        The classes' sum, with ``untagged`` added when it is one more class.
+    """
+    total = sum(classes)
+    if untagged is None or untagged in classes or math.isclose(untagged, total, rel_tol=0.01):
+        return total
+    return total + untagged
+
+
+def _cover_classes(raw: bytes, concept: str, filed: str) -> dict[str, dict[str, float]]:
+    """The cover page's share count by date and class.
+
+    Args:
+        raw: Raw XML bytes of the XBRL instance document.
+        concept: The count's local XBRL name.
+        filed: The filing date, YYYY-MM-DD.
+
+    Returns:
+        Each date's count by the class's local member name, or "" for a count with no class. A
+        breakdown by another axis, such as a subsidiary's count, is left out.
+    """
+    root = ET.fromstring(raw)  # noqa: S314 (the read has a cap, and expat limits entities)
+    contexts: dict[str, tuple[str, str]] = {}  # each context's class and date
+    for ctx in root.findall(f"{XBR_NS}context"):
+        members = {
+            m.attrib.get("dimension", "").rpartition(":")[2]: (m.text or "").strip()
+            for m in ctx.findall(f".//{DIM_NS}explicitMember")
+        }
+        members.pop(LATER, None)
+        if not members.keys() - {AXIS}:
+            name = members.get(AXIS, "").rpartition(":")[2]
+            instant = ctx.findtext(f"{XBR_NS}period/{XBR_NS}instant", default="").strip()
+            contexts[ctx.attrib["id"]] = (name, instant)
+    counts: dict[str, dict[str, float]] = {}
+    for el in root:
+        local = el.tag.rpartition("}")[2]  # pragma: no mutate, equivalent: Clark tag has one }
+        if local != concept:
+            continue
+        name, end = contexts.get(el.attrib.get("contextRef", ""), ("", ""))
+        try:
+            value = float((el.text or "").strip())
+        except ValueError:
+            continue
+        if xbrl.reported(end, filed) and math.isfinite(value):
+            counts.setdefault(end, {})[name] = value
+    return counts
+
+
 def _pages(cik: int, get: Get) -> list[dict[str, Any]]:
     """Every EDGAR submissions page for ``cik``, recent first.
 
@@ -239,7 +336,8 @@ def document(cik: int, share_class: str, get: Get, since: str = "") -> dict[str,
 
     Args:
         cik: The filer's CIK.
-        share_class: The share class code, such as ``"A"`` or ``"B"``.
+        share_class: The share class code, such as ``"A"`` or ``"B"``, or one of
+            :data:`COVER_ONLY`.
         get: Reads one URL from the SEC (paced for SEC's rate limit).
         since: The earliest filing date (YYYY-MM-DD) to read, or ``""`` for all filings.
 
@@ -258,7 +356,12 @@ def document(cik: int, share_class: str, get: Get, since: str = "") -> dict[str,
         if name is not None:
             spinoffs.check_name(name, spinoffs.DOCUMENT, "document")
             raw = get(FILING_URL.format(cik=cik, folder=folder, name=name))
-            for tax, concept, unit, row in parse_instance(raw, share_class, filed, form):
+            rows = (
+                cover_counts(raw, share_class, filed, form)
+                if share_class in COVER_ONLY
+                else parse_instance(raw, share_class, filed, form)
+            )
+            for tax, concept, unit, row in rows:
                 bucket = facts.setdefault(tax, {}).setdefault(concept, {}).setdefault("units", {})
                 bucket.setdefault(unit, []).append(row)
     return {"facts": facts}
