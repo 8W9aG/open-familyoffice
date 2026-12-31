@@ -6,7 +6,7 @@ Issue #4813. This portfolio revises [`eight-sources-past-risk`](eight-sources-pa
 
 - **Claim:** A pool of fourteen strategies that move little with each other has a monthly Sharpe ratio of 2.0 or more from 2018.
 - **Rule:** Hold the fourteen strategies in one pool of capital, each at a target volatility of 0.75% a year, or two-thirds of that, over its volatility so far.
-- **Result:** Sharpe +1.38 from 1980 to 2026, with a drawdown of 3.3%. From 2018 the monthly ratio is 1.67, under the 2.0 that it needed; paper trade.
+- **Result:** Sharpe +1.39 from 1980 to 2026, with a drawdown of 3.3%. From 2018 the monthly ratio is 1.67, under the 2.0 that it needed; paper trade.
 
 ## The claim
 
@@ -71,3 +71,7 @@ The claim is refuted if the monthly ratio from 2018 is under 2.0. The rules don'
 ## The rerun of 2026-12-31
 
 The harness ran the portfolio again after a correction to the data of two members (#5012). They are `closed-end-fund-discounts-within-type` and `rights-offering-funds-short`. The returns of the other members are the same as before. The verdict is the same. The monthly Sharpe ratio from 2018 went from 1.672 to 1.670, and no other ratio moved by more than 0.002. The tables above are from the first run.
+
+A further rerun on the same day followed fixes to `RCS` and `PCM` data and persistent premiums in `fund_reads.matched` (#5105), affecting `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.670 to 1.643 from 2018, from 1.366 to 1.353 from July 2021, and from 1.632 to 1.656 from 2023.
+
+A second rerun followed the `RCS`/`PCM` data fixes and the `fund_reads` persistent-premium change (#5105), which touch `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.670 to 1.643 from 2018, from 1.366 to 1.353 from July 2021, and from 1.632 to 1.656 from 2023.

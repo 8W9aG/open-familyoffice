@@ -65,3 +65,7 @@ It has the limits of its parent. One member needs Pinnacle's prices, whose recor
 ## The rerun of 2026-12-31
 
 The harness ran the portfolio again after a correction to the data of two members (#5012). They are `closed-end-fund-discounts-within-type` and `rights-offering-funds-short`. The returns of the other members are the same as before. The verdict is the same. The monthly Sharpe ratio from 2018 went from 1.754 to 1.753, and no other ratio moved by more than 0.002. The tables above are from the first run.
+
+A further rerun on the same day followed fixes to `RCS` and `PCM` data and persistent premiums in `fund_reads.matched` (#5105), affecting `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.753 to 1.727 from 2018, from 1.456 to 1.439 from July 2021, and from 1.731 to 1.743 from 2023.
+
+A second rerun followed the `RCS`/`PCM` data fixes and the `fund_reads` persistent-premium change (#5105), which touch `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.753 to 1.727 from 2018, from 1.456 to 1.439 from July 2021, and from 1.731 to 1.743 from 2023.
