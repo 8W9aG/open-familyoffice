@@ -153,6 +153,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Australian shares before a dividend with a tax credit | -0.46 from 2018; +0.34 before costs | `asx-event-rules.md` |
 | Australian investment companies that are cheap for themselves | -0.79 from 2018; about 0 before costs | `asx-investment-companies.md` |
 | Companies that an investor asks to sell themselves (13D, Item 4) | -0.21 from 2018; -3.0% a trade before costs | `activist-reasons.md` |
+| Oil and gas trusts ranked by a forecast of their next payout | -0.33 from 2018; about 0 before costs | `royalty-trusts.md` |
 
 ## Four pages that aren't tests
 
@@ -165,7 +166,9 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 - **Dropped before a test:** shares that funds must sell when investors leave (arXiv 2605.30672). Its gain covers its costs: 0.48% a month before them and 0.44% after 0.25% a trade. But its t of 3.1 over 22 years is a Sharpe ratio of only about 0.66, and 0.61 after those costs. The paper says that its signal isn't known in real time. Our data starts in late 2019, so seven years at that ratio give a t of about 1.6. It can't pass the bar of 3.
 - **Dropped before a test:** the text of 8-K filings of small companies. The published weekly gain is 0.56% between the best and the worst fifth of the smallest companies (`accounting-for-news.md`). A round trip in our dearest third costs 0.47%, so both sides cost 0.94%. The paper also finds that part of the move from the text reverses.
-- **Next:** buybacks, short interest, and customers and suppliers. Each gets the same check of its proof before any data.
+- **Next:** many weak signals in one model that trades only when its forecast is above the cost, on the cheapest shares. Then companies whose drug failed and that trade below their cash.
+- **Exotic ideas of 31 December, not tested:** changes in the public registry of drug trials, where the site refused our request for the history. Warrants left from SPAC mergers against listed options. Insurers after a hurricane. Contracts of the Pentagon.
+- **After those:** buybacks, short interest, and customers and suppliers. Each gets the same check of its proof before any data.
 - **Ruled out as a source for a backtest:** the news feed of Alpha Vantage, read on 31 December. It gives no article in any year for `SIVB`, `FRC`, `TWTR`, `ATVI` and `XLNX`, so a test would see only the survivors. Its coverage also grows late: `PLXS` has 2 to 7 articles in most years, and 444 in 2026. A change of the text over time would measure the sources, and not the company.
 - **Waiting for prices:** Chinese companies listed in both Shanghai and Hong Kong. Our price source has no Hong Kong shares.
 - **Dropped without a test:** short sales of new Australian listings, and of small Australian companies in a rights offer. An undated page of Interactive Brokers lists 153 of 2,630 Australian securities as available to borrow. Small new shares are unlikely to be among them.

@@ -29,3 +29,16 @@ The forecast uses the monthly means of oil and gas prices up to the month before
 
 - **The list holds the trusts that have data today.** Some that ended are in it, and some are missing.
 - **The share price moves with oil too.** The market can know the forecast already. The test shows whether it does.
+
+## Result: RT1 fails
+
+The test runs from March 2007 to December 2026, with 7 to 13 trusts a month.
+
+| | All years | Before 2018 | From 2018 | From 2023 |
+| --- | --- | --- | --- | --- |
+| **RT1 after costs** | **−0.45 (t −2.0)** | −0.63 | −0.33 | −0.73 |
+| RT1 before costs | +0.05 (t +0.2) | −0.04 | +0.14 | −0.22 |
+| The buys against the mean trust | +0.10 (t +0.4) | +0.04 | +0.15 | −0.33 |
+
+- **The market knows the next payout.** The forecast is right about the payout and says nothing about the share. So the holders, or the traders between them, do the same sum.
+- **The costs make it worse.** They take 7.4% a year before the borrow, because the forecasts change and the trusts are small.
