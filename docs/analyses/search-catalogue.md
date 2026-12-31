@@ -161,7 +161,8 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **Next:** Australian investment companies under their asset value. Then Chinese companies listed in both Shanghai and Hong Kong.
+- **Waiting for files:** Australian investment companies under their asset value. The ASX has monthly reports from 2017, but its terms forbid scripts. A person can save them for private research.
+- **Waiting for prices:** Chinese companies listed in both Shanghai and Hong Kong. Our price source has no Hong Kong shares.
 - **Dropped without a test:** short sales of new Australian listings, and of small Australian companies in a rights offer. An undated page of Interactive Brokers lists 153 of 2,630 Australian securities as available to borrow. Small new shares are unlikely to be among them.
 - **Later:** shares that funds must sell when investors leave (arXiv 2605.30672). It needs about 12 GB of holdings files, from late 2019 only.
 - **Not wanted:** odds in other sports. It needs paid prices. On 31 December, the maintainer chose to focus on equities.
