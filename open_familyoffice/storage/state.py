@@ -17,6 +17,7 @@ from open_familyoffice.storage.files import hold_locks, write_atomic
 
 STATE = "state.json"  # each series' last pull and each unit's last action
 CORRECTIONS = "corrections"  # the kind of action that notes a series' last correction (#4892)
+HISTORY = "history"  # the kind of action that notes a series' whole history as read (#2762)
 JOURNAL = "state.jsonl"  # a batch's updates that STATE doesn't have yet (TickState.batch)
 
 

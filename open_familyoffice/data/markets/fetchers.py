@@ -19,7 +19,7 @@ from typing import Any
 from open_familyoffice.art import masterworks
 from open_familyoffice.data import dukascopy
 from open_familyoffice.data.filings import (
-    earnings,
+    corporate_events,
     filings,
     insiders,
     narrative,
@@ -30,7 +30,9 @@ from open_familyoffice.data.filings import (
     xbrl_class,
 )
 from open_familyoffice.data.filings import holdings as sec13f
-from open_familyoffice.data.filings.filing_times import utc_text
+from open_familyoffice.data.filings.corporate_events import EARNINGS_CLOSE as EARNINGS_CLOSE
+from open_familyoffice.data.filings.corporate_events import EDGAR_URL as EDGAR_URL
+from open_familyoffice.data.filings.corporate_events import edgar_events as edgar_events
 from open_familyoffice.data.macro import (
     auctions,
     central_banks,
@@ -99,13 +101,7 @@ OVERLAP = timedelta(days=7)  # how far back a later pull starts, to see revision
 # Only the store's bar horizons: a 3-month bar once went into a daily file (#1548).
 YAHOO_INTERVALS = {HOURLY: "1h", DAILY: "1d"}
 YAHOO_HOURLY_HISTORY = "730d"  # the most hourly history that Yahoo gives
-EDGAR_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 XBRL_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"  # #473
-# The EDGAR forms that mark an event, and the 8-K items that do (#273).
-EDGAR_FORMS = ("25", "25-NSE", "15-12B", "15-12G", "15-15D")  # delisting, deregistration
-EDGAR_ITEMS = ("2.01", "2.02", "3.01", "5.01")  # acquisition, earnings, delisting notice, control
-NAME_CHANGE = "name change"  # the field of a former name's end
-EARNINGS_CLOSE = "8-K 2.02 close"  # the first close after an earnings release (#567)
 # Back-fill delays (#302): Yahoo's daily close is out that evening, French's ~56d on (70d margin).
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
@@ -306,11 +302,11 @@ def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     """Pull a company's corporate events from its EDGAR filings, or the spin-offs (#803).
 
     Each filing that marks an event is a bar at its acceptance time. The bar has a field of 1
-    for each event: the form (:data:`EDGAR_FORMS`), or ``8-K <item>`` (:data:`EDGAR_ITEMS`).
-    The end of a former name is a bar with :data:`NAME_CHANGE`. Only the recent filings
-    count: at least a year's, or the last 1,000. Each pull returns all of them, whatever
-    ``last`` is, because the one document holds them all. So the store adds an event that an
-    earlier pull missed, such as an item added to :data:`EDGAR_ITEMS` later (#2722). The
+    for each event: the form (``corporate_events.EDGAR_FORMS``), or ``8-K <item>``
+    (``EDGAR_ITEMS``). The end of a former name is a bar with ``NAME_CHANGE``. With no
+    ``last``, the pull reads every filing of the company (#2762). With one, it reads only the
+    recent filings: at least a year's, or the last 1,000. It returns all of them, whatever
+    ``last`` is, so the store adds an event that an earlier pull missed (#2722). The
     symbol ``spin-offs`` reads every spinco's Form 10 filings instead
     (:func:`spinoffs.bars`), from the quarter of ``last``. The symbol ``rights-offerings`` reads
     the final prospectuses of rights offerings (:func:`rights_offerings.bars`, #4813).
@@ -332,7 +328,7 @@ def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
             first = date.fromisoformat(_start(last) or events.FIRST.isoformat())
             found: list[Bar] = events.bars(spinoffs.paced(_sec), first, datetime.now(UTC).date())
             return found
-    return edgar_events(json.loads(_sec(EDGAR_URL.format(cik=int(symbol)))))
+    return corporate_events.events(int(symbol), last, _sec, spinoffs.paced(_sec))
 
 
 def _sec(url: str) -> bytes:
@@ -382,35 +378,6 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None, since: str = "") -> li
         document = _xbrl_cache[number]
     return [Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
             for end, filed, value in xbrl.series(document, field, since)]  # fmt: skip
-
-
-def edgar_events(submissions: dict[str, Any]) -> list[Bar]:
-    """The events in an EDGAR submissions document, as bars merged by time.
-
-    Args:
-        submissions: The parsed JSON of ``data.sec.gov/submissions/CIK##########.json``.
-
-    Returns:
-        The bars, in time order.
-    """
-    recent = submissions["filings"]["recent"]
-    events: dict[str, dict[str, float]] = {}
-    for n, form in enumerate(recent["form"]):
-        if form in EDGAR_FORMS:
-            found = [form]
-        elif form == "8-K":
-            items = (x.strip() for x in recent["items"][n].split(","))
-            found = [f"8-K {i}" for i in items if i in EDGAR_ITEMS]
-        else:
-            continue
-        when = utc_text(recent["acceptanceDateTime"][n])
-        for name in found:
-            events.setdefault(when, {})[name] = 1.0
-        if "8-K 2.02" in found:  # an earnings release: the close that can first react (#567)
-            events[when][EARNINGS_CLOSE] = earnings.first_close(datetime.fromisoformat(when))
-    for former in submissions.get("formerNames", []):
-        events.setdefault(utc_text(former["to"]), {})[NAME_CHANGE] = 1.0
-    return [Bar(time, events[time]) for time in sorted(events)]
 
 
 # The macro calendar's families that take the newest bar: #1396, #1400, #1402 and #1403.
