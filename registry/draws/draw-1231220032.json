@@ -1,0 +1,19 @@
+{
+  "id": "draw-1231220032",
+  "drawn_at": "2026-12-31T22:00:32.613620+00:00",
+  "seed": 613620,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "hourly",
+  "unit": "polymarket-btc-daily-wallet-copy-consensus",
+  "notes": [
+    "horizon hourly: no ticker in prediction markets has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1231220032"
+}
