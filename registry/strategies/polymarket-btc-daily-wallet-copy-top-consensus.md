@@ -2,6 +2,12 @@
 
 Draw `draw-1231220032`: a revise draw for an hourly strategy in the prediction markets market. It revises `polymarket-btc-daily-wallet-copy-consensus`. This thesis was written before any code or any test.
 
+## In brief
+
+- **Claim:** Agreement among three of the top 20 wallets (`t > 0`) beats bills where `t >= 3.0` traded too rarely.
+- **Rule:** Each hour, buy a side at 5c to 95c with 5% of capital when at least 3 top-20 wallets bought it over 24 hours with none opposing.
+- **Result:** Sharpe -0.75 and -16.3% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 41.4%; rejected.
+
 ## The claim
 
 In Polymarket's daily Bitcoin up-or-down markets, when at least 3 of the 20 most skilled wallets (`t > 0` over at least 25 settled markets) buy one side of an open market on net over the last 24 hours, and none of the 20 buy the other side, a taker who buys that side at 5c to 95c and holds it to resolution earns more than the three-month Treasury bill rate after fees and tax.
@@ -66,3 +72,41 @@ The spec names `family: polymarket-btc-daily-wallet-copy-top` so the deflated Sh
 
 - **Expected result:** Replacing `t_min: 3.0` with the top 20 wallets (`t > 0`) starts trading in spring 2025 instead of May 2026, produces substantially more than 49 filled orders, beats bills after fees and UK tax across both the pre-source window (through `2026-04-28`) and the after-source window (after `2026-04-28`), and improves the excess-return p-value and deflated Sharpe ratio over `polymarket-btc-daily-wallet-copy-consensus`.
 - **What would refute it:** The rule loses money against bills over the full sample, loses money in the after-source window after `2026-04-28`, produces a negative mean return per dollar across settled positions, or fails `excess after costs and tax` and `deflated Sharpe ratio` over the 8-trial family.
+
+## Result
+
+I ran `uv run python scripts/backtest.py polymarket-btc-daily-wallet-copy-top-consensus --family --as-of 2026-12-18T18:04:28+00:00`, matching the rest of the `polymarket-btc-daily-wallet-copy-top` family on the 643 days from 16 March 2025 to 18 December 2026 (one trial, no parameter search).
+
+**Verdict: `rejected`. The thesis did not hold.**
+
+| Metric | Strategy (net) | Bills (`cash`) |
+| --- | --- | --- |
+| Total return | -26.9% | +7.2% |
+| Return a year | -16.3% | +4.0% |
+| Volatility | 23.1% | 0.0% |
+| Sharpe ratio | -0.75 | — |
+| Sortino ratio | -0.96 | — |
+| Max drawdown | -41.4% | 0.0% |
+
+- **Fills and activity:** Replacing `t_min: 3.0` with `top: 20` (`t > 0`) solved the signal-starvation problem as expected. The rule began trading in late April 2025 rather than May 2026 and filled 129 of 671 orders across 151 in-market periods (12.0% time in market, fees 0.29% of starting capital, 0 sales before settlement), compared with 49 filled orders and 3.5% time in market for `polymarket-btc-daily-wallet-copy-consensus`.
+- **Checks:** Passed `look-ahead oracle`, `maximum drawdown` (41.4% against the 50% cap), `position` (129 filled orders), `contract fills`, `risk-free rate`, `tax`, and `after the source`. Failed `excess after costs and tax` (monthly Sharpe over bills -0.2433, one-sided p = 0.8072 over 22 months; per-period gap -0.0433, mean excess -0.052% a period), `deflated Sharpe ratio` (DSR 0.004 against 0.95 over 8 trials), and `StepM`. Warnings: `crisis windows` (none covered) and `tail exponent` (lower tail exponent 1.47 ± 0.26).
+- **After the source (Reichenbach and Walther, 2026, sample end 2026-04-28):** The split explains why the rule failed. Before 2026-04-28 (409 periods), the rule had a Sharpe ratio of -1.38 and mean excess of -0.108% a period — the exact early window in which `t_min: 3.0` kept `polymarket-btc-daily-wallet-copy-consensus` out of the market. After 2026-04-28 (234 periods), once the eligible wallet pool had matured, the rule turned positive (Sharpe +0.82, mean excess +0.045% a period), though still below `polymarket-btc-daily-wallet-copy-consensus`'s +1.38 Sharpe in the same window.
+- **Family rerun:** Rerunning all eight members of `polymarket-btc-daily-wallet-copy-top` updated every sibling record to 8 trials. No sibling's verdict changed; all eight members remain `rejected`.
+
+**Takeaway:** The `t_min: 3.0` cut in `polymarket-btc-daily-wallet-copy-consensus` was not merely starving a good signal. Early in a single daily series, the top 20 wallets with `t > 0` contain too many noisy winners, so copying their 24-hour consensus lost heavily before April 2026.
+
+## What the unit had to do without
+
+- **Cross-series wallet histories:** Wallet skill is estimated from this single daily Bitcoin series alone, so early rankings rest on few settled markets per wallet.
+- **Maker counterparties and sub-hour fills:** The Data API provides taker wallets only, and the hourly replay enters at the next hour's trades after price impact has occurred.
+- **Longer history and crisis regimes:** The series spans 643 days from March 2025 to December 2026 and covers no major market crisis.
+
+## Wanted datasets
+
+Recorded under `wanted` in `registry/strategies/polymarket-btc-daily-wallet-copy-top-consensus.yaml`:
+
+- **Polymarket's on-chain fills with the block of each** (free, Polygon indexer of the CTF Exchange): adds each fill's block and both counterparties (makers and takers) so copies can be tested at second-level delays as in Reichenbach and Walther (2026).
+
+## Literature issues
+
+None opened. Both cited papers are already reviewed in `docs/literature/`: Reichenbach and Walther (2026) in `docs/literature/polymarket-market-selection.md` and Harvey and Liu (2020) in `docs/literature/false-and-missed-discoveries.md`.
