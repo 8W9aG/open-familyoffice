@@ -31,10 +31,12 @@ import congress_matched as cm
 import numpy as np
 from labinacan.progress import Stages
 
-from open_familyoffice.data.filings import congress
+from open_familyoffice import units
+from open_familyoffice.data.filings import congress, xbrl
 from open_familyoffice.data.markets import actions
 from open_familyoffice.data.markets.fetchers import FETCHERS, _sec
 from open_familyoffice.schedule import DAILY
+from open_familyoffice.storage import symbol_windows
 from open_familyoffice.store import pullcache
 from open_familyoffice.store.records import KNOWN
 from open_familyoffice.store.store import Store
@@ -101,12 +103,43 @@ def fundamentals(
     Returns:
         Each ticker's vintages of each field, for the tickers with a CIK.
     """
+    registry = units.load()
+    sources: dict[str, dict[str, list[Source]]] = {}
+    for ticker in tickers:
+        if ticker not in found:
+            continue
+        cik = str(found[ticker])
+        info = registry.tickers.get(ticker)
+        # The spin-off registry keys issuers by CIK. Only an equal-claim total
+        # applies to every traded class of the issuer (#5090).
+        spin = registry.tickers.get(f"SPINCO-{cik}")
+        if info is None and spin and spin.share_count == xbrl.ALL_CLASSES:
+            info = spin
+        fields = {f: [Source(XBRL, xbrl.symbol(cik, f))] for f in FIELDS}
+        if ticker == "BRK-A" and cik == "1067983":
+            fields[xbrl.COVER_COUNT] = [Source(XBRL, xbrl.symbol(cik, xbrl.COVER_COUNT, "A"))]
+        elif info and (info.share_class or info.share_count):
+            windows = symbol_windows.symbols(info, XBRL)
+            # A reused ticker must not borrow another issuer's class rules.
+            if windows and symbol_windows.window(windows[-1])[0] == cik:
+                fields[xbrl.COVER_COUNT] = [
+                    Source(
+                        XBRL, xbrl.symbol(w, xbrl.COVER_COUNT, info.share_class, info.share_count)
+                    )
+                    for w in windows
+                ]
+        sources[ticker] = fields
     if get is not None:
-        numbers = sorted({found[t] for t in tickers if t in found})
-        needed = {(Source(XBRL, f"{n}.{f}"), DAILY): DAILY for n in numbers for f in FIELDS}
+        needed = {(src, DAILY): DAILY for row in sources.values() for group in row.values()
+                  for src in group}  # fmt: skip
         get(store, FETCHERS, needed, now)
-    return {t: {f: vintages(store.records(Source(XBRL, f"{found[t]}.{f}"))) for f in FIELDS}
-            for t in tickers if t in found}  # fmt: skip
+    return {
+        t: {
+            f: [v for src in group for v in vintages(store.records(src))]
+            for f, group in row.items()
+        }
+        for t, row in sources.items()
+    }
 
 
 def cached_prices(shared: Store, symbols: Sequence[str]) -> dict[str, dict[str, float]]:

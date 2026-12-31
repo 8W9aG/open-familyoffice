@@ -160,7 +160,10 @@ def test_ciks_read_the_list_once_and_key_it_by_symbol(tmp_path):
     assert calls == [run.TICKERS_URL]
 
 
-def test_fundamentals_pull_each_cik_once_and_read_its_vintages(tmp_path):
+def test_fundamentals_pull_each_cik_once_and_read_its_vintages(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(run.units, "load", lambda: SimpleNamespace(tickers={}))
     store = Store(tmp_path)
     known = datetime(2020, 2, 2, tzinfo=UTC).timestamp()
     bar = Bar("2019-12-31T00:00:00+00:00", {"value": 50.0, KNOWN: known})
@@ -311,3 +314,57 @@ def test_vintages_date_each_value_by_its_public_day():
     known = datetime(2020, 2, 2, 0, 0, tzinfo=UTC).timestamp()
     records = [{"time": "2019-12-31T00:00:00+00:00", "values": {"value": 3.0, KNOWN: known}}]
     assert run.vintages(records) == [("2020-02-02", "2019-12-31", 3.0)]
+
+
+def test_class_counts_follow_issuer_windows_and_keep_equity_unqualified(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    def issuer(*windows, code=None, count=None):
+        return SimpleNamespace(
+            sources=[Source(run.XBRL, w) for w in windows], share_class=code, share_count=count
+        )
+
+    registry = SimpleNamespace(
+        tickers={
+            "ABC": issuer("1@..2018-12-31", "2@2019-01-01..", code="A", count="ALL"),
+            "XYZ": issuer("2", code="B"),
+            "OLD": issuer("3", count="ALL"),
+            "ONE": issuer("4"),
+            "NONE": issuer(code="A"),
+            "SPINCO-7": issuer("7", count="ALL"),
+            "SPINCO-8": issuer("8", count="A"),
+        }
+    )
+    monkeypatch.setattr(run.units, "load", lambda: registry)
+    store = Store(tmp_path)
+    for symbol, year in [("1:ALL@..2018-12-31", 2018), ("2:ALL@2019-01-01..", 2019), ("2:B", 2019)]:
+        bar = Bar(f"{year}-01-01T00:00:00+00:00", {"value": 5e6, KNOWN: NOW.timestamp()})
+        store.record(Source(run.XBRL, f"{symbol}.shares_outstanding"), [bar], NOW)
+    asked = {}
+    ids = {"ABC": 2, "XYZ": 2, "OLD": 5, "ONE": 4, "NONE": 6}
+    ids.update({"NEWS": 7, "OTHER": 8, "BRK-A": 1067983})
+    result = run.fundamentals(
+        store, ids, list(ids), NOW, get=lambda _s, _f, needed, _n: asked.update(needed)
+    )
+    assert {s.symbol for s, _ in asked} == {
+        "7.equity",
+        "8.equity",
+        "1067983.equity",
+        "7:ALL.shares_outstanding",
+        "8.shares_outstanding",
+        "1067983:A.shares_outstanding",
+        "2.equity",
+        "4.equity",
+        "5.equity",
+        "6.equity",
+        "1:ALL@..2018-12-31.shares_outstanding",
+        "2:ALL@2019-01-01...shares_outstanding",
+        "2:B.shares_outstanding",
+        "4.shares_outstanding",
+        "5.shares_outstanding",
+        "6.shares_outstanding",
+    }
+    assert [v[1] for v in result["ABC"]["shares_outstanding"]] == ["2018-01-01", "2019-01-01"]
+    assert result["XYZ"]["shares_outstanding"] == result["ABC"]["shares_outstanding"][1:]
+    assert run.fundamentals(store, ids, list(ids), NOW, get=None) == result
+    assert run.fundamentals(store, {}, [], NOW, get=None) == {}
