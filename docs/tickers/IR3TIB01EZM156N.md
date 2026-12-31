@@ -8,8 +8,8 @@ summary: >-
   The OECD's monthly three-month interbank rate of the euro area, in percent, which we read
   from FRED. Nobody can trade it. The project uses it as the euro's short rate: it sets the
   carry of every EURUSD position and is the signal of the euro-rate gates on EFA and HYG.
-  Our copy ends with the value for January 2026, and from mid-2014 to January 2018 a rule
-  that reads it as known sees a stale value from December 2013 (#2764). Every rule that
+  Our copy ends with the value for January 2026. ALFRED has no vintage for 2014 to 2017, and
+  since 2027-01-01 the store dates those values by an estimate (#2764). Every rule that
   reads it directly was rejected.
 sources:
   - "Registry dataset fred, series IR3TIB01EZM156N (385 monthly values, 1994-01-01 to 2026-01-01, with ALFRED's vintages from 2013-06-04)"
@@ -50,7 +50,7 @@ Not applicable. The series is untradable. The OECD compiles it, and FRED, of the
 The one registered source is `fred`, symbol `IR3TIB01EZM156N`: 385 monthly values from 1994-01-01 to 2026-01-01. The fetcher asks ALFRED for every vintage. The store holds 100 vintages.
 
 - **Point in time before 2013.** ALFRED's first vintage of the series is 2013-06-04. It holds 232 values, each month up to April 2013. So the store marks each of them as known only from 2013-06-04. For each value before the first vintage, the harness estimates an earlier first release (`open_familyoffice/store/vintages.py`, #1130). The estimate is the value's own date plus the series' usual lag. That estimate is a model of the past, not a record.
-- **No vintage from 2014 to 2017 (#2764).** The values for January 2014 to about September 2017 are in no vintage until 2018-01-03. The estimate above covers only the values before the first vintage, so it does not fill this gap. So a rule or a carry that reads the series as known sees the value of December 2013, +0.274%, from mid-2014 until 2018-01-03. Then it jumps to −0.33%. `cash.known_rates` gives +0.274 at each quarter's start from 2014-07-01 to 2018-04-01, and −0.329 on 2018-07-01. The stored values went below zero in May 2015 and were near −0.33 through 2017. #2764 is open.
+- **No vintage from 2014 to 2017 (#2764).** The values for January 2014 to about September 2017 are in no vintage until 2018-01-03. The estimate above covers only the values before the first vintage, so it does not fill this gap. So a rule or a carry that reads the series as known sees the value of December 2013, +0.274%, from mid-2014 until 2018-01-03. Then it jumps to −0.33%. `cash.known_rates` gives +0.274 at each quarter's start from 2014-07-01 to 2018-04-01, and −0.329 on 2018-07-01. The stored values went below zero in May 2015 and were near −0.33 through 2017. Since 2027-01-01, `open_familyoffice/store/rate_holes.py` dates each of these values by the series' usual lag, so a rule reads a rate at most five months old (#2764).
 - **Late values.** Two other values came out late. One came in the vintage of 2020-01-16. The value for January 2024 came on 2024-04-11, about 100 days after its date.
 - **The end of the series.** Our copy stops at January 2026, the value known on 2026-02-17. `registry/datasets/fred.yaml` says that the euro-area and UK rates stop at January 2026. No file in the repo says why, or whether the series will start again. So a rule that reads it sees the same value for more than ten months.
 - **Gaps.** The numbers block finds no gap. Each month from January 1994 to January 2026 has one value.
@@ -60,7 +60,7 @@ The one registered source is `fred`, symbol `IR3TIB01EZM156N`: 385 monthly value
 **What our copy cannot show, and better sources:**
 
 - **The daily euro short-term rate and the ECB's policy rates** (`ecb-estr`, ECB Data Portal, free, medium). `efa-euro-rate-easing` and `hyg-euro-rate-easing` already ask for it under `wanted`. It would replace a monthly value known about six weeks late, and it would continue past January 2026.
-- **A point-in-time copy of the OECD rates from 2014 to 2017** (#2764). Without it, every EURUSD carry from mid-2014 to 2018 is wrong by about 0.6 points a year.
+- **A point-in-time copy of the OECD rates from 2014 to 2017** (#2764). Until 2027-01-01, every EURUSD carry from mid-2014 to 2018 was wrong by about 0.6 points a year. The store now estimates when each value came out. A true copy would replace that estimate.
 
 ## 4. How it behaves
 
@@ -152,7 +152,7 @@ Sentiment: not applicable. `gdelt` has no series for this rate (`registry/datase
 
 - **Release.** Up to January 2026, each value came out about six weeks after the first day of its month (section 1). If the OECD and FRED start the series again, each next value would come in the middle of a month. The missing months would then come in at once. No file in the repo gives a scheduled date or says that the series will start again.
 - **The stale reading.** While the series stays stopped, every unit that reads it holds the January 2026 value. That holds for the carry of each EURUSD position and for the signal of the euro-rate gates. The gates' six-month change is now from a series that has not moved in ten months.
-- **#2764.** A fix of the gap from 2014 to 2017 would change the carry of each EURUSD unit in those years. Their records would then need a rerun.
+- **#2764.** The gap from 2014 to 2017 is filled by an estimate since 2027-01-01, and each EURUSD unit was rerun. No verdict changed.
 
 ## 8. Ideas
 
@@ -160,5 +160,5 @@ No test of these ideas exists yet. The numbers in this report describe the histo
 
 - **The other edges of the 2020 build.** Hold `IWM` (or `EWJ`, `EWY`, `INDA`) unless the euro rate is above its value five months before, else bills. Source: `registry/graphs/suggested-edges.json`, the build as of 2020-01-01, with `published: 2020-01-01`. Refuted if, after 2020-01-01, the rule's Sharpe ratio is not above the fund's. `efa-euro-rate-easing` and `hyg-euro-rate-easing` failed this test, so the prior is low, and each target is a trial. data_through: 2026-01-01.
 - **Monetary momentum in the euro area.** The rate moves in long runs (lag-1 autocorrelation 0.556, section 4). Hold `EFA` while the rate's three-month change is below zero, else bills. Source: Neuhierl and Weber (2018), #2141, which `docs/literature/` doesn't review yet. Review it first. Refuted if the Sharpe ratio after `data_through` is not above EFA's. This needs a daily euro rate (`ecb-estr`), because our copy stopped at January 2026. data_through: 2026-01-01.
-- **The carry after #2764.** Rerun `eurusd-carry` once a fix of #2764 fills the gap from 2014 to 2017, as a rerun of the same unit, not a new trial. Source: #2764 and section 3. Refuted, as now, if the net Sharpe ratio is not above zero. data_through: 2026-01-01.
+- **The carry after #2764 (done on 2027-01-01).** `eurusd-carry` was rerun with the gap from 2014 to 2017 filled, as the same unit, not a new trial. Its net Sharpe ratio is +0.11, where it was −0.02, and it stays rejected. Source: #2764 and section 3. Refuted, as now, if the net Sharpe ratio is not above zero. data_through: 2026-01-01.
 - **The rate below zero as a regime.** From May 2015 to June 2022 the rate was below zero (section 4). A carry against the euro, short `EURUSD` only while the euro rate is below zero and below the US rate, else bills. Source: `../literature/carry.md`. Refuted if its Sharpe ratio over bills is not above `eurusd-carry`'s over the same span. The regime has only one spell in our copy, so the test has little power. data_through: 2026-01-01.

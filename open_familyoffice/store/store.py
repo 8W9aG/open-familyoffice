@@ -50,24 +50,16 @@ from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.storage.state import STATE as STATE
 from open_familyoffice.storage.state import TickState
 from open_familyoffice.storage.time_limit import held
-from open_familyoffice.store import filed_payouts, rights_values
-from open_familyoffice.store.records import (
-    KNOWN as KNOWN,
-)
-from open_familyoffice.store.records import (
-    known_lines as known_lines,
-)
-from open_familyoffice.store.records import (
-    known_times as known_times,
-)
+from open_familyoffice.store import filed_payouts, rate_holes, rights_values
+from open_familyoffice.store.records import KNOWN as KNOWN
+from open_familyoffice.store.records import known_lines as known_lines
+from open_familyoffice.store.records import known_times as known_times
 from open_familyoffice.store.records import (
     latest_values,
     line_text,
     parsed_lines,
 )
-from open_familyoffice.store.records import (
-    public as public,
-)
+from open_familyoffice.store.records import public as public
 from open_familyoffice.units import ID, Source
 
 OBSERVATIONS = "observations"  # the folder of each series' values
@@ -227,7 +219,8 @@ class Store(GraphVersions, TickState):
         #2625, #3275). It leaves out what was seen of a continuous future's daily bar before a
         later weekday bar existed (:mod:`storage.settled_bars`, #3741).
         It also corrects the :data:`KNOWN` of the series that FRED posts later than their
-        vintage's date (:mod:`storage.late_posts`, #2297). It leaves out a share count that a
+        vintage's date (:mod:`storage.late_posts`, #2297). It dates the interbank rates in a hole of
+        ALFRED's record (:mod:`store.rate_holes`, #2764). It leaves out a share count that a
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
         a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695). It leaves
         out a company fact whose period ends after its filing (:mod:`filings.early_facts`, #4816).
@@ -245,6 +238,7 @@ class Store(GraphVersions, TickState):
             The lines: ``{"time", "values", "seen_at"}``. A revision is a later line.
         """
         lines = late_posts.corrected(source, self.raw_records(source, horizon))
+        lines = rate_holes.corrected(source, lines)
         lines = lapsed_forecasts.without(source, share_counts.without(source, lines))
         lines = cot_weeks.weekly(source, proxy_facts.without(source, lines))
         lines = early_facts.without(source, early_gas.without(source, lines))
@@ -258,7 +252,7 @@ class Store(GraphVersions, TickState):
         """Every line of a series' file as the fetcher made it, for code that writes a file.
 
         It has the false bars and each week's two Commitments of Traders reports. It has the
-        uncorrected times of the late posts (:meth:`records`).
+        uncorrected times of the late posts and of the rates' holes (:meth:`records`).
 
         Args:
             source: The series.

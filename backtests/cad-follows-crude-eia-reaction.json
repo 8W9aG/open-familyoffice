@@ -807,6 +807,11 @@
       "name": "FX carry",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#1081): each pair held earns its base rate less its quote rate"
+    },
+    {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): CL (read, not held), 13717 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-10-01T13:00:00+00:00, 261 times revised"
     }
   ],
   "strategy, net": {

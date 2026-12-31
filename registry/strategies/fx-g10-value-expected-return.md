@@ -6,7 +6,7 @@ Draw `draw-1225164255`: a revise draw for `fx-g10-value-band` (`strategies`, `fx
 
 - **Claim:** A G10 dollar pair pays more than bills when its five-year reversion and its carry together promise more than 1.5% a year.
 - **Rule:** Each quarter, hold each of seven pairs on the side of its carry plus 15% of its reversed five-year change, if above 1.5% a year, else bills.
-- **Result:** Sharpe +0.16 and +2.4% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 17%; rejected.
+- **Result:** Sharpe +0.13 and +2.2% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 18%; rejected.
 
 ## The claim
 
@@ -151,5 +151,19 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Maximum drawdown | -17.4% | -17.5% |
 | Costs, of capital | 1.4% | 1.6% |
 | Deflated Sharpe ratio | 0.336 | 0.334 |
+
+The verdict does not change.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The old run read a stale rate where ALFRED kept no vintage: until 2018 for the euro, for months in 2013 and 2014 for the other currencies, and in 2022 and 2023 for the franc. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.38% | +2.25% |
+| Sharpe ratio, net | +0.157 | +0.126 |
+| Maximum drawdown | −17.5% | −18.0% |
+| Deflated Sharpe ratio | 0.334 | 0.289 |
 
 The verdict does not change.
