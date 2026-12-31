@@ -2,6 +2,12 @@
 
 Draw `draw-1231181829`: an explore draw for a quarterly strategy in the options market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A call sold on the S&P 500 is too dear when stocks yield little, so selling calls only then beats selling them on half the position.
+- **Rule:** Each quarter, hold `CBOE-BXMD` while `SPY`'s dividend yield is below its ten-year norm, and `SPY` otherwise.
+- **Result:** Sharpe +0.60 against +0.62 for the two held in equal shares, from 2003 to 2026, with a drawdown of 55.4% against 51.4%; candidate.
+
 ## The claim
 
 At the start of each quarter, compare the dividend yield of the S&P 500 with its own average over the last ten years. While the yield is below that average, stocks are expensive. Then hold `CBOE-BXMD`: the S&P 500 with a one-month 30-delta call sold against it each month. Otherwise hold `SPY` with no call sold. This earns a higher Sharpe ratio after costs than the two tickers held in equal shares.
@@ -57,3 +63,64 @@ Refuted if either of these is true:
 
 - The net Sharpe ratio is at or below that of the two held in equal shares.
 - `CBOE-BXMD` less `SPY` was no better, on average, in the quarters that the rule sold calls than in the quarters that it did not.
+
+## The test
+
+`uv run python scripts/backtest.py sell-calls-when-stocks-yield-little`, on 2027-01-01. It ran on daily bars from 2003-04-02 to 2026-12-30 (5,975 periods), and charged costs and the monthly roll cost. It is the first trial of its family. The spec ran once, as the thesis gives it.
+
+## The result
+
+**Verdict: `candidate`.** The label gives the rule little credit. The deflated Sharpe ratio passes, at 0.998 over 1 trial, because it tests against zero and the rule always holds US stocks. These checks fail:
+
+- **StepM** does not reject a zero alpha at a family-wise error of 10%.
+- **Excess after costs and tax:** the rule's monthly Sharpe ratio is 0.050 below the benchmark's (one-sided p = 0.98).
+- **Maximum drawdown:** 55.4%, over the cap of 50%.
+- **Pool candidate:** it does not qualify for the shared pool.
+
+The table is net of costs and before UK tax. The benchmark is the two tickers in equal shares, reset each quarter.
+
+| | The rule | Equal shares |
+| --- | --- | --- |
+| Total | +881.6% | +899.3% |
+| Return a year | +10.1% | +10.2% |
+| Volatility | 17.5% | 17.0% |
+| Sharpe ratio | +0.604 | +0.620 |
+| Max drawdown | −55.4% | −51.4% |
+
+**Did the thesis hold?** No. The first of the two refutation clauses is met, and the second is missed by an amount too small to tell from chance:
+
+| Test fixed in the thesis | Result |
+| --- | --- |
+| Sharpe ratio above the benchmark's | **No**, +0.604 against +0.620 |
+| `CBOE-BXMD` less `SPY` better in the quarters with calls sold | Yes, by 0.07 points a quarter (t = 0.13) |
+
+**After the source's sample.** From 2006 the Sharpe ratio is +0.66 against the benchmark's +0.68. In the 694 days before that it is +1.47 against +1.54. These split figures don't subtract the bill rate. So the rule was behind in both spans.
+
+**Factors.** The alpha after the Fama–French five factors and momentum is −1.2% a year, with a standard error of 0.7%.
+
+### The quarters
+
+I computed these after the backtest, from daily closes with dividends and before costs. Each quarter counts from its first close to the next quarter's. The last quarter is not complete.
+
+| Quarters | Number | `SPY` | `CBOE-BXMD` | Gap, points | Standard error | `CBOE-BXMD` won |
+| --- | --- | --- | --- | --- | --- | --- |
+| Yield below the norm, calls sold | 49 | +2.53% | +1.98% | −0.55 | 0.33 | 25 |
+| Yield at or above the norm, no call sold | 46 | +3.64% | +3.02% | −0.62 | 0.43 | 22 |
+
+- **The sign of the yield was right, and the size was too small.** `SPY` returned 1.1 points a quarter less when the yield was low. The standard errors of the two means are 1.05 and 1.30, so this is not a finding. The calls sold then still lost to `SPY`.
+- **The norm missed the crash of 2008.** The yield was at or above its norm in each quarter from the second of 2004 to the first of 2011. So the rule sold no calls in the crash, and its drawdown is the full one of `SPY`. The norm came from the 1990s, when yields were very low, so stocks looked cheap in 2007.
+- **It is nearly one bet.** Calls were sold in each of the 26 quarters from the third of 2020 to the end. That is more than half of all such quarters. There are only 7 separate spells with calls sold, and 3 of them are a single quarter.
+- **One quarter carries the other side.** In the second quarter of 2020, the rule held `SPY` and gained 12.4 points over `CBOE-BXMD`. Without it, the mean gap with no call sold is −0.36 points, and the signal has the wrong sign.
+
+No other window, norm or strike was tried. None should be picked from this table: that would be a split found after the test.
+
+## What it had to do without
+
+- **Dividends before 1993.** `SPY` starts in 1993, so the rule starts in 2003. `CBOE-BXMD` has values from 1986. The spec lists the longer series under `wanted`.
+- **Buybacks.** The dividend yield leaves out the cash that firms return by buying shares. The ten-year norm allows for a slow change only.
+- **Costs before 2008.** `roll_bps` is a mean of 2008 to 2026, so the cost in 2003 to 2007 may be too low.
+- **A hedged short call.** Both tickers hold the same stocks, so the test sees the option's return only through a small gap.
+
+## Literature
+
+The two sources have their reviews in `docs/literature/`, so this draw opens no literature issue. No new source was read: this was an unattended run.
