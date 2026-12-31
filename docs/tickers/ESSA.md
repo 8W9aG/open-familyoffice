@@ -61,7 +61,7 @@ Nobody runs `ESSA` now. These people ran it at the end. The biographies come fro
 
 - **Gary S. Olson, president and chief executive.** Olson joined the bank in 1977 and was promoted to the job in 2000, so Olson led it for its whole life on the market. Olson sold about 148,000 shares from June 2009 to March 2020, at an average of $14.38. The filings show no purchase on the market. Olson held 74,079 shares directly when the deal closed, and more through other accounts. Olson is now a director of CNB.
 - **Allan A. Muto, chief financial officer.** Muto took the job in January 2006, after five years as the bank's chief operating officer. Before that, Muto was chief financial officer of Pioneer American Bank in Carbondale, Pennsylvania. Muto sold about 45,000 shares from November 2016 to May 2018, at an average of $14.69. The filings show no purchase on the market.
-- **Robert C. Selig, Jr., chairman.** Selig has run a construction company since 1972, and was a director at the listing. Selig signed as chairman from the 10-K of December 2020, and William A. Viechnicki did in December 2018. Selig bought 17,000 shares from 2008 to 2023 and sold none. Selig is now a director of CNB.
+- **Robert C. Selig, Jr., chairman.** Selig became president of a construction company in 1972, and was a director at the listing. Selig signed as chairman from the 10-K of December 2020, and William A. Viechnicki did in December 2018. Selig bought 17,000 shares from 2008 to 2023 and sold none. Selig is now a director of CNB.
 - **Peter A. Gray, chief operating officer.** Gray bought 12,150 shares from 2017 to 2023, at an average of $14.98, and sold none.
 
 **Insiders bought after the bank failures of 2023.** From 2023-08-15 to 2023-09-13, Selig and Gray bought 13,000 shares at an average of $16.19. From 2017 to 2018, insiders sold about 274,000 shares at an average of $15.33. We found no trade on the market in 2025, so nobody reported one while the deal was pending.
@@ -147,7 +147,7 @@ The largest loss lies between the last two rows. In its last part, from 2023-03-
 | 2025-06-30 | $19.40 | $19.54 | +0.7% |
 | 2025-07-23, the last session | $20.61 | $20.71 | +0.5% |
 
-The first row knows the terms, and the market did not. The gap was largest on the first day and never below zero. [Mitchell and Pulvino](../literature/merger-arbitrage-risk.md) say that this gap is pay for the risk that a deal fails, and that deals fail more often when the market falls. The gap here did widen in the fall of April 2025. One deal that closed is not a test.
+The first row knows the terms, and the market did not. The gap was largest on the first day and never below zero. [Mitchell and Pulvino](../literature/merger-arbitrage-risk.md) say that this gap is pay for the risk that a deal fails. They say that deals fail more often when the market falls. The gap here did widen in the fall of April 2025. One deal that closed is not a test.
 
 ## 6. What the project knows
 
@@ -182,7 +182,7 @@ The first row knows the terms, and the market did not. The gap was largest on th
 
 No market event can change the series from here to 2027-03-31. The company filed Form 15, which ends its duty to report, on 2025-08-04.
 
-- **The old bars can still change,** if Alpha Vantage corrects them or drops the stale one.
+- **The old bars can still change,** if Alpha Vantage changes them or drops the stale one.
 - **CNB carries on the business.** ESSA's offices trade as a division of CNB Bank. A holder who kept the CNB shares gained about 21% with dividends from 2025-07-23 to 2026-12-30, against 17% for `SPY`. The registry has no ticker for CNB.
 - **The next report** should read the 8-Ks and the merger proxy statement, if it runs with web access.
 
@@ -190,7 +190,7 @@ No market event can change the series from here to 2027-03-31. The company filed
 
 **Hindsight.** Each idea comes from the full history to 2025-07-24, and none is evidence of an edge. One stock can't test any of them, so each needs the basket `small-banks`.
 
-- **Buy small banks that agree to be bought for shares.** From the close of the first session after the agreement (8-K Item 1.01), hold the target and sell the buyer's shares short in the deal's ratio. Close when the deal closes or ends. Source: [Mitchell and Pulvino](../literature/merger-arbitrage-risk.md), and the gap of section 5. It needs the ratio from each filing, the buyers' prices and a borrow fee. Refuted if the return after the quoted spread and the borrow fee is not above bills by two standard errors, counting the deals that failed. `data_through: 2025-07-24`.
+- **Buy small banks that agree to be bought for shares.** Start at the close of the first session after the agreement (8-K Item 1.01). Hold the target, and sell the buyer's shares short in the deal's ratio. Close when the deal closes or ends. Source: [Mitchell and Pulvino](../literature/merger-arbitrage-risk.md), and the gap of section 5. It needs the ratio from each filing, the buyers' prices and a borrow fee. Refuted if the return after the quoted spread and the borrow fee is not above bills by two standard errors, counting the deals that failed. `data_through: 2025-07-24`.
 - **Sell the target after the first weeks.** Most of the gap of this deal was gone by the end of March, four months before the close. Hold as in the idea above, but close the trade when the gap falls below the target's quoted spread. Source: section 5. It is a second trial in the same family. Refuted if the net return a day held is not above that of holding to the end. `data_through: 2025-07-24`.
-- **Hold banks with the most equity through a crisis.** Each quarter, hold the fifth of `small-banks` with the highest equity over assets when the VIX is high and the yield curve is inverted, and the whole basket otherwise. Source: section 4, where `ESSA` gained 16.3% while the median bank lost 43.3%. The basket lacks the banks that failed in 2008, so the test must start in 2014. Refuted if the largest loss is not smaller than the basket's and the net Sharpe ratio is not higher. `data_through: 2025-07-24`.
-- **Follow insiders who buy a small bank after a fall.** Hold a bank for six months after two or more insiders buy within a month, when the price is at least 20% below its high of the year. Source: section 2, and #910. It counts as a trial in the family of `insider-net-buyers`. Refuted if the return over an equal-weighted basket is not above zero by two standard errors, net of costs. `data_through: 2025-07-24`.
+- **Hold banks with the most equity through a crisis.** When the VIX is high and short rates are above long ones, hold the fifth of `small-banks` with the highest equity over assets. Hold the whole basket otherwise, and choose again each quarter. Source: section 4, where `ESSA` gained 16.3% while the median bank lost 43.3%. The basket lacks the banks that failed in 2008, so the test must start in 2014. Refuted if the largest loss is not smaller than the basket's and the net Sharpe ratio is not higher. `data_through: 2025-07-24`.
+- **Follow insiders who buy a small bank after a fall.** Hold a bank for six months after two or more insiders buy within a month. The price must be at least 20% below its high of the year. Source: section 2, and #910. It counts as a trial in the family of `insider-net-buyers`. Refuted if the return over an equal-weighted basket is not above zero by two standard errors, net of costs. `data_through: 2025-07-24`.
