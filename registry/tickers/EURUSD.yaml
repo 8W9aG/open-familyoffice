@@ -9,6 +9,7 @@ sources:
 rates:
   base: IR3TIB01EZM156N
   quote: IR3TIB01USM156N
+real_exchange_rate: RBXMBIS
 spread:
   bps: 1
   since: 2010-09-01
