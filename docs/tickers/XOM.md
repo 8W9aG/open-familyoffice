@@ -203,6 +203,8 @@ Ten dedicated `XOM` strategies (`xom-*`) test oil-shock regimes, refining margin
 | `xom-inflation-rate-regime` | 1962–2026 | +1.93% | −0.185 | −54.3% | 0.069 | **rejected** |
 | `xom-refining-crack-margin-regime` | 2000–2026 | −1.70% | −0.309 | −59.1% | 0.058 | **rejected** |
 
+**Note, 2026-12-31 (#2762):** `xom-earnings-surprise-drift` now reads every earnings release since 2004, and its test starts in May 2012, not May 2020. Its Sharpe ratio falls to +0.175, its drawdown is −24.5%, and its DSR is 0.748. So `xom-integrated-energy-rotation` now has the highest Sharpe ratio of the ten rules. The verdict stays `rejected`. The table and the text show the earlier run.
+
 In addition, `XOM` sits in `lng-energy-infrastructure-rotation` (`candidate`, 1962–2026, Sharpe +0.321, DSR 0.995) and in 61 S&P 100 strategies. Because `index-history` records `XOM` as an S&P 100 member continuously since 2008-12-02, every S&P 100 strategy can hold `XOM` throughout its test window. No S&P 100 verdict below isolates `XOM` itself. Across those 61 S&P 100 strategies (`backtests/`), 23 are `candidate` and 38 are `rejected`. The table lists the representative non-redundant families and top strategies:
 
 | Strategy | Start | Net return a year | Net Sharpe | 1/N Sharpe | Verdict |

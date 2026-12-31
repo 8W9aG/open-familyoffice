@@ -114,6 +114,8 @@ Ten dedicated `KO` strategies were pre-registered and backtested in this deep di
 | `ko-bond-proxy-rate-regime` | rejected | 1962–2026 | 33.8% | +3.91% | 10.6% | −0.009 | −33.1% | +0.427 | 0.471 |
 | `ko-pep-cola-pairs-reversion` | rejected | 1972–2026 | 31.5% | +3.62% | 10.6% | −0.031 | −31.1% | +0.355 | 0.408 |
 
+**Note, 2026-12-31 (#2762):** `ko-earnings-surprise-drift` now reads every earnings release since 2004, and its test starts in July 2012, not April 2019. Its Sharpe ratio is +0.454 against +0.488 for `KO` held, and its DSR is 0.958. So its verdict is now `candidate`, and four of the ten rules are candidates. It still doesn't beat `KO` held. The table and the text show the earlier run.
+
 Three strategies (`ko-vix-trend-vol-target`, `ko-staples-momentum-rotation`, and `ko-staples-low-vol-rotation`) cleared the 0.95 Deflated Sharpe Ratio gate and earned `candidate` verdicts. None of the ten beat its passive benchmark (`buy and hold` or `1/N`) on net Sharpe or StepM.
 
 ## 7. This quarter
