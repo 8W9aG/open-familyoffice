@@ -1,0 +1,4 @@
+credit: "Roberto Danilo Riccio (Dec 2026, X post)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "The hourly rule waits for the 100-bar commodity channel index on typical price to cross above 100 at the close."

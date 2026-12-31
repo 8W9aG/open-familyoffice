@@ -1,0 +1,4 @@
+credit: "Rogoff (1996)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "used"
+why: "Real exchange rates fluctuate sharply yet return slowly toward purchasing power parity."
