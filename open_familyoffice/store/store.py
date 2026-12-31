@@ -219,7 +219,7 @@ class Store(GraphVersions, TickState):
         #2625, #3275). It leaves out what was seen of a continuous future's daily bar before a
         later weekday bar existed (:mod:`storage.settled_bars`, #3741).
         It also corrects the :data:`KNOWN` of the series that FRED posts later than their
-        vintage's date (:mod:`storage.late_posts`, #2297), and of the interbank rates in a hole of
+        vintage's date (:mod:`storage.late_posts`, #2297). It dates the interbank rates in a hole of
         ALFRED's record (:mod:`store.rate_holes`, #2764). It leaves out a share count that a
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
         a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695). It leaves

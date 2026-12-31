@@ -6,7 +6,7 @@ Draw `draw-1231021539`: a revise draw for a quarterly strategy in the fx market,
 
 - **Claim:** G10 currencies that rank high on five-year real value, momentum and carry together beat those that rank low, by enough to beat bills.
 - **Rule:** Each quarter, hold seven dollar-quoted G10 currencies long or short by the distance of their summed ranks from the mean, half the capital on each side.
-- **Result:** Sharpe +0.26 and +2.8% a year, against bills' +1.9% a year, from 2004 to 2026, with a drawdown of 9%; rejected.
+- **Result:** Sharpe +0.27 and +2.8% a year, against bills' +1.9% a year, from 2004 to 2026, with a drawdown of 9%; rejected.
 
 ## The claim
 

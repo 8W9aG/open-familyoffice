@@ -9,11 +9,11 @@ series that this repository registers has one in 2014.
 
 These are rates that the money market quoted each day. The market knew them, so the hole is in the
 archive's record. It is no late release. So a value in a hole is dated at its own time plus the
-series' usual lag, the median lag of the values outside the holes. That is a model of the past, as
-:func:`vintages.estimate` is for the values before a series' first vintage. The date is never later
-than the vintage that first holds the value. A later revision keeps its own vintage.
+series' usual lag. That lag is the median of the values outside the holes. The date is a model of
+the past, as :func:`vintages.estimate` is for the values before a series' first vintage. It is
+never later than the vintage that first holds the value. A later revision keeps its own vintage.
 
-One vintage that is the first to hold up to :data:`MOST` months is a late post, which was a real
+One vintage that is the first to hold up to :data:`MOST` months is a late post. That was a real
 delay, so its values don't move. The limit is a quarter of a year, and it is a judgment. In the ten
 series, read on 2027-01-01, all but 13 of the vintages after the first bring one to three months.
 One brings four, one brings five, and the others bring seven to 48.

@@ -17,12 +17,12 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.693 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.571 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
-      "passed": true,
-      "reason": "StepM on alpha at a family-wise error of 10% rejects it against zero"
+      "passed": false,
+      "reason": "StepM on alpha at a family-wise error of 10% does not reject it against zero"
     },
     {
       "name": "excess after costs and tax",
@@ -822,7 +822,7 @@
     "mean gross exposure": 0.995103773167,
     "time in market": 1.0,
     "capital efficiency": 0.0160748672132,
-    "dsr": 0.69342818549,
+    "dsr": 0.571289091363,
     "sharpe": 0.0394976517484,
     "sharpe, excess": 0.0207006489063,
     "autocorrelation": -0.0724655302122,
