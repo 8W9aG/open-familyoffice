@@ -1,0 +1,4 @@
+credit: "Rodríguez Domínguez & Noguer i Alonso (2026, arXiv:2612.46849)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "A state-space model separates a persistent premium from transient measurement noise."

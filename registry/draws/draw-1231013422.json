@@ -1,0 +1,15 @@
+{
+  "id": "draw-1231013422",
+  "drawn_at": "2026-12-31T01:34:22.926844+00:00",
+  "seed": 926844,
+  "kind": "research",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "",
+  "unit": "SPFI",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "need": null,
+  "branch": "experiment/draw-1231013422"
+}

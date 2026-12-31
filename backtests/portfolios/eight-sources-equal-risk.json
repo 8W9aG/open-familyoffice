@@ -1,13 +1,13 @@
 {
   "portfolio": "eight-sources-equal-risk",
-  "fingerprint": "dde4d17b6aeddc47b9075af7988aa13782aeda30a0da1433303751d64aa58cb0",
+  "fingerprint": "912e1b1033833f05e43aff360efe9830f17661a253dea43244e042c69f897a1d",
   "context": "fcad027c1da4f0818648e29105cb5fc4cc607d8b38901b1609827d530df8ef8a",
   "protocol": 18,
   "run": "2026-12-19T01:53:45.872555+00:00",
   "start": "1990-10-02T04:00:00+00:00",
   "end": "2026-12-19T00:00:00+00:00",
   "periods": 63085,
-  "verdict": "paper trade",
+  "verdict": "candidate",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -38,6 +38,11 @@
       "name": "position",
       "passed": true,
       "reason": "its mean gross exposure is 63.80%, at least the least of 1%"
+    },
+    {
+      "name": "member selection",
+      "passed": false,
+      "reason": "only 0 period(s) end after the choice on 2026-12-19, so it can't be paper traded on the results that chose its members (#4253)"
     },
     {
       "name": "log score vs closing football-odds-dispersion-named-books",
