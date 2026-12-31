@@ -312,8 +312,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
             the venue or the currency is too long for a tag (:func:`fields.tag`).
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
-    optional = {
-        "contract", "chain", "tradable", "spread", "wikipedia", "aliases", "title_names",
+    optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "title_names",
         "exact_aliases", "rates", "fees", "hourly", "team", "dividend_source", "share_class",
         "value_field", "events", "replication", "a_share", "borrow", "uk_reit",
         "real_exchange_rate"}  # fmt: skip
