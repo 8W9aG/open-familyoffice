@@ -120,6 +120,7 @@ OPERATOR_CASES = [
     ("traded", {"traded": {}}),
     ("mean(views(), w)", {"mean": {"of": {"views": {}}, "window": "w"}}),
     ("carry", {"carry": {}}),
+    ("real_exchange_rate", {"real_exchange_rate": {}}),
     ("mean(carry(), w)", {"mean": {"of": {"carry": {}}, "window": "w"}}),
     ("earnings(sue)", {"earnings": {"field": "sue"}}),
     (
