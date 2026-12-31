@@ -1,0 +1,28 @@
+name: Fade a jump in a Polymarket Fed market that one wallet made
+description: "News about the Fed reaches many traders at once, so a jump that one wallet made is more likely to be the price of that wallet's haste. Each hour, for each Polymarket market on the Fed that closes 1 to 90 days later, it compares the last traded price with the price before the hour. When the price moved by 5c or more, and one wallet spent at least 100 dollars and at least 80% of the takers' dollars on the side that rose, it buys the side that fell, at 15c to 85c, with 2% of the bankroll, as a taker who pays Polymarket's fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [POLYMARKET-FED]
+benchmark: cash
+family: kalshi-hourly-jump-fade
+parameters:
+  min_days_to_close: 1
+  days_to_close: 90
+  fresh: 1
+  base: 24
+  move: 0.05
+  share: 0.80
+  min_dollars: 100
+  low: 0.15
+  high: 0.85
+  stake: 0.02
+source:
+  cite: Sung et al. (2019)
+  published: 2019
+wanted:
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes before and after each push."
+    expected: "A push read from the quotes, not from the last trade, and fills at the ask right after it. Here the fills cost 3.3c more than the price at the decision, and the price recovered 1.5c in a day."
+    impact: high
