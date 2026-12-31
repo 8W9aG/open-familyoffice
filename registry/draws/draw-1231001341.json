@@ -1,0 +1,18 @@
+{
+  "id": "draw-1231001341",
+  "drawn_at": "2026-12-31T00:13:41.724444+00:00",
+  "seed": 724444,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": "football-flb-calibration-pinnacle-england",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1231001341"
+}
