@@ -62,3 +62,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-31: [Fifteen Small Edges: What Our Best Portfolio Teaches, and Why It Still Misses 2.0](what-fifteen-small-edges-teach/README.md)
 - 2026-12-31: [Nine Years Underwater: Why Metals & Mining Breaks Simple Trend Following — and the Four Low-Beta Engines That Survive It](xme-nine-years-underwater/README.md)
 - 2026-12-31: [How Kinetic Partners Invests: What a $340 Million Holding Hides](kinetic-partners/README.md)
+- 2026-12-31: [What Prediction Markets Expect in 2027: A Long Wait for Hormuz](geopolitics-2027/README.md)
