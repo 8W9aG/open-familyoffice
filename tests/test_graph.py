@@ -295,4 +295,6 @@ def test_usable_builds_drop_the_previous_edges_even_when_none_replace_them(tmp_p
     store.save_graph("g", jan, [edge(), edge(method="pcmci"), edge(method="pcmci", q=1)])
     store.save_graph("g", feb, [edge(q=1)])
     assert store.builds("g", feb, usable_only=True) == {
-        "granger": (feb, []), "pcmci": (jan, [edge(method="pcmci")])}
+        "granger": (feb, []),
+        "pcmci": (jan, [edge(method="pcmci")]),
+    }

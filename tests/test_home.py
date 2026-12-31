@@ -261,8 +261,9 @@ def test_the_home_page_reads_the_store_s_evaluations_and_live_dates(root, tmp_pa
     store.mkdir()
     asked = {}
     monkeypatch.setattr(home, "went_live", lambda r, unit: asked.setdefault(unit, None))
-    monkeypatch.setattr(home, "led_since", lambda *a: asked.update(
-        led={k: list(v) for k, v in a[2].items()}))
+    monkeypatch.setattr(
+        home, "led_since", lambda *a: asked.update(led={k: list(v) for k, v in a[2].items()})
+    )
     section = site.units_section(root, store, tmp_path / "backtests", now=NOW)
     site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
     assert asked["led"] == {"mix": []} and "mix" in asked  # mix is live, with no evaluation
