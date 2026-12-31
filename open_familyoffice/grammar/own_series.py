@@ -7,8 +7,8 @@ ticker, and are then read as a ``series``:
 - ``real_exchange_rate``: the real effective exchange rate of a currency pair's base currency
   (#5079). The ticker names the series in its ``real_exchange_rate`` field. It is the BIS broad
   index, monthly from 1994, which rises when the currency gains real value against its trading
-  partners. A rule that ranks pairs by it needs pairs with one quote currency, such as
-  ``JPYUSD`` and ``EURUSD``, because the input says nothing about the quote currency.
+  partners. The input says nothing about the quote currency. So a rule that ranks pairs by it
+  needs pairs with one quote currency, such as ``JPYUSD`` and ``EURUSD``.
 
 So in ``return(real_exchange_rate, months)`` the window counts monthly values.
 """
@@ -53,12 +53,12 @@ def sources(registry: Registry, tickers: Iterable[str]) -> list[Source]:
     return list(dict.fromkeys(s for t in tickers if (s := source(registry, t))))
 
 
-def fields(registry: Registry, op: str, args: Mapping[str, Any],
+def fields(data: Any, op: str, args: Mapping[str, Any],
            ticker: str) -> Mapping[str, Any] | None:  # fmt: skip
     """The ``series`` fields that an input of :data:`OPS` reads for a ticker.
 
     Args:
-        registry: The registry.
+        data: The rule's data. Only ``real_exchange_rate`` reads its registry.
         op: One of :data:`OPS`.
         args: The input's fields.
         ticker: The reading ticker's id.
@@ -70,6 +70,6 @@ def fields(registry: Registry, op: str, args: Mapping[str, Any],
         return {"dataset": cot.DATASET, "symbol": f"{args['report']}.{ticker}",
                 "field": args["field"]}  # fmt: skip
     if op == REAL:
-        found = source(registry, ticker)
+        found = source(data.registry, ticker)
         return None if found is None else {"dataset": found.dataset, "symbol": found.symbol}
     return args

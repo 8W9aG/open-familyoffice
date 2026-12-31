@@ -95,13 +95,14 @@ def test_a_rule_that_reads_it_pulls_each_pair_s_series():
 
 
 def test_fields_name_the_series_that_each_input_reads():
-    reg = _registry()
-    assert own_series.fields(reg, "real_exchange_rate", {}, "P2") == {
+    data = strategies.Data(_registry(), {})
+    assert own_series.fields(data, "real_exchange_rate", {}, "P2") == {
         "dataset": "fred", "symbol": "RBX2"}  # fmt: skip
-    assert own_series.fields(reg, "real_exchange_rate", {}, "P3") is None
+    assert own_series.fields(data, "real_exchange_rate", {}, "P3") is None
+    # The other inputs need no registry, so a feed without one can read them.
     named = {"dataset": "fred", "symbol": "DGS10"}
-    assert own_series.fields(reg, "series", named, "P1") is named
-    assert own_series.fields(reg, "cot", {"report": "tff", "field": "lev_net"}, "P1") == {
+    assert own_series.fields(None, "series", named, "P1") is named
+    assert own_series.fields(None, "cot", {"report": "tff", "field": "lev_net"}, "P1") == {
         "dataset": "cftc-cot", "symbol": "tff.P1", "field": "lev_net"}  # fmt: skip
 
 
@@ -150,5 +151,5 @@ def test_the_named_ticker_must_exist():
     reg = _registry()
     unit_links.tickers(reg)
     reg.tickers["P1"] = replace(reg.tickers["P1"], real_exchange_rate="NOPE")
-    with pytest.raises(RegistryError, match="unknown real exchange rate.*NOPE|NOPE"):
+    with pytest.raises(RegistryError, match="P1: real exchange rate 'NOPE' is not in the registry"):
         unit_links.tickers(reg)

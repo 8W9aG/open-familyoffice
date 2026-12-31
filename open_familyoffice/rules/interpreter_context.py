@@ -308,7 +308,7 @@ class Context:
         if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
             return pair_reads.aligned(self, args["id"])
         if op in own_series.OPS:  # the ticker's own series, such as its CFTC COT report
-            if (own := own_series.fields(self.data.registry, op, args, self.ticker)) is None:
+            if (own := own_series.fields(self.data, op, args, self.ticker)) is None:
                 return [], 0
             op, args = "series", own
         if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski",
