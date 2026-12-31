@@ -2,6 +2,12 @@
 
 Draw `draw-1231053333`: a revise draw for a quarterly strategy in the sports betting market, revising `football-winter-break-form` (family `football-winter-break-form`). This thesis was written before any test. It is trial 2 in the family `football-winter-break-form`; it does not replace the first trial, whose result stays published.
 
+## In brief
+
+- **Claim:** Backing the team in worse pre-break form after a winter break beats cash when a soft bookmaker's price exceeds Pinnacle's fair odds.
+- **Rule:** Bet one unit on the team 0.5 or more points per match worse over its last 9 pre-break matches, in both teams' first 9 post-break matches, when the best soft price beats Pinnacle's fair odds.
+- **Result:** Sharpe -0.08 and +0.1% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 64.1%; rejected.
+
 ## What failed before, and how this revision addresses it
 
 `football-winter-break-form` backed the team with at least 0.5 fewer points per match over its last 9 matches before a division's winter break, in each team's first 9 matches after the break, at any price. It placed 6,654 bets and lost 3.63% per unit staked, with a mean closing line value of -2.82% and a maximum drawdown of 97.6% (rejected, DSR 0.060). Yet its bets beat the price-matched random-bet null (-9.04%, p = 0.001) and the favourite (-5.69%) by more than 5 percentage points. The mean bookmaker margin of 7.49%—compounding to 202.27% of starting capital in Shin margin across 6,654 unscreened bets—swamped that relative advantage.
@@ -57,3 +63,38 @@ The dependency graph (`registry/graphs/all.json`) reads daily price and macro se
   - The return per unit staked is at or below 0.
   - The mean closing line value is at or below 0.
   - The verdict is `rejected`.
+
+## The test
+
+`uv run python scripts/backtest.py football-winter-break-form-pinnacle-value --family`, on 2026-12-31 UTC. It ran on `2000-08-11` to `2026-05-31` (`6,312` match dates) across the twelve registered divisions (`football-divisions`). This is trial 2 in the `football-winter-break-form` family; rerunning the family updated `backtests/football-winter-break-form.json` to count both trials (its DSR fell from `0.060` to `0.024`, verdict unchanged: `rejected`). Nothing in the rule changed after the thesis.
+
+## The result
+
+**Verdict: `rejected`.** Filtering for soft-bookmaker prices above Pinnacle's margin-free fair odds cut bet count from `6,654` to `577` and narrowed closing line value from `-2.82%` to `-0.80%`, but the strategy still lost money on its bets (`-4.42%` ROI) and failed every statistical and risk check:
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -4.42% | Price-matched random null: -8.84% (p = 0.244); favourite: -5.69%; parent: -3.63% |
+| Mean closing line value | -0.80% | 46.8% of 577 bets beat the closing line (parent: -2.82%, 38.2%) |
+| Bankroll return a year | +0.1% (+3.8% total) | Bills: +1.9% (+61.2% total); parent: -11.9% |
+| Bankroll Sharpe ratio | -0.08 | Volatility 12.4%, Sortino -0.18 (parent: -0.31) |
+| Max drawdown | -64.1% | Cap: 50% (parent: -97.6%) |
+| Deflated Sharpe ratio | 0.198 | Level 0.95, over 2 trials |
+| Shin margin paid | 56.27% of starting capital | Parent: 202.27% |
+
+All three pre-test refutation tests fired:
+
+- **Return per unit staked:** `-4.42%`, below `0` and even worse than the parent's `-3.63%`.
+- **Mean closing line value:** `-0.80%` (`46.8%` beat closing line), still below `0`.
+- **Verdict:** `rejected` — failed DSR (`0.198`), `StepM`, `excess after costs and tax` (monthly Sharpe over bills `-0.0237`, one-sided `p = 0.6418` over `298` months), `maximum drawdown` (`64.1% > 50%`), `pool candidate` (`319` in-market periods, `null p = 0.244`, `in-market PSR 0.330`), and both closing-odds scoring checks (`log score 1.0128 vs 1.0095`, `DM z = +11.54`; `Brier score 0.6068 vs 0.6047`, `DM z = +11.24`).
+
+**Why the price filter did not rescue the family.** Backing the team in worse pre-break form predominantly selects underdogs and longshots (odds ranged from `1.50` to `51.00`). As noted in the pre-test mechanism, proportional scaling of Pinnacle's three-way odds overstates longshot win probabilities relative to Shin's model (Štrumbelj, 2014), letting negative-EV longshots pass the fair-odds threshold. Meanwhile, the negative closing line value (`-0.80%`) confirms that late money still moves away from the worse-form side after the winter break rather than toward it.
+
+## What it had to do without
+
+- **Exchange prices and post-July 2025 Pinnacle data.** Pinnacle's prices in `football-data.co.uk` start in 2012/13 and become stale from 23 July 2025; exchange data (`betfair-exchange-historical-odds`) is recorded under `wanted`.
+- **January transfer window arrivals and departures.** Recorded under `wanted` (`football-january-transfers`), which would isolate clubs that genuinely strengthened during the break.
+
+## Literature
+
+Wheatcroft (2020) already has open literature issue #1467. Štrumbelj (2014) (`docs/literature/shin-betting-odds.md`) and `football-data.co.uk` (`docs/literature/football-data.md`) are already reviewed in `docs/literature/`. No new literature issues were opened.
