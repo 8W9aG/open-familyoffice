@@ -10,6 +10,7 @@ it after. :func:`on` turns on each cache in it for one build. The caches are the
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -82,6 +83,10 @@ def warm(registry: Any, store: Path | None, folder: Path) -> int:
     Returns:
         The number of units whose missing cache entries were warmed in parallel.
     """
+    # Under scripts/capped.sh the renderer computes misses as it goes. The worker
+    # processes would share its memory cap while the registry is resident (#5087).
+    if "CAPPED_REPORT" in os.environ:
+        return 0
     from open_familyoffice.site_cache import warm as parallel
 
     return parallel.warm(registry, store, folder)
