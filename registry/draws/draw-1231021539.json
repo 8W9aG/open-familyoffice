@@ -1,0 +1,17 @@
+{
+  "id": "draw-1231021539",
+  "drawn_at": "2026-12-31T02:15:39.578386+00:00",
+  "seed": 578386,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "quarterly",
+  "unit": "fx-g10-value-momentum-carry",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1231021539"
+}
