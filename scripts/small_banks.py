@@ -48,6 +48,7 @@ from open_familyoffice.units import Source  # noqa: E402
 CODES = ("6021", "6022", "6035", "6036")  # national and state banks, and savings institutions
 LIST = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&SIC={code}&type=10-K"
         "&owner=include&count={count}&start={start}&output=atom")  # fmt: skip
+MAX_PAGES = 100
 PAGE = 100  # the most companies on one page of EDGAR's list
 ENTRY = re.compile(r"<entry>.*?</entry>", re.S)
 COMPANY = re.compile(r"<cik>(\d+)</cik>.*?<name>([^<]*)</name>", re.S)
@@ -102,16 +103,15 @@ def companies(get: Get, code: str) -> dict[str, str]:
         Each one's name, by CIK.
     """
     out: dict[str, str] = {}
-    start = 0
-    while True:
-        url = LIST.format(code=code, count=PAGE, start=start)
+    for page in range(MAX_PAGES):
+        url = LIST.format(code=code, count=PAGE, start=page * PAGE)
         entries = ENTRY.findall(get(url).decode("latin-1"))
         for entry in entries:
             if not FOREIGN.search(entry) and (found := COMPANY.search(entry)):
                 out[str(int(found[1]))] = found[2]
         if len(entries) < PAGE:
-            return out
-        start += PAGE
+            break
+    return out
 
 
 def early_value(text: str) -> tuple[str, float] | None:
@@ -235,7 +235,7 @@ def new_ticker(symbol: str, cik: str, name: str, venue: str, bps: float | None) 
     Returns:
         The YAML.
     """
-    lines = [f"name: {json.dumps(name)}", "market: equities", f"venue: {venue}",
+    lines = [f"name: {json.dumps(name)}", "market: equities", f"venue: {json.dumps(venue)}",
              "regulated: true", "currency: USD", "sources:"]  # fmt: skip
     for dataset, own in ((PRICES, prices_of(symbol)), (EDGAR, cik), (XBRL, cik)):
         lines += [f"  - dataset: {dataset}", f'    symbol: "{own}"']
