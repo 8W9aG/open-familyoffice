@@ -143,7 +143,7 @@ def better_side(match: betting.Match, levels: Mapping[str, float]) -> int | None
         ``HOME`` or ``AWAY``. None when the match is not a best-of-five, when a player has no
         rating, when the match has no usable prices, or when the price is outside the band.
     """
-    if match.best_of != LONG or home_chance(match) is None:
+    if match.best_of != LONG:
         return None
     if match.home not in levels or match.away not in levels:
         return None
@@ -151,7 +151,7 @@ def better_side(match: betting.Match, levels: Mapping[str, float]) -> int | None
     # Two equal ratings give an empty band, so neither side gets a bet.
     side = HOME if gap > 0 else AWAY  # pragma: no mutate, equivalent: no bet at a gap of 0
     found = forecast(match, side)
-    if found is None:
+    if found is None or home_chance(match) is None:
         return None
     needed = 1.0 / found.bets[0].odds
     short = 1.0 / (1.0 + math.exp(-abs(gap)))
