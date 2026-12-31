@@ -1,13 +1,13 @@
 """The ``real_exchange_rate`` input: each pair's base currency's real effective rate (#5079)."""
 
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
-from open_familyoffice import strategies, unit_links
-from open_familyoffice.costs import pairs
+from open_familyoffice import strategies, unit_links, units
+from open_familyoffice.costs import a_shares, pairs
 from open_familyoffice.costs.pairs import Rates
 from open_familyoffice.evaluation.harness import strategy_policy
 from open_familyoffice.fields import RegistryError
@@ -151,5 +151,26 @@ def test_the_named_ticker_must_exist():
     reg = _registry()
     unit_links.tickers(reg)
     reg.tickers["P1"] = replace(reg.tickers["P1"], real_exchange_rate="NOPE")
-    with pytest.raises(RegistryError, match="P1: real exchange rate 'NOPE' is not in the registry"):
+    with pytest.raises(
+        RegistryError, match="^tickers/P1: real exchange rate 'NOPE' is not in the registry$"
+    ):
         unit_links.tickers(reg)
+
+
+def test_a_ticker_file_keeps_the_fields_read_beside_the_real_rate():
+    base = {"name": "N", "venue": "V", "currency": "USD", "regulated": True,
+            "sources": [{"dataset": "prices", "symbol": "S"}]}  # fmt: skip
+    path = Path("S.yaml")
+    pair = units._ticker(
+        path,
+        base
+        | {"market": "fx", "rates": {"base": "RB", "quote": "RQ"}, "real_exchange_rate": "RBX"},
+    )
+    assert (pair.real_exchange_rate, pair.a_share, pair.share_class, pair.borrow) == (
+        "RBX", None, None, None)  # fmt: skip
+    fee = {"percent": 2, "source": "https://example.org/", "checked": date(2026, 12, 1)}
+    share = units._ticker(path, base | {"market": "equities", "share_class": "B", "borrow": fee})
+    assert (share.share_class, share.borrow.rate) == ("B", pytest.approx(0.02))
+    board = next(b for b in a_shares.BOARDS if b != a_shares.STAR)
+    china = {"market": "equities", "currency": a_shares.CURRENCY, "a_share": board}
+    assert units._ticker(path, base | china).a_share == board
