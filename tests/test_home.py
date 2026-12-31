@@ -261,7 +261,8 @@ def test_the_home_page_reads_the_store_s_evaluations_and_live_dates(root, tmp_pa
     store.mkdir()
     asked = {}
     monkeypatch.setattr(home, "went_live", lambda r, unit: asked.setdefault(unit, None))
-    monkeypatch.setattr(home, "led_since", lambda *a: asked.update(led=a[2]))
+    monkeypatch.setattr(home, "led_since", lambda *a: asked.update(
+        led={k: list(v) for k, v in a[2].items()}))
     section = site.units_section(root, store, tmp_path / "backtests", now=NOW)
     site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
     assert asked["led"] == {"mix": []} and "mix" in asked  # mix is live, with no evaluation
@@ -405,3 +406,16 @@ def test_the_page_s_tearsheet_parts_come_from_the_same_store_as_the_decision(roo
     context = home.page(registry, rows, root, store, folder, NOW, lambda *args: {"args": args})
     asked = ("portfolios", registry.portfolios["mix"], store, folder, registry)
     assert context["trade"].due and context["parts"] == {"mix": {"args": asked}}
+
+
+def test_replay_reads_the_standing_before_advancing_the_history(standings):
+    def history():
+        record = _evaluation("2026-10-01T00:00:00+00:00", "candidate", 0.9)
+        yield record
+        # A reader may release the evaluation as soon as the replay advances.
+        del record.sharpe
+
+    units = [_unit("a"), _unit("b")]
+    kept = {"a": _kept("candidate", 0.5)}
+    since = home.led_since(units, {}, {"b": history()}, kept, "b")
+    assert since == "2026-10-01T00:00:00+00:00"

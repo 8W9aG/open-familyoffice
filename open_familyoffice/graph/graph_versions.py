@@ -19,6 +19,7 @@ from urllib.parse import quote
 
 from open_familyoffice.graph.graph import Edge
 from open_familyoffice.graph.panel import NAME
+from open_familyoffice.store.records import _parsed
 from open_familyoffice.units import REGISTRY
 
 GRAPHS = "graphs"  # the folder of each dependency graph's versions (#187)
@@ -199,6 +200,7 @@ def merged(builds: Builds) -> tuple[datetime | None, list[Edge]]:
 class GraphVersions:
     """The store's graphs. :class:`open_familyoffice.store.store.Store` gives the files."""
 
+    root: Path
     _append: Callable[..., None]  # appends records to a JSON-lines file under the root
     _lines: Callable[[Path], list[dict[str, Any]]]  # a JSON-lines file's records
 
@@ -231,27 +233,35 @@ class GraphVersions:
             rows = ({"as_of": stamp, **edge.to_dict()} for edge in edges)
             self._append(self._graph(name), *rows)
 
-    def builds(self, name: str, when: datetime) -> Builds:
+    def builds(self, name: str, when: datetime, *, usable_only: bool = False) -> Builds:
         """The latest build of each method of a dependency graph as of ``when`` (#1510).
 
         Args:
             name: The graph's name.
             when: The moment of the reading, with a time zone.
+            usable_only: Keep only usable edges, even if that leaves a method with none.
 
         Returns:
             For each method with a build as of ``when`` or earlier, in the order of the store's
             file: the build's "as of" time and its edges.
         """
-        lines = [(datetime.fromisoformat(line["as_of"]), line)
-                 for line in self._lines(self._graph(name))]  # fmt: skip
-        latest: dict[str, datetime] = {}
-        for at, line in lines:
-            method = line["method"]
-            if at <= when and (method not in latest or at > latest[method]):
-                latest[method] = at
-        return {m: (at, [Edge.from_dict(line) for t, line in lines
-                         if line["method"] == m and t == at])
-                for m, at in latest.items()}  # fmt: skip
+        path = self._graph(name)
+        latest: Builds = {}
+        if (self.root / path).is_file():
+            with (self.root / path).open(encoding="utf-8") as stream:
+                for number, raw in enumerate(stream, 1):
+                    line = _parsed(raw, f"{path}, line {number}")
+                    at = datetime.fromisoformat(line["as_of"])
+                    method = line["method"]
+                    if at > when or (method in latest and at < latest[method][0]):
+                        continue
+                    # A new build supersedes the old one even if no edge is usable.
+                    if method not in latest or at > latest[method][0]:
+                        latest[method] = (at, [])
+                    edge = Edge.from_dict(line)
+                    if not usable_only or edge.usable:
+                        latest[method][1].append(edge)
+        return latest
 
     def graph(self, name: str, when: datetime) -> tuple[datetime | None, list[Edge]]:
         """Each method's latest build of a dependency graph as of ``when``, as one version.

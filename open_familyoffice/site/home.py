@@ -19,7 +19,7 @@ Above them, a chart shows the best net Sharpe ratio so far, over time (:mod:`cha
 from __future__ import annotations
 
 import subprocess
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -52,7 +52,7 @@ def newest(rows: list[unit_index.Dated]) -> list[unit_index.Dated]:
 def led_since(
     units: Sequence[Any],
     added: Mapping[str, str | None],
-    evaluations: Mapping[str, Sequence[Any]],
+    evaluations: Mapping[str, Iterable[Any]],
     kept: Mapping[str, Any],
     unit: str,
 ) -> str | None:
@@ -76,20 +76,21 @@ def led_since(
         doesn't lead now, or when it has led from the start, before any dated change, so the
         time is unknown.
     """
-    changes: dict[str, list[tuple[Any, Any]]] = {}  # each time's new standings
+    changes: dict[str, list[tuple[Any, unit_index.Standing | None]]] = {}
     for u in units:
         first = added.get(u.id)
         changes.setdefault(unit_index.utc(first) if first else "", []).append((u, None))
         for record in evaluations.get(u.id, ()):
-            changes.setdefault(unit_index.utc(record.at), []).append((u, record))
+            rank = unit_index.standing(u, record, None)
+            changes.setdefault(unit_index.utc(record.at), []).append((u, rank))
     now: dict[str, unit_index.Standing] = {}
     leader, since = None, None
     for when in sorted(changes):
-        for u, record in changes[when]:
-            if record is not None or u.id not in now:  # an evaluation that came first stays
-                now[u.id] = unit_index.standing(
-                    u, record, kept.get(u.id) if record is None else None
-                )
+        for u, rank in changes[when]:
+            if rank is not None:
+                now[u.id] = rank
+            elif u.id not in now:  # an evaluation that came first stays
+                now[u.id] = unit_index.standing(u, None, kept.get(u.id))
         top = unit_index.best(list(now.values()))[0].unit.id
         if top != leader:
             leader, since = top, when or None
@@ -240,20 +241,18 @@ def judge(
         # A mutant of the kind is equivalent: kept reads a strategy's file only for "strategies".
         saved = {u.id: unit_index.kept("portfolios", u, folder, registry)  # pragma: no mutate
                  for u in portfolios}  # fmt: skip
+
+        def accepted(u: Any) -> Iterable[Any]:
+            """Read one history at a time, skipping evaluations the repo replaces (#3942)."""
+            if history is not None:
+                for e in history.evaluations("portfolios", u.id):
+                    if judged.choose(e, saved[u.id], registry, u).record is not None:
+                        yield e
+
         since = led_since(
             portfolios,
             {r.unit.id: r.added for r in found},
-            # An evaluation that the repo's record replaces never led the ranking (#3942).
-            {
-                u.id: [
-                    e
-                    for e in history.evaluations("portfolios", u.id)
-                    if judged.choose(e, saved[u.id], registry, u).record is not None
-                ]
-                for u in portfolios
-            }
-            if history
-            else {},
+            {u.id: accepted(u) for u in portfolios},
             saved,
             ranked[0].unit.id,
         )

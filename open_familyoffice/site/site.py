@@ -117,9 +117,8 @@ def units_section(  # long-function: one pass over the facts writes the units an
         registry = load(root)
         as_of = _as_of(store, now)
         found = site_graph.nodes(registry, graph(registry))
-        # The edges have no name here, so their memory is free before the pages build (#5018).
-        links = site_graph.by_ticker(found, site_graph.usable(
-            merged(_builds(store, NAME, now))[1], found))  # fmt: skip
+        builds = Store(store).builds(NAME, as_of, usable_only=True) if store else {}
+        links = site_graph.by_ticker(found, site_graph.usable(merged(builds)[1], found))
         loaded_reports = ticker_reports.load(reports or root.parent / ticker_reports.REPORTS)
         prof_ctx = (
             profile.context(registry, Store(store), as_of, links)  # pragma: no mutate, equivalent
