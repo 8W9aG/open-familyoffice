@@ -1,13 +1,13 @@
 {
   "portfolio": "fourteen-sources-serve-first",
-  "fingerprint": "05dd919f1b39a65b99f9e3518850062b7bafbc568e910abf809afd05e3cff83b",
+  "fingerprint": "8f21ca8f883517815ea7e15601ab0d2db313bbd3fb4ccec819668113908f2803",
   "context": "b6841db9e015345f6dcb9750ab5f7e5df81c6ee32bfe03714c3926a8647e612d",
   "protocol": 18,
   "run": "2026-12-29T11:48:52.773064+00:00",
   "start": "1980-03-18T05:00:00+00:00",
   "end": "2026-12-29T00:00:00+00:00",
   "periods": 67294,
-  "verdict": "paper trade",
+  "verdict": "candidate",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -38,6 +38,11 @@
       "name": "position",
       "passed": true,
       "reason": "its mean gross exposure is 71.14%, at least the least of 1%"
+    },
+    {
+      "name": "member selection",
+      "passed": false,
+      "reason": "only 0 period(s) end after the choice on 2026-12-29, so it can't be paper traded on the results that chose its members (#4253)"
     },
     {
       "name": "log score vs closing football-odds-dispersion-22-divisions",

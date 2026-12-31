@@ -2,6 +2,7 @@ name: Fourteen sources of return, sized from the past
 description: "A revision of eight-sources-past-risk (#4813). It keeps seven of the eight strategies, and runs the football rule on 22 divisions in place of 12. It adds six more sources: a bet above Pinnacle's fair odds, closed-end funds cheap and dear within their type, funds of catastrophe bonds, funds of convertible arbitrage, and shorts of funds and of companies that sell rights to their holders. Each size reads only the days before: 0.75% a year over the volatility of the member's daily returns over the bills so far. Company quality, futures and gold have two-thirds of that. A member waits 365 days after its first position before it has a size. All members share one pool of capital with a budget of 1. The claim is a Sharpe ratio over the bills of 2.0 or more on monthly returns from 2018, after costs. The search counts 200 trials. The benchmark is Treasury bills. It is prelive: it trades nothing until promoted."
 status: prelive
 weighting: shared_pool
+chosen_by_results: 2026-12-29
 strategies:
   - strategy: crypto-dollar-falling
   - strategy: kalshi-gdp-stock-quarter

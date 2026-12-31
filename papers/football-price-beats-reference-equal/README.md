@@ -262,3 +262,9 @@ The store holds the twelve divisions' `matches/<division>.jsonl` and FRED's `DTB
 | 2025/26, to May | | | 32 | +46.4% (1.75) |
 
 The divisions' returns, the bookmakers' returns, and the bands of price, promised edge and CLV are in `results.jsonl`.
+
+## Addenda
+
+### 2026-12-31
+
+**The verdict is now *candidate* (#5044).** The evaluator caps a portfolio whose members were chosen by their records until later returns pass the checks (#4253). This portfolio's members were chosen that way, but its specification did not set the date. It now sets `chosen_by_results: 2026-12-11`. No period of the record ends after that date, so `member selection` fails. The returns, the DSR, every other check, and the findings above are unchanged.
