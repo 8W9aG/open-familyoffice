@@ -162,10 +162,10 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **Next:** shares that funds must sell when investors leave (arXiv 2605.30672). First comes a check of its gain a trade against its costs.
+- **Dropped before a test:** shares that funds must sell when investors leave (arXiv 2605.30672). Its gain covers its costs: 0.48% a month before them and 0.44% after 0.25% a trade. But its t of 3.1 over 22 years is a Sharpe ratio of only about 0.66, and 0.61 after those costs. The paper says that its signal isn't known in real time. Our data starts in late 2019, so seven years at that ratio give a t of about 1.6. It can't pass the bar of 3.
+- **Next:** buybacks, short interest, and customers and suppliers. Each gets the same check of its proof before any data.
 - **Waiting for prices:** Chinese companies listed in both Shanghai and Hong Kong. Our price source has no Hong Kong shares.
 - **Dropped without a test:** short sales of new Australian listings, and of small Australian companies in a rights offer. An undated page of Interactive Brokers lists 153 of 2,630 Australian securities as available to borrow. Small new shares are unlikely to be among them.
-- **Later:** shares that funds must sell when investors leave (arXiv 2605.30672). It needs about 12 GB of holdings files, from late 2019 only.
 - **Not wanted:** odds in other sports. It needs paid prices. On 31 December, the maintainer chose to focus on equities.
 - **Dropped without a test:** bond funds that trade under their NAV in a stress. The junk-bond fund `JNK` closed 1% or more under its NAV on only 11 days from 2018, in 2020 and 2022. Two events can't prove a rule. The terms of BlackRock's site also forbid automated downloads.
 - **Dropped without a test:** the market on days with large dividend payments. A discussant of the paper puts the gain at about 1.5% a year. The market moves by about 7% a year on a fifth of its days, so the ratio can't pass about 0.2. Pay dates also start only in about 2020 in our data.
