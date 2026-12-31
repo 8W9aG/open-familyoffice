@@ -9,7 +9,7 @@ The buyer still contributes the full amount to `buys`.
 ## How often purchases match sales
 
 Of 100,980 purchases, 134 (0.13%) matched a sale by another owner.
-For 14 of those purchases, the first matching sale was filed on a later date.
+For 14 of those purchases, sellers first reported the matching sale on a later date.
 Removing the purchase on its filing date would use information that was
 not yet public. None of the 1,128 purchases across the 149 issuer IDs in
 `sp100-listed` matched. This uses the full basket of the
@@ -21,9 +21,9 @@ from 2022 Q1 through 2026 Q1. To repeat the count, read each with
 once per issuer. Use no takeover calendar for this check of reported trades.
 Keep trade dates from 1 January 2022 with positive shares, a positive
 reported price and at least one reporting owner ID. Use the reported price
-before unit corrections. Count each P acquisition once if any S disposal has
-the same issuer, trade date, price and share count and the two sets of owner
-IDs have no member in common. A sale filed after the last quarter is missing.
+before unit corrections. Match a P acquisition to an S disposal with
+the same issuer, trade date, price and share count. Require the two sets of owner
+IDs to have no member in common. Count each matching purchase once. A sale filed after the last quarter is missing.
 Two unrelated trades can match, especially in round lots. A transfer split
 between several buyers can go undetected.
 
