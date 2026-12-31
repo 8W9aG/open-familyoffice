@@ -2,6 +2,7 @@ name: Eight sources of return, sized from the past
 description: "A revision of eight-sources-equal-risk (#3668). It holds the same eight strategies at the same shares of the risk, in one pool of capital with a budget of 1. Only the sizes change. The parent divides each target volatility by the volatility of the member's whole record, so its sizes know the future. Here each size reads only the days before: 2% a year over the volatility of the member's daily returns over the bills so far. Company quality, futures and gold have two-thirds of that. A member waits 365 days after its first position before it has a size, and until then its share stays in bills. A new size takes effect when it is more than 5% away from the one in use, and the pool pays the cost of each change. The claim is that most of the parent's Sharpe ratio doesn't need the hindsight. The search counts the parent's 100 trials and this one. The rules were fixed before the test."
 status: prelive
 weighting: shared_pool
+chosen_by_results: 2026-12-19
 strategies:
   - strategy: crypto-dollar-falling
   - strategy: kalshi-gdp-stock-quarter

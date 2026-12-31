@@ -37,7 +37,7 @@ from datetime import date
 from open_familyoffice.bootstrap_blocks.gap_test import GapTest, case_gap, excess_check
 from open_familyoffice.costs.cash import TOLERANCE, drawdown_check, excess_sharpe
 from open_familyoffice.evaluation.evaluation import Check, Estimate, Evaluation
-from open_familyoffice.evaluation.out_of_sample import member_selection
+from open_familyoffice.evaluation.out_of_sample import PAPER, member_selection
 from open_familyoffice.evaluation.stats.metrics import dsr, psr, sharpe
 from open_familyoffice.evaluation.stats.metrics import (
     mean_gross as mean_gross,  # a simulate phase reads it (#3196)
@@ -492,7 +492,7 @@ def judge(case: Case) -> Evaluation:
     checks += [member_selection(case, judge)] if case.chosen_on is not None else []
     held = all(c.passed for c in checks if c.name == "position")
     candidate = checks[0].passed and checks[1].passed and held
-    paper = all(c.passed for c in checks[2:5]) and (case.chosen_on is None or checks[-1].passed)
+    paper = all(c.passed for c in checks[PAPER]) and (case.chosen_on is None or checks[-1].passed)
     verdict = "paper trade" if candidate and paper else "candidate" if candidate else "rejected"
     return Evaluation(case.kind, case.unit, case.at, case.start, case.end, len(case.rows),
                       metrics, tuple(checks), verdict)  # fmt: skip

@@ -1,0 +1,4 @@
+credit: "Karabeinikov (2026, MQL5 Code Base 81263)"
+section: "Bonds, FX and commodities"
+status: "planned"
+why: "On the first tick of a new bar, the program compares the last close with a range ending one bar earlier."

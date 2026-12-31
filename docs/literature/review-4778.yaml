@@ -1,0 +1,4 @@
+credit: "Fernandez-Perez, Fuertes & Miffre (2019)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "used"
+why: "Complex style weights do not reliably improve on equal weighting."
