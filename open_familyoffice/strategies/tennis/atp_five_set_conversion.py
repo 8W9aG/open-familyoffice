@@ -148,7 +148,8 @@ def better_side(match: betting.Match, levels: Mapping[str, float]) -> int | None
     if match.home not in levels or match.away not in levels:
         return None
     gap = levels[match.home] - levels[match.away]
-    side = HOME if gap > 0 else AWAY
+    # Two equal ratings give an empty band, so neither side gets a bet.
+    side = HOME if gap > 0 else AWAY  # pragma: no mutate, equivalent: no bet at a gap of 0
     found = forecast(match, side)
     if found is None:
         return None
