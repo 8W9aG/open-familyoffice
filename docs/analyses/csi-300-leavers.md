@@ -28,3 +28,21 @@ The bars of `shanghai-event-rules.md`: +0.6 from 2018, a t-statistic of 3, and a
 ## A limit known before the test
 
 There are only two dates a year. The trades of one date move together, so the number of independent events is about 29.
+
+## The result: ID1 fails
+
+The rule ran once, on 586 trades from 30 dates, July 2012 to December 2026. The last date has only a few sessions of its 60.
+
+| Measure | Leavers | Bar | Joiners, for comparison |
+| --- | --- | --- | --- |
+| Sharpe ratio from 2018 | +0.09 | +0.6 | -0.96 |
+| t-statistic, all years | 0.1 | 3 | -2.7 |
+| Sharpe ratio before 2018 | -0.14 | above 0 | -0.38 |
+| Sharpe ratio from 2023 | +0.22 | above 0 | -0.60 |
+| Mean trade before costs | +1.54% | | -3.34% |
+| Standard error, by date | 1.44% | | 1.17% |
+
+- **The leavers don't recover clearly.** The mean comes from two dates, June 2025 and June 2026. The middle trade loses 0.39%.
+- **The joiners fall.** They lose 3.3% against the hedge in 60 sessions, and the loss is larger from 2018. This wasn't the rule, so it is an idea for new data and not a result.
+- **We can't trade the joiners here.** A foreign investor can sell short only some Shanghai and Shenzhen shares, up to a cap.
+- **Trades left out:** 17 leavers with no trade, 4 at the limit and 4 with a missing split.

@@ -146,6 +146,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | The CSI 300 fund after heavy volume in a fall | +0.595 from 2018, t of 2.5; 18 signal days | `shanghai-event-rules.md` |
 | Large Shanghai shares at their lower limit in a panic | +0.25 from 2018 | `shanghai-event-rules.md` |
 | Shanghai shares that fell in calm trading for no market reason | 0.00 from 2018, -0.53 before | `shanghai-quiet-losers.md` |
+| Shares that leave the CSI 300, bought after index funds sell | +0.09 from 2018; the joiners fall 3.3% | `csi-300-leavers.md` |
 | Large Australian shares the session before a Reserve Bank decision | -0.31 from 2018 | `asx-event-rules.md` |
 | Australian banks against property trusts after inflation data | -0.11 from 2018 | `asx-event-rules.md` |
 | Australian shares before a dividend with a tax credit | -0.46 from 2018; +0.34 before costs | `asx-event-rules.md` |
@@ -159,7 +160,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 
 ## In progress or waiting
 
-- **Next:** the Shanghai company events that need dates, in `event-ideas-shanghai-asx.md`: shares that leave the CSI 300, special treatment, and rights offers.
+- **Next:** new Australian listings sold short, after a check of the borrow. Then Australian investment companies under their asset value, and Chinese companies listed in both Shanghai and Hong Kong.
 - **Later:** shares that funds must sell when investors leave (arXiv 2605.30672). It needs about 12 GB of holdings files, from late 2019 only.
 - **Not wanted:** odds in other sports. It needs paid prices. On 31 December, the maintainer chose to focus on equities.
 - **Dropped without a test:** bond funds that trade under their NAV in a stress. The junk-bond fund `JNK` closed 1% or more under its NAV on only 11 days from 2018, in 2020 and 2022. Two events can't prove a rule. The terms of BlackRock's site also forbid automated downloads.
