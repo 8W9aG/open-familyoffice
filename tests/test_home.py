@@ -362,7 +362,9 @@ def test_the_home_page_reads_the_store_s_evaluations_and_live_dates(root, tmp_pa
     store.mkdir()
     asked = {}
     monkeypatch.setattr(home, "went_live", lambda r, unit: asked.setdefault(unit, None))
-    monkeypatch.setattr(home, "led_since", lambda *a: asked.update(led=a[2]))
+    monkeypatch.setattr(
+        home, "led_since", lambda *a: asked.update(led={k: list(v) for k, v in a[2].items()})
+    )
     section = site.units_section(root, store, tmp_path / "backtests", now=NOW)
     site_build.build(tmp_path / "dist", templates=TEMPLATES, sections=(section,))
     assert asked["led"] == {"mix": []} and "mix" in asked  # mix is live, with no evaluation
@@ -506,3 +508,60 @@ def test_the_page_s_tearsheet_parts_come_from_the_same_store_as_the_decision(roo
     context = home.page(registry, rows, root, store, folder, NOW, lambda *args: {"args": args})
     asked = ("portfolios", registry.portfolios["mix"], store, folder, registry)
     assert context["trade"].due and context["parts"] == {"mix": {"args": asked}}
+
+
+def test_replay_reads_the_standing_before_advancing_the_history(standings):
+    def history():
+        record = _evaluation("2026-10-01T00:00:00+00:00", "candidate", 0.9)
+        yield record
+        # A reader may release the evaluation as soon as the replay advances.
+        del record.sharpe
+
+    units = [_unit("a"), _unit("b")]
+    kept = {"a": _kept("candidate", 0.5)}
+    since = home.led_since(units, {}, {"b": history()}, kept, "b")
+    assert since == "2026-10-01T00:00:00+00:00"
+
+
+def test_ticker_links_request_only_usable_edges(root, tmp_path, monkeypatch):  # noqa: F811
+    def builds(self, name, when, *, usable_only=False):
+        assert (self.root, name, when, usable_only) == (tmp_path, site.NAME, NOW, True)
+        return {"granger": (NOW, [link])}
+
+    def collect(nodes, edges):
+        assert set(nodes) == {"x", "y"}
+        assert edges == [link]
+        raise StopIteration
+
+    link = SimpleNamespace(usable=True, source="x", target="y", q=0.01, method="granger", lag=1)
+    monkeypatch.setattr(Store, "builds", builds)
+    monkeypatch.setattr(site.site_graph, "nodes", lambda *args: {"x": None, "y": None})
+    monkeypatch.setattr(site.site_graph, "by_ticker", collect)
+    with pytest.raises(StopIteration):
+        site.units_section(root, tmp_path, now=NOW)(None)
+
+
+def test_judge_reads_each_portfolio_history_as_it_replays_it(tmp_path, monkeypatch, standings):
+    units = [_unit("a"), _unit("b")]
+    registry = SimpleNamespace(portfolios={u.id: u for u in units})
+    rows = [_row("a", "candidate", 0.1), _row("b", "candidate", 0.8)]
+    at = "2026-10-01T00:00:00+00:00"
+    events = []
+    records = {u.id: _kept("candidate", 0.1) for u in units}
+
+    def evaluations(self, kind, key):
+        assert kind == "portfolios"
+        events.append(key)
+        return [_evaluation(at, "candidate", 0.8)]
+
+    def choose(record, saved, source, unit):
+        assert source is registry and saved is records[unit.id]
+        events.append(unit.id)
+        return SimpleNamespace(record=record if unit.id == "b" else None)
+
+    monkeypatch.setattr(Store, "evaluations", evaluations)
+    monkeypatch.setattr(si, "kept", lambda kind, u, *args: records[u.id])
+    monkeypatch.setattr(home.judged, "choose", choose)
+    result = home.judge(registry, rows, tmp_path, tmp_path, tmp_path, NOW)
+    assert events == ["a", "a", "b", "b"]
+    assert result.since == at

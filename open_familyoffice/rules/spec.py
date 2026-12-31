@@ -17,15 +17,15 @@ Mon–Fri in UTC, #823), and ``volume`` its traded volume (#3749). ``series`` re
 on bars (:func:`interpreter.clock_of`, #1074). ``clock`` is the bar hour (#821), ``month_start``
 and ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#824). Inputs read
 ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``copied`` (#3385), ``followed`` (#3391),
-``views`` (#1334), ``emotion`` (#1986), ``cup`` (#1912), ``carry`` (#1415), ``real_exchange_rate``
-(#5079), ``earnings`` (#915), ``greenwald`` (#806), ``piotroski`` (#811) and ``member`` (#865).
-``regime`` and ``calm`` read the market's condition from :mod:`conditions` (#1532). ``log_range``,
-``log_hold``, ``overnight_news``, ``gap`` and ``panel_forecast`` are in :mod:`overnight` (#2092).
-``period_first`` and ``period_min`` read a child in a block of months (:mod:`grammar.periods`,
-#2470). ``comps`` compares a ticker with its peers (:mod:`grammar.comps`, #2533). Other nodes read
-children at offset ``back``. :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no
-rule looks ahead. :func:`family` and :func:`trial` name a rule for the ledger. Rules that differ
-only in a parameter's value are one family.
+``views`` (#1334), ``emotion`` (#1986) and ``cup`` (#1912). Others are ``carry`` (#1415),
+``real_exchange_rate`` (#5079), ``earnings`` (#915), ``greenwald`` (#806), ``piotroski`` (#811) and
+``member`` (#865). ``regime`` and ``calm`` read the market's condition from :mod:`conditions`
+(#1532). ``log_range``, ``log_hold``, ``overnight_news``, ``gap`` and ``panel_forecast`` are in
+:mod:`overnight` (#2092). ``period_first`` and ``period_min`` read a child in a block of months
+(:mod:`grammar.periods`, #2470). ``comps`` compares a ticker with its peers (:mod:`grammar.comps`,
+#2533). Other nodes read children at offset ``back``. :func:`interpreter.interpret` reads only
+``data`` up to ``now``, so no rule looks ahead. :func:`family` and :func:`trial` name a rule for
+the ledger. Rules that differ only in a parameter's value are one family.
 """
 
 from __future__ import annotations
