@@ -1,0 +1,1 @@
+- **Give a betting rule the length of a tennis match.** [`Match.best_of`](../open_familyoffice/sports/matches.py) is the most sets that a match can have, 3 or 5, from tennis-data's rows. A rule sees it before the match. A fixture of the paper trade doesn't have it yet.

@@ -1,0 +1,34 @@
+name: Buy the side of the Fed threshold in doubt that the 2-year yield took on a day of a large stock move
+description: "A revision of kalshi-fed-stock-selloff, which bet on a lower rate after every large fall in stocks. A large stock move marks a day of news, and the 2-year yield says which way that news points for the Fed. Each day, it reads the last day on which SPY's close and the 2-year yield (FRED's DGS2) are both known. It acts only when SPY moved 1.5% or more that day, and the yield moved 0.05 points or more. It buys yes, the side of a higher rate, when the yield rose, and no when it fell. For each FOMC meeting whose Kalshi markets close within 60 days, it takes only the threshold whose last trade is nearest 50c, at 15c to 85c for the side. Each order is 2% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to the decision. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: kalshi-fed-stock-selloff
+tickers: [KALSHI-FED]
+datasets:
+  - {dataset: yahoo-finance, symbol: SPY}
+  - {dataset: fred, symbol: DGS2}
+benchmark: cash
+parameters:
+  days_to_close: 60
+  move: 0.015
+  yield_move: 0.05
+  low: 0.15
+  high: 0.85
+  stake: 0.02
+source:
+  cite: Cieslak and Pang (2021)
+  sample_end: 2017
+  published: 2020
+wanted:
+  - dataset: 30-day fed funds futures (ZQ)
+    provider: CME, through Databento
+    access: paid
+    adds: "The futures-implied probability of each FOMC decision at the close of each large stock move, beside Kalshi's price for the same meeting."
+    expected: "A direct test of the lag, on each of the 113 days of a shock and not only on the 24 positions that settled."
+    impact: high
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each Fed market, in place of trades alone."
+    expected: "Even stakes. Here 6 of 25 positions cost under $200 against a stake near $2,000, and one position earned more than the whole net gain."
+    impact: medium

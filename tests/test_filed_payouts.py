@@ -48,3 +48,13 @@ def test_the_payments_of_each_fiscal_year_sum_to_the_filed_total():
         years[year + (month > 10)] = years.get(year + (month > 10), 0.0) + dollars
     assert {y: round(v, 2) for y, v in years.items() if y < 2017} == {
         2013: 0.14, 2014: 0.61, 2015: 0.88, 2016: 0.55}  # fmt: skip
+
+
+def test_rcs_and_pcm_payments_match_the_filed_totals():
+    rcs = filed_payouts.PAYOUTS["RCS"]
+    fy95 = sum(v for d, v in rcs.items() if d < "1995-02-01")
+    fy96 = sum(v for d, v in rcs.items() if "1995-02-01" <= d < "1996-02-01")
+    assert round(fy95 + 6 * 0.074, 4) == 0.7460
+    assert round(fy96 + 5 * 0.074, 4) == 0.8880
+    assert rcs["2022-12-09"] == 0.051
+    assert filed_payouts.PAYOUTS["PCM"] == {"2022-12-09": 0.08}
