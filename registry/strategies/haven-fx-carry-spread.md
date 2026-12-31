@@ -72,7 +72,7 @@ So the result rests on about four bets, and one of them lasted 15 years. In that
 
 ## Two faults in the data
 
-**The Swiss rate went stale for 23 months.** FRED's archive has no release of the Swiss three-month rate (IR3TIB01CHM156N) between 2022-02-12 and 2024-01-12. So from June 2022, when Swiss rates began to rise, the rule still read −0.75%. It stayed long the yen until February 2024, although the Swiss rate was above the Japanese one by September 2022. The harness reads the same series for the carry that it pays, so it also paid the short franc the wrong way in that time. This makes the recorded result better than the truth on carry, and may make it worse on spot. It is the fault of #2764, which knew of the euro's rate only.
+**The Swiss rate went stale for 23 months.** FRED's archive has no release of the Swiss three-month rate (IR3TIB01CHM156N) between 2022-02-12 and 2024-01-12. So from June 2022, when Swiss rates began to rise, the rule still read −0.75%. It stayed long the yen until February 2024, although the Swiss rate was above the Japanese one by September 2022. The harness reads the same series for the carry that it pays, so it also paid the short franc the wrong way in that time. This makes the recorded result better than the truth on carry, and may make it worse on spot. It is the fault of #2764, which knew of the euro's rate only. Since 2027-01-01 the store fills this hole, and the last section has the new numbers.
 
 To see if the fault decides the verdict, I ran a rough check outside the harness. It uses the newest revision of each month's rate, one or two months after the month, and leaves out costs and the three false closes below. The Sharpe ratio is −0.21 with rates one month old and −0.15 with rates two months old, with a standard error of 0.21, and the largest loss is 40% and 34%. So the rule fails with the right rates too. The check uses revised values, so it is not a backtest, and it does not count as evidence for any rule.
 
@@ -86,3 +86,17 @@ To see if the fault decides the verdict, I ran a rough check outside the harness
 ## Literature issues
 
 None opened. The thesis rests on two papers that `docs/literature/` already covers. This run was unattended, so no new source was searched for.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The rule now holds the franc and sells the yen from October 2022, where it turned only in February 2024 before. In 2022 and 2023 it returns +7.0%, where it returned −6.1%. So, on balance, the stale rate had made the result worse: what the rule lost by turning late was more than the wrong carry gave it. The result is still far below bills. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | −0.15% | +0.49% |
+| Sharpe ratio, net | −0.322 | −0.204 |
+| Maximum drawdown | −36.9% | −36.9% |
+| Deflated Sharpe ratio | 0.060 | 0.162 |
+
+The verdict does not change.

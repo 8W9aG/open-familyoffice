@@ -6,7 +6,7 @@ At the start of each quarter, hold HYG (the iShares high-yield corporate bond ET
 
 - **Claim:** High-yield bonds earn more for their risk unless euro-area money-market rates rose over the last six months.
 - **Rule:** Each quarter, hold HYG unless the euro area's three-month interbank rate is above its value six months before, else bills.
-- **Result:** Sharpe +0.32 against HYG's +0.26 from 2007 to 2026, with a drawdown of 23% against 35%; rejected.
+- **Result:** Sharpe +0.36 against HYG's +0.26 from 2007 to 2026, with a drawdown of 23% against 35%; rejected.
 
 ## The mechanism
 
@@ -57,7 +57,7 @@ The rule held HYG for 37% of the time, with a beta of 0.38 to it. Its costs took
 
 The rule held HYG in these spans: 2008-04 to 2008-07, 2009-01 to 2010-10, 2012-04 to 2013-07, 2019-10 to 2020-07, 2020-10 to 2022-04, and 2024-07 to 2026-04. It holds bills now. It held bills from 2008-07 to 2009-01, when HYG lost 15%. The largest loss, from 2008-05-01 to 2009-03-09, came partly while it held HYG before 2008-07 and after 2009-01. As in the first trial, the euro rate fell in the crisis, so the rule went back into HYG before the lowest point.
 
-**A hole in the data.** ALFRED records no vintage of `IR3TIB01EZM156N` with the values for 2014-01 to 2017-10 until 2018-01-03. So from 2014 to 2018 the rule read the value for 2013-12 as the latest. That value was higher than six months before, so the rule held bills. In fact the rate fell below zero in these years. In 2014 to 2018 HYG returned +12.8% and the rule +1.4%. So this test does not show what the rule would have done from 2014 to 2018. The OECD published these values at the time, so the hole is in the record, not in what the market knew. Issue #2764 records the hole and its effect on the other units that read the series.
+**A hole in the data.** ALFRED records no vintage of `IR3TIB01EZM156N` with the values for 2014-01 to 2017-10 until 2018-01-03. So from 2014 to 2018 the rule read the value for 2013-12 as the latest. That value was higher than six months before, so the rule held bills. In fact the rate fell below zero in these years. In 2014 to 2018 HYG returned +12.8% and the rule +1.4%. So this test does not show what the rule would have done from 2014 to 2018. The OECD published these values at the time, so the hole is in the record, not in what the market knew. Issue #2764 records the hole and its effect on the other units that read the series. Since 2027-01-01 the store fills it, and the last section has the new numbers.
 
 **After the source.** From 2020-01-01, the edge's out-of-sample span (1,745 bars), the rule's Sharpe ratio is +0.47 against HYG's +0.31, with a mean excess above zero. Before 2020 it is +0.61 against +0.44, with a mean excess below zero. The rule held bills from 2022-04 to 2024-07, while the ECB raised its rates. In that span it returned +10.2% and HYG +3.7%, which is most of the gain after 2020.
 
@@ -67,8 +67,22 @@ The rule held HYG in these spans: 2008-04 to 2008-07, 2009-01 to 2010-10, 2012-0
 
 - HYG starts in 2007, so the test has only about one and a half credit cycles before 2020. VWEHX, from 1980, would cover more cycles, but the graph's edge was found on HYG.
 - The OECD's monthly rate is an average over the month, so a change shows up in it later than in a daily rate. The `wanted` entry names the ECB's daily rates.
-- ALFRED has no vintage of the series for 2014 to 2017 (#2764), so the rule read a stale value for four years.
+- ALFRED has no vintage of the series for 2014 to 2017 (#2764), so the rule read a stale value for four years. Since 2027-01-01 the store dates those values by an estimate.
 
 ## Literature issues
 
 None. The thesis cites no paper, only the dependency graph's build as of 2020-01-01.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The rule now holds HYG from 2014-10 to 2018-01, where the stale rate kept it in bills. In 2014 to 2017 it returns +10.3% against HYG's +12.7%, where it returned +1.3%. So the section on the hole above, its spans and its first numbers describe the run before this one. The rule still earns no more than HYG when it holds it, so the thesis stays rejected. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +3.55% | +4.00% |
+| Sharpe ratio, net | +0.324 | +0.359 |
+| Maximum drawdown | −22.6% | −22.6% |
+| Deflated Sharpe ratio | 0.276 | 0.276 |
+
+The verdict does not change.

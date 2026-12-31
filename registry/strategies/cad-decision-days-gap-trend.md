@@ -91,3 +91,17 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Deflated Sharpe ratio | 0.110 | 0.056 |
 
 The verdict does not change.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The old run read a stale rate where ALFRED kept no vintage: until 2018 for the euro, for months in 2013 and 2014 for the other currencies, and in 2022 and 2023 for the franc. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.02% | +1.14% |
+| Sharpe ratio, net | −0.332 | −0.281 |
+| Maximum drawdown | −14.5% | −14.6% |
+| Deflated Sharpe ratio | 0.056 | 0.089 |
+
+The verdict does not change.
