@@ -26,7 +26,7 @@ from open_familyoffice.baskets import Basket
 from open_familyoffice.costs import a_shares, contracts, uk_reits
 from open_familyoffice.costs.borrow import Borrow, borrow
 from open_familyoffice.costs.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
-from open_familyoffice.costs.pairs import FX, Rates, rates
+from open_familyoffice.costs.pairs import FX, Rates, rates, real_exchange_rate
 from open_familyoffice.costs.quotes import Spread, spread
 from open_familyoffice.evaluation import search, source_dates
 from open_familyoffice.fields import (
@@ -140,6 +140,7 @@ class Ticker:
     title_names: tuple[str, ...] = ()  # allowlisted page-title names for GDELT (#3447)
     exact_aliases: tuple[str, ...] = ()  # GDELT's names for it, legal suffix kept (#4316)
     rates: Rates | None = None  # a tradable currency pair's, and only a pair's (#1081)
+    real_exchange_rate: str | None = None  # a pair's base currency's, as a ticker id (#5079)
     fees: str | None = None  # the costs.VENUES key whose fee each fill pays, if not the run's
     events: str | None = None  # the ticker of the events that cancel a taker's order (#2852)
     hourly: Source | None = None  # hourly bars source when not the first (#1360)
@@ -314,7 +315,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
     optional = {
         "contract", "chain", "tradable", "spread", "wikipedia", "aliases", "title_names",
         "exact_aliases", "rates", "fees", "hourly", "team", "dividend_source", "share_class",
-        "value_field", "events", "replication", "a_share", "borrow", "uk_reit"}  # fmt: skip
+        "value_field", "events", "replication", "a_share", "borrow", "uk_reit",
+        "real_exchange_rate"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -340,6 +342,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   title_names=fields.aliases(path, f.get("title_names", []), "title_names"),
                   exact_aliases=fields.aliases(path, f.get("exact_aliases", []), "exact_aliases"),
                   rates=rates(path, f.get("rates"), market == FX and tradable),
+                  real_exchange_rate=real_exchange_rate(path, f, market == FX and tradable),
                   a_share=a_shares.parse(path, f), uk_reit=uk_reits.parse(path, f),
                   fees=uk_reits.fees(f) or a_shares.fees(f), events=f.get("events"),
                   team=fields.team(path, f["team"]) if "team" in f else None, hourly=hourly,

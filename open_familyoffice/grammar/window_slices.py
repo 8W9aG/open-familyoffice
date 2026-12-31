@@ -9,10 +9,10 @@ cases.
 
 from __future__ import annotations
 
+from open_familyoffice.grammar import own_series
 from open_familyoffice.rules.interpreter_context import BARS, INPUTS, Context, Node, Short, clock_of
 
 SLICED = ("ratio", "difference")  # the pair operators that sliced reads a window of at once
-_ON_BARS = ("series", "cot")  # the inputs that stay on the ticker's bars below a bar node
 
 
 def sliceable(n: Node, ctx: Context) -> bool:
@@ -34,7 +34,7 @@ def sliceable(n: Node, ctx: Context) -> bool:
     if op in SLICED:
         return clock == BARS and sliceable(args["a"], ctx) and sliceable(args["b"], ctx)
     # regime and calm read through regime_reads in value(), not through ctx.input.
-    return op in INPUTS and op not in ("regime", "calm") and (clock == BARS or op in _ON_BARS)
+    return op in INPUTS and op not in ("regime", "calm") and (clock == BARS or op in own_series.OPS)
 
 
 def sliced(n: Node, count: int, ctx: Context, back: int) -> list[float]:

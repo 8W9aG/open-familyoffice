@@ -1,0 +1,9 @@
+name: "Real broad effective exchange rate of Canada, monthly (BIS)"
+market: economic
+venue: BIS, via FRED
+regulated: false
+currency: CAD
+tradable: false
+sources:
+  - dataset: fred
+    symbol: RBCABIS
