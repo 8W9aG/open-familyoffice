@@ -73,6 +73,8 @@ The test: `uv run python scripts/backtest.py index-futures-output-gap`, one tria
 
 Both weaknesses that the thesis named showed up. The rule bought in 2001 and 2008 while stocks were still falling, so it caught the rest of the first fall and nearly all of the second, and its largest loss runs from May 2001 to March 2009. It also sat in bills from January 2011 to July 2016, while the two futures gained 92%. The spell from 2020 made about half of its compounded return, and that is one event.
 
+**Note of 2027-01-01.** A revision, [`index-futures-output-gap-turn`](index-futures-output-gap-turn.md), waits for output to rise and compares the two-year change with its median. It was rejected too. This unit's record now counts both trials: its deflated Sharpe ratio is 0.915, and its verdict is the same. The revision also found that the lower mean was not why the rule stayed out from 2011 to 2016. The two-year change was then counted from near the bottom of the slump.
+
 ## What it did without
 
 - **The paper's own measure.** Only summaries of the abstract were read. The two-year change less its mean may differ from the paper's gap. In particular, a deep slump lowers the ten-year mean, so output can look above trend for years afterwards. That may be why the rule stayed out from 2011 to 2016. It was not tested.
