@@ -21,7 +21,7 @@ from open_familyoffice.data.markets import cups
 from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.data.markets.options import listing_fees
 from open_familyoffice.evaluation import conditions
-from open_familyoffice.grammar import fund_reads, listings
+from open_familyoffice.grammar import fund_reads, listings, own_series
 from open_familyoffice.rules import dcf, greenwald, piotroski
 from open_familyoffice.rules.spec import (
     EARNINGS,
@@ -171,6 +171,8 @@ def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
         found += fxcarry.sources(registry, strategy.tickers)
     if reports := sorted(cot.reports_in(strategy.rule)):
         found += cot.sources(strategy.tickers, reports)
+    if uses(strategy.rule, own_series.REAL):  # each pair's real effective exchange rate (#5079)
+        found += own_series.sources(registry, strategy.tickers)
     if uses(strategy.rule, "regime") or uses(strategy.rule, "calm"):  # the factors (#1532)
         found += [s for s in conditions.FACTORS if s not in strategy.datasets]
     return found
@@ -226,6 +228,7 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     ``international-results`` series of each ticker's team (#1912). With ``carry``, they are
     also the two short rates of each currency pair (:func:`fxcarry.sources`, #1415). With
     ``cot``, they are each ticker's CFTC Commitments of Traders reports (:func:`cot.sources`).
+    With ``real_exchange_rate``, they are each pair's series of that name (#5079).
     With ``regime`` or ``calm``, they are also :data:`conditions.FACTORS` that the strategy
     doesn't list in its datasets (#1532).
 
