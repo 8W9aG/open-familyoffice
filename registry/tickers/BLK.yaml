@@ -3,6 +3,7 @@ market: equities
 venue: NYSE
 regulated: true
 currency: USD
+share_count: COMMON  # not the units of its subsidiary, or the fully diluted total (#2723)
 # The old BlackRock, Inc. (CIK 1364742, now BlackRock Finance) filed until a new holding company
 # (CIK 2012383) took it over on 2024-10-01, when it bought GIP. The new CIK filed the 10-Q for
 # 2024-09-30 (#2558).
