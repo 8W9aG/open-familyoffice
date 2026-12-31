@@ -2,6 +2,12 @@
 
 Draw `draw-1231000913`: a revise draw for a daily strategy in the options market, revising `covered-call-expiry-week` (family `covered-call-expiry-week`). This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Holding uncapped S&P 500 shares in option-expiry weeks and a 30-delta covered call in other weeks beats holding the covered call all the time.
+- **Rule:** Hold `SPY` during the monthly option-expiration week (`expiry` 2 to 6) and `CBOE-BXMD` on all other days.
+- **Result:** Sharpe +0.46 against CBOE-BXMD's +0.56 from 1993 to 2026, with a drawdown of 49% against 47%; candidate.
+
 ## The claim
 
 In `covered-call-expiry-week`, holding `CBOE-BXMD` only in the monthly option-expiration week and three-month Treasury bills in the other three weeks was rejected (net Sharpe ratio +0.15 against `CBOE-BXMD`'s +0.56, deflated Sharpe ratio 0.828). Two flaws drove that failure: sitting in bills for 76.6% of days forfeited both the equity risk premium and the variance risk premium in the other three weeks, and holding a covered call *during* the expiry week capped equity upside in the exact week that Stivers and Sun (2013) report higher stock returns.
@@ -51,3 +57,46 @@ Combining Stivers and Sun's (2013) expiry-week calendar with a daily switch betw
   - The net Sharpe ratio is at or below `CBOE-BXMD`'s buy-and-hold Sharpe ratio.
   - The `excess after costs and tax` check does not reject zero excess Sharpe over `CBOE-BXMD` at the 10% one-sided level.
   - The strategy trails `CBOE-BXMD` in the out-of-sample window after `2010-12-31`.
+
+## The test
+
+`uv run python scripts/backtest.py covered-call-outside-expiry-week --family`, on 2026-12-31 UTC. It ran on `8,536` daily bars from `1993-02-02` to `2026-12-30` (the common span of `SPY` and `CBOE-BXMD`), with trading costs, Cboe's monthly roll cost, and UK tax. This is trial 2 in the `covered-call-expiry-week` family; rerunning the family updated `backtests/covered-call-expiry-week.json` to count both trials (its DSR fell from `0.828` to `0.593`, verdict unchanged: `rejected`). Nothing in the rule changed after the thesis.
+
+## The result
+
+**Verdict: `candidate`.** Staying invested all the time raised the deflated Sharpe ratio to `0.961` against the `0.95` threshold over `2` trials, passing the DSR, maximum drawdown (`49.3% <= 50%`), position (`99.97%`), and look-ahead oracle checks. Every check on whether the switch adds value over holding `CBOE-BXMD` failed:
+
+- **Excess after costs and tax:** the rule's monthly Sharpe ratio over bills trails `CBOE-BXMD` by `-0.1704` (one-sided `p = 0.9996` over `407` months; mean excess `-0.031%` a period).
+- **StepM:** does not reject zero alpha at a 10% family-wise error rate.
+- **Pool candidate:** does not qualify (`8,534` in-market periods, `null p = 1.000` at the 0th percentile against `0.05`, despite `in-market PSR 0.996`).
+
+| 1993 to 2026 | This rule, net | CBOE-BXMD held |
+| --- | --- | --- |
+| Total | +1,375.0% | +2,197.5% |
+| Return a year | +8.3% | +9.7% |
+| Volatility | 16.3% | 15.7% |
+| Sharpe ratio | +0.46 | +0.56 |
+| Sortino ratio | +0.63 | +0.78 |
+| Max drawdown | −49.3% | −47.1% |
+
+The rule was in the market on `99.98%` of days (`mean gross exposure 99.97%`), with `turnover 0.191`. Trading costs took `17%` of pre-cost Sharpe (passing Carver's one-third `trading speed` limit) and compounded to a `181.6%` drag. Its Fama–French five-factor plus momentum alpha is `-1.9%` a year (standard error `0.6%`, `R² = 0.940`), with benchmark beta `1.02` and market beta `0.85` (`down 0.87`, `up 0.82`).
+
+**After the source (`2010-12-31`).** The `after the source` check passed: over the `4,022` daily bars after Stivers and Sun's (2013) sample end, the rule posted a Sharpe ratio of `+0.85` against `CBOE-BXMD`'s `+0.84` (mean excess `+0.003%` a period, before subtracting bills). Before `2010-12-31` (`4,514` bars), however, the rule lagged badly (`+0.47` against `+0.68`, mean excess `-0.011%` a period).
+
+**Did the thesis hold? No.** Two of the three pre-test refutation tests fired:
+
+- **Net Sharpe ratio:** `+0.46` is `0.10` below `CBOE-BXMD`'s `+0.56`.
+- **Excess after costs and tax:** fails (`p = 0.9996`), with negative excess return and higher volatility and drawdown than `CBOE-BXMD`.
+- **Out of sample after `2010-12-31`:** passed marginally (`+0.85` against `+0.84`), which is far too small to offset the full-sample shortfall or the switching costs.
+
+Switching out of `CBOE-BXMD` into `SPY` twelve times a year fixes the parent's 76.6% cash drag (lifting the verdict from `rejected` to `candidate`), but it adds turnover, volatility, and drawdown without beating `CBOE-BXMD` bought and held.
+
+## What it had to do without
+
+- **Option-only closing.** Switching between `CBOE-BXMD` and `SPY` turns over the entire equity leg 12 times a year, rather than buying back only the 30-delta call before expiry week. Recording `cboe-spx-option-chains-1990` under `wanted` in the YAML would let a future test close only the call at its quoted bid-ask spread.
+- **1986–1992 history.** `SPY` begins in January 1993, shortening the common sample by about 6.5 years compared with `CBOE-BXMD` alone.
+- **Time-varying roll costs.** As in the parent unit, the harness charges one mean roll cost for `CBOE-BXMD` across the sample rather than crisis-specific option spreads.
+
+## Literature
+
+All three cited sources already have reviews in `docs/literature/`: Stivers and Sun (2013) in `docs/literature/option-expiration-week-returns.md`, Carr and Wu (2009) in `docs/literature/variance-risk-premiums.md`, and Israelov and Nielsen (2015) in `docs/literature/covered-calls-uncovered.md`. No new literature issues were opened.
