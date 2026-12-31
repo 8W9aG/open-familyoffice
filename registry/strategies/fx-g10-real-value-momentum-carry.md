@@ -2,6 +2,12 @@
 
 Draw `draw-1231021539`: a revise draw for a quarterly strategy in the fx market, on `fx-g10-value-momentum-carry`. This unit is trial 3 in the family `fx-g10-value-momentum`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** G10 currencies that rank high on five-year real value, momentum and carry together beat those that rank low, by enough to beat bills.
+- **Rule:** Each quarter, hold seven dollar-quoted G10 currencies long or short by the distance of their summed ranks from the mean, half the capital on each side.
+- **Result:** Sharpe +0.26 and +2.8% a year, against bills' +1.9% a year, from 2004 to 2026, with a drawdown of 9%; rejected.
+
 ## The claim
 
 Rank seven G10 currencies, each quoted in US dollars, on the five-year change in their real exchange rate, on 12-1 momentum and on carry. Add the three ranks. A book that is long the currencies above the mean and short those below it, in proportion to the distance, earns more than three-month Treasury bills after costs.
@@ -53,3 +59,52 @@ The five years are the source's and the parent's. No other window or weight will
 Expected: a small positive excess return over bills, with a Sharpe ratio of 0.1 to 0.4, and less of the total from one quarter than in the parent. The deflated Sharpe ratio will probably stay below its level, because the effect is small and the family has three trials.
 
 Refuted if the mean return after costs is at or below the bill rate, or if the mean excess after 2011-07-31 is at or below 0, or if the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py fx-g10-real-value-momentum-carry`, on Yahoo's daily FX and the BIS real effective rates from FRED, with each currency's three-month rate gap as carry, quoted spreads, IBKR's FX commission, and idle cash at the three-month bill rate. The book trades from 2004-10-04 to 2026-12-30 (5,785 periods). The returns are net of costs and before tax: the book holds shorts, which the tax rules here don't cover.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.448 against the level 0.95, over the family's 3 trials. StepM does not reject a zero alpha at a family-wise error of 10%. The excess over bills has a one-sided p of 0.19, against a level of 10%.
+
+| Metric | This unit, net | Bills |
+| --- | --- | --- |
+| Total | +84.0% | +50.4% |
+| A year | +2.8% | +1.9% |
+| Volatility | 4.0% | 0.2% |
+| Sharpe ratio | +0.26 | — |
+| Max drawdown | −9.1% | 0.0% |
+
+Costs came to 4.7% of capital over the run, 6% of the Sharpe ratio before costs. The alpha against the Fama–French five factors with momentum is +0.5% a year, with a standard error of 0.8%. The beta to the stock market is 0.04.
+
+**After the source.** The mean excess over bills was 0.006% a period in the 1,772 periods to 2011-07-31, and 0.003% a period in the 4,013 periods after it. That is near 0.7% a year after the source, still above zero.
+
+**The thesis did not hold.** The mean return beat bills, and the mean excess after the source is above zero. But the deflated Sharpe ratio is under the level, which the thesis named as a refutation.
+
+### Did the real rate help?
+
+No. These splits were made after the test, on the same data. They explain the result, and they are not trials to choose from. Each figure is the mean excess over bills a year, net of costs, with its Sharpe ratio. The parent's figures come from its record and its write-up.
+
+| Span | This unit | The parent | Real value alone | Nominal value alone |
+| --- | --- | --- | --- | --- |
+| From 2008-10-02 | +1.2% (0.30) | +1.5% (0.32) | +0.5% (0.13) | +1.3% (0.25) |
+| From 2009-01-02 | +0.8% (0.21) | +0.9% (0.21) | +0.1% (0.04) | +0.5% (0.14) |
+| From 2011-08-01 | +0.7% (0.19) | +0.7% (0.18) | +0.4% (0.14) | +0.5% (0.15) |
+
+- **Real value was no better than nominal value.** On the same days it was weaker in each span. The two ranks are alike but not the same: over 72 quarter starts from 2008 to 2026, their mean rank correlation is 0.71. The difference holds two things, relative prices and the basket of the effective rate. This test can't say which of them cost the return, so it does not reject the source's bilateral measure.
+- **The new years added almost nothing.** From October 2004 to October 2008, the parent had no book. This unit's mean excess there was +0.1% a year.
+- **One quarter still matters.** The last quarter of 2008 earned 7 of the run's 22 points over bills, against 12 of 28 in the parent. The book held five currencies then, with half of the capital short the Canadian dollar. So the wider book shrank that quarter's share, but did not end it.
+- **The first quarter was thin again.** From October to December 2004, only the franc, the Canadian dollar and the yen had a year of prices. From January 2005 six currencies did, and the Australian dollar joined in 2007.
+- **Momentum earned nothing for the third time.** Alone, its mean excess is −0.2% a year (−0.05) over the full run. Carry alone earned +1.0% a year (0.20).
+
+The three trials now say much the same thing. Quarterly sorts of these currencies earn near 0.7% a year over bills after 2011, and that is too little to tell from luck.
+
+## What it did without
+
+- **The bilateral real rate of the source.** FRED's consumer price series for six of the countries stopped between 2021 and 2025, so the rule uses the effective rate.
+- **Three of the ten currencies.** SEK, NOK and DKK are not registered in dollars. They are recorded under `wanted`.
+- **The fundamentals of Menkhoff and others (2017).** Productivity, export quality, net foreign assets and output gaps are not registered for these countries.
+- **Real-time BIS values before 2014.** FRED's first vintage is from 2014-02-18, so earlier values use the harness's estimated release dates and that vintage's values.
+
+## Literature issues opened
+
+- #5082: Menkhoff, Sarno, Schmeling and Schrimpf (2017), Currency value.
