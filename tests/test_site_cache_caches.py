@@ -32,3 +32,13 @@ def test_on_turns_every_cache_on_in_one_folder_and_off_after(tmp_path, monkeypat
     assert site_caches.folder() == tmp_path / "xdg" / "open-familyoffice"
     with site_caches.on() as root:
         assert root == tmp_path / "xdg" / "open-familyoffice"
+
+
+def test_only_uncapped_builds_start_parallel_warming(tmp_path, monkeypatch):
+    from open_familyoffice.site_cache import warm
+
+    monkeypatch.setattr(warm, "warm", lambda *args: 7)
+    monkeypatch.setenv("CAPPED_REPORT", str(tmp_path / "report"))
+    assert site_caches.warm(None, None, tmp_path) == 0
+    monkeypatch.delenv("CAPPED_REPORT")
+    assert site_caches.warm(None, None, tmp_path) == 7
