@@ -1,0 +1,18 @@
+{
+  "id": "draw-1231195903",
+  "drawn_at": "2026-12-31T19:59:03.759466+00:00",
+  "seed": 759466,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "daily",
+  "unit": "option-side-policy-uncertainty",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices options at it"
+  ],
+  "suggestions": {},
+  "need": 0.7071067811865475,
+  "branch": "experiment/draw-1231195903"
+}
