@@ -120,6 +120,7 @@ FRED = {
     "GDP": ("quarterly", "log"), "GDPC1": ("quarterly", "log"),
     "GASREGW": ("weekly", "log"), "GDPNOW": ("quarterly", "diff"),
     "ICSA": ("weekly", "log"), "CCSA": ("weekly", "log"), "NFCI": ("weekly", "diff"),
+    "IPN213111S": ("monthly", "log"),
     "INDPRO": ("monthly", "log"), "M2SL": ("monthly", "log"), "PAYEMS": ("monthly", "log"),
     "RRSFS": ("monthly", "log"), "PCEC96": ("monthly", "log"),
     "ADPMNUSNERSA": ("monthly", "log"),
