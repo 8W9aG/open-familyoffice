@@ -51,7 +51,7 @@ The price source is `yahoo-finance`, symbol `RCS`. It has 8,251 daily bars from 
 
 The NAV is a second series from the same source, `XRCSX`. It has 5,511 values, from 2005-02-03 to 2026-12-30. So the premium is known for the last 22 years, and not for the first 11.
 
-**Caveat: a false net asset value on 2026-12-07.** The NAV fell 8.4% that day and rose 8.9% the next, while the price moved 0.2%. The NAV of `PCM`, another PIMCO fund, did the same on the same two days. Six other PIMCO funds showed nothing. So the premium of 24.7% on that day is false (#5105).
+**Caveat: a false net asset value on 2026-12-07.** The NAV fell 8.4% that day and rose 8.9% the next, while the price moved 0.2%. The NAV of `PCM`, the PCM Fund, did the same on the same two days. `PDI`, `PTY`, `PFN`, `PFL`, `PCN` and `PHK`, six other PIMCO funds, showed nothing. So the premium of 24.7% on that day is false (#5105).
 
 **Caveat: some payouts are missing.** Yahoo has none for 2022-12-09, and Alpha Vantage has $0.051. Yahoo also has none from 1994-10-05 to 1995-09-13, though the fund paid $0.074 a month before and after. About ten payouts are probably missing there, but Alpha Vantage starts in 2000 and can't confirm them. With all of them, the return since 1994 would be about 6.7% a year and not 6.4%. The figures in this report are without them (#5105).
 
@@ -82,7 +82,7 @@ Better sources to consider:
 | 2007-04-12 | 5.6% | 8.1% | 8.8% | 6.2% | 2.9% | 4.7% | 10.6% |
 | 2019-03-29 | −1.9% | 5.0% | 3.2% | −0.4% | 1.2% | 3.8% | 14.7% |
 
-`PTY` and `PCM` are two other PIMCO funds. The holder of `RCS` earned less than the holdings for two reasons. The premium fell from 15.4% to 5.4%. And a payout that is reinvested at a premium buys less than its worth of holdings.
+`PTY` is another PIMCO fund, and `PCM` is the PCM Fund, whose NAV moves much like this one's. The holder of `RCS` earned less than the holdings for two reasons. The premium fell from 15.4% to 5.4%. And a payout that is reinvested at a premium buys less than its worth of holdings.
 
 **It has had two losses of more than a third, and it is in the second.** The largest was 46.66%, from 2019-03-29 to 2020-03-23, and it took 1,568 days to recover. The current one began on 2025-10-02, and the fund is 36.9% below that peak. The main phases are:
 
@@ -143,7 +143,7 @@ Four things make the return: the premium, the payouts, credit and interest rates
 | 2020-06-01 | $0.061 to $0.051 | −16% | 2020-06-02 | −3.6% | 19.5% | 14.8% |
 | 2025-01-02 | $0.051 to $0.040 | −22% | 2025-01-03 | −24.2% | 70.9% | 29.3% |
 
-The NAV did not fall on any of the three days. The larger the premium, the larger the fall was. `PCM` cut its payout from $0.080 to $0.064 in the same month as the last of these, and fell 13.8% on 2025-01-03. The six other PIMCO funds in our data kept theirs, and none fell that day.
+The NAV did not fall on any of the three days. The larger the premium, the larger the fall was. `PCM` cut its payout from $0.080 to $0.064 in the same month as the last of these, and fell 13.8% on 2025-01-03. `PDI`, `PTY`, `PFN`, `PFL`, `PCN` and `PHK` kept theirs, and none fell that day.
 
 - **Investors react to a payout, and the reaction can go on.** [Michaely, Thaler and Womack](../literature/dividend-initiations-omissions.md) find that shares fall when a company stops its dividend, and drift down for up to 12 months. Here, the premium went back to 71% within nine months of the cut of 2025, and then fell. Three cuts are not a test.
 - **Private investors like payouts.** [The Dividend Disconnect](../literature/dividend-disconnect.md) says that investors treat dividends and price gains as separate things. That can explain why some pay $1.80 for $1.00 of bonds.
@@ -179,7 +179,7 @@ From 2026-09-30 to 2026-12-30, `RCS` returned −8.9% with payouts, and its NAV 
 | December to 2026-12-30 | −8.0% | +0.2% | −1.1% | −5.4% | −3.0% | −1.6% | −0.2% | −0.7% | −0.1% |
 | 2026 to 2026-12-30 | −11.6% | +0.8% | −10.7% | −11.2% | −10.6% | −9.3% | −0.3% | −1.0% | +8.2% |
 
-**The whole group lost its premium in 2026.** At the end of 2025 all eight PIMCO funds in our data were above their NAV, by 4% to 18%. On 2026-12-30 `RCS` was the only one still above. The other seven were 4% to 7% below.
+**The whole group lost its premium in 2026.** At the end of 2025 `RCS`, `PCM` and the six other PIMCO funds of section 3 were all above their NAV, by 4% to 18%. On 2026-12-30 `RCS` was the only one still above. The other seven were 4% to 7% below.
 
 **The payout did not change.** The shares went ex-dividend for $0.04 on 2026-10-13, 2026-11-13 and 2026-12-11.
 
@@ -205,7 +205,7 @@ This run read no news. So the table gives the largest moves and the scheduled ev
 
 On the days of the largest falls, the NAV moved by less than 0.3%. So those falls were in the premium.
 
-Volume was high at the end: about 498,500 shares on 2026-12-29 and 445,000 on 2026-12-30, more than three times the median. Only 2026-01-09 was busier in 2026.
+Volume was high at the end: about 498,500 shares on 2026-12-29 and 445,000 on 2026-12-30, more than three times the median. Only 2026-01-09 was busier than 2026-12-29 in 2026.
 
 Sentiment: not applicable. `gdelt` has no mention of `RCS`.
 
@@ -221,7 +221,7 @@ This run found no notice of a merger, a rights offer or an end date in the proje
 
 **Hindsight.** Each idea comes from the full history to 2026-12-30, and none is evidence of an edge. The first and the third read the premium, so each counts as a trial in the family of `closed-end-fund-discounts-within-type`.
 
-- **Sell the fund whose premium is far above its sisters'.** Take the PIMCO taxable bond funds `RCS`, `PCM`, `PDI`, `PTY`, `PFN`, `PFL`, `PCN` and `PHK`. Each week, sell short the one with the highest premium when it is more than 20 points above the group's median. Hold the other seven against it in equal weights, and close when the gap is under 10 points. Source: Patro, Piccotti and Wu (2017) and section 4. Refuted if the return after costs and the borrow fee is not above bills, or if `RCS` and `PHK` give all of it. `data_through: 2026-12-30`.
+- **Sell the fund whose premium is far above its sisters'.** Take the eight similar funds `RCS`, `PCM`, `PDI`, `PTY`, `PFN`, `PFL`, `PCN` and `PHK`. Each week, sell short the one with the highest premium when it is more than 20 points above the group's median. Hold the other seven against it in equal weights, and close when the gap is under 10 points. Source: Patro, Piccotti and Wu (2017) and section 4. Refuted if the return after costs and the borrow fee is not above bills, or if `RCS` and `PHK` give all of it. `data_through: 2026-12-30`.
 - **Trade the days after a payout cut.** Take each fund in `closed-end-funds` that cuts its monthly payout by 10% or more, at the declared day of `alpha-vantage`. Sell it short at the close of the next session, hedge it with the ETF of its type, and hold for 60 sessions. Source: Michaely, Thaler and Womack (1995) and section 5. Refuted if the mean hedged return after costs and the borrow fee is not above zero by two standard errors. The rule sells after the first fall, so the −24.2% of 2025-01-03 can't help it. `data_through: 2026-12-30`.
 - **Leave out a fund that pays more than it earns.** Add a filter to `closed-end-fund-discounts-within-type`. Compare each fund's yearly payout over its NAV with the NAV's return a year over the last three years. Buy no fund where the first is more than 5 points higher. Source: section 5, on a payout that the NAV can't support. Refuted if the monthly Sharpe ratio after costs does not rise in the harness. `data_through: 2026-12-30`.
 - **Buy the year's losers among taxable bond funds before January.** Rank the basket's funds of the types `HYG` and `LQD` by price return for the year, five trading days before the end of December. Buy the worst fifth and sell at the end of January. Source: Starks, Yong and Zheng (2006) and section 5. The project has an open issue for the test on municipal funds, #4826. Refuted if it does not beat all such funds held over the same weeks, after costs and tax. There is one trade a year, so the test will be weak. `data_through: 2026-12-30`.
