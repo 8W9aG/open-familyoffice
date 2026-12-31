@@ -115,6 +115,14 @@ def test_a_month_from_before_the_first_vintage_is_left_to_the_estimate(tmp_path)
     assert _known(dated[:24]) == [(_month(i) + LAG).timestamp() for i in range(-24, 0)]
 
 
+def test_a_month_dated_at_the_first_vintage_counts_in_a_hole(tmp_path):
+    late = _month(9) + timedelta(days=50)
+    bars = [*(_bar(i, _month(6)) for i in range(6)), *(_bar(i, late) for i in range(6, 10)),
+            *(_bar(i, _month(i) + LAG) for i in range(10, 15))]  # fmt: skip
+    got = _known(_store(tmp_path, bars).records(EURO))
+    assert got[6:10] == [(_month(i) + LAG).timestamp() for i in range(6, 10)]
+
+
 @pytest.mark.parametrize("source", [Source("fred", "PAYEMS"), Source("other", EURO.symbol)])
 def test_another_series_keeps_its_times(tmp_path, source):
     # A statistic can really come out late, and nobody knew it before then.
