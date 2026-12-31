@@ -2,7 +2,7 @@
 
 - **Claim:** Positive quarterly earnings surprises drive post-earnings drift in `KO` (Bernard and Thomas, 1989).
 - **Rule:** Daily, hold `KO` at 20% target vol when latest `earnings(sue)` is positive; else bills.
-- **Result:** +9.57%/yr, Sharpe +0.522, DD −26.8%, DSR 0.926 over 1,926 days; rejected.
+- **Result:** +6.85%/yr, Sharpe +0.454, DD −26.8%, DSR 0.958 over 3,622 days; rejected.
 
 ## Thesis
 

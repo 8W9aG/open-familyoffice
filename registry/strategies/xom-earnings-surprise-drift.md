@@ -2,7 +2,7 @@
 
 - **Claim:** Positive quarterly standardized unexpected earnings (`earnings(sue)`) predict post-earnings drift in `XOM` (Bernard and Thomas, 1989).
 - **Rule:** Daily, hold `XOM` at 20% target vol whenever latest point-in-time `earnings(sue)` from `sec-edgar` and `sec-xbrl` is positive; else bills.
-- **Result:** +8.29%/yr, Sharpe +0.419, DD −13.1%, DSR 0.859 over 1,666 days; rejected.
+- **Result:** +3.29%/yr, Sharpe +0.175, DD −24.5%, DSR 0.748 over 3,680 days; rejected.
 
 ## Thesis
 
