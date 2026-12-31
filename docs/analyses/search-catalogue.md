@@ -154,6 +154,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Australian investment companies that are cheap for themselves | -0.79 from 2018; about 0 before costs | `asx-investment-companies.md` |
 | Companies that an investor asks to sell themselves (13D, Item 4) | -0.21 from 2018; -3.0% a trade before costs | `activist-reasons.md` |
 | Oil and gas trusts ranked by a forecast of their next payout | -0.33 from 2018; about 0 before costs | `royalty-trusts.md` |
+| Classic statistical arbitrage with 15 factors, on the cheapest shares | -2.77 from 2018; +0.77 before costs, with a t of 3.6 over all years | `classic-stat-arb.md` |
 
 ## Four pages that aren't tests
 

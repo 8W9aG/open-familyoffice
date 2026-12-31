@@ -18,3 +18,19 @@ Avellaneda and Lee (2010) split each share's return into 15 common factors and a
 - a ratio above 0 before 2018, and above 0 from 2023.
 
 The result before costs, and the result with no delay, are reported to show what fails. They can't make a pass.
+
+## Result: SA1 fails, on its costs alone
+
+The test runs from January 2008 to December 2026, with 293 open shares on average.
+
+| | All years | To 2017 | From 2018 | From 2023 | A year |
+| --- | --- | --- | --- | --- | --- |
+| **SA1 after costs** | **−2.77 (t −12.1)** | −2.79 | −2.77 | −2.41 | −11.8% |
+| SA1 before costs | +0.83 (t +3.6) | +0.88 | +0.77 | +0.86 | +3.3% |
+| No delay, before costs | +1.04 (t +4.6) | +1.12 | +0.96 | +0.99 | +4.5% |
+| No delay, after costs | −2.47 (t −10.8) | −2.63 | −2.29 | −1.93 | −10.7% |
+
+- **The effect is real and steady.** Before costs it holds in each period, 16 years after the paper.
+- **It is far too small for us.** Each dollar traded earns 1.95 basis points and costs 8.63. About 5 of those are the commission, and the rest is the spread.
+- **Without any spread it still fails.** The commission alone is more than twice the gain. The rule trades 68% of the capital each day.
+- **Its use is as an input.** A forecast that costs nothing to hold can choose the better time for a trade that another signal wants.
