@@ -13,6 +13,7 @@ US-dollar values are read. A proxy statement's values are not read (:data:`PROXY
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Mapping
 from datetime import date
 from typing import Any
@@ -67,7 +68,17 @@ FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
     ),  # fmt: skip
     # Cash and short-term investments is their sum: few filers tag the total (#589).
     "short_term_investments": (("ShortTermInvestments", "MarketableSecuritiesCurrent"), False),
-    "cash": (("CashAndCashEquivalentsAtCarryingValue",), False),
+    # The first is the balance sheet's cash. The others stand in for it (STAND_INS, #2782).
+    "cash": (
+        (
+            "CashAndCashEquivalentsAtCarryingValue",
+            "CashAndCashEquivalentsAtCarryingValueIncludingDiscontinuedOperations",
+            "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+            "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            "Cash",
+        ),
+        False,
+    ),  # fmt: skip
     "short_term_debt": (("DebtCurrent", "ShortTermBorrowings"), False),
     "taxes_payable": (("TaxesPayableCurrent", "AccruedIncomeTaxesCurrent"), False),
     "liabilities": (("Liabilities",), False),
@@ -98,6 +109,10 @@ FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
         True,
     ),  # fmt: skip
 }
+# The fields whose later concepts hold more than the first, or less (#2782). The cash-flow
+# statement gives cash with restricted cash for older year-ends too. Such a total must not
+# restate a period's cash. So these fields read a later concept by the rule of _stand_ins.
+STAND_INS = ("cash",)
 UNITS = ("USD", "USD/shares", "shares")  # the units read: dollars, per share, and shares
 YEAR = (350, 380)  # the days of a period that counts as a fiscal year, for a flow
 QUARTER = (80, 100)  # the days of a period that counts as a quarter (#565)
@@ -136,6 +151,7 @@ CLASS_SEP = ":"  # separates the CIK from the share class, as in "1403161:A.eps_
 # Each longer period with the shorter one, of the same start, that a quarter is the rest of.
 STEPS = ((HALF, QUARTER), (NINE, HALF), (YEAR, NINE))
 Flow = tuple[str, str, str, float]  # a fact's start, end, filing date and value
+Values = dict[tuple[str, str], float]  # one concept's values, by period end and filing date
 
 
 def symbol(
@@ -302,17 +318,81 @@ def first_and_restated(rows: list[tuple[str, str, float]]) -> list[tuple[str, st
     return kept
 
 
+def _values(
+    document: Mapping[str, Any], concept: str, flow: bool, since: str, least: float
+) -> Values:
+    """One concept's annual flows, or its balances, by period end and filing date.
+
+    Args:
+        document: The company-facts file.
+        concept: The concept's name.
+        flow: Whether to read flows of a year (:data:`YEAR`), or else balances.
+        since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
+        least: The least value to read.
+
+    Returns:
+        ``{(period end, filing date): value}``. The first fact of a period and filing wins.
+    """
+    found: Values = {}
+    units = _units(document, concept)
+    for unit in UNITS:
+        for fact in units.get(unit, []):
+            if flow != ("start" in fact) or not _counts(fact, since):
+                continue  # a flow needs a period, a balance a single date
+            if flow and not lasts(fact["start"], fact["end"], YEAR):
+                continue
+            value = float(fact["val"])
+            if value >= least:
+                found.setdefault((fact["end"], fact["filed"]), value)
+    return found
+
+
+def _stand_ins(read: Iterable[Values]) -> Values:
+    """The values of a field whose later concepts only stand in for the better ones (#2782).
+
+    A later concept's value counts when both of these hold:
+
+    - Its period ends after each period that a better concept gives in the same filing.
+    - No better concept gave that period in the same filing or an earlier one.
+
+    So a wider total never restates a period's own value. A better concept that comes later
+    does restate a stand-in.
+
+    Args:
+        read: Each concept's values, by period end and filing date, in order of preference.
+
+    Returns:
+        The values that count, by period end and filing date.
+    """
+    found: Values = {}
+    for values in read:
+        newest: dict[str, str] = {}  # each filing's newest period end, of a better concept
+        first: dict[str, str] = {}  # each period end's first filing, of a better concept
+        for end, filed in found:
+            newest[filed] = max(end, newest.get(filed, end))
+            first[end] = min(filed, first.get(end, filed))
+        found |= {
+            (end, filed): value
+            for (end, filed), value in values.items()
+            # A period that a better concept gives in the same filing fails both tests. So an equal
+            # end in one, or an equal filing in the other, changes nothing.
+            if end > newest.get(filed, "")  # pragma: no mutate, equivalent
+            and (end not in first or filed < first[end])  # pragma: no mutate, equivalent
+        }
+    return found
+
+
 def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tuple[str, str, float]]:
     """One field's values from a company-facts file, each with the date it was filed.
 
     A flow is kept only for a period of a year (:data:`YEAR`), so quarterly and
     year-to-date values don't mix in. A balance is a value at one date. Where two of a
     field's concepts give a value for the same period end and filing, the first concept in
-    :data:`FIELDS` wins. A later filing that repeats a period's value unchanged, as each
-    10-K repeats last year's, is left out. So each value after a period's first is a
-    restatement. A share count below :data:`MIN_SHARES` is left out (#2532), and so is a
-    proxy statement's fact (:data:`PROXY_FORMS`, #2695). So is a fact that isn't
-    :func:`reported` (#4805).
+    :data:`FIELDS` wins. A field of :data:`STAND_INS` has a stricter rule. A later filing
+    that repeats a period's value unchanged, as each 10-K repeats last year's, is left out.
+    So each value after a period's first is a restatement. A share count below
+    :data:`MIN_SHARES` is left out (#2532), and so is a proxy statement's fact
+    (:data:`PROXY_FORMS`, #2695). So is a fact that isn't :func:`reported` (#4805).
 
     Args:
         document: The parsed JSON of ``data.sec.gov/api/xbrl/companyfacts/CIK##########.json``.
@@ -329,23 +409,12 @@ def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tupl
     if field not in FIELDS:
         raise ValueError(f"unknown field {field!r}: one of {', '.join(FIELDS)}")
     concepts, flow = FIELDS[field]
-    found: dict[tuple[str, str], float] = {}
-    for concept in concepts:
-        units = _units(document, concept)
-        for unit in UNITS:
-            for fact in units.get(unit, []):
-                if flow != ("start" in fact) or not _counts(fact, since):
-                    continue  # a flow needs a period, a balance a single date
-                if flow:
-                    days = (
-                        date.fromisoformat(fact["end"]) - date.fromisoformat(fact["start"])
-                    ).days
-                    if not YEAR[0] <= days <= YEAR[1]:
-                        continue
-                value = float(fact["val"])
-                if field in SHARE_COUNTS and value < MIN_SHARES:
-                    continue
-                found.setdefault((fact["end"], fact["filed"]), value)
+    least = MIN_SHARES if field in SHARE_COUNTS else -math.inf
+    read = [_values(document, concept, flow, since, least) for concept in concepts]
+    if field in STAND_INS:
+        found = _stand_ins(read)
+    else:
+        found = {key: value for values in reversed(read) for key, value in values.items()}
     return first_and_restated([(end, filed, value) for (end, filed), value in found.items()])
 
 
