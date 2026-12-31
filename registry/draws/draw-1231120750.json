@@ -1,0 +1,25 @@
+{
+  "id": "draw-1231120750",
+  "drawn_at": "2026-12-31T12:07:50.480898+00:00",
+  "seed": 480898,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "fx-havens-fed-holdings-growth",
+      "iron-condor-when-options-dear"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "need": null,
+  "branch": "experiment/draw-1231120750"
+}
