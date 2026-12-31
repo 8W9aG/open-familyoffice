@@ -132,7 +132,7 @@ def test_results_keep_only_completed_matches_with_both_scores():
                                             "home_goals": 2, "away_goals": 1}]  # fmt: skip
 
 
-@pytest.mark.parametrize("score", ["W/O", "", None, "nan", "2.5", [1]])
+@pytest.mark.parametrize("score", ["W/O", "", None, "nan", "2.5", [1], float("inf"), -1, "-1", 1.7])
 def test_a_score_that_is_not_a_number_loses_only_its_match(score):  # #4805
     def match(name, *scores):
         return {"id": name, "commence_time": "t", "home_team": "H", "away_team": "A",
