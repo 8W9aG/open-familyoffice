@@ -535,3 +535,105 @@ def test_a_fact_of_a_period_that_had_not_ended_is_left_out():
     assert xbrl.flows_of(document, ["Revenues"], "") == [
         ("2025-01-01", "2025-12-31", "2026-02-01", 5.0)]  # fmt: skip
     assert xbrl.quarters(document, "revenue_q") == []
+
+
+# Cash, whose later concepts only stand in for the first (#2782)
+
+CASH, OTHER_CASH, RESTRICTED, WITH_DISPOSALS, PLAIN = xbrl.FIELDS["cash"][0]
+
+
+def _cash(concepts, since=""):
+    """The cash field of a file with these balances: (period end, filing date, value)."""
+    facts = {name: {"units": {"USD": [_fact(*row) for row in rows]}}
+             for name, rows in concepts.items()}  # fmt: skip
+    return xbrl.facts({"facts": {"us-gaap": facts}}, "cash", since)
+
+
+def test_cash_goes_on_under_the_restricted_total_when_a_company_changes_its_tag():
+    # Emerson's cash, in millions. Its filings tag only the restricted total from 2022.
+    assert _cash({
+        CASH: [("2021-12-31", "2022-02-02", 4726)],
+        RESTRICTED: [("2022-03-31", "2022-05-04", 6929), ("2026-09-30", "2026-11-09", 1806)],
+    }) == [
+        ("2021-12-31", "2022-02-02", 4726.0),
+        ("2022-03-31", "2022-05-04", 6929.0),
+        ("2026-09-30", "2026-11-09", 1806.0),
+    ]  # fmt: skip
+
+
+def test_the_restricted_total_of_older_year_ends_never_restates_cash():
+    cash = [("2017-12-31", "2018-02-20", 90), ("2018-12-31", "2019-02-20", 100),
+            ("2018-12-31", "2020-02-20", 100), ("2019-12-31", "2020-02-20", 110)]  # fmt: skip
+    # The 10-K for 2019 gives the total for three more year-ends, and no cash for 2016 or 2017.
+    total = [("2016-12-31", "2020-02-20", 85), ("2017-12-31", "2020-02-20", 95),
+             ("2018-12-31", "2020-02-20", 105), ("2019-12-31", "2020-02-20", 115)]  # fmt: skip
+    alone = [("2017-12-31", "2018-02-20", 90.0), ("2018-12-31", "2019-02-20", 100.0),
+             ("2019-12-31", "2020-02-20", 110.0)]  # fmt: skip
+    assert _cash({CASH: cash}) == _cash({CASH: cash, RESTRICTED: total}) == alone
+
+
+def test_the_first_filing_with_only_the_total_leaves_the_years_that_have_cash():
+    assert _cash({
+        CASH: [("2018-12-31", "2019-02-20", 100)],
+        RESTRICTED: [("2018-12-31", "2020-02-20", 105), ("2019-12-31", "2020-02-20", 115)],
+    }) == [("2018-12-31", "2019-02-20", 100.0), ("2019-12-31", "2020-02-20", 115.0)]  # fmt: skip
+
+
+def test_cash_that_comes_after_a_stand_in_restates_it_from_its_own_filing():
+    # Gilead's 10-Qs of 2022 tag only the total, and its 10-Ks tag cash too.
+    assert _cash({
+        CASH: [("2022-09-30", "2023-02-22", 50), ("2022-12-31", "2023-02-22", 54)],
+        RESTRICTED: [("2022-09-30", "2022-11-01", 49), ("2022-09-30", "2023-05-03", 48)],
+    }) == [
+        ("2022-09-30", "2022-11-01", 49.0),
+        ("2022-09-30", "2023-02-22", 50.0),  # and the total of May 2023 comes too late
+        ("2022-12-31", "2023-02-22", 54.0),
+    ]  # fmt: skip
+
+
+def test_the_stand_ins_of_cash_have_an_order_and_the_first_filing_of_each_counts():
+    names = (CASH, OTHER_CASH, RESTRICTED, WITH_DISPOSALS, PLAIN)
+    for n in range(len(names)):
+        row = ("2020-03-31", "2020-05-01")
+        assert _cash({name: [(*row, k)] for k, name in enumerate(names) if k >= n}) == [
+            (*row, float(n))]  # fmt: skip
+
+
+def test_the_order_of_the_facts_does_not_change_which_stand_ins_count():
+    # The earliest filing of a period that gives cash decides, not the last one in the file.
+    twice = [("2020-03-31", "2020-05-01", 7), ("2020-03-31", "2021-05-01", 7)]
+    # The newest period with cash in a filing decides. So the total for 2018 doesn't count.
+    years = [("2017-12-31", "2020-02-20", 1), ("2019-12-31", "2020-02-20", 3)]
+    for step in (1, -1):
+        assert _cash({CASH: twice[::step], RESTRICTED: [("2020-03-31", "2020-09-01", 9)]}) == [
+            ("2020-03-31", "2020-05-01", 7.0)]  # fmt: skip
+        assert _cash({CASH: years[::step], RESTRICTED: [("2018-12-31", "2020-02-20", 2)]}) == [
+            ("2017-12-31", "2020-02-20", 1.0), ("2019-12-31", "2020-02-20", 3.0)]  # fmt: skip
+
+
+def test_a_stand_in_counts_for_a_newer_period_than_the_cash_of_the_same_filing():
+    assert _cash({
+        CASH: [("2018-12-31", "2020-02-20", 100)],
+        RESTRICTED: [("2019-12-31", "2020-02-20", 115)],
+    }) == [("2018-12-31", "2020-02-20", 100.0), ("2019-12-31", "2020-02-20", 115.0)]  # fmt: skip
+
+
+def test_a_share_count_of_a_million_is_read_and_one_share_less_is_not():  # #2532
+    rows = [_fact("2023-12-31", "2024-02-01", xbrl.MIN_SHARES - 1),
+            _fact("2024-12-31", "2025-02-01", xbrl.MIN_SHARES)]  # fmt: skip
+    doc = {"facts": {"dei": {"EntityCommonStockSharesOutstanding": {"units": {"shares": rows}}}}}
+    assert xbrl.facts(doc, "shares_outstanding") == [("2024-12-31", "2025-02-01", xbrl.MIN_SHARES)]
+
+
+def test_cash_reads_no_stand_in_from_before_the_first_filing_date():
+    rows = {RESTRICTED: [("2019-12-31", "2020-02-20", 1), ("2020-12-31", "2021-02-20", 2)]}
+    assert _cash(rows, "2020-06-01") == [("2020-12-31", "2021-02-20", 2.0)]
+
+
+def test_a_field_with_no_stand_ins_still_fills_an_older_period_from_a_later_concept():
+    facts = {"LongTermDebtNoncurrent": [("2019-12-31", "2020-02-20", 5)],
+             "LongTermDebt": [("2018-12-31", "2020-02-20", 4)]}  # fmt: skip
+    doc = {"facts": {"us-gaap": {name: {"units": {"USD": [_fact(*row) for row in rows]}}
+                                 for name, rows in facts.items()}}}  # fmt: skip
+    assert xbrl.facts(doc, "long_term_debt") == [
+        ("2018-12-31", "2020-02-20", 4.0), ("2019-12-31", "2020-02-20", 5.0)]  # fmt: skip

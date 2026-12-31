@@ -7,8 +7,8 @@ driver: ""
 summary: >-
   The common stock of Emerson Electric, a US maker of automation equipment and software for
   plants, which bought National Instruments in 2023 and the rest of AspenTech in 2025. Our
-  copy has daily bars from 1972 and every results release from 2014. Its cash field stops in
-  2021 (#2782). The stock moves with the market, with a beta of about one, and most of its
+  copy has daily bars from 1972 and every results release from 2014. Its cash field
+  goes on under a newer tag from 2022 (#2782). The stock moves with the market, with a beta of about one, and most of its
   own large moves came on results days.
 sources:
   - "Registry dataset yahoo-finance, series EMR (daily bars, 1972-06-01 to 2026-12-11)"
@@ -106,14 +106,14 @@ The price source is `yahoo-finance`, symbol `EMR`: 13,747 daily bars from 1972-0
 | --- | --- | --- |
 | `yahoo-finance` | Daily bars, adjusted for splits and dividends | One bar of no volume, on 1975-04-11 |
 | `sec-edgar` | Corporate events and results releases (8-K Item 2.02) | Starts in 2014. No Item 5.02 events |
-| `sec-xbrl` | Fundamentals as filed | `cash` stops at 2021-12-31 (#2782) |
+| `sec-xbrl` | Fundamentals as filed | `cash` includes restricted cash from 2022-03-31 (#2782) |
 | `sec-insiders` | Daily sums of insiders' Form 4 trades | No names, so no person's history |
 | `index-history` | S&P 100 membership | A member from 2012-09-23 in our copy |
 | `gdelt` | News mentions and emotions | From 2023Q1. Thin: 83 mentions in 2026Q4 |
 
 - **Results releases:** `sec-edgar` holds 62 Item 2.02 8-Ks, from 2014-08-05 to 2026-11-04. Two are not quarterly results: the recast of segments on 2025-11-20 and the recast for pension accounting on 2026-10-13. So this copy is more complete than for `CHTR` (#2722).
 - **Timing of results:** most releases came before the open, between 10:30 and 12:30 UTC. The releases for fiscal 2026's first three quarters came after the close, at about 20:05 to 21:05 UTC. They came on 2026-02-03, 2026-05-05 and 2026-08-04, so the next session took them. The release of 2026-11-04 came before the open again. The field `8-K 2.02 close` gives the session that took each one.
-- **Cash (#2782):** `sec-xbrl` reads cash from one tag, which Emerson stopped using after 2021. SEC company facts give $1.806 billion on 2026-09-30 under another tag. A rule that takes the latest value sees $4.726 billion, the value of 2021-12-31. 39 of 169 `cash` series in the local store have the same fault. `greenwald-epv-sp100` reads `cash`.
+- **Cash (#2782):** Emerson stopped using the balance sheet's cash tag after 2021. Until 2027-01-01, `sec-xbrl` read only that tag, so a rule that took the latest value saw $4.726 billion, the value of 2021-12-31. Now `cash` goes on with the tag that Emerson uses, which includes restricted cash. It gives $1.806 billion on 2026-09-30. `greenwald-epv-sp100` reads `cash`.
 - **The pension change:** the recast of 2026-10-13 is in an 8-K exhibit, not a new 10-K or 10-Q. So `sec-xbrl` holds the old values for the quarters before fiscal 2026's fourth quarter. The difference is $0.01 a share or less in each quarter.
 - **Splits and dividends:** the adjusted close shows 218 dividends. This report did not count the splits.
 - **Gaps:** none longer than 7 days. The longest is from 2001-09-10 to 2001-09-17, when the US exchanges closed after the attacks of 11 September.
@@ -123,7 +123,6 @@ The price source is `yahoo-finance`, symbol `EMR`: 13,747 daily bars from 1972-0
 
 **What our copy cannot show, and better sources:**
 
-- **Cash under the newer tag** (EDGAR XBRL, free, high): #2782.
 - **Orders and backlog each quarter** (the company's releases, free, high): underlying orders are the first number in each release. Our copy has no series of them.
 - **Names on Form 4** (`sec-insiders`' source files, free, medium): to give each officer's trades, and to check the buys of 2020-07-21.
 - **Officers' changes** (8-K Item 5.02 in EDGAR, free, medium): our copy of `sec-edgar` reads none.
@@ -235,7 +234,7 @@ Papers with open issues and no review yet:
 | `sp100-weekly-reversal` | 2008 | −45.3% | −3.54 | none | **rejected** |
 
 - **The results-day rules** (`pead-sp100-sue`, `pead-sp100-next-announcement`) enter at `8-K 2.02 close`. Our copy has Emerson's results days from 2014, so these rules saw `EMR`'s largest own moves. The two recasts of 2025-11-20 and 2026-10-13 are Item 2.02 events too. So a rule that reads every Item 2.02 event counts them as results days.
-- **`greenwald-epv-sp100`** reads `cash`, which stops at 2021-12-31 for Emerson (#2782).
+- **`greenwald-epv-sp100`** reads `cash`, which includes Emerson's restricted cash from 2022 (#2782).
 - **The emotion and HAR strategies** start in 2023. They read `gdelt`, which has few mentions of Emerson (section 3).
 
 **Earlier draws.** No earlier draw names `EMR`. `draw-1212024104`, this one, is its first research draw. No other maker of industrial equipment has a report.
@@ -272,7 +271,6 @@ Known events from 2026-12-12 to the end of 2027Q1 (2027-03-31):
 - **The annual meeting** is on 2027-02-02, online, for holders of record on 2026-11-24 (the proxy). Holders vote on four directors, the officers' pay, KPMG as auditor, and the plan that pays part of directors' retainer in stock.
 - **Officers:** Peter Zornio retires on 2026-12-31 (the 10-K).
 - **The dividend:** in 2026, the stock went ex-dividend on 2026-02-13, 2026-05-15, 2026-08-14 and 2026-11-13 (`yahoo-finance`). So the next may be in mid-February 2027.
-- **Data:** #2782 may change `greenwald-epv-sp100`'s inputs for `EMR`, and so its record.
 
 **Company risk.** This report found no announced split, merger or spin-off, and no sign of a delisting risk.
 
