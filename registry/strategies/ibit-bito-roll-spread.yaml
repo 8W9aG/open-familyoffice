@@ -1,0 +1,19 @@
+name: IBIT versus BITO spot-futures roll-drag spread
+description: "Monthly market-neutral long-short spread between iShares Bitcoin Trust ETF (IBIT, spot Bitcoin) and ProShares Bitcoin Strategy ETF (BITO, CME Bitcoin futures), grounded in Hornback and Whaley (2025) and docs/tickers/IBIT.md. Hornback and Whaley document that spot Bitcoin ETFs outperform futures-based ETFs by eliminating contango roll drag and compressing sponsor fees. Each month it ranks IBIT and BITO on trailing 63-day return and holds the winner long and the laggard short in equal shares, half the book each, targeting zero net equity and Bitcoin beta. The benchmark is cash because the book is market-neutral. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [IBIT, BITO]
+parameters:
+  lookback: 63
+  holdings: 1
+rule:
+  score: return(price, lookback)
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+benchmark: cash
+source:
+  cite: Hornback and Whaley (2025)
+  sample_end: 2024
+  published: 2025
