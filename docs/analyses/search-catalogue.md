@@ -157,6 +157,11 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Classic statistical arbitrage with 15 factors, on the cheapest shares | -2.77 from 2018; +0.77 before costs, with a t of 3.6 over all years | `classic-stat-arb.md` |
 | One model of 25 weak signals on the cheapest shares, traded only above its cost | +0.32 from 2018; +0.42 over all years, with a t of 1.6 | `combined-model.md` |
 | The same model with even risk and no bet on volatility, a second try | +0.75 from 2018; +0.69 over all years, with a t of 2.7 against a bar of 3 | `combined-model.md` |
+| Short funds with twice the return of one share, against the share | -0.27 from November 2022; +1.34 with no borrow fee | `scheduled-leaks.md` |
+| Short funds with two or three times an index, against the plain fund | -0.44 from 2018; -0.46 over all years | `scheduled-leaks.md` |
+| Short both the bull and the bear fund of an index | +0.24 from 2018; +0.89 to 2017 | `scheduled-leaks.md` |
+| Short option-income funds on one share, against the share | -0.63 from February 2023 | `scheduled-leaks.md` |
+| Short the nearest-month fund of oil and gas, against the 12-month fund | +0.04 from 2018 | `scheduled-leaks.md` |
 
 ## Four pages that aren't tests
 

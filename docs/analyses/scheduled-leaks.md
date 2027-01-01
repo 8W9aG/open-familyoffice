@@ -42,3 +42,42 @@ A pass is a candidate. It needs true borrow fees before it counts.
 - We chose funds that trade today or that we knew by name. A fund that closed is missing, and funds close after large falls. A short of those would gain, so this limit makes the result look worse, not better.
 - LK1 and LK4 have at most five years.
 - A broker can recall the shares, and its fee can rise on the day when the trade needs them.
+
+## Results
+
+We ran each trade once, on 1 January 2027. All five fail. Each ratio is a monthly Sharpe ratio over bills, after all costs at the assumed borrow fee.
+
+| Trade | First month | All months | t | To 2017 | From 2018 | From 2023 | Gain a year |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LK1, funds on one share | 2022-11 | -0.27 | -0.6 | none | -0.27 | -0.28 | -0.4% |
+| LK2, funds on an index | 2006-09 | -0.46 | -2.1 | -0.51 | -0.44 | -2.77 | -0.9% |
+| LK3, bull and bear pairs | 2009-02 | +0.37 | 1.6 | +0.89 | +0.24 | -0.95 | +1.5% |
+| LK4, option income | 2023-02 | -0.63 | -1.2 | none | -0.63 | -0.63 | -1.7% |
+| LK5, near and far months | 2008-03 | +0.04 | 0.2 | +0.03 | +0.04 | -1.51 | +0.2% |
+
+The borrow fee decides each result:
+
+| Trade | All months with no fee | Gain a year with no fee | All months at twice the fee | Fee with no gain |
+| --- | --- | --- | --- | --- |
+| LK1 | +1.34 | +2.0% | -1.98 | 4.2% |
+| LK2 | +0.32 | +0.6% | -1.22 | 1.2% |
+| LK3 | +0.73 | +3.0% | +0.01 | 6.1% |
+| LK4 | +0.26 | +0.7% | -1.54 | 1.6% |
+| LK5 | +0.30 | +1.7% | -0.24 | 3.4% |
+
+- **The leak is there in all five.** With no borrow fee, each trade gains. A fee of 1% to 6% a year takes all of it.
+- **Higher interest rates hurt the trades.** Cash from a short earns nothing under our rule. From 2023, LK2, LK3 and LK5 are far below 0.
+- **LK3 and LK5 depend on 2020.** LK3 gained 17.2% in that year and LK5 gained 24.3%. LK5 then lost 15.3% in 2026.
+- **LK1 is the nearest to a real trade.** It gained 1.4% in 2025 and 3.0% in 2026. It needs a true borrow fee well under 4.2%, and it has only four years.
+
+The old crypto trusts, which we did not test, lost this much a year against a cheaper holding:
+
+| Pair | Gap a year |
+| --- | --- |
+| `IBIT` over `GBTC` | 1.3% |
+| `ETHA` over `ETHE` | 1.8% |
+| `IBIT` over `BITO`, for comparison | 4.1% |
+
+Those gaps are near the difference of the published fees, and they are too small to pay for a borrowed share.
+
+**What it means:** the person who lends the share takes the leak. The next test must sell something that needs no borrowed share, such as a futures contract.
