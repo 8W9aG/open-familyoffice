@@ -281,3 +281,17 @@ def test_active_folder_has_put_and_flush(tmp_path, monkeypatch):
         site_memo.flush()
         assert _saved(tmp_path) == 3
     assert site_memo.active_folder() is None
+
+
+def test_saved_results_are_read_by_key_without_retaining_other_rows(tmp_path):
+    with site_memo.active(tmp_path) as folder:
+        _square(2)
+        _square(3)
+        site_memo.flush()
+        assert _square(2) == {"value": 4}
+        (path,) = folder.iterdir()
+        with sqlite3.connect(path) as db:
+            db.execute("DELETE FROM memo WHERE key = ?", (site_memo.key((3,), {}),))
+        db.close()
+        assert _square(3) == {"value": 9}
+    assert CALLS == [(2, 0), (3, 0), (3, 0)]

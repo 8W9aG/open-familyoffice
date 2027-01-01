@@ -6,7 +6,7 @@ A pre-registered trial for `#811`, from `docs/literature/piotroski-f-score.md`. 
 
 - **Claim:** Among stocks in the top prior-year book-to-market quintile, holding high F-score (8–9) firms beats all cheap firms and the universe.
 - **Rule:** Each quarter, hold in equal shares every point-in-time S&P 100 member in the prior year's top book-to-market quintile whose F-score is 8 or 9.
-- **Result:** Sharpe -0.25 against buy-and-hold's +1.01 from 2010 to 2026, with a drawdown of 55% against 36%; rejected.
+- **Result:** Sharpe +0.46 against buy-and-hold's +1.01 from 2010 to 2026, with a drawdown of 50% against 36%; rejected.
 
 ## The rule and pre-registered trial choices
 
@@ -63,3 +63,11 @@ Running `open-familyoffice piotroski --store <store> --history` from 2012-01-01 
 - **Share-basis caveats:** Since #2311, `Data.filed` puts each filed share count on the basis of the close, so book-to-market and `EQ_OFFER` read no later split. Post-merger subsidiary filings on departed tickers (for example, `DD.OLD`) can distort book-to-market if not gated by `member(sp100)`.
 
 **Note, 2026-12-09 (#2311): rerun with no split look-ahead, still rejected.** Before the fix, the book-to-market used a close that carried later splits and a share count that did not. The rerun gives +2.7% a year and a Sharpe ratio of +0.21 against 1/N's +0.76, with a DSR of 0.206. The run before the fix gave −0.2%, −0.01 and 0.021. The time in the market fell from 22% to 7%. The long-short unit `piotroski-f-score-long-short-sp100` gives the same result as before.
+
+**Note, 2026-12-31 (#2723): rerun with the share counts of companies with several classes, still rejected.** SEC's company-facts file omits a cover count that has a share class. So `shares_outstanding` had stopped or was missing for about 14 members, such as Alphabet, Meta, Mastercard, Nike and Charter. It now comes from the filings' cover pages. The share count sets the book-to-market and the test for new shares. The return goes from −2.0% to −1.3% a year, and the Sharpe ratio from −0.25 to −0.16.
+
+**Note, 2027-01-01 (#5132): rerun with the debt of companies that changed their tag, still rejected.** The score needs the long-term debt of two year-ends, and `sec-xbrl` had lost it for 40 companies of the universe, such as Verizon and ExxonMobil. So those had no score. The rule now holds stocks 42% of the time, from 11%. The return goes from −1.3% to +5.6% a year, and the Sharpe ratio from −0.16 to +0.31 against 1/N's +0.84. The DSR is 0.074.
+
+**Note, 2027-01-01 (#5138): rerun with each company's own equity, still rejected.** `sec-xbrl` had let a wider total, with noncontrolling interests, restate the equity of older years. The rule marks a stock as cheap by last year's cutoff of book-to-market, and it drops a period that was restated since. So for 31% of the companies and quarters, the cutoff used a balance that was too old, by about nine months. With the fix, that falls to 3% (#5155 has the rest). The return goes from +5.6% to +9.6% a year, the Sharpe ratio from +0.31 to +0.48 against 1/N's +0.84, and the maximum drawdown from 56% to 50%. Nearly all of that is one quarter. From January to March 2020, the old cutoff kept the rule in stocks that lost 39%, and the new one kept it in bills. So the better figures are no evidence for the rule.
+
+**Note, 2027-01-01 (#5155): rerun with last year's values as a reader had them then, still rejected.** The cutoff of last year's book-to-market dropped a period that was restated since, and took an older one. In this strategy's store, that happened to the equity of 3.3% of the companies and quarters, and to the diluted share count of 4.6%. Now it happens to none. One quarter changes: from January to March 2024 the rule earned 16.3%, and not 26.1%. The return goes from +9.6% to +9.1% a year, and the Sharpe ratio from +0.48 to +0.46 against 1/N's +0.84. The DSR goes from 0.261 to 0.246. The long-short unit `piotroski-f-score-long-short-sp100` gives the same result as before.

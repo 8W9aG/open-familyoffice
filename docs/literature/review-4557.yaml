@@ -1,0 +1,4 @@
+credit: "Mancino (2025)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "Mancino uses Dune SQL to compare Pump.fun minting and exchange activity with Solana totals."

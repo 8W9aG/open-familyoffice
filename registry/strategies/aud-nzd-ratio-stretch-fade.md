@@ -6,7 +6,7 @@ Draw `draw-1226220915`: strategies, explore, FX, daily. The draw suggested CADUS
 
 - **Claim:** A stretch of two standard deviations in the ratio of the Australian to the New Zealand dollar returns to its one-year mean.
 - **Rule:** Each day, short the dearer and long the cheaper of the two beyond two deviations, until the ratio is at its mean; else bills.
-- **Result:** +1.5% a year against bills' +1.5% a year from 2007 to 2026, with a Sharpe of -0.00 and a drawdown of 12%; rejected.
+- **Result:** +1.5% a year against bills' +1.5% a year from 2007 to 2026, with a Sharpe of -0.01 and a drawdown of 12%; rejected.
 
 ## The claim
 

@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from load_clock import communicate, wait_until
 
-from tests.conftest import LOOP_SECONDS, run_loop
+from tests.conftest import LOOP_SECONDS, loop_env, run_loop
 
 ROOT = Path(__file__).resolve().parents[1]
 LOOP = ROOT / "scripts" / "agent_loop.sh"
@@ -59,6 +59,8 @@ def _env(tmp_path: Path, script: str) -> dict[str, str]:
 
 
 def _loop(cwd: Path, env: dict[str, str], *args: str) -> subprocess.CompletedProcess[str]:
+    """Run the loop in ``cwd``. Each call limits its runs, so no loop goes on for ever (#5024)."""
+    assert "--runs" in args or "--dry-run" in args, "pass --runs: the loop has no limit without it"
     return run_loop([str(LOOP), "next-issue", "--quiet", *args], cwd=cwd, env=env)
 
 
@@ -312,12 +314,30 @@ def test_the_loop_refuses_a_folder_that_isnt_its_worktree(tmp_path):
     env = _env(tmp_path, "true")
     other = tmp_path / "other"
     other.mkdir()
-    done = _loop(main, env, "--worktree", str(other))
+    done = _loop(main, env, "--runs", "1", "--worktree", str(other))
     assert done.returncode == 2 and "is not a worktree of" in done.stderr
-    done = _loop(main, env, "--worktree", str(main))
+    done = _loop(main, env, "--runs", "1", "--worktree", str(main))
     assert done.returncode == 2 and "is the main checkout: pass --here" in done.stderr
-    done = _loop(other, env)
+    done = _loop(other, env, "--runs", "1")
     assert done.returncode == 2 and "not in a git repository" in done.stderr
+
+
+def test_the_loop_finds_no_repository_above_its_folder(tmp_path):
+    # As when pytest's temporary folder is inside a checkout (#5024).
+    outer = _repo(tmp_path)
+    inside = outer / "logs" / "pt"
+    inside.mkdir(parents=True)
+    assert _git(inside, "rev-parse", "--show-toplevel") == str(outer.resolve())  # git finds it
+    seen = tmp_path / "seen"
+    done = _loop(inside, _env(tmp_path, f'touch "{seen}"'), "--runs", "1")
+    assert done.returncode == 2 and "not in a git repository" in done.stderr
+    assert not seen.exists()  # no run started
+    assert not (tmp_path / "repo-next-issue").exists()
+
+
+def test_a_call_of_the_loop_without_a_limit_is_refused(tmp_path):
+    with pytest.raises(AssertionError, match="pass --runs"):
+        _loop(tmp_path, {})
 
 
 def test_the_loop_works_in_a_named_worktree_and_keeps_relative_paths(tmp_path):
@@ -344,7 +364,8 @@ def test_a_second_loop_takes_the_next_worktree_while_the_first_holds_its_own(tmp
     env = _env(tmp_path, f'touch "{started}"; while [ ! -e "{tmp_path}/go" ]; do sleep 0.05; done')
     first = subprocess.Popen(
         [str(LOOP), "next-issue", "--quiet", "--runs", "1"],
-        cwd=main, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        cwd=main, env=loop_env(main, env),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
     )  # fmt: skip
     try:
         _wait_for(started)
@@ -355,7 +376,7 @@ def test_a_second_loop_takes_the_next_worktree_while_the_first_holds_its_own(tmp
         assert f"{tmp_path / 'repo-next-issue'} is in use by another loop" in second.stderr
         assert f"created the worktree {tmp_path / 'repo-next-issue'}-2" in second.stderr
         assert not (tmp_path / "repo-next-issue-2" / "logs" / "agent_loop.lock").exists()
-        named = _loop(main, env, "--worktree", str(tmp_path / "repo-next-issue"))
+        named = _loop(main, env, "--runs", "1", "--worktree", str(tmp_path / "repo-next-issue"))
         assert named.returncode == 2
         assert f"is in use by another loop (process {first.pid})" in named.stderr
     finally:
@@ -386,7 +407,8 @@ def test_two_ctrl_cs_release_the_lock_too(tmp_path, ctrl_c_twice):
     env = _env(tmp_path, f'touch "{started}"; sleep 3600')
     loop = subprocess.Popen(
         [str(LOOP), "next-issue", "--quiet", "--runs", "1"],
-        cwd=main, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        cwd=main, env=loop_env(main, env),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
     )  # fmt: skip
     _wait_for(started)
     lock = tmp_path / "repo-next-issue" / "logs" / "agent_loop.lock"

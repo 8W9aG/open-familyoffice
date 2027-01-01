@@ -1,0 +1,4 @@
+credit: "Cao, Goyal, Yang, Zhan & Zhang (2026, SSRN 7812722)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "At each month-end a frozen ResNet-50 converts 20 trading days of adjusted prices and volume into 2,048 features."

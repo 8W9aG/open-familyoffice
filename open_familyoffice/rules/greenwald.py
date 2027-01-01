@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice.data.filings import xbrl
+from open_familyoffice.data.filings import stale_facts, xbrl
 from open_familyoffice.rules.spec import GREENWALD_FIELDS as FIELDS
 from open_familyoffice.rules.spec import Parameters, SpecError
 from open_familyoffice.storage.symbol_windows import joined, symbols
@@ -32,6 +32,7 @@ XBRL_FIELDS = (
     "short_term_debt", "preferred_stock", "minority_interest", "shares_outstanding",
     "shares_diluted",
 )  # fmt: skip
+EARNINGS_FIELDS = ("operating_income", "depreciation", "capex")  # each year's EPV needs all three
 DEFAULT_TAX_RATE = 0.25  # fallback when pretax_income is non-positive or unfiled
 MAX_TAX_RATE = 0.50  # cap on one-year effective tax spikes
 DEFAULT_NEAR = 0.15  # EPV within ±15% of book value counts as "near"
@@ -313,7 +314,8 @@ def evaluate(
         price: Optional latest share price for ``price_to_floor``.
 
     Returns:
-        The company's :class:`Valuation`, or None when required filings are missing.
+        The company's :class:`Valuation`, or None when required filings are missing or stale
+        (:func:`stale_facts.fresh`).
 
     Raises:
         ValueError: ``cost_of_capital`` is not positive/finite, ``years < 1``, or ``near`` is bad.
@@ -325,11 +327,15 @@ def evaluate(
     # Validate near eagerly even when filings are incomplete.
     classify(1.0, 1.0, near)
     earned = _yearly_earnings(by_field, years)
-    book, shares = _latest(by_field.get("equity", ())), _shares(by_field)
+    # The newest balances leave out an asset that was last filed years ago (#5132).
+    latest = stale_facts.fresh(by_field)
+    book, shares = _latest(latest.get("equity", ())), _shares(latest)
     if earned is None or book is None or shares is None:
         return None
+    if not all(latest.get(field) for field in EARNINGS_FIELDS):
+        return None  # its earnings stop years ago, so they don't say what it earns now
     adj_earnings, nopats = earned
-    net_bridge, ncav = _bridge(by_field)
+    net_bridge, ncav = _bridge(latest)
     epv_ops = adj_earnings / cost_of_capital
     epv_eq = epv_ops + net_bridge
     epv_ps, book_ps = epv_eq / shares, book / shares
@@ -433,8 +439,8 @@ def screen(
         if not ciks:
             continue
         by_field = {
-            fld: joined([store.as_of(Source("sec-xbrl", xbrl.symbol(cik, fld, info.share_class)),
-                                     at) for cik in ciks])
+            fld: joined([store.as_of(Source("sec-xbrl", xbrl.symbol(
+                cik, fld, info.share_class, info.share_count)), at) for cik in ciks])
             for fld in XBRL_FIELDS
         }  # fmt: skip
         price_bars = store.as_of(info.sources[0], at) if info.sources else []

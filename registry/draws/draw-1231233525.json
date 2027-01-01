@@ -1,0 +1,17 @@
+{
+  "id": "draw-1231233525",
+  "drawn_at": "2026-12-31T23:35:25.309088+00:00",
+  "seed": 309088,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "weekly",
+  "unit": "kalshi-payrolls-stock-month",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1231233525"
+}

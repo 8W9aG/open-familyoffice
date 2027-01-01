@@ -4,7 +4,7 @@
 
 - **Claim:** Leaving `USDJPY` and `USDCHF` while their hourly volatility is high keeps the carry and misses part of the jumps.
 - **Rule:** Each hour, hold each pair long while its volatility over 120 hours is below that over 6,000 hours, else bills.
-- **Result:** Sharpe −0.14 against the held pairs' +0.15 from 2004 to 2026, with a drawdown of 39% against 38%; rejected.
+- **Result:** Sharpe −0.16 against the held pairs' +0.14 from 2004 to 2026, with a drawdown of 39% against 38%; rejected.
 
 ## The claim
 

@@ -1,0 +1,4 @@
+credit: "Merchant, Levy & Balestriero (2026, arXiv:2612.41421)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "LeJEPA-WM encodes one-second Market-1T quotes and trades, predicts frozen representations and optimizes a small trading layer for net Sharpe."

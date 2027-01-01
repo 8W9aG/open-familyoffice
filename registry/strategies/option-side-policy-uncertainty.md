@@ -85,6 +85,8 @@ The first and last columns are the harness's record. The middle two hold one ind
 
 The last row uses one formula for all four columns, the mean over the standard deviation of daily returns over bills, times √252. The record's own figures are +0.46 for the rule and +0.57 for equal shares. They are higher because the record also adjusts for autocorrelation, and the rule's daily returns have one of −0.14. The order is the same.
 
+**Note, 2026-12-31.** `option-side-vix-over-policy-news` is trial 2 of this family. The deflated Sharpe ratio over two trials is 0.978, and the verdict is still `candidate`. `option-side-policy-news-vix-easing` is trial 3. Over three trials it is 0.961, and the verdict is still `candidate`. The rerun of that day ends on 2026-12-29, and the figures here are from the first run.
+
 **Did the thesis hold? No.** All four refutations came true:
 
 | Test fixed in the thesis | Result |

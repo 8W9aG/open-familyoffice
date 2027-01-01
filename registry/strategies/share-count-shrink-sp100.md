@@ -6,7 +6,7 @@ Draw `draw-1214050907`: an explore draw for a quarterly strategy in the equities
 
 - **Claim:** S&P 100 members whose diluted share count fell the most over their last fiscal year beat 1/N of the universe.
 - **Rule:** Each quarter, hold in equal shares the 33 S&P 100 members with the largest one-year fall in filed diluted shares.
-- **Result:** Sharpe +0.84 against buy-and-hold's +0.95 from 2010 to 2026, with a drawdown of 38% against 36%; candidate.
+- **Result:** Sharpe +0.84 against buy-and-hold's +0.95 from 2010 to 2026, with a drawdown of 39% against 36%; candidate.
 
 ## The claim
 
@@ -42,6 +42,8 @@ Expected: a fully invested book with a Sharpe ratio above 1/N's and a verdict be
 Refuted: a Sharpe ratio at or below 1/N's after costs and tax, or a verdict of `rejected`, or a fail of StepM. A risk: the firms that buy back the most among the largest companies include banks, oil majors and old consumer brands, while the big technology names that drove the index since 2010 also bought back. The write-up will say which names the book held most.
 
 ## The result
+
+**Note, 2027-01-01 (#5136): rerun without the values that a company stopped filing, still a candidate.** The rule input `filed` gives no value once a field is more than 456 days older than the company's newest balance sheet. PM gave no diluted share count for some years before 2018. The rule held it on the old number. At the same date, the Sharpe ratio is +0.844, against +0.838 before. The return a year is +14.2%, against +14.1%, and the largest fall is 38.5%, against 38.4%. The DSR is 1.000, against 1.000. The numbers below are from the earlier runs.
 
 The harness ran the spec from 2010-01-05 to 2026-12-11 (4,261 days), on one trial (`backtests/share-count-shrink-sp100.json`). The verdict is `candidate`.
 

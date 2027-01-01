@@ -1,0 +1,4 @@
+credit: "Lakhani & Lakhani (2026, arXiv:2612.41277)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "The authors fit latent return patterns with Gaussian errors and scaled Dirichlet weights."

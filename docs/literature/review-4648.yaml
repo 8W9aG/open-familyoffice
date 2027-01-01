@@ -1,0 +1,4 @@
+credit: "Wang (2026, arXiv 2611.19530)"
+section: "Evaluation: Sharpe inference and overfitting"
+status: "planned"
+why: "Agents see 56 stocks through the close, with headlines available from their publication minute."

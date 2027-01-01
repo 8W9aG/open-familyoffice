@@ -111,7 +111,7 @@ The price source is `yahoo-finance`, symbol `SLB`: 11,328 daily bars from 1981-1
 | `gdelt` | News mentions and emotions | Very thin: 47 mentions since 2023 (below) |
 
 - **Results releases start late.** `sec-edgar` holds five Item 2.02 8-Ks for SLB: 2025-10-17, 2026-01-23, 2026-04-24, 2026-07-24 and 2026-10-23. EMR's copy goes back to 2014. So a rule that reads `8-K 2.02` sees no SLB results before October 2025. Each of the five was accepted between 11:00 and 12:10 UTC, before the open, so `8-K 2.02 close` gives the same day's session. That agrees with the price: the moves came on the filing days (section 7).
-- **Fundamentals that stop.** In `sec-xbrl`, `cash` stops at 2015-09-30, `short_term_debt` at 2016-12-31, `cogs` at 2017-12-31 and `operating_income` at 2023-12-31. `dividends_per_share` holds only 2007 to 2010. A rule that takes the latest value reads these old values. `cash` is the fault of #2782, a change of tag. `cogs` for service companies is #1886, which names HAL, a peer of SLB. So `gross-profitability-sp100` and `piotroski-f-score-sp100` read a cost from 2017 for `SLB` until it left the index in 2021, and `greenwald-epv-sp100` reads cash from 2015.
+- **Fundamentals that stop.** In `sec-xbrl`, `short_term_debt` stops at 2016-12-31, `cogs` at 2017-12-31 and `operating_income` at 2023-12-31. `dividends_per_share` holds only 2007 to 2010. A rule that takes the latest value reads these old values. `cash` stopped at 2015-09-30 too, until #2782 added the tags that SLB uses now. `cogs` for service companies is #1886, which names HAL, a peer of SLB. So `gross-profitability-sp100` and `piotroski-f-score-sp100` read a cost from 2017 for `SLB` until it left the index in 2021.
 - **Index membership.** `index-history` holds two records for `SLB`: a member on 2008-12-02, and not a member from 2021-03-22. This report did not check the date against the index provider. So the strategies that hold S&P 100 members as known at the time hold `SLB` only from 2008 to March 2021 (section 6).
 - **News.** `registry/datasets/gdelt.yaml` gives no alias for `SLB`. So `gdelt` counts an article only when an organisation in it, cleaned, equals `slb`. Articles that name "Schlumberger" are not counted. The series has 47 mentions in all, from 2023Q3 to 2026-11-07.
 - **Splits and dividends:** the store's adjusted close carries them. This report did not check the split factors against the company's records. The close of $13.97 on 1981-12-31 has an adjusted close of $4.88.
@@ -121,7 +121,7 @@ The price source is `yahoo-finance`, symbol `SLB`: 11,328 daily bars from 1981-1
 **What our copy cannot show, and better sources:**
 
 - **Results releases before October 2025** (EDGAR 8-K Item 2.02 or the company's releases, free, high): the results-day rules see no SLB results before then.
-- **Fundamentals under newer tags** (EDGAR XBRL, free, high): `cash` (#2782) and `cogs` (#1886).
+- **Fundamentals under newer tags** (EDGAR XBRL, free, high): `cogs` (#1886).
 - **Oilfield activity** (rig counts, free, high): drilling activity drives Well Construction and Reservoir Performance. No registered dataset holds it.
 - **Producers' spending plans** (company filings, free, medium): SLB's revenue follows its customers' capital spending (the 10-K's risk factors).
 - **Names on Form 4** (`sec-insiders`' source files, free, medium): to give each officer's trades and check the planned sales of section 2.
@@ -269,7 +269,7 @@ Known events from 2026-12-12 to the end of 2027Q1 (2027-03-31):
 - **Kelvion:** the deal is expected to close in the first half of 2027, subject to regulatory approvals (the 10-Q).
 - **Buybacks:** about $2.4 billion is left of the $10 billion programme (the 10-Q).
 - **The Middle East:** the 10-Q names "near-term uncertainty in the Middle East" as a risk to the upcycle that it describes.
-- **Data:** #2782 and #1886 may change the inputs of the strategies in section 6 for `SLB`.
+- **Data:** #1886 may change the inputs of the strategies in section 6 for `SLB`.
 
 **Company risk.** This report found no announced split, merger of SLB itself or spin-off in our data, and no sign of a delisting risk.
 

@@ -10,8 +10,9 @@ give the filing date but not the time, so each bar is known from 00:00 UTC on th
 Its fields are sums over the day's filings. A trade that an earlier filing reported, and the
 cash-out of a takeover, are not counted (:mod:`storage.insider_trades`, #3904):
 
-- :data:`BUYS` and :data:`SELLS`: the shares bought on the open market (code P, acquired)
-  and sold (code S, disposed), in the non-derivative table. Grants, option exercises, gifts,
+- :data:`BUYS` and :data:`SELLS`: the shares bought (code P, acquired) and sold (code S,
+  disposed) in the non-derivative table. Both codes include private trades (#5074).
+  Grants, option exercises, gifts,
   equity swaps and rows whose code and acquired/disposed flag disagree are not counted (#4765).
 - :data:`BUY_VALUE` and :data:`SELL_VALUE`: those shares times their prices, where a price is
   given. A price in the wrong unit is corrected (:mod:`storage.trade_prices`, #4145).
@@ -21,7 +22,7 @@ cash-out of a takeover, are not counted (:mod:`storage.insider_trades`, #3904):
 - :data:`PLANNED`: the filings that say the trades were under a Rule 10b5-1 plan. Filings
   give this from 2023 only.
 
-A strategy rule reads these fields with ``insider`` (#908) to measure net open-market
+A strategy rule reads these fields with ``insider`` (#908) to measure net
 purchases over a window, following Lakonishok and Lee (2001, #910). Cohen, Malloy and
 Pomorski (2012, #911) separate routine from opportunistic trades using each insider's
 history, which these daily company sums do not keep.
@@ -344,7 +345,7 @@ def _text(node: ElementTree.Element, path: str) -> str:
 
 
 def _xml_trade(row: ElementTree.Element) -> Trade | None:
-    """One open-market transaction of a Form 4's XML, or None when not counted.
+    """One purchase or sale of a Form 4's XML, or None when not counted.
 
     Args:
         row: Its element.

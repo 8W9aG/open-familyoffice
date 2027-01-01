@@ -6,7 +6,7 @@ Draw `draw-1203012657`: a revise draw for a weekly FX strategy. It revises `fx-m
 
 - **Claim:** Trend in the seven major dollar pairs earns more when the pair's carry points the same way.
 - **Rule:** Each week, hold a pair long when its price is above its one-year average and its carry is positive, short when both are negative, else bills.
-- **Result:** Sharpe -0.08 and +0.7% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 36%; rejected.
+- **Result:** Sharpe -0.00 and +1.5% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 24%; rejected.
 
 ## What failed in the family
 
@@ -104,5 +104,19 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Maximum drawdown | -34.9% | -35.7% |
 | Costs, of capital | 22.3% | 24.1% |
 | Deflated Sharpe ratio | 0.334 | 0.310 |
+
+The verdict does not change.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The old run read a stale rate where ALFRED kept no vintage: until 2018 for the euro, for months in 2013 and 2014 for the other currencies, and in 2022 and 2023 for the franc. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.75% | +1.45% |
+| Sharpe ratio, net | −0.084 | −0.003 |
+| Maximum drawdown | −35.7% | −24.1% |
+| Deflated Sharpe ratio | 0.310 | 0.408 |
 
 The verdict does not change.

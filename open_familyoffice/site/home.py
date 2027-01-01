@@ -7,8 +7,12 @@ It also shows the one portfolio that the project paper trades: the portfolio who
 ``live``. The ranking's best portfolio (:func:`unit_index.best`) replaces it only by rule (b),
 which the maintainer chose on #1708. By that rule, the best portfolio's verdict is "paper
 trade", and it has led the ranking for :data:`LEAD`. :func:`led_since` finds when the best
-began to lead, and :func:`due` applies the rule. This module only reads. A promotion is a
-change to the registry, in a PR that sets the portfolio and its strategies to ``live``.
+began to lead, and :func:`due` applies the rule. A live portfolio can miss "paper trade"
+only because its members were chosen by their results. Then one with a lower Sharpe ratio
+doesn't replace it (:func:`kept_live`). The maintainer chose that on #4834.
+
+This module only reads. A promotion is a change to the registry, in a PR that sets the
+portfolio and its strategies to ``live``.
 ``scripts/promote.py`` opens that PR when :func:`judge` says that it is due (#1835).
 
 Above them, a chart shows the best net Sharpe ratio so far, over time (:mod:`charts.hill_climb`,
@@ -19,7 +23,7 @@ Above them, a chart shows the best net Sharpe ratio so far, over time (:mod:`cha
 from __future__ import annotations
 
 import subprocess
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -27,6 +31,7 @@ from typing import Any
 
 from open_familyoffice.charts import hill_climb
 from open_familyoffice.evaluation.evaluation import PROMOTED  # the verdict the best portfolio needs
+from open_familyoffice.evaluation.out_of_sample import only_choice_fails
 from open_familyoffice.phases import judged
 from open_familyoffice.site import hindsight, unit_index
 from open_familyoffice.store.store import Store
@@ -52,7 +57,7 @@ def newest(rows: list[unit_index.Dated]) -> list[unit_index.Dated]:
 def led_since(
     units: Sequence[Any],
     added: Mapping[str, str | None],
-    evaluations: Mapping[str, Sequence[Any]],
+    evaluations: Mapping[str, Iterable[Any]],
     kept: Mapping[str, Any],
     unit: str,
 ) -> str | None:
@@ -76,20 +81,21 @@ def led_since(
         doesn't lead now, or when it has led from the start, before any dated change, so the
         time is unknown.
     """
-    changes: dict[str, list[tuple[Any, Any]]] = {}  # each time's new standings
+    changes: dict[str, list[tuple[Any, unit_index.Standing | None]]] = {}
     for u in units:
         first = added.get(u.id)
         changes.setdefault(unit_index.utc(first) if first else "", []).append((u, None))
         for record in evaluations.get(u.id, ()):
-            changes.setdefault(unit_index.utc(record.at), []).append((u, record))
+            standing = unit_index.standing(u, record, None)
+            changes.setdefault(unit_index.utc(record.at), []).append((u, standing))
     now: dict[str, unit_index.Standing] = {}
     leader, since = None, None
     for when in sorted(changes):
-        for u, record in changes[when]:
-            if record is not None or u.id not in now:  # an evaluation that came first stays
-                now[u.id] = unit_index.standing(
-                    u, record, kept.get(u.id) if record is None else None
-                )
+        for u, rank in changes[when]:
+            if rank is not None:
+                now[u.id] = rank
+            elif u.id not in now:  # an evaluation that came first stays
+                now[u.id] = unit_index.standing(u, None, kept.get(u.id))
         top = unit_index.best(list(now.values()))[0].unit.id
         if top != leader:
             leader, since = top, when or None
@@ -113,6 +119,56 @@ def due(best: Any, live: str | None, since: str | None, now: datetime) -> bool:
         return False
     when = now if now.tzinfo is not None else now.replace(tzinfo=UTC)  # a stamp with no zone
     return when - datetime.fromisoformat(since) >= LEAD
+
+
+def kept_live(best: Any, live: Any, capped: bool, revisions: Mapping[str, Any]) -> bool:
+    """Whether the live portfolio keeps its place against a weaker best one (#4834).
+
+    The ranking sorts by verdict first. The choice of its members alone can make a live portfolio
+    a candidate (``out_of_sample.only_choice_fails``). It then ranks below each portfolio with
+    the verdict :data:`PROMOTED`, however weak. That label alone doesn't change what we paper
+    trade.
+
+    Args:
+        best: The ranking's best portfolio's row, or None with no portfolio.
+        live: The live portfolio's row, or None when none is live.
+        capped: Whether only the choice of its members keeps the live one from :data:`PROMOTED`.
+        revisions: :func:`hindsight.past_only` of the ranking's rows.
+
+    Returns:
+        True when the live one is capped, isn't the best, and has the higher Sharpe ratio. Each
+        ratio is the one that the ranking counts, so a pool with fixed sizes has its past-only
+        revision's. A portfolio with no such ratio has nothing to compare, so the result is False.
+    """
+    if not capped or best is None or live is None or best.unit.id == live.unit.id:
+        return False
+    ours, theirs = (revisions.get(r.unit.id, r) for r in (live, best))
+    if ours is None or theirs is None or ours.sharpe is None or theirs.sharpe is None:
+        return False
+    return bool(theirs.sharpe < ours.sharpe)
+
+
+def _capped(unit: Any, evaluations: Sequence[Any], kept: Any, registry: Any) -> bool:
+    """Whether only the choice of a portfolio's members keeps it from :data:`PROMOTED`.
+
+    Args:
+        unit: The portfolio.
+        evaluations: Its evaluations in the store, oldest first.
+        kept: Its recorded backtest, or None.
+        registry: The registry.
+
+    Returns:
+        ``out_of_sample.only_choice_fails`` of the record that counts (``judged.choose``). False
+        with no record.
+    """
+    last = evaluations[-1] if evaluations else None
+    record = judged.choose(last, kept, registry, unit).record
+    if record is not None:
+        return only_choice_fails(record.verdict, [(c.name, c.passed) for c in record.checks])
+    if kept is None:
+        return False
+    checks = [(c["name"], c["passed"]) for c in kept.record.get("checks", ())]
+    return only_choice_fails(kept.record["verdict"], checks)
 
 
 def went_live(root: Path, unit: str) -> str | None:
@@ -159,6 +215,7 @@ class PaperTrade:
         best: The ranking's best portfolio's row, or None with no portfolio.
         since: When the best began to lead (:func:`led_since`), or None when it is unknown.
         due: Whether the best replaces the live one now (:func:`due`).
+        held: Whether the live one keeps its place, whatever the lead (:func:`kept_live`).
     """
 
     live: Any
@@ -166,6 +223,7 @@ class PaperTrade:
     best: Any
     since: str | None
     due: bool
+    held: bool = False
 
     @property
     def same(self) -> bool:
@@ -189,6 +247,7 @@ def paper_trade(
     live_since: Mapping[str, str | None],
     since: str | None,
     now: datetime,
+    capped: Collection[str] = (),
 ) -> PaperTrade:
     """The home page's part on the portfolio we paper trade.
 
@@ -197,6 +256,8 @@ def paper_trade(
         live_since: When each live portfolio went live, by its id.
         since: When the best began to lead (:func:`led_since`), or None.
         now: The time to judge the rule at.
+        capped: The ids of the live portfolios that only the choice of their members keeps from
+            :data:`PROMOTED` (``out_of_sample.only_choice_fails``).
 
     Returns:
         The part.
@@ -205,8 +266,9 @@ def paper_trade(
     top = ranked[0] if ranked else None
     live = next((r for r in ranked if r.unit.status == LIVE), None)
     live_id = live.unit.id if live is not None else None
+    held = kept_live(top, live, live_id in capped, hindsight.past_only(rows))
     return PaperTrade(live, live_since.get(live_id) if live_id else None, top, since,
-                      due(top, live_id, since, now))  # fmt: skip
+                      not held and due(top, live_id, since, now), held)  # fmt: skip
 
 
 def judge(
@@ -235,30 +297,36 @@ def judge(
     portfolios = list(registry.portfolios.values())
     ranked = unit_index.best(found)
     since = None  # pragma: no mutate, equivalent: with no portfolio, the page never reads it
+    capped: set[str] = set()
     if ranked:
         history = Store(store) if store is not None else None
         # A mutant of the kind is equivalent: kept reads a strategy's file only for "strategies".
         saved = {u.id: unit_index.kept("portfolios", u, folder, registry)  # pragma: no mutate
                  for u in portfolios}  # fmt: skip
+
+        def accepted(u: Any) -> Iterable[Any]:
+            """Read one history at a time, skipping evaluations the repo replaces (#3942)."""
+            if history is not None:
+                for e in history.evaluations("portfolios", u.id):
+                    if judged.choose(e, saved[u.id], registry, u).record is not None:
+                        yield e
+
         since = led_since(
             portfolios,
             {r.unit.id: r.added for r in found},
-            # An evaluation that the repo's record replaces never led the ranking (#3942).
-            {
-                u.id: [
-                    e
-                    for e in history.evaluations("portfolios", u.id)
-                    if judged.choose(e, saved[u.id], registry, u).record is not None
-                ]
-                for u in portfolios
-            }
-            if history
-            else {},
+            {u.id: accepted(u) for u in portfolios},
             saved,
             ranked[0].unit.id,
         )
+        capped = {
+            u.id
+            for u in portfolios
+            if u.status == LIVE
+            and _capped(u, history.evaluations("portfolios", u.id) if history else [],
+                        saved[u.id], registry)
+        }  # fmt: skip
     live = {u.id: went_live(root, u.id) for u in portfolios if u.status == LIVE}
-    return paper_trade(found, live, since, now)
+    return paper_trade(found, live, since, now, capped)
 
 
 def page(

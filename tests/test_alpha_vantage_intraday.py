@@ -131,7 +131,17 @@ def test_a_first_pull_starts_at_the_first_daily_bar_or_at_2000():
         == "2026-12-01T14:30:00+00:00"  # fmt: skip
 
 
-def test_a_pull_with_no_time_given_keeps_the_closed_bars_by_the_clock_in_utc():
+class Clock(datetime):
+    """A clock that stands still, so the pull asks for no month after the fake's last one."""
+
+    @classmethod
+    def now(cls, tz=None):
+        assert tz is UTC
+        return cls(2026, 12, 4, 12, tzinfo=tz)
+
+
+def test_a_pull_with_no_time_given_keeps_the_closed_bars_by_the_clock_in_utc(monkeypatch):
+    monkeypatch.setattr(av, "datetime", Clock)
     bars = av.fetch("SPYD", HOURLY, None, read=Fake({"2026-11-15": _day()}, MONTHS))
     assert bars[0].time == "2026-11-30T20:30:00+00:00"
 

@@ -1,0 +1,18 @@
+{
+  "id": "draw-1231231938",
+  "drawn_at": "2026-12-31T23:19:38.841858+00:00",
+  "seed": 841858,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": "football-tv-slot-underdogs",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-1231231938"
+}

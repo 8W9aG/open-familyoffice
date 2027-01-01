@@ -246,3 +246,13 @@ uv run pytest tests/test_papers.py tests/test_unit_papers.py tests/test_paper_fi
 ```
 
 The study writes `papers/eight-sources-past-risk/results.jsonl`, with seed 0 for each bootstrap. The rules of size are in `scripts/past_risk_pool.py`. The rows with `kind` set to `split`, `swap`, `size` and `first year` hold the split and the members' parts, and the `path` rows the monthly wealth of Figure 1. The `recorded gap` rows hold the test of the two recorded portfolios. Claude (Anthropic) wrote the portfolio's thesis, ran its backtest, and wrote this paper and its study.
+
+## Addenda
+
+### 2026-12-31
+
+**The verdict is now *candidate* (#4834).** The evaluator caps a portfolio whose members were chosen by their own records, until its returns after the choice pass the checks on their own (#4253). The eight members were chosen that way, but the specifications of this portfolio and its parent are older than that rule and did not say so. Both now give the date of the choice, 19 December 2026, and both are candidates. No period of either record ends after that date. The returns, the DSR and every other check are unchanged, and so are the findings above.
+
+### 2027-01-01
+
+**The company quality member no longer reads stale filings (#5136).** The rule input `filed` read a company's last value of a field, however old it was. It now gives no value once the field is more than 456 days older than the company's newest balance sheet. `gross-profitability-sp100`, the company quality member, held BKNG, FDX, INTU, SBUX and SLB on a cost of sales from 2017 to 2019. In a rerun at the same date, only that member changes. The portfolio's daily Sharpe ratio over the full run is 1.414, against 1.416. The parent's is 1.593, against 1.595, so the gap between the two stays 0.18. Both verdicts stay *candidate*. The numbers and figures above are from the first run.

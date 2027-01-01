@@ -151,6 +151,7 @@ FUNDS: dict[str, Fund] = {
     "GOVT": Fund(),
     "HYG": Fund(),
     "IBB": Fund(),
+    "IBIT": Fund(),
     "IHE": Fund(),
     "INDA": Fund(),
     "IYW": Fund(),
@@ -180,6 +181,7 @@ FUNDS: dict[str, Fund] = {
     "XBI": Fund(),
     "XLE": Fund(),
     "XLRE": Fund(),
+    "XME": Fund(),
 }
 
 # The ISIN of each fund in FUNDS that is not on HMRC's list, to search the next list by (#4574).
@@ -223,6 +225,7 @@ UNLISTED: dict[str, str] = {
     "GOVT": "US46429B2676",
     "HYG": "US4642885135",
     "IBB": "US4642875565",
+    "IBIT": "US46438F1012",
     "IHE": "US4642888360",
     "INDA": "US46429B5984",
     "IYW": "US4642877215",
@@ -252,6 +255,7 @@ UNLISTED: dict[str, str] = {
     "XBI": "US78464A8707",
     "XLE": "US81369Y5069",
     "XLRE": "US81369Y8600",
+    "XME": "US78464A7550",
 }
 
 

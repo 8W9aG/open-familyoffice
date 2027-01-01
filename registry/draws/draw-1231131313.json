@@ -1,0 +1,29 @@
+{
+  "id": "draw-1231131313",
+  "drawn_at": "2026-12-31T13:13:13.482605+00:00",
+  "seed": 482605,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "real estate",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "closed-end-fund-discounts-within-type",
+      "football-promoted-away-start",
+      "ibkr-vix-vol-managed-trend",
+      "kalshi-cpi-breakeven-lead",
+      "kalshi-fed-blackout-bill-agree-favourites",
+      "new-listings-short"
+    ],
+    "weighting": [
+      "shrunk_min_variance"
+    ]
+  },
+  "need": null,
+  "branch": "experiment/draw-1231131313"
+}

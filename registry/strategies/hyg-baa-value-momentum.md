@@ -6,7 +6,7 @@ Draw `draw-1213210601`: a revise draw for a quarterly strategy in the bonds mark
 
 - **Claim:** Half on a wide Baa spread and half on HYG's own 12-month momentum beats either signal alone, because the two disagree in a credit fall.
 - **Rule:** Each quarter, hold half of the book in HYG when the Baa spread is above its 5-year mean, and half when HYG's 12-1 month return is above zero, else bills.
-- **Result:** Sharpe +0.43 against HYG's +0.30 from 2008 to 2026, with a drawdown of 20% against 31%; rejected.
+- **Result:** Sharpe +0.43 against HYG's +0.29 from 2008 to 2026, with a drawdown of 20% against 31%; rejected.
 
 ## What failed in `hyg-baa-spread-value`
 

@@ -4,7 +4,7 @@
 
 - **Claim:** Holding `STX` when free cash flow is positive and long-term debt is not rising avoids debt-funded payout traps.
 - **Rule:** Hold `STX` quarterly when `operating_cash_flow > capex` and `long_term_debt` is at or below its prior filing, else bills.
-- **Result:** Sharpe +0.530 against `STX`'s +0.860 from 2011 to 2026, with +15.75%/yr net return and DSR 0.981; candidate.
+- **Result:** Sharpe +0.515 against `STX`'s +0.860 from 2011 to 2026, with +14.55%/yr net return and DSR 0.978; candidate.
 
 ## Thesis
 
@@ -19,3 +19,5 @@
 
 - **Outcome (`candidate`, DSR 0.981, StepM not passed):** Over 2011-10-04 to 2026-12-21 (3,826 bars, 2,578 in market, 67.4% time in market), the rule returned **+15.82%/yr** net of costs and before UK tax at 37.3% volatility (**Sharpe +0.531**, Sortino +0.77, max drawdown **−70.4%**) against buy-and-hold `STX`'s +36.24%/yr at 44.5% volatility (Sharpe +0.860, max drawdown −70.4%).
 - **Thesis evaluation:** Partially held. The rule passed DSR (0.981) with solid +15.82%/yr net compounding and lower volatility (37.3% vs. 44.5%), but it did not reduce maximum drawdown (−70.4% matched buy-and-hold) because Seagate's sharpest equity drawdowns began before long-term debt rose on quarterly balance sheets.
+
+**Note, 2027-01-01 (#5132): rerun with Seagate's debt under its other tags, still a candidate.** `long_term_debt` had gaps, such as from June 2013 to October 2014, when Seagate filed its debt under a tag that also covers leases. The rule now sees each rise in debt. The return goes from +15.7% to +14.6% a year, the Sharpe ratio from +0.53 to +0.51, and the maximum drawdown from −70.4% to −66.8%. The DSR is 0.978.

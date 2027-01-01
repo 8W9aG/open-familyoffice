@@ -4,7 +4,7 @@
 
 - **Claim:** On Bank of Canada and FOMC decision days, CADUSD moves on the side of the three-month change in the rate gap.
 - **Rule:** Hold CADUSD on the close before each decision, long when the rate gap rose over 63 bars and short when it fell.
-- **Result:** Sharpe −0.33 over bills from 2003 to 2026, in the market 5.7% of days, with a drawdown of 14.5%; rejected.
+- **Result:** Sharpe −0.28 over bills from 2003 to 2026, in the market 5.7% of days, with a drawdown of 14.6%; rejected.
 
 ## The claim
 
@@ -89,5 +89,19 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Maximum drawdown | -13.4% | -14.5% |
 | Costs, of capital | 28.1% | 31.9% |
 | Deflated Sharpe ratio | 0.110 | 0.056 |
+
+The verdict does not change.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The old run read a stale rate where ALFRED kept no vintage: until 2018 for the euro, for months in 2013 and 2014 for the other currencies, and in 2022 and 2023 for the franc. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.02% | +1.14% |
+| Sharpe ratio, net | −0.332 | −0.281 |
+| Maximum drawdown | −14.5% | −14.6% |
+| Deflated Sharpe ratio | 0.056 | 0.089 |
 
 The verdict does not change.

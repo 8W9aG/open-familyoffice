@@ -1,4 +1,4 @@
-"""The value of a right to buy new shares, in the prices of a fund that sold rights (#5012).
+"""The value of a right to buy new shares, in the prices of a fund that sold rights (#5012, #5028).
 
 On its ex-rights day, a fund's shares begin to trade without the right. The price falls by about
 the right's value. A holder keeps the right, or sells it, so that part of the fall is no loss.
@@ -10,13 +10,18 @@ left the closes as they traded, so the return of the day counts the whole fall. 
 UTF, Yahoo also lists the split. That changes nothing here: a bar that was pulled after a split
 is taken to carry it already (:mod:`open_familyoffice.data.markets.actions`).
 
-The numbers are Alpha Vantage's split coefficients, read on 2026-12-31. Yahoo's payouts before
-each day are smaller than Alpha Vantage's by the same number, and its closes are the same.
+The numbers are Alpha Vantage's split coefficients, read on 2026-12-31 and 2027-01-01 across all
+220 funds of ``closed-end-funds``. Yahoo's payouts before each day are smaller than Alpha
+Vantage's by the same number, and its closes are the same.
 
-``Store.records`` divides the earlier prices (:func:`scaled`). The store's files keep the bars as
-Yahoo sent them. Each day here is before the store's first pull of its fund. A net asset value
-doesn't fall on the ex-rights day, so a price is compared with it as it traded
-(:func:`as_traded`).
+``Store.records`` divides the earlier prices of :data:`RIGHTS` (:func:`scaled`). The store's files
+keep the bars as Yahoo sent them. Each day here is before the store's first pull of its fund.
+
+A net asset value doesn't fall on the ex-rights day, and Yahoo doesn't divide it for recent
+offers. So :func:`as_traded` restores the traded price by undoing both :data:`RIGHTS` and
+:data:`YAHOO_RIGHTS` (#5028). :data:`YAHOO_RIGHTS` lists funds whose closes Yahoo divided without
+dividing the net asset value. Older offers where Yahoo divided both (such as ``GDV`` and ``RVT``)
+are left out.
 """
 
 from __future__ import annotations
@@ -40,6 +45,24 @@ RIGHTS: Mapping[str, tuple[str, float]] = {
     "SCD": ("2025-06-12", 1.019),
     "TYG": ("2026-05-20", 1.025),
     "UTF": ("2025-09-22", 1.017),
+}
+# Funds whose earlier closes Yahoo already divided, while leaving the net asset value unscaled
+# (#5028). Multiple offers multiply before earlier days. ACP's 2021-05-19 factor is Yahoo's 1.021,
+# matching Yahoo's actual close division rather than Alpha Vantage's 1.007.
+YAHOO_RIGHTS: Mapping[str, tuple[tuple[str, float], ...]] = {
+    "ACP": (("2019-10-15", 1.026), ("2021-05-19", 1.021)),
+    "AVK": (("2024-09-20", 1.027),),
+    "BST": (("2021-06-17", 1.012),),
+    "CLM": (("2025-04-21", 1.016),),
+    "CRF": (("2025-04-21", 1.02),),
+    "GAB": (("2017-11-03", 1.008), ("2021-06-01", 1.023), ("2026-03-02", 1.01)),
+    "GGT": (("2024-06-28", 1.015),),
+    "GGZ": (("2017-10-20", 1.035),),
+    "GLV": (("2019-07-17", 1.001),),
+    "GUT": (("2012-11-07", 1.026), ("2024-09-09", 1.026)),
+    "JRI": (("2026-02-06", 1.007),),
+    "NRO": (("2025-01-23", 1.048),),
+    "UTG": (("2012-07-05", 1.034), ("2015-11-17", 1.022)),
 }
 # The fields that Yahoo left as they traded. It has divided the payouts already.
 PRICES = ("Open", "High", "Low", "Close", "Adj Close")
@@ -88,7 +111,7 @@ def _on_basis(name: str, value: float, by: float) -> float:
 
 
 def as_traded(ticker: str, stamps: Sequence[float], closes: Sequence[float]) -> Sequence[float]:
-    """A fund's closes as they traded, with the division of :func:`scaled` undone.
+    """A fund's closes as they traded, with rights divisions undone (#5012, #5028).
 
     Args:
         ticker: The fund's ticker, which is also its symbol.
@@ -96,11 +119,20 @@ def as_traded(ticker: str, stamps: Sequence[float], closes: Sequence[float]) -> 
         closes: The close of each bar, from ``Store.records``.
 
     Returns:
-        The closes. A fund that is not in :data:`RIGHTS` gives ``closes`` itself.
+        The closes. A fund in neither :data:`RIGHTS` nor :data:`YAHOO_RIGHTS` gives ``closes``
+        itself.
     """
-    right = RIGHTS.get(ticker)
-    if right is None:
-        return closes
-    ex, by = right
-    start = datetime.fromisoformat(ex).replace(tzinfo=UTC).timestamp()
-    return [c * by if at < start else c for at, c in zip(stamps, closes, strict=True)]
+    offers = YAHOO_RIGHTS.get(ticker)
+    if offers is None:
+        right = RIGHTS.get(ticker)
+        if right is None:
+            return closes
+        offers = (right,)
+    cuts = [(datetime.fromisoformat(ex).replace(tzinfo=UTC).timestamp(), by) for ex, by in offers]
+    out: list[float] = []
+    for at, close in zip(stamps, closes, strict=True):
+        for start, by in cuts:
+            if at < start:
+                close *= by
+        out.append(close)
+    return out

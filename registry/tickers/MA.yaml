@@ -3,6 +3,7 @@ market: equities
 venue: NYSE
 regulated: true
 currency: USD
+share_count: ALL  # its classes have equal claims, and companyfacts omits them (#2723)
 sources:
   - dataset: yahoo-finance
     symbol: MA

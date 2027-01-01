@@ -258,7 +258,9 @@ def test_a_ticker_with_a_cik_for_each_window_reads_both_as_one_series():
     s = Strategy("s", "S", "d", "prelive", "daily", ("XOM",), (), {}, rule=rule)
     # Each part is its own series, the earlier window first, whatever the registry's order.
     assert strategies.filed(reg, s) == [
+        Source("sec-xbrl", f"{old}.assets"),  # it dates the revenue (#5136)
         Source("sec-xbrl", f"{old}.revenue"),
+        Source("sec-xbrl", f"{new}.assets"),
         Source("sec-xbrl", f"{new}.revenue"),
         Source("sec-edgar", old),
         Source("sec-edgar", new),

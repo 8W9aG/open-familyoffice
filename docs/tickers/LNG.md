@@ -85,7 +85,7 @@ Ten pre-registered strategies test `LNG` across commodity divergence, volatility
 - `lng-vix-trend-vol-target` (`candidate`): +10.25%/yr, Sharpe +0.453, max drawdown −52.1%, DSR 0.995 (`1995-01-24` to `2026-12-22`).
 - `lng-energy-infrastructure-rotation` (`candidate`): +9.16%/yr, Sharpe +0.321, max drawdown −38.3%, DSR 0.995 (`1962-08-02` to `2026-12-23`).
 - `lng-midstream-duopoly-spread` (`candidate`): +6.49%/yr, Sharpe +0.299, max drawdown −41.9%, DSR 0.955 (`1994-10-11` to `2026-12-22`).
-- `lng-gross-profitability-cycle` (`rejected`): +8.01%/yr, Sharpe +0.354, max drawdown −57.5%, DSR 0.865 (`2017-04-04` to `2026-12-22`).
+- `lng-gross-profitability-cycle` (`rejected`): +8.01%/yr, Sharpe +0.354, max drawdown −57.5%, DSR 0.865 (`2017-04-04` to `2026-12-22`). A rerun on 2027-01-01 leaves out a cost of sales that Cheniere stopped filing (#5136). It gives +1.8%/yr and a Sharpe ratio of +0.083.
 - `lng-credit-spread-regime` (`rejected`): +9.91%/yr, Sharpe +0.329, max drawdown −22.2%, DSR 0.717 (`2023-12-05` to `2026-12-22`).
 - `lng-upstream-producer-divergence` (`rejected`): +6.32%/yr, Sharpe +0.288, max drawdown −47.5%, DSR 0.949 (`1994-10-11` to `2026-12-22`).
 - `lng-oil-gas-spread-regime` (`rejected`): +3.89%/yr, Sharpe +0.200, max drawdown −54.0%, DSR 0.845 (`2001-03-13` to `2026-12-22`).

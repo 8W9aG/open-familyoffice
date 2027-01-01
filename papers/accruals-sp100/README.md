@@ -233,3 +233,9 @@ The passages of Sloan (1996) cited here come from a scanned copy of the journal 
 ### The models used
 
 Claude Opus 5.5 ran the study, wrote this paper and drew its figures, from the strategy that an earlier session of the same model proposed and tested. A separate session of the same model reviewed the citations.
+
+## Addenda
+
+### 2027-01-01
+
+**The rule no longer reads stale filings (#5136).** The rule input `filed` read a company's last value of a field, however old it was. It now gives no value once the field is more than 456 days older than the company's newest balance sheet. BKNG's net income ended in 2015, TGT's had a gap from 2012 to 2023, and TMO's from 2013 to 2021. The rule held these companies on the old number. In a rerun at the same date, the Sharpe ratio is 1.048, against 1.014, and the return is 22.6% a year, against 21.9%. The largest fall is 35.6%, against 34.4%. The verdict stays *candidate*. The numbers and figures above are from the earlier record, and the study was not run again.

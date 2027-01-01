@@ -28,12 +28,14 @@ DELAYS: Mapping[str, float] = {
     "WSHOMCB": -3.0,
     # Monthly.
     "ADPMNUSNERSA": 3.0, "CP0000EZ19M086NEST": 17.0, "CPIAUCSL": 12.5, "FEDFUNDS": 1.0,
+    "IPN213111S": 16.0,  # the same release as INDPRO
     "INDPRO": 16.0, "M2SL": 16.0, "PAYEMS": 5.0, "PCEC96": 29.0, "RRSFS": 16.0,
     "TRFVOLUSM227NFWA": 39.0, "UNRATE": 5.0,
     "IR3TIB01AUM156N": 11.0, "IR3TIB01CAM156N": 12.0, "IR3TIB01CHM156N": 15.0,
     "IR3TIB01DKM156N": 12.0, "IR3TIB01EZM156N": 15.0, "IR3TIB01GBM156N": 11.0,
     "IR3TIB01JPM156N": 41.0, "IR3TIB01NOM156N": 13.0, "IR3TIB01NZM156N": 11.0,
     "IR3TIB01SEM156N": 13.0, "IR3TIB01USM156N": 13.0,
+    **{f"RB{c}BIS": 18.0 for c in ("AU", "CA", "CH", "GB", "JP", "NZ", "XM")},  # 2026-12-31 (#5079)
     # Quarterly. The survey of bank lending and the first GDP nowcast come out in the quarter.
     "DRTSCILM": -56.0, "GDP": 28.0, "GDPC1": 28.0, "GDPNOW": -61.0,
 }  # fmt: skip

@@ -346,8 +346,15 @@ def _goals(event: Mapping[str, Any]) -> dict[str, int]:
         read, so that one bad match loses no other (#4805).
     """
     try:
-        return {s["name"]: int(s["score"]) for s in event.get("scores") or []}
-    except (KeyError, TypeError, ValueError):
+        goals = {}
+        for team in event.get("scores") or []:
+            score = team["score"]
+            count = int(score)
+            if count < 0 or (isinstance(score, float) and count != score):
+                return {}
+            goals[team["name"]] = count
+        return goals
+    except (KeyError, TypeError, ValueError, OverflowError):
         return {}
 
 

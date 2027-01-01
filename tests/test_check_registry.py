@@ -1,6 +1,6 @@
 """The registry check: the real registry passes, and a bad unit or failing code fails."""
 
-# Reads data: units
+# Reads data: units, registry/corrections/equity-totals.json
 
 import importlib.util
 import re

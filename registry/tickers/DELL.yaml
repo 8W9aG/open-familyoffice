@@ -3,6 +3,7 @@ market: equities
 venue: NYSE
 regulated: true
 currency: USD
+share_count: ALL  # its classes have equal claims, and companyfacts omits them (#2723)
 # Dell Inc (CIK 826083) went private on 2013-10-29. Dell Technologies (CIK 1571996, first
 # Denali Holding) files from 2016 and listed again on 2018-12-28 (#2558).
 # sec-edgar, sec-text and sec-insiders are windowed by filing day, at the takeover. sec-xbrl

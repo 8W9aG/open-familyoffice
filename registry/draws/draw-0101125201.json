@@ -1,0 +1,27 @@
+{
+  "id": "draw-0101125201",
+  "drawn_at": "2027-01-01T12:52:01.320850+00:00",
+  "seed": 320850,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "options",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "pltr-gld-btc-triad",
+      "time-series-momentum-long-capped-risk-sixth",
+      "vix-calls-when-curve-flat",
+      "vnq-sell-on-stress-and-downtrend"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "need": null,
+  "branch": "experiment/draw-0101125201"
+}

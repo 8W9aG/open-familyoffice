@@ -6,7 +6,7 @@ Draw `draw-1229234619`: a revise draw for an hourly portfolio in prediction mark
 
 - **Claim:** The eight-source pool has a higher monthly Sharpe ratio when its prediction-market bets are spread over three kinds of release.
 - **Rule:** Hold the eight sources sized from the past, with one part of the risk split between Kalshi rules on GDP, the Fed and consumer prices.
-- **Result:** Sharpe +1.43 from 1990 to 2026, level with its parent's, with a maximum drawdown of 7.3%; candidate.
+- **Result:** Sharpe +1.42 from 1990 to 2026, level with its parent's, with a maximum drawdown of 7.3%; candidate.
 
 ## What this revises
 

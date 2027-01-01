@@ -4,7 +4,7 @@
 
 - **Claim:** IVV earns more for its risk unless Danish money-market rates rose over the last three months.
 - **Rule:** Each week, hold IVV unless Denmark's three-month interbank rate is above its value three months before, else bills.
-- **Result:** Sharpe +0.54 against IVV's +0.43 from 2000 to 2026, with a drawdown of 29% against 55%; candidate.
+- **Result:** Sharpe +0.52 against IVV's +0.43 from 2000 to 2026, with a drawdown of 30% against 55%; candidate.
 
 ## The claim
 

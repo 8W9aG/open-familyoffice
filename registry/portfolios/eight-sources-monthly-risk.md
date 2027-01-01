@@ -6,7 +6,7 @@ Draw `draw-1229050706`: a revise draw for an hourly portfolio in the crypto mark
 
 - **Claim:** The eight-source pool keeps its monthly Sharpe ratio when its sizes read 30-day risk, which a lagged price can't hide.
 - **Rule:** Hold the same eight sources, each at its target volatility over the volatility of its 30-day returns so far.
-- **Result:** Sharpe +1.39 from 1990 to 2026, a little below its parent's, with a maximum drawdown of 7.1%; candidate.
+- **Result:** Sharpe +1.39 from 1990 to 2026, a little below its parent's, with a maximum drawdown of 6.8%; candidate.
 
 ## What this revises
 

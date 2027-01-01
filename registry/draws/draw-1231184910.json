@@ -1,0 +1,18 @@
+{
+  "id": "draw-1231184910",
+  "drawn_at": "2026-12-31T18:49:10.990180+00:00",
+  "seed": 990180,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "quarterly",
+  "unit": "iron-condor-premium-above-normal",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices options at it"
+  ],
+  "suggestions": {},
+  "need": 0.7071067811865475,
+  "branch": "experiment/draw-1231184910"
+}

@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from open_familyoffice.data.filings import early_facts
+from open_familyoffice.data.filings import early_facts, equity_totals
 from open_familyoffice.data.macro.energy import early_gas
 from open_familyoffice.evaluation.evaluation import KINDS, Evaluation
 from open_familyoffice.graph.graph_versions import GRAPHS as GRAPHS
@@ -50,24 +50,16 @@ from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.storage.state import STATE as STATE
 from open_familyoffice.storage.state import TickState
 from open_familyoffice.storage.time_limit import held
-from open_familyoffice.store import filed_payouts, rights_values
-from open_familyoffice.store.records import (
-    KNOWN as KNOWN,
-)
-from open_familyoffice.store.records import (
-    known_lines as known_lines,
-)
-from open_familyoffice.store.records import (
-    known_times as known_times,
-)
+from open_familyoffice.store import filed_payouts, rate_holes, rights_values
+from open_familyoffice.store.records import KNOWN as KNOWN
+from open_familyoffice.store.records import known_lines as known_lines
+from open_familyoffice.store.records import known_times as known_times
 from open_familyoffice.store.records import (
     latest_values,
     line_text,
     parsed_lines,
 )
-from open_familyoffice.store.records import (
-    public as public,
-)
+from open_familyoffice.store.records import public as public
 from open_familyoffice.units import ID, Source
 
 OBSERVATIONS = "observations"  # the folder of each series' values
@@ -227,10 +219,12 @@ class Store(GraphVersions, TickState):
         #2625, #3275). It leaves out what was seen of a continuous future's daily bar before a
         later weekday bar existed (:mod:`storage.settled_bars`, #3741).
         It also corrects the :data:`KNOWN` of the series that FRED posts later than their
-        vintage's date (:mod:`storage.late_posts`, #2297). It leaves out a share count that a
+        vintage's date (:mod:`storage.late_posts`, #2297). It dates the interbank rates in a hole of
+        ALFRED's record (:mod:`store.rate_holes`, #2764). It leaves out a share count that a
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
         a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695). It leaves
         out a company fact whose period ends after its filing (:mod:`filings.early_facts`, #4816).
+        It leaves out an equity that a wider total restated (:mod:`filings.equity_totals`, #5138).
         It keeps one Commitments of Traders report a week (:mod:`storage.cot_weeks`, #3979). It
         leaves out a surprise against a lapsed forecast (:mod:`storage.lapsed_forecasts`, #4342).
         It leaves out the lines of EIA's gas report that count too early (:mod:`energy.early_gas`,
@@ -245,9 +239,11 @@ class Store(GraphVersions, TickState):
             The lines: ``{"time", "values", "seen_at"}``. A revision is a later line.
         """
         lines = late_posts.corrected(source, self.raw_records(source, horizon))
+        lines = rate_holes.corrected(source, lines)
         lines = lapsed_forecasts.without(source, share_counts.without(source, lines))
         lines = cot_weeks.weekly(source, proxy_facts.without(source, lines))
         lines = early_facts.without(source, early_gas.without(source, lines))
+        lines = equity_totals.without(source, lines)
         if horizon != DAILY:
             return lines
         lines = rights_values.scaled(source, false_bars.without(source, lines))
@@ -258,7 +254,7 @@ class Store(GraphVersions, TickState):
         """Every line of a series' file as the fetcher made it, for code that writes a file.
 
         It has the false bars and each week's two Commitments of Traders reports. It has the
-        uncorrected times of the late posts (:meth:`records`).
+        uncorrected times of the late posts and of the rates' holes (:meth:`records`).
 
         Args:
             source: The series.
@@ -270,7 +266,7 @@ class Store(GraphVersions, TickState):
         return self._lines(self._series(source, horizon))
 
     def record(self, source: Source, bars: list[Bar], now: datetime,
-               horizon: str = DAILY) -> tuple[int, int]:  # fmt: skip
+               horizon: str = DAILY, *, restore: bool = False) -> tuple[int, int]:  # fmt: skip
         """Add the bars of a pull that are new, or whose values changed, with ``now``.
 
         Args:
@@ -278,6 +274,7 @@ class Store(GraphVersions, TickState):
             bars: The bars that the pull returned.
             now: When the tick saw them.
             horizon: Their horizon, which picks the series' file.
+            restore: Whether to write replaced values again, as only a correction does (#5084).
 
         Returns:
             How many bars were new, and how many were revised.
@@ -298,7 +295,7 @@ class Store(GraphVersions, TickState):
                 raise ValueError(f"{source.dataset}/{source.symbol} {bar.time}: non-finite value")
             if known.get(bar.time) == bar.values:
                 continue
-            if KNOWN in bar.values and bar.values in vintages.get(bar.time, []):
+            if not restore and KNOWN in bar.values and bar.values in vintages.get(bar.time, []):
                 continue  # a vintage kept already, which an older one follows in the pull
             try:  # a stored time that can't be read would stop every read of the series
                 datetime.fromisoformat(bar.time)

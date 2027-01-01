@@ -49,6 +49,17 @@ def test_a_match_decided_at_its_start_has_its_closing_price_as_the_price_now():
     assert other.blind().odds == {}
 
 
+@pytest.mark.parametrize("sets", [3, 5, None])
+def test_a_rule_sees_the_most_sets_of_a_match_before_it_starts(sets):
+    match = matches.from_row({**_row("2026-03-01"), "best_of": sets})
+    assert match.best_of == match.blind().best_of == sets
+    assert betting._oracle_probe([], [match.blind()], date(2026, 3, 1))
+
+
+def test_a_row_that_does_not_give_the_most_sets_has_none():
+    assert matches.from_row(_row("2026-03-01")).best_of is None
+
+
 def test_a_replay_at_the_start_bets_at_the_closing_price_with_no_closing_line_value():
     played = [matches.from_row(_row(f"2026-03-0{d}", won=d % 2)) for d in range(1, 7)]
     rep = betting.replay(played, _favourite, {"bookmaker": "PS"})

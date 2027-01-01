@@ -6,7 +6,7 @@ Draw `draw-1207193941`: a revise draw of `eurusd-carry` for a monthly strategy i
 
 - **Claim:** Gating `EURUSD` carry on five-year real exchange-rate value avoids overvalued carry crashes and beats Treasury bills.
 - **Rule:** Each month, hold `EURUSD` on the higher 3-month rate side when five-year real value agrees, else bills.
-- **Result:** +0.5% a year against bills' +1.8% from 2004 to 2026 (Sharpe −0.23, drawdown 30%); rejected.
+- **Result:** +1.1% a year against bills' +1.8% from 2004 to 2026 (Sharpe −0.14, drawdown 19%); rejected.
 
 ## The claim
 
@@ -123,5 +123,19 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Maximum drawdown | -29.7% | -29.8% |
 | Costs, of capital | 1.6% | 1.7% |
 | Deflated Sharpe ratio | 0.027 | 0.027 |
+
+The verdict does not change.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The old run read a stale rate where ALFRED kept no vintage: until 2018 for the euro, for months in 2013 and 2014 for the other currencies, and in 2022 and 2023 for the franc. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.48% | +1.10% |
+| Sharpe ratio, net | −0.232 | −0.143 |
+| Maximum drawdown | −29.8% | −19.4% |
+| Deflated Sharpe ratio | 0.027 | 0.096 |
 
 The verdict does not change.

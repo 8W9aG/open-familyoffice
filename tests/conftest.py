@@ -10,6 +10,7 @@ import select
 import signal
 import subprocess
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,7 @@ import pytest_timeout
 from load_clock import LoadClock, call_after, communicate, wait_until
 from reads_guard import Guard
 
+from open_familyoffice.data.filings import equity_totals
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import clear_xbrl
 from open_familyoffice.site import literature, paper_index
@@ -128,6 +130,16 @@ def _new_memo_versions():
         kept._version = None
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _new_equity_totals():
+    """Each test file reads the list of false equity lines itself (#5138).
+
+    The process keeps the list. Without this, only the first test file that needs it reads the
+    file, so the order of the files decides what the guard sees.
+    """
+    equity_totals.listed.cache_clear()
+
+
 @pytest.fixture(autouse=True)
 def _clear_xbrl_cache():
     clear_xbrl()
@@ -236,16 +248,35 @@ def _no_api_keys(monkeypatch):
 LOOP_SECONDS = 120
 
 
-def run_loop(args: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
+def loop_env(cwd: Path | str | None, env: Mapping[str, str] | None = None) -> dict[str, str]:
+    """``env`` for a loop that starts in ``cwd``, where git looks for a repository in ``cwd`` only.
+
+    With no ``cwd`` or no ``env``, it takes this process's. Without this limit, git also looks
+    in each parent folder. When pytest's temporary folder is inside a checkout, a test's loop
+    then finds the real repository, and resets a real worktree (#5024).
+    """
+    parent = Path(cwd or Path.cwd()).absolute().parent
+    return {**(os.environ if env is None else env), "GIT_CEILING_DIRECTORIES": str(parent)}
+
+
+def run_loop(
+    args: list[str],
+    *,
+    cwd: Path | str | None = None,
+    env: Mapping[str, str] | None = None,
+    **kwargs,
+) -> subprocess.CompletedProcess[str]:
     """Run scripts/agent_loop.sh with ``args``, and return its result with text output.
 
-    ``kwargs`` go to :class:`subprocess.Popen`. A loop that runs for more than
+    The loop gets ``env`` through :func:`loop_env`, so it finds no repository above ``cwd``.
+    The other ``kwargs`` go to :class:`subprocess.Popen`. A loop that runs for more than
     :data:`LOOP_SECONDS` fails the test. The failure gives the stderr that the loop wrote
     until then, so it shows where the loop was (#2367).
     """
     with subprocess.Popen(
-        args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **kwargs
-    ) as proc:
+        args, cwd=cwd, env=loop_env(cwd, env),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **kwargs,
+    ) as proc:  # fmt: skip
         try:
             out, err = communicate(proc, LOOP_SECONDS)
         except subprocess.TimeoutExpired as late:

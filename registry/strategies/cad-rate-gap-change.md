@@ -4,7 +4,7 @@
 
 - **Claim:** CADUSD keeps moving with the change in the Canada–US rate gap, so following that change beats holding the pair.
 - **Rule:** Each day, hold CADUSD long when the rate gap rose over 63 bars and short when it fell.
-- **Result:** Sharpe -0.17 against CADUSD's -0.05 from 2003 to 2026, with a drawdown of 46% against 34%; rejected.
+- **Result:** Sharpe -0.13 against CADUSD's -0.05 from 2003 to 2026, with a drawdown of 36% against 34%; rejected.
 
 ## The claim
 
@@ -90,5 +90,19 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Maximum drawdown | -45.9% | -46.2% |
 | Costs, of capital | 22.1% | 23.2% |
 | Deflated Sharpe ratio | 0.213 | 0.205 |
+
+The verdict does not change.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The old run read a stale rate where ALFRED kept no vintage: until 2018 for the euro, for months in 2013 and 2014 for the other currencies, and in 2022 and 2023 for the franc. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.03% | +0.39% |
+| Sharpe ratio, net | −0.172 | −0.126 |
+| Maximum drawdown | −46.2% | −35.6% |
+| Deflated Sharpe ratio | 0.205 | 0.272 |
 
 The verdict does not change.

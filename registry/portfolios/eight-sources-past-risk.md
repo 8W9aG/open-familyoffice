@@ -6,7 +6,7 @@ Issue #3668. This portfolio revises `eight-sources-equal-risk`. The sections bef
 
 - **Claim:** Most of the Sharpe ratio of the eight-source pool doesn't need sizes that know the future.
 - **Rule:** Hold the same eight strategies, each at a target volatility of 2% a year, or two-thirds of that, over its volatility so far.
-- **Result:** Sharpe +1.42 from 1990 to 2026, below its parent's, with a maximum drawdown of 7.3%; paper trade.
+- **Result:** Sharpe +1.41 from 1990 to 2026, below its parent's, with a maximum drawdown of 7.3%; candidate.
 
 ## The claim
 
@@ -81,3 +81,5 @@ This table gives the Sharpe ratio over bills by day. The interval is a 95% inter
 The parent is the portfolio that the hourly tick paper trades. This one can't be paper traded yet, because the paper records are too short to size from (#3754). Expect the parent's live Sharpe ratio to be nearer to this record than to its own. Its paper is [Eight Sources of Return, Sized From the Past](../../papers/eight-sources-past-risk/README.md).
 
 **Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from 0.3548 to 0.2452, with a one-sided p-value of 0.0002. The verdict is still "paper trade". The returns in the record and in the text above stay before tax.
+
+**Note, 2026-12-31 (#4834): the verdict is now "candidate".** The members are the parent's, chosen with their records known. The spec now says so with `chosen_by_results: 2026-12-19`, as the parent's does. The verdict can't be above candidate until the returns after that day pass the checks on their own. No other check changed, and the returns are the same.

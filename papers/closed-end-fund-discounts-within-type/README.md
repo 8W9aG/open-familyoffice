@@ -287,4 +287,17 @@ The harness ran the rule again, without three faults in the data (#5012). The ve
 
 - **What was wrong:** when a fund sells rights to its holders, its price falls by the right's value. Yahoo's closes of nine funds counted that fall as a loss. The fund `SCD` also lacked two payouts, and had two false net asset values.
 - **What changed:** the daily Sharpe ratio of the whole record went from +0.493 to +0.492. The monthly ratio went from +0.871 to +0.870 from March 2004, from +1.265 to +1.264 from 2018, and from +0.520 to +0.516 from 2023.
-- **What is left:** for some other funds, the gap to the net asset value is too wide before the day of the right (#5028).
+
+### 2026-12-31 (second rerun)
+
+The harness ran the rule again after fixing missing payouts for `RCS` and `PCM`, two false net asset values on 2026-12-07, and the persistent-premium filter in `fund_reads.matched` (#5105). The verdict is still "paper trade", and no conclusion of this paper changes. The figures above are from the first record.
+
+- **What was wrong:** Yahoo lacked ten 1994–1995 payouts for `RCS` and the 2022-12-09 payout for `RCS` and `PCM`. `XRCSX` and `XPCMX` had false net asset values on 2026-12-07. `fund_reads.WIDEST` froze the net asset value during persistent premiums above 65% (such as `GUT`, `PHK`, `RCS`, and `GGT`).
+- **What changed:** the daily Sharpe ratio of the whole record went from +0.49 to +0.51. The monthly ratio went from +0.870 to +0.891 from March 2004, from +1.264 to +1.255 from 2018, and from +0.516 to +0.567 from 2023.
+
+### 2027-01-01
+
+The harness ran the rule again after undoing Yahoo's ex-rights close divisions in `nav(gap)` for 13 funds whose net asset values Yahoo did not scale, and auditing the remaining 126 funds in `closed-end-funds` against Alpha Vantage (#5028). The verdict is still "paper trade", and no conclusion of this paper changes. The figures above are from the first record.
+
+- **What was wrong:** for 13 funds (`ACP`, `AVK`, `BST`, `CLM`, `CRF`, `GAB`, `GGT`, `GGZ`, `GLV`, `GUT`, `JRI`, `NRO` and `UTG`), Yahoo divided closes before an ex-rights day without dividing the net asset value, creating a false discount in `nav(gap)` (up to 5.3% for `GUT`). None of the other 126 funds lacked a rights adjustment in `RIGHTS`.
+- **What changed:** the daily Sharpe ratio of the whole record went from +0.511 to +0.503. The monthly ratio went from +0.891 to +0.876 from March 2004, from +1.255 to +1.198 from 2018, from +1.367 to +1.375 from July 2021, and from +0.567 to +0.589 from 2023.

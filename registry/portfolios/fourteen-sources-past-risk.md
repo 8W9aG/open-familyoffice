@@ -72,4 +72,12 @@ The claim is refuted if the monthly ratio from 2018 is under 2.0. The rules don'
 
 The harness ran the portfolio again after a correction to the data of two members (#5012). They are `closed-end-fund-discounts-within-type` and `rights-offering-funds-short`. The returns of the other members are the same as before. The verdict is the same. The monthly Sharpe ratio from 2018 went from 1.672 to 1.670, and no other ratio moved by more than 0.002. The tables above are from the first run.
 
-**Note, 2026-12-31 (#5044): the verdict is now "candidate".** The members were chosen with their records known. The spec now says so with `chosen_by_results: 2026-12-29`. The verdict can't be above candidate until returns after that day pass the checks on their own. No other check changed, and the returns are the same.
+A further rerun on the same day followed fixes to `RCS` and `PCM` data and persistent premiums in `fund_reads.matched` (#5105), affecting `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.670 to 1.643 from 2018, from 1.366 to 1.353 from July 2021, and from 1.632 to 1.656 from 2023.
+
+A second rerun followed the `RCS`/`PCM` data fixes and the `fund_reads` persistent-premium change (#5105), which touch `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.670 to 1.643 from 2018, from 1.366 to 1.353 from July 2021, and from 1.632 to 1.656 from 2023.
+
+On 2027-01-01 the harness ran the portfolio again after undoing Yahoo's ex-rights close divisions in `nav(gap)` (#5028), affecting `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.643 to 1.627 from 2018, from 1.353 to 1.348 from July 2021, and from 1.656 to 1.648 from 2023.
+
+On 2027-01-02 the harness ran the portfolio again after the rule input `filed` stopped reading values that a company no longer files (#5136), affecting `gross-profitability-sp100`. The verdict is the same. The monthly Sharpe ratio went from 1.627 to 1.616 from 2018, from 1.348 to 1.329 from July 2021, and from 1.648 to 1.612 from 2023.
+
+**Note, 2027-01-02 (#5044): the verdict is now "candidate".** The members were chosen with their records known. The spec now says so with `chosen_by_results: 2026-12-29`. The verdict can't be above candidate until returns after that day pass the checks on their own. No other check changed, and the returns are the same.
