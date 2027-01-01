@@ -92,6 +92,10 @@ On 2026-12-31 the harness ran the rule again after fixing `RCS`, `PCM`, and pers
 - **False net asset values:** left out 2026-12-07 for `XRCSX` and `XPCMX`.
 - **Persistent premiums:** `fund_reads.matched` now keeps a net asset value outside `WIDEST` when it moved by no more than `WIDEST` from the last true value, so persistent premiums such as `GUT`, `PHK`, `RCS`, and `GGT` are no longer frozen.
 
+## Yahoo-divided rights in `nav(gap)`
+
+On 2027-01-01 the harness ran the rule again after undoing Yahoo's ex-rights close divisions in `nav(gap)` for 13 funds whose net asset values Yahoo did not scale (`ACP`, `AVK`, `BST`, `CLM`, `CRF`, `GAB`, `GGT`, `GGZ`, `GLV`, `GUT`, `JRI`, `NRO` and `UTG`), and auditing the remaining 126 funds in `closed-end-funds` against Alpha Vantage (none needed `RIGHTS`) (#5028). The verdict is still "paper trade". The daily Sharpe ratio over bills went from +0.511 to +0.503, the monthly ratio from March 2004 went from +0.891 to +0.876, the ratio from 2018 went from +1.255 to +1.198, the ratio from July 2021 went from +1.367 to +1.375, and the ratio from 2023 went from +0.567 to +0.589.
+
 ## What weakens it
 
 - **The years are not new.** Four other rules were tried on them first. The record's deflated Sharpe ratio counts one trial, so it is too kind.

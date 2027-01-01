@@ -398,19 +398,8 @@ def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code
     delays = fetchers.backfill(bars)
     stored = _adjusted_reads(registry, store, s)
 
-    def read(src: Source) -> list[Bar]:
-        """A series' bars as the rule reads them at ``at``.
-
-        Args:
-            src: The series.
-
-        Returns:
-            The bars.
-        """
-        delay = delays.get(src.dataset)
-        if src.dataset in feed.SCHEDULED:
-            return feed.scheduled(store.records(src), at, delay)
-        return basis(stored[src], at, delay)
+    lines = {src: store.records(src) if src.dataset in feed.SCHEDULED else stored[src]
+             for src in code.reads(registry, s)}  # fmt: skip
 
     def first(src: Source) -> dict[float, float]:
         """When each bar of ``src`` first became visible (#1074).
@@ -422,9 +411,10 @@ def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code
             The map of :func:`vintages.released`.
         """
         delay, timed = delays.get(src.dataset), src.dataset in feed.SCHEDULED
-        # The same lines as read() gives the rule, so each value's release matches its bar.
+        # The same lines as the rule reads, so each value's release matches its bar.
         records = store.records(src) if timed else store.records(src, code.bars_of(src, s.horizon))
         return vintages.released(records, delay, timed, src.dataset in vintages.ESTIMATED)
 
-    return code.Data(registry, {src: read(src) for src in code.reads(registry, s)}, first,
-                     now=at, splits=carried(stored, delays)(at))  # fmt: skip
+    series = feed.Lazy(lines, at, basis, delays, events=feed.scheduled)
+    splits = carried(stored, delays)(at)
+    return code.Data(registry, series, first, now=at, splits=splits)

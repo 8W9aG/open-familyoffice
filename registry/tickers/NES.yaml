@@ -5,7 +5,8 @@ regulated: true
 currency: USD
 sources:
   - dataset: alpha-vantage-prices
-    symbol: "NES"
+    # The old shares were cancelled. The new shares first traded on this date (#5041).
+    symbol: "NES@2017-10-12.."
   - dataset: sec-edgar
     symbol: "1403853"
 spread:

@@ -1,5 +1,7 @@
 """Tests for the historical size-tercile net-of-costs Piotroski report (#811)."""
 
+# Reads data: registry/corrections/equity-totals.json
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta

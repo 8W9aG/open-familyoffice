@@ -115,3 +115,17 @@
   reason: >-
     The sleeve has 14 times the capital in 2016, so the volume cap cuts more fills. The clock has
     other markets' bars too. The rerun in #4885 gave the same sleeve returns on every day.
+
+# The three portfolios were rerun on 2027-01-01 after newer match rows landed on the Volume,
+# matching football-odds-dispersion-22-divisions (0 differing days) while football-pinnacle-value-all-outcomes
+# still holds its 2026-12-29 standalone record.
+- strategy: football-pinnacle-value-all-outcomes
+  portfolios:
+    - fifteen-sources-new-listings
+    - fourteen-sources-past-risk
+    - fourteen-sources-serve-first
+  opposite: 4
+  differing: 0.01
+  reason: >-
+    The three portfolios were rerun on 2027-01-01 (#5028) after the Volume updated 2026/27 match
+    rows, while the standalone strategy record ran on 2026-12-29, so 9 of 6,848 days differ.
