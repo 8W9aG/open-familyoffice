@@ -1,6 +1,6 @@
 """The hourly tick, end to end, on a small registry with fake fetchers and fake strategies."""
 
-# Reads data: units registry/corrections/equity-totals.json
+# Reads data: units, registry/corrections/equity-totals.json
 
 import json
 import re
