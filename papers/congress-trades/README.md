@@ -364,13 +364,13 @@ We reran `scripts/congress_matched_run.py --no-pull` on 2026-12-11, on the same 
 
 ### 2027-01-01
 
-**Share counts by class (#5090).** We repeated the matched study on the same 58,074 trades. The price cache now covers 2,602 tickers, down from 2,876 in December. Of these, 1,896 have a CIK. To isolate the effect of the share counts, we ran both versions on the same prices, equity figures and filing dates. `matched.jsonl` gives the new run.
+**Share counts by class (#5090).** We repeated the matched study on the same 58,074 trades. The price cache now covers 2,602 tickers, down from 2,876 in December. Of these, 1,896 have a CIK. To isolate the effect of the share counts, we ran both versions on the same prices, equity figures and filing dates.
 
 We found 22 tickers whose company-wide series had no count dated in 2026 by the November 29 filing cutoff and whose filings report shares by class. We used the registry's choice of classes, including its spin-off entries by CIK. We added classes only where they have equal claims. We kept the filing dates and the date ranges of successive issuers. We found a count dated in September, October or November 2026 for 21 tickers.
 
 - Eight had no count at all. They were DELL, GOOG, GOOGL, META, NWS, NWSA, PLTR and VSNT.
 - Thirteen had an old count. They were ACN, BLK, BRK-B, CHTR, CMCSA, F, IBKR, MA, NKE, REGN, SPG, UPS and V.
-- BRK-A still has only an old count. The one-million-share floor leaves its last class A count in April 2010 (#5154). We did not assume that every other gap in company facts came from share classes.
+- BRK-A still had only an old count in this run. The one-million-share floor left its last Class A count in April 2010 (see #5154 below). We did not assume that every other gap in company facts came from share classes.
 
 | Hold (days) | Purchases matched before | After | Added | Equal-weight mean over SPY before | After |
 | --- | --- | --- | --- | --- | --- |
@@ -381,3 +381,9 @@ We found 22 tickers whose company-wide series had no count dated in 2026 by the 
 **The mean returns still show no significant advantage.** Across the nine trials, the smallest one-sided p-value for a mean was 0.151 against the equal-chance matched null and 0.108 against the value-weighted matched null.
 
 One tail comparison now crosses 5% before correction. At 60 days the purchases' 95th percentile rose from 24.33% to 24.85% over SPY. The equal-chance matched null rose from 24.08% to 24.18% (p fell from 0.234 to 0.044). The value-weighted null gives 24.33% (p = 0.056). This was the only p-value below 0.05 across two percentiles, three holds and two matched nulls. It does not pass a Holm correction across those 12 comparisons.
+
+**Berkshire Class A (#5154).** Berkshire reported 1,001,313 Class A shares on April 30, 2010. Its [next cover](https://www.sec.gov/Archives/edgar/data/1067983/000115752310004882/brka-20100630.xml) reported 976,414 on July 30. The one-million-share floor dropped that count and the next 65. The [October 28, 2026 count](https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/brka-20260930_htm.xml) was 480,476. Berkshire filed it on November 9. The study used it from November 10.
+
+We lowered the floor to 100,000 shares only for Berkshire's Class A cover count. That keeps all 69 observations and still excludes any of these counts expressed in thousands. We repeated the comparison with both floors on the same trades, prices and filings. `matched.jsonl` gives the run with all 69 counts.
+
+**Only the value-weighted comparison changed between the two runs.** The purchase counts, returns and equal-chance comparisons stayed the same. The smallest p-value for a mean against the value-weighted null rose from 0.108 to 0.113. At 60 days the p-value for the 95th percentile rose from 0.056 to 0.060 against that null. It stayed at 0.044 against the equal-chance null. The conclusion holds. Small changes in the unmatched results since #5090 also appear in the new run with the old floor.
