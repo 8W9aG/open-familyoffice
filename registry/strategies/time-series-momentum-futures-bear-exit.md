@@ -2,6 +2,12 @@
 
 Draw `draw-1231233239`: a revision draw for a monthly strategy in the futures market, revising `time-series-momentum-futures-vote`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A long-only futures book times better when it sells a contract only after its 12-month and 2-month returns are both negative.
+- **Rule:** Each month, hold each of eight CME futures long in a fixed 12.5% slot unless its 252- and 42-day returns are both negative, else bills.
+- **Result:** Return +6.4% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.65, with a drawdown of 17%; rejected.
+
 ## The claim
 
 A long-only book of eight CME futures should leave a contract only when its 12-month and its 2-month returns are both negative. When the two disagree, the market is at a turning point, and the contract should stay in the book. This rule earns a higher Sharpe ratio over bills than the vote of 1-, 3- and 12-month returns, and than the 12-month signal alone.
@@ -61,3 +67,48 @@ Expected: the Sharpe ratio is above the slots unit's +0.68, with a daily turnove
 - **Refuted as a better signal than the 12-month return** if the Sharpe ratio is not above +0.68.
 - **Refuted as timing** if the exposure null's p-value is 0.05 or more: then the book only holds the assets more of the time.
 - **Refuted as a strategy** if the mean excess over `cash` after costs is at or below zero, or if the DSR is below 0.95.
+
+## The result
+
+The test: `uv run python scripts/backtest.py time-series-momentum-futures-bear-exit`, on Yahoo Finance daily continuous front-month bars, back-adjusted at each roll, from 2001-09-05 to 2026-12-29 (6,399 periods). Idle cash earns the three-month bill rate (`DTB3`), which is also the benchmark. This unit is the family's 41st trial, so the 40 earlier members were rerun at the time of their own records.
+
+**Verdict label: rejected.** One gating check fails: the deflated Sharpe ratio, **0.675** against 0.95 over 41 trials. StepM, the excess over bills after costs and tax (one-sided p = 0.005), the drawdown and the exposure pass.
+
+The Sharpe ratio is on the return less the bill rate, a year. The other two records end on 2026-12-18.
+
+| Metric | This unit | Vote (the revised unit) | `time-series-momentum-futures-slots` |
+| --- | --- | --- | --- |
+| Sells a contract when | 12 and 2 months both fall | 2 of 1, 3 and 12 months fall | 12 months fall |
+| A year, net | +6.4% | +5.0% | +6.2% |
+| Volatility | 7.2% | 6.1% | 6.6% |
+| Sharpe | +0.65 | +0.54 | +0.69 |
+| Max drawdown | −17.3% | −14.4% | −15.8% |
+| Mean gross exposure | 76.9% | 60.5% | 63.7% |
+| Daily turnover | 0.87% | 1.41% | 0.54% |
+| Costs' share of the Sharpe ratio before costs | 22% | 26% | 18% |
+| Exposure null p-value | 0.044 | 0.735 | 0.032 |
+| DSR | 0.675 | 0.462 | 0.737 |
+
+**Did the thesis hold? In part.**
+
+- **Against the vote, it held.** The Sharpe ratio rose from +0.54 to +0.65, and the null's p-value fell from 0.735 to 0.044. On the 6,393 days that both records share, this book earned 1.45% a year more (t = 2.15). It also held 16.5 points more exposure, so part of that is more of the assets' premium.
+- **Against the 12-month return alone, it is refuted.** The Sharpe ratio is not above the slots unit's. The two books differ only in the rebound months, when the 12-month return is negative and the 2-month return is not. Those months added 0.23% a year (t = 0.41), for 13.2 points more exposure, and more volatility.
+- **As timing, it held, narrowly.** The null's p-value is 0.044, just under 0.05. The slots unit does as well with fewer trades.
+- **As a strategy, it is refuted** by the DSR.
+
+So the vote's fault was its sales in corrections. The other half of the thesis, that a rebound is worth buying early, has no support here. The comparison of the daily differences was made after the test, and it describes the result. It is not a new trial.
+
+**After the source.** The split is at 2022-12-31, the end of the data of Goulding, Harvey and Mazzoleni (2023). After it (1,004 periods), the mean excess over bills is +0.009% a period, against +0.020% before. Over bills, the Sharpe ratio on the shared days is about +0.31 after the split and +0.72 before. The record's own split shows +0.90 for both spans, because it doesn't subtract the bill rate, which was high after 2022. The excess after the split is positive but far from significant (t = 0.6). It is above that of the slots unit (+0.25) and of the vote (+0.20) in the same span.
+
+## What it did without
+
+- **The short side.** The source goes short in a bear. This book holds bills, so its result says nothing about the source's short positions.
+- **The fitted blend.** The source estimates a weight for each market after corrections and rebounds. The grammar has no such estimate, and this rule fixes both states at fully long. The weak rebound months suggest that a fitted weight would have been smaller there.
+- **Breadth.** The source trades 43 futures, and this book trades 8, of which only one is a non-US market (`6E`).
+- **Quoted spreads.** The futures' spreads are estimated from the daily range, which is wider than a quote.
+
+## Literature issues opened
+
+- #5153: Goulding, Harvey and Mazzoleni (2023), "Breaking bad trends".
+
+#2291 already covers "Momentum turning points". The other two sources are reviewed in `docs/literature/`.
