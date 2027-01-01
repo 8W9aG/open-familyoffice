@@ -50,7 +50,7 @@ It ran once, on 1 January 2027. Each ratio is a monthly Sharpe ratio over bills,
 - **2026 lost 44.7%.** The loss is from many companies. Of 50 trades that closed or were open at the end, the median lost 19%, and eight lost more than 60%. We didn't find one cause.
 - **Costs aren't the cause.** Before costs the ratio is only +0.38.
 
-**A change before the run:** the first list of companies counted general long-term investments as cash. That let in a lender, `SLRC`. We removed that field before we computed any return. `SLRC` still passes on a few dates, because its filings put its loans in the field for cash and short-term investments. It is one of the 258 trades at most, so it doesn't change the result.
+**A change before the run:** the first list of companies counted general long-term investments as cash. That let in a lender, `SLRC`. We removed that field before we computed any return. `SLRC` still passes on a few dates, because its filings put its loans in the field for cash and short-term investments.
 
 **What it means:** to trade below the cash isn't enough. The company must also stop its spending. A rule could wait for the announcement of a review of its options, or for a holder with more than 5% who asks for the cash. Those need the text of filings.
 
