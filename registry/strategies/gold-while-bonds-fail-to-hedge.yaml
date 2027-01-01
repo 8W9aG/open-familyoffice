@@ -1,0 +1,27 @@
+name: Gold while Treasuries fail to hedge stocks
+description: "Each trading day it holds GLD (the SPDR gold fund) while the daily changes of SPY and TLT moved together over the last 63 trading days, and bills otherwise. A positive correlation means that Treasuries don't hedge stocks, so investors who want a hedge must look elsewhere. De Pessemier (2025) finds that a portfolio then needs more gold to keep its risk; the article makes no claim about gold's own return, so that step is this thesis's own. The grammar has no correlation operator, so the rule compares the volatility of SPY times TLT with that of SPY divided by TLT: the first is larger exactly when the covariance is above zero. The benchmark is GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [GLD]
+reads: [SPY, TLT]
+benchmark: GLD
+parameters:
+  window: 63
+  one: 1
+rule:
+  score: price
+  when: volatility(ratio(ticker(SPY), ratio($one, ticker(TLT))), window) > volatility(ratio(ticker(SPY), ticker(TLT)), window)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: De Pessemier (2025)
+  sample_end: 2025-04-30
+  published: 2025-05-23
+wanted:
+  - dataset: LBMA gold price
+    provider: LBMA (ICE Benchmark Administration)
+    access: paid
+    adds: "The daily London gold price from 1968, in place of GLD, which starts in November 2004."
+    expected: "Joined with daily stock and Treasury returns from the 1970s, it puts the long positive stock-bond correlation before 2000 in the sample, including gold's fall from 1980."
+    impact: high
