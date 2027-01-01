@@ -6,7 +6,7 @@ Issue #3719: the maintainer asked whether sports betting strategies can be teste
 
 - **Claim:** A Kalshi match contract that costs 5 points less than the bookmakers' consensus returns more than its cost.
 - **Rule:** In twelve divisions, buy one unit of each such contract at the ask with the fee, when football-data takes the bookmakers' odds.
-- **Result:** 24 bets at -31.7% per unit staked; Sharpe -1.08 and -1.0% a year against bills' +4.0%, from 2025 to 2026, with a drawdown of 9%; rejected.
+- **Result:** 24 bets at -31.7% per unit staked; Sharpe -1.06 and -0.9% a year against bills' +4.0%, from 2025 to 2026, with a drawdown of 9%; rejected.
 
 ## What came before
 

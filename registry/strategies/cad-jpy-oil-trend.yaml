@@ -1,0 +1,21 @@
+name: The Canadian dollar against the yen on the side of oil's last quarter
+description: "Canada exports oil and Japan imports it, so a change in the oil price moves income between them, and the payments follow over some months. At the start of each month, compares crude oil's front-month close (Yahoo Finance CL=F, read only as a signal) with its mean over the last 63 closes. When oil is above its mean, it holds JPYUSD and USDCAD both short in equal halves, which is the Canadian dollar long against the yen, with the US dollar cancelling. When oil is below its mean, it holds both long, which is the yen long against the Canadian dollar. Each pair earns or pays its OECD three-month short-rate gap and pays its quoted spread and IBKR's FX commission. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+benchmark: cash
+tickers: [JPYUSD, USDCAD]
+datasets:
+  - {dataset: yahoo-finance, symbol: CL=F}
+parameters:
+  window: 63
+rule:
+  score:
+    difference:
+      a:
+        mean:
+          of: {series: {dataset: yahoo-finance, symbol: CL=F, field: Close}}
+          window: window
+      b: {series: {dataset: yahoo-finance, symbol: CL=F, field: Close}}
+  sizing:
+    weights: equal
+    side: sign

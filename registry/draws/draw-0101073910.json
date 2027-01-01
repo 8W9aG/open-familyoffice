@@ -1,0 +1,15 @@
+{
+  "id": "draw-0101073910",
+  "drawn_at": "2027-01-01T07:39:10.905124+00:00",
+  "seed": 905124,
+  "kind": "research",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "",
+  "unit": "NRIM",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "need": null,
+  "branch": "experiment/draw-0101073910"
+}

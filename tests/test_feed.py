@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice.data.markets.actions import SPLIT, basis
-from open_familyoffice.rules.feed import Basis, incremental
+from open_familyoffice.rules.feed import Basis, incremental, incremental_scheduled
 from open_familyoffice.store.store import KNOWN
 
 T0 = datetime(2024, 1, 1, 21, tzinfo=UTC)
@@ -172,6 +172,34 @@ def test_lazy_reads_only_accessed_sources_and_caches_per_bar():
     first = lazy[a]
     second = lazy[a]
     assert first is second and calls == [a]  # B is never read; A is cached for the bar
+
+
+def test_lazy_before_reads_each_time_as_it_was_known_then_and_never_ahead():
+    from open_familyoffice.rules.feed import Lazy
+    from open_familyoffice.units import Source
+
+    def line(day: int, value: float, known: int) -> dict:
+        at = (T0 + timedelta(days=known)).timestamp()
+        return {"time": (T0 + timedelta(days=day)).isoformat(), "seen_at": T0.isoformat(),
+                "values": {"value": value, "known": at}}  # fmt: skip
+
+    filed, dates = Source("sec-xbrl", "1.equity"), Source("macro-calendar", "FOMC")
+    lines = {filed: [line(0, 1.0, 1), line(0, 9.0, 20), line(5, 2.0, 6)],
+             dates: [line(15, 1.0, 2), line(30, 1.0, 12)]}  # fmt: skip
+    now = Lazy(lines, T0 + timedelta(days=25), incremental(), {}, events=incremental_scheduled())
+    then = now.before(T0 + timedelta(days=3))
+    kept = then[filed]
+    assert [b.values["value"] for b in kept] == [1.0]
+    # The feed moves on in place, and the earlier read keeps its bars.
+    assert [b.values["value"] for b in now[filed]] == [9.0, 2.0]
+    assert [b.values["value"] for b in kept] == [1.0]
+    # Once the feed has moved on, an earlier read still gives the value of that time.
+    assert [b.values["value"] for b in now.before(T0 + timedelta(days=10))[filed]] == [1.0, 2.0]
+    # A scheduled date known by then shows, although it lies ahead.
+    assert [b.time[:10] for b in then[dates]] == [(T0 + timedelta(days=15)).date().isoformat()]
+    assert now.before(T0 + timedelta(days=25))[filed] == now[filed]
+    with pytest.raises(ValueError, match="is after .* the time of the read"):
+        now.before(T0 + timedelta(days=26))
 
 
 def test_oracle_skips_checked_prefix_and_falls_back_on_rewrites(monkeypatch):

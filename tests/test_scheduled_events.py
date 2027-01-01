@@ -1,13 +1,14 @@
 """Scheduled-events feed and before/after rule operators (#644)."""
 
 import math
+from dataclasses import replace
 from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
 
 from open_familyoffice import tick
 from open_familyoffice.data.macro import fomc
-from open_familyoffice.data.markets.actions import basis
+from open_familyoffice.data.markets.actions import SPLIT, basis
 from open_familyoffice.evaluation import harness
 from open_familyoffice.rules import bartime, expr, feed, interpreter, spec
 from open_familyoffice.sizing import weights as sizing_weights
@@ -349,6 +350,22 @@ def test_the_tick_gives_a_strategy_each_scheduled_event_s_first_visibility(tmp_p
     lines = store.records(ev_src)
     assert seen["first"] == vintages.released(lines, timedelta(0), True)
     assert seen["first"] != vintages.released(lines, timedelta(0), False)  # known ahead
+
+
+def test_an_hourly_strategy_s_tick_reads_its_hourly_prices_and_the_events_daily_lines(tmp_path):
+    from open_familyoffice import tick_reads
+
+    reg, s, store, ev_src, px_src = _ahead(tmp_path)
+    at = datetime(2024, 1, 30, 21, tzinfo=UTC)
+    ex = datetime(2024, 1, 30, 15, tzinfo=UTC)
+    bars = [Bar(ex.isoformat(), {"Close": 250.0, SPLIT: 2.0})]
+    store.record(px_src, bars, datetime(2024, 1, 30, 16, tzinfo=UTC), "hourly")
+    daily = tick_reads.data_at(reg, store, s, at)
+    hourly = tick_reads.data_at(reg, store, replace(s, horizon="hourly"), at)
+    assert daily.series[ev_src] and hourly.series[ev_src] == daily.series[ev_src]
+    assert [b.values["Close"] for b in hourly.series[px_src]] == [250.0]
+    assert hourly.now == at
+    assert hourly.splits is not None and hourly.splits(px_src) == ((ex, 2.0),)
 
 
 def test_a_portfolio_s_holdings_see_scheduled_events_ahead(tmp_path):
