@@ -2,6 +2,12 @@
 
 Draw `draw-1231233525`: a revise draw for a weekly strategy in the prediction markets market, of `kalshi-payrolls-stock-month`. That unit is the family's first member, so this spec names `family: kalshi-payrolls-stock-month`. This is the family's third trial, after `kalshi-payrolls-stock-month` and `kalshi-payrolls-stock-yield-agree`. This thesis was committed before any code was written or any test was run.
 
+## In brief
+
+- **Claim:** Kalshi payrolls contracts whose price has not risen over the last week lag a month's move in the S&P 500.
+- **Rule:** After SPY moves 3% over 28 days, buy the lagging market nearest 50c closing within 7 days, at 15c to 85c, with 5% of the bankroll.
+- **Result:** Sharpe -0.14 and +2.9% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 24.4%; rejected.
+
 ## What failed before
 
 `kalshi-payrolls-stock-month` bought the side favoured by a 3% move of the S&P 500 over 28 days, in every mid-priced market of a report. It was rejected, with a Sharpe ratio of -0.54 and a drawdown of 27.4%. A second trial, `kalshi-payrolls-stock-yield-agree`, bought one market a report when stocks and the 2-year Treasury yield moved the same way. It was also rejected (Sharpe -0.62), with only 10 bets.
@@ -61,3 +67,39 @@ Every parameter is taken from the earlier family members without search: `days_t
 Expected, if the claim holds: a mean excess return over Treasury bills above 0 after fees, with gains from many reports and a passing harness verdict (`candidate` or `paper trade`).
 
 Refuted if the mean excess over bills is at or below 0 after fees, or if the harness's verdict is `rejected`.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-payrolls-stock-lag --family`, one trial, from 2023-03-12 to 2026-12-31 (1,391 daily periods). The rule is `open_familyoffice/strategies/kalshi/payrolls/kalshi_payrolls_stock_lag.py`, with its tests in `tests/test_kalshi_payrolls_stock_lag.py`. It used the pre-test parameters above with no other parameter set tried. Kalshi's observations were refreshed from the Modal Volume before the run. Because the family now has 3 trials, `kalshi-payrolls-stock-month` and `kalshi-payrolls-stock-yield-agree` were rerun too; neither sibling's verdict changed (all three remain `rejected`).
+
+## The result
+
+**Rejected.** The figures below are net of costs and before UK tax (`backtests/kalshi-payrolls-stock-lag.json`).
+
+| Metric | Strategy, net | Treasury bills |
+| --- | --- | --- |
+| Total return | +11.3% | +18.8% |
+| Return a year | +2.9% | +4.6% |
+| Volatility | 9.5% | 0.0% |
+| Sharpe ratio | -0.14 | — |
+| Sortino ratio | -0.20 | — |
+| Max drawdown | -24.4% | 0.0% |
+
+- **It failed the tests of skill.** The deflated Sharpe ratio is 0.236 against the level of 0.95, over 3 trials. StepM does not reject a zero alpha at a family-wise error of 10%. The monthly test of excess over bills gives a one-sided p of 0.6162 over 46 months, with a mean excess of -0.0037% a day.
+- **Fills and sizing.** All 29 of 29 orders filled at later trades across 195 in-market periods (12.5% time in market), with fees of 2.86% of starting capital. Buying one market a report kept the worst single day to -5.45 points (2025-08-02), compared with -17.8 points in `kalshi-payrolls-stock-month`.
+- **Year-by-year excess.** Daily excess over bills sums to -4.82 points overall: +0.03 points in 2023, +13.45 in 2024, -27.43 in 2025, and +9.14 in 2026. The lag filter and single-market cap improved on both earlier family members (`kalshi-payrolls-stock-month` at -3.8% a year, Sharpe -0.54; `kalshi-payrolls-stock-yield-agree` at -0.1% a year, Sharpe -0.62) and recovered in 2026, yet still trailed bills over the full sample because of the 2025 drawdown.
+- **After the source.** All 1,391 periods are after Wolfers and Zitzewitz's publication (taken as 2004-12-31), so there is no before side. The mean excess after it is -0.003% a period (Sharpe +0.35 against the benchmark's +11.09).
+
+**Did the thesis hold?** No. The mean excess over bills is below 0 after fees and the verdict is `rejected`, each of which refutes it. Filtering for contracts whose price had not risen over the prior week gave 29 filled bets and cut the losses of the first two trials, but still produced no reliable edge over Treasury bills.
+
+## What it had to do without
+
+- **No historical order book.** The replay fills orders only at later trades rather than quoted asks on the decision day.
+- **No economic consensus forecast.** A contract whose price stayed flat or fell over 7 days may reflect newer payroll-specific news rather than a stale quote.
+- **A short sample.** Kalshi's payrolls series starts in 2023, leaving 29 bets and low statistical power.
+
+The first two are recorded under `wanted` in `registry/strategies/kalshi-payrolls-stock-lag.yaml`.
+
+## Literature
+
+The thesis cites one source, Wolfers and Zitzewitz (2004), which `docs/literature/prediction-markets-survey.md` already covers. No new literature issue was opened.
