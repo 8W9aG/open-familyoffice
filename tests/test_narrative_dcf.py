@@ -14,6 +14,7 @@ from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import call, patch
 
 import pytest
 
@@ -679,7 +680,12 @@ def test_narrative_select_filings_format_cache_and_fetch(tmp_path):
     with pytest.raises(ValueError, match="no store root"):
         narrative.fetch(sym, "quarterly", None, fake_get, root=None, caller=fake_caller)
 
-    bars = narrative.fetch(sym, "quarterly", None, fake_get, root=tmp_path, caller=fake_caller)
+    with patch.object(narrative, "_xbrl_snapshot", wraps=narrative._xbrl_snapshot) as snapshot:
+        bars = narrative.fetch(sym, "quarterly", None, fake_get, root=tmp_path, caller=fake_caller)
+    assert snapshot.call_args_list == [
+        call(facts, "2025-11-01", "v1"),
+        call(facts, "2026-05-01", "v1"),
+    ]
     assert len(bars) == 2
     assert len(calls) == 2
     assert bars[0].values["is_8k"] == 0.0
