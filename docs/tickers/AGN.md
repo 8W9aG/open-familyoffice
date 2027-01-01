@@ -51,7 +51,7 @@ sources:
 | Net income | −750 | −1,631 | 3,915 | 14,973 | −4,126 | −5,096 | −5,271 |
 | Operating cash flow | 1,214 | 2,243 | 4,606 | 1,446 | 6,079 | 5,640 | 7,239 |
 | Total assets | 22,726 | 52,758 | 135,583 | 128,986 | 118,342 | 101,788 | 94,699 |
-| Equity | 9,532 | 28,331 | 76,589 | 76,201 | 73,837 | 65,131 | 58,174 |
+| Equity | 9,532 | 28,331 | 76,591 | 76,193 | 73,821 | 65,114 | 58,174 |
 
 The table comes from the company's XBRL facts. The company restated revenue for 2013 to 2015 downwards, when it took out a part of its business. It first gave $8,678 million for 2013 and $15,071 million for 2015.
 
