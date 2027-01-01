@@ -1,10 +1,9 @@
 """Supplement SEC company facts with newer 10-K and 10-Q instance files (#5089).
 
-SEC EDGAR's ``companyfacts`` endpoint can fall behind a filer's newest 10-K and 10-Q filings,
-leaving ``us-gaap`` and ``dei`` facts months old while other taxonomies such as ``ffd`` keep
-updating. When ``submissions`` lists XBRL 10-K or 10-Q filings newer than the last periodic
-fact in ``companyfacts``, this module reads only those missing instance XML files and appends
-their undimensioned facts to the document.
+SEC EDGAR's ``companyfacts`` endpoint can fall behind a filer's newest 10-K and 10-Q filings.
+Its ``us-gaap`` and ``dei`` facts then stay months old while ``ffd`` keeps updating. When
+``submissions`` lists newer XBRL 10-K or 10-Q filings, this module reads only those XML files.
+It extracts their undimensioned facts and appends them to the document.
 """
 
 from __future__ import annotations
