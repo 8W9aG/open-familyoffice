@@ -6,7 +6,7 @@ Draw `draw-1225203254`: a revise draw for an hourly portfolio in the bonds marke
 
 - **Claim:** The eight-source pool keeps its Sharpe ratio when its bond member trades at real hourly prices, not at a mutual fund's lagged price.
 - **Rule:** Hold the eight sources at equal risk, sized from the past, with a rotation between HYG, TLT and bills as the bond member.
-- **Result:** Sharpe +1.47 from 2000 to 2026, with a maximum drawdown of 8.8%; candidate.
+- **Result:** Sharpe +1.47 from 2000 to 2026, with a maximum drawdown of 8.7%; candidate.
 
 ## What this revises
 

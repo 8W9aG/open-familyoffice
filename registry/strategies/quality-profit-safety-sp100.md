@@ -46,6 +46,8 @@ Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. Banks hav
 
 ## The result
 
+**Note, 2027-01-01 (#5136): rerun without the values that a company stopped filing, still a candidate.** The rule input `filed` gives no value once a field is more than 456 days older than the company's newest balance sheet. The change is small. Most of it is BKNG, whose net income ended in 2015. At the same date, the Sharpe ratio is +0.817, against +0.820 before. The return a year is +16.9%, against +16.9%, and the largest fall is 44.8%, against 44.8%. The DSR is 1.000, against 1.000. The numbers below are from the earlier runs.
+
 `uv run python scripts/backtest.py quality-profit-safety-sp100`, from 2009-10-02 to 2026-12-16 (4,328 periods): **`candidate`**. The deflated Sharpe ratio is 0.999 over 1 trial, against the level of 0.95. StepM does not reject a zero alpha at a family-wise error of 10%. The check "excess after costs and tax" fails: the rule's Sharpe ratio over the bills trails its benchmark's by 0.013 a period.
 
 | | a year | Sharpe | max drawdown |

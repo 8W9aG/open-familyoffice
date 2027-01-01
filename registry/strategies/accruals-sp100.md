@@ -40,6 +40,8 @@ Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. Low accru
 
 ## The result
 
+**Note, 2027-01-01 (#5136): rerun without the values that a company stopped filing, still a candidate.** The rule input `filed` gives no value once a field is more than 456 days older than the company's newest balance sheet. BKNG's net income ended in 2015, and TGT and TMO gave none for several years. The rule held them on the old number, and now it doesn't. At the same date, the Sharpe ratio is +1.048, against +1.014 before. The return a year is +22.6%, against +21.9%, and the largest fall is 35.6%, against 34.4%. The DSR is 1.000, against 1.000. The numbers below are from the earlier runs.
+
 `uv run python scripts/backtest.py accruals-sp100`, from 2009-10-02 to 2026-12-08 (4,322 periods): **`paper trade`**. The deflated Sharpe ratio is 1.000 over 1 trial, against the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%.
 
 | | a year | Sharpe | max drawdown |
