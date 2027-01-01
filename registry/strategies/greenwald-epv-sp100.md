@@ -6,7 +6,7 @@ A pre-registered single trial for `#806`, from `docs/literature/value-investing-
 
 - **Claim:** Holding S&P 100 stocks priced well below the smaller of their earnings power value (EPV) and book value beats the universe.
 - **Rule:** Each quarter, hold in equal shares every S&P 100 member whose price is at most 75% of `min(EPV, book value)` per share.
-- **Result:** Sharpe +0.45 against buy-and-hold's +0.93 from 2011 to 2026, with a drawdown of 29% against 36%; candidate.
+- **Result:** Sharpe +0.05 against buy-and-hold's +0.93 from 2011 to 2026, with a drawdown of 24% against 36%; rejected.
 
 ## The rule and pre-registered trial choices
 
@@ -55,3 +55,7 @@ Running `open-familyoffice greenwald` on the 157-ticker S&P 100 store at `R = 8%
 **Note, 2026-12-09 (#2311): rerun with no split look-ahead, still a candidate.** Before the fix, a back-filled close carried later splits, but the filed share count did not. So the rule divided a total earnings power by too few shares, and a stock that split later looked cheap against its floor. The rerun gives +8.7% a year, a Sharpe ratio of +0.46 against 1/N's +0.69, and a DSR of 0.967. The run before the fix gave +17.5%, +0.66 and 0.995. The time in the market fell from 76% to 18%. So much of the earlier result came from the look-ahead. The verdict stays candidate, because the deflated Sharpe ratio passes. StepM, the excess after costs and tax, and the competitor still fail.
 
 **Note, 2027-01-01 (#2782): rerun with the cash of companies that changed their tag, and the record is the same.** `sec-xbrl` read `cash` from one tag, so it had stopped years early for companies such as Baker Hughes and Danaher, and had gaps for others such as Intel. With the newer tags, the earnings power value changes for 17 companies, in 432 of the 5,980 pairs of a company and a quarter that the screen can score. The smaller of that value and book value changes in 99 of them. None of these changes takes a price across the limit of 75%, so the strategy holds the same stocks. A control run on the old data gives the same record too. The verdict stays candidate.
+
+**Note, 2027-01-01 (#5132): rerun with the debt of companies that changed their tag, and now rejected.** `sec-xbrl` had no debt for General Motors, which owes more than $100 billion. So its earnings power looked about three times as large as it is, and the rule bought it. In five of the six periods when the rule held stocks, General Motors was cheap enough only because its debt was missing. With the debt, the rule holds stocks in one period, in 2016. The return goes from +8.6% to +1.7% a year, the Sharpe ratio from +0.45 to +0.05 against 1/N's +0.75, and the DSR from 0.962 to 0.575. The time in the market falls from 17% to 3%.
+
+The rule also stops reading an income or an asset of years ago as today's. That alone changes no holding: the new debt without it gives the same returns. It leaves out companies that the snapshot above scores, such as Johnson & Johnson, whose operating income stops in 2014. A control on fresh data, with the old tags, gives the old record exactly.

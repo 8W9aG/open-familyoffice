@@ -1,5 +1,7 @@
 """Tests for Piotroski's point-in-time F-score screen and CLI (#811)."""
 
+# Reads data: registry/corrections/equity-totals.json
+
 from __future__ import annotations
 
 from dataclasses import replace

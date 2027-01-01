@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from open_familyoffice.data.filings.stale_facts import STALE_DAYS
 from open_familyoffice.data.filings.xbrl import MIN_SHARES
 from open_familyoffice.grammar.comps import nearest, standardised
 
@@ -23,7 +24,7 @@ K = 5  # the count of comps, fixed in advance (#1976)
 DRAWS = 200  # the random comps' draws each quarter
 SEED = 0
 FIRST, LAST = date(2010, 3, 31), date(2026, 9, 30)  # the quarter-ends tried
-STALE = 456  # days: a 10-K value older than about 15 months is not used
+STALE = STALE_DAYS  # a 10-K value older than about 15 months is not used
 PRICE_DAYS = 7  # days: the close used is the last one this near the quarter-end
 YEAR_GAP = (300, 430)  # days between two annual period ends that count as consecutive
 FINANCIAL = (6000, 6999)  # the paper leaves out these SIC codes
