@@ -1,7 +1,10 @@
 """A total with noncontrolling interests never restates a company's own equity (#5138)."""
 
+# Reads data: registry/corrections/equity-totals.json
+
 import json
 from datetime import UTC, datetime
+from types import SimpleNamespace
 
 import equity_totals as script
 import pytest
@@ -87,6 +90,29 @@ def test_the_list_has_a_line_for_each_company_with_a_false_line(one_company):
 def test_the_script_reads_a_saved_file(tmp_path):
     (tmp_path / "CIK0001841666.json").write_text(json.dumps(_document(APA)))
     assert script.company(("1841666", {"", "2023-01-01"}, tmp_path)) == ("1841666", FALSE)
+
+
+def test_the_script_downloads_a_file_when_it_has_no_folder(monkeypatch):
+    asked = []
+    monkeypatch.setattr(script.time, "sleep", asked.append)
+    monkeypatch.setattr(script.fetchers, "_sec", lambda url: (
+        asked.append(url), json.dumps(_document(APA)).encode())[1])  # fmt: skip
+    assert script.company(("1841666", {""}, None)) == ("1841666", FALSE)
+    assert asked == [script.WAIT, "https://data.sec.gov/api/xbrl/companyfacts/CIK0001841666.json"]
+
+
+def test_the_script_writes_the_list_of_every_registered_company(tmp_path, monkeypatch, capsys):
+    for cik, rows in (("1841666", APA), ("6769", {TOTAL: APA[TOTAL]})):
+        (tmp_path / f"CIK{int(cik):010d}.json").write_text(json.dumps(_document(rows)))
+    sources = [Source("sec-xbrl", "1841666@2021-03-01.."), Source("sec-xbrl", "6769"),
+               Source("yahoo-finance", "APA")]  # fmt: skip
+    registry = SimpleNamespace(tickers={"APA": SimpleNamespace(sources=sources)})
+    monkeypatch.setattr(script.units, "load", lambda: registry)
+    monkeypatch.setattr(script.equity_totals, "FILE", tmp_path / "new" / "list.json")
+    monkeypatch.setattr("sys.argv", ["equity_totals.py", "--facts", str(tmp_path)])
+    script.main()
+    assert (tmp_path / "new" / "list.json").read_text() == script.text({"1841666": FALSE})
+    assert "3 lines of 1 companies" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("symbol", ["1841666.equity", "1841666@2021-03-01...equity"])
