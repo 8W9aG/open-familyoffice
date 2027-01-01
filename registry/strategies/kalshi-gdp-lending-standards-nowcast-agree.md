@@ -2,6 +2,12 @@
 
 Draw `draw-0101050649`: a revise draw for a quarterly strategy in the prediction markets market, on `kalshi-gdp-lending-standards`. This unit is the third trial in that unit's family (`family: kalshi-gdp-lending-standards`). The earlier units' results stay published. This thesis is committed before any code is written and before any backtest is run.
 
+## In brief
+
+- **Claim:** Kalshi's GDP markets lag a 10-point change in banks' lending standards when GDPNow agrees with the side that the change favours.
+- **Rule:** After net tightening rises 10 points buy no, and after it falls 10 points buy yes, at 15c to 85c within 90 days of the close, with 3% each, if GDPNow is past the threshold.
+- **Result:** Sharpe +0.19 and +3.9% a year, against bills' +3.7% a year, from 2021 to 2027, with a drawdown of 0.8%; rejected.
+
 ## The claim
 
 The side of a Kalshi GDP market that the last large change in banks' lending standards favours is underpriced when the Atlanta Fed's GDPNow nowcast of the same quarter, as known then, is on the same side of the market's threshold. So buying no after a rise in net tightening of 10 points or more, and yes after a fall of 10 points or more, only when GDPNow agrees, earns more than Treasury bills after Kalshi's fees.
@@ -48,3 +54,46 @@ Each day at the replay's decision time (00:00 UTC), read `DRTSCILM` and `GDPNOW`
 
 - **Expected:** fewer positions than the parent's 65, a side that wins more often than its mean price, and a mean excess over bills above 0 after fees.
 - **Refuted by:** a return a year at or below bills', a Sharpe ratio over bills at or below 0, or a `rejected` verdict. A share of wins at or below the mean cost of a contract would also refute it, even with a profit. With so few positions the test may lack power. Then the replay can't judge the claim, and that does not make the claim false.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-gdp-lending-standards-nowcast-agree`, on 2027-01-01. The contract replay ran on daily decisions from 2021-07-02 to 2027-01-01 (2,010 days). The rule and its parameters are the thesis's, fixed before the run, and this was the only run. The two earlier units then ran again as of their own records' times. Their returns stayed the same, and their records now count the family's 3 trials. Both stay `rejected`.
+
+## The result
+
+- **Verdict:** `rejected`. A return of +3.9% a year against bills' +3.7% a year, a Sharpe ratio of +0.19, and a drawdown of 0.8% (`backtests/kalshi-gdp-lending-standards-nowcast-agree.json`). These are net of costs and before UK tax.
+- **Checks failed:** the deflated Sharpe ratio (0.415 against the level 0.95, over 3 trials), StepM, and the excess after costs and tax (a one-sided p of 0.33 over 67 months, against the level of 0.10).
+- **Fills:** 38 of 950 orders filled at a later taker trade. The fees were 0.18% of the starting capital. The mean gross exposure was 0.26%.
+- **By year,** the excess over bills (my own sum of the record's daily series, not a harness check): +1.00% in 2022, −0.35% in 2024, −0.05% in 2025, and within 0.03% of 0 in the other years.
+- **After the source:** all 2,010 days are after Lown and Morgan (2006), so the check has no span before it to compare.
+
+The breakdown below is my own diagnostic, not a harness check and not another trial. It runs the harness's `replay` again with each fill recorded. For both units in the table, its daily returns match the record's.
+
+| | The parent | This unit |
+| --- | ---: | ---: |
+| Positions | 65 | 38 |
+| Share that won | 43% | 68% |
+| Mean cost of a contract, with fees | 55c | 70c |
+| Profit | −$2,760 | +$626 |
+| Profit in the second and third quarters of 2025 | −$3,836 | −$48 |
+| Profit in every other quarter | +$1,076 | +$674 |
+
+- **The whole gain over the parent comes from 2025.** The check removed $3,788 of the parent's loss in those two quarters, the ones that the filter was chosen after. In every other quarter together, it made $402 less than the parent.
+- **The side won no more often than its price said.** It won 26 of 38 positions, 68%, at a mean cost of 70c. The check raised the share that won, but it also chose dearer contracts: the market had already priced most of what GDPNow said.
+- **One quarter makes the profit.** The four no positions on the second quarter of 2022 made $1,416. Without them, the other 34 positions lost $790.
+- **Where both readings were wrong:** in the first quarter of 2024, standards had eased and GDPNow was above the thresholds, but 6 of 7 yes positions lost, for −$855.
+
+**Did the thesis hold?** No. Two of its tests of refutation are met: the verdict is `rejected`, and the side won no more often than its mean cost. The return a year and the Sharpe ratio are a little above bills', so the other two are not. The filter did what it was chosen to do, which was to remove the loss of 2025. Outside those quarters it did not help. So the better Sharpe ratio is hindsight, not evidence that the survey and the nowcast together lead the market. With 38 positions in 12 quarters, the test has little power either way.
+
+The family now has three trials on about eight large changes in the survey. Another filter on the same few quarters would be fitted to them. More quarters, or fills at the quotes, would say more.
+
+## What the unit had to do without
+
+- **Fills at the quotes.** 912 of 950 orders found no later taker trade on their side. The parent's `wanted` entry for Kalshi's historical order book covers this.
+- **A measure of credit supply alone.** The survey mixes banks' outlook with their supply of credit. The parent's `wanted` entry for loan demand (`DRSDCILM`) would help to separate the two. It is not registered here.
+- **The paper's full text,** as for the parent: only its abstract was read.
+- **A long sample.** Kalshi's GDP markets start in 2021.
+
+## Literature
+
+Lown and Morgan (2006) is in #1628 and Higgins (2014) is in #1769, both literature issues opened before this draw. So no new issue was opened.
