@@ -1,9 +1,11 @@
 """The month inputs: a bar's place in its calendar month, from the calendar only (#1203)."""
 
 from datetime import UTC, datetime
+from types import SimpleNamespace
 
 import pytest
 
+from open_familyoffice.costs.pairs import FX
 from open_familyoffice.rules import spec
 from open_familyoffice.rules.bartime import month_days
 from open_familyoffice.rules.interpreter import Context, Short, interpret, value
@@ -72,6 +74,22 @@ def test_the_inputs_read_each_bar_with_a_close_as_price_does():
     assert [read(START, dates, back) for back in (3, 2, 1, 0)] == [20.0, 21.0, 22.0, 1.0]
     with pytest.raises(Short):
         read(END, dates, 4)  # the bar with no close isn't read
+
+
+@pytest.mark.parametrize(("op", "days", "market", "counts"), [
+    # Yahoo dates a pair's Friday session on the Sunday after it (#4811): here Friday 29 November.
+    ("month_end", "weekdays", FX, [1.0, 22.0]),
+    ("month_end", "weekdays", "equities", [22.0, 22.0]),
+    ("month_end", "all", FX, [31.0, 30.0]),
+    ("month_start", "weekdays", FX, [21.0, 1.0]),
+    ("month_start", "all", FX, [1.0, 2.0]),
+])  # fmt: skip
+def test_the_inputs_count_the_days_of_their_own_ticker(op, days, market, counts):
+    bars = Daily(["2024-12-01", "2024-12-02"]).bars
+    data = SimpleNamespace(
+        registry=SimpleNamespace(tickers={"T": SimpleNamespace(market=market)}),
+        ticker={"T": bars}.__getitem__)  # fmt: skip
+    assert Context(data, ("T",), P, "T").input(op, {"days": days}) == (counts, 2)
 
 
 def test_one_reading_keeps_each_input_and_day_rule_apart():
