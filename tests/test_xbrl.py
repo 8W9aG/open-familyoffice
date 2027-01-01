@@ -728,3 +728,21 @@ def test_a_bar_with_no_value_makes_no_field_fresh_or_stale():
     assert stale_facts.fresh(by_field) == by_field
     by_field["cash"] = _bars("2025-12-31")
     assert stale_facts.fresh(by_field) == {"capex": (), "revenue": (), "cash": by_field["cash"]}
+
+
+def test_a_rule_reads_no_bar_of_a_field_that_its_company_gave_up():
+    clock = _bars("2025-12-31", "2026-04-01")
+    edge, old = _bars("2020-12-31", "2024-12-31"), _bars("2020-12-31", "2024-12-30")
+    assert stale_facts.current(edge, clock) is edge  # 456 days: the reader's cache needs the list
+    assert stale_facts.current(old, clock) == ()
+    assert stale_facts.current(old, []) is old  # no assets, so nothing dates the value
+    assert stale_facts.current([], clock) == []
+    back = [*old, *_bars("2026-04-01")]
+    assert stale_facts.current(back, clock) is back  # it came back, with its history
+
+
+def test_a_bar_with_no_value_dates_neither_the_field_nor_the_assets():
+    empty = Bar("2026-04-01T00:00:00+00:00", {"other": 1.0})
+    old, clock = _bars("2024-12-30"), _bars("2026-04-01")
+    assert stale_facts.current([*old, empty], clock) == ()
+    assert stale_facts.current(old, [*_bars("2024-12-30"), empty]) == [*old]

@@ -17,6 +17,7 @@ from typing import Any
 import numpy as np
 
 from open_familyoffice.costs import fxcarry
+from open_familyoffice.data.filings import stale_facts
 from open_familyoffice.data.macro import wikipedia as wikipedia
 from open_familyoffice.data.markets.actions import DIVIDEND, total_index
 from open_familyoffice.data.markets.fetchers import BACKFILL
@@ -355,21 +356,19 @@ class Context:
         if op in _EXTRA_FIELDS:  # ticker's own extra series
             name, fld = _EXTRA_FIELDS[op]
             bars: Sequence[Any] = getattr(self.data, op)(self.ticker, args[name])
+            if op == "filed":  # a field that the company gave up has no value (#5136)
+                bars = stale_facts.current(bars, self.data.filed(self.ticker, stale_facts.CLOCK))
             return bars, lambda bs: [float(b.values[fld]) for b in bs if fld in b.values]
         if op == "clock":
             zone = key[2]
-            return (
-                self.data.ticker(self.ticker),
-                lambda bs: [hours(b.time, zone) for b in bs if CLOSE in b.values],
-            )
+            return (self.data.ticker(self.ticker),
+                    lambda bs: [hours(b.time, zone) for b in bs if CLOSE in b.values])  # fmt: skip
         if op in MONTH_DAYS:
             weekdays, end = key[3] == "weekdays", op == "month_end"
             pair = currency_pair(self.data, self.ticker)
-            return (
-                self.data.ticker(self.ticker),
-                lambda bs: [month_days(b.time, weekdays=weekdays, end=end, pair=pair)
-                            for b in bs if CLOSE in b.values],
-            )  # fmt: skip
+            return (self.data.ticker(self.ticker),
+                    lambda bs: [month_days(b.time, weekdays=weekdays, end=end, pair=pair)
+                                for b in bs if CLOSE in b.values])  # fmt: skip
         if op == "volume":
             return self.data.ticker(self.ticker), lambda bs: _volumes(bs, key[2] == "quote")
         if op == "price":

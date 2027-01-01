@@ -6,7 +6,7 @@ Draw `draw-1208232331`: a revise draw for a quarterly strategy in the equities m
 
 - **Claim:** S&P 100 stocks with Graham's 10-year earnings and dividend record beat the universe when ranked by dividend yield and momentum.
 - **Rule:** Each quarter, hold in equal shares the 20 members with the record that have the highest sum of yield and momentum percentiles.
-- **Result:** Sharpe +0.64 against buy-and-hold's +0.94 from 2016 to 2026, with a drawdown of 38% against 36%; rejected.
+- **Result:** Sharpe +0.57 against buy-and-hold's +0.94 from 2016 to 2026, with a drawdown of 38% against 36%; rejected.
 
 ## What failed before
 
@@ -57,6 +57,8 @@ Refuted: a Sharpe ratio at or below 1/N's, a mean excess over the benchmark at o
 The first run finished on an incomplete dividend series. `sec-xbrl` read only the tag for dividends declared. KO, JNJ, IBM, HD, HON, EMR, NEE and SO tag only the dividends paid for a year, so they had no series and could not pass the record. I saw this in the log of the pulls, and deleted the run's record without reading its result. #2306 added the second tag and merged first. The rule and its parameters didn't change. The result below is the first one I read.
 
 ## The result
+
+**Note, 2027-01-01 (#5136): rerun without the values that a company stopped filing, still rejected.** The rule input `filed` gives no value once a field is more than 456 days older than the company's newest balance sheet. COF, BLK, MDLZ, COST and DUK had a dividend with no newer value for years. The rule still counted it, and now it doesn't. At the same date, the Sharpe ratio is +0.571, against +0.635 before. The return a year is +10.0%, against +11.2%, and the largest fall is 37.9%, against 37.8%. The DSR is 0.708, against 0.768. The numbers below are from the earlier runs.
 
 **Note, 2026-12-26 (#4333): rerun after a data fix, still rejected.** `MRK` has its annual EPS of 2007 and 2008 again, which Merck filed in 2010 under its new CIK. So the rule can hold `MRK` from 2017-04. At the same date, the Sharpe ratio is +0.587, against +0.585. The return a year is 10.36%, against 10.32%. The DSR is 0.716, against 0.713.
 

@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to combine Ikenberry, Lakonishok, and Vermaelen's
 
 - **Claim:** Combining net share-count reduction with restrained total asset growth isolates disciplined capital allocators and improves risk-adjusted returns over either signal alone.
 - **Rule:** Quarterly, rank point-in-time S&P 100 members by year-over-year net diluted share reduction minus year-over-year total asset growth (`sec-xbrl`), and hold the top 25 names inverse-63-day-volatility weighted (10% cap).
-- **Result:** Net Sharpe +0.87 vs. +0.78 for 1/N (2010–2026), +13.9% a year vs. +13.3%, max drawdown −34.1% vs. −38.1%, DSR 0.9998; candidate.
+- **Result:** Net Sharpe +0.88 vs. +0.78 for 1/N (2010–2026), +14.1% a year vs. +13.3%, max drawdown −33.4% vs. −38.1%, DSR 0.9999; candidate.
 
 ## The claim and mechanism
 
@@ -18,6 +18,8 @@ In capital-intensive cyclical industries like NAND flash (`SNDK` authorized USD 
 - Titman, S., Wei, K. C. J., and Xie, F. (2004). Capital investments and stock returns. *Journal of Financial and Quantitative Analysis* 39(4), 677–700 (`docs/literature/capital-investments-stock-returns.md`).
 
 ## The result
+
+**Note, 2027-01-01 (#5136): rerun without the values that a company stopped filing, still a candidate.** The rule input `filed` gives no value once a field is more than 456 days older than the company's newest balance sheet. MO and PM gave no diluted share count for some years before 2019. The rule held them on the old number. At the same date, the Sharpe ratio is +0.881, against +0.873 before. The return a year is +14.1%, against +13.9%, and the largest fall is 33.4%, against 34.1%. The DSR is 1.000, against 1.000. The numbers below are from the earlier runs.
 
 `scripts/backtest.py sp100-buyback-capex-discipline` ran from 2010-01-05 to 2026-12-21 (4,267 periods) with one trial.
 

@@ -13,7 +13,7 @@ from open_familyoffice.costs import fxcarry
 from open_familyoffice.data.macro.cot import DATASET as COT
 from open_familyoffice.grammar import copy_reads, filer_reads, fund_reads, traded
 from open_familyoffice.overnight import reads as nights
-from open_familyoffice.rules import dcf_reads, greenwald, piotroski, piotroski_reads
+from open_familyoffice.rules import dcf, dcf_reads, greenwald, piotroski, piotroski_reads
 from open_familyoffice.rules.interpreter_context import Context
 from open_familyoffice.store.store import Bar
 from open_familyoffice.strategies import own
@@ -109,6 +109,17 @@ def _filed(score):
 ])  # fmt: skip
 def test_a_rule_reads_the_xbrl_fields_of_its_model(score, module):
     assert {Source("sec-xbrl", f"100.{f}") for f in module.XBRL_FIELDS} <= _filed(score)
+
+
+@pytest.mark.parametrize(("op", "model"), [("greenwald", greenwald), ("piotroski", piotroski)])
+def test_a_rule_with_two_models_reads_the_fields_of_both(op, model):
+    other = {"greenwald": {"field": "floor", "cost_of_capital": "k", "years": "y"},
+             "piotroski": {"field": "score"}}[op]  # fmt: skip
+    story = {"field": "value", "terminal_growth": "k", "forecast_years": "y"}
+    found = {s.symbol for s in _filed({"difference": {"a": {op: other},
+                                                     "b": {"narrative": story}}})
+             if s.dataset == "sec-xbrl"}  # fmt: skip
+    assert found == {f"100.{f}" for f in {*model.XBRL_FIELDS, *dcf.XBRL_FIELDS}}
 
 
 def test_a_rule_with_filed_and_text_reads_both():

@@ -6,7 +6,7 @@ Draw `draw-1223045527`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** With the margin removed, one quadratic curve over twelve European divisions shows that strong favourites are underpriced by more than a straight line allows.
 - **Rule:** Each quarter, refit the curve on all past matches and bet 1% on a home or away team when its 95% lower edge is above 1 / best odds.
-- **Result:** Sharpe +0.50 and +9.9% a year, against bills' +1.8% a year, from 2000 to 2026, with a drawdown of 35%; rejected.
+- **Result:** Sharpe +0.50 and +9.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 35%; rejected.
 
 ## What failed before
 

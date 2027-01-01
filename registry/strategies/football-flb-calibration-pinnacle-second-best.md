@@ -6,7 +6,7 @@ Draw `draw-1217160852`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** The favourite–longshot curve of each English division, fitted at Pinnacle, finds sides whose second-best bookmaker price earns more than zero.
 - **Rule:** Bet 1% on a home or away team at the second-best of 14 bookmakers' prices when the 95% lower edge of the Pinnacle curve is above 1 / that price.
-- **Result:** Sharpe −0.30 and +0.6% a year, against bills' +2.0% a year, from 2014 to 2026, with a drawdown of 15%; rejected.
+- **Result:** Sharpe −0.30 and +0.8% a year, against bills' +2.0% a year, from 2014 to 2026, with a drawdown of 15%; rejected.
 
 ## What failed before
 

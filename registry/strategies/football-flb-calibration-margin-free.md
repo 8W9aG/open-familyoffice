@@ -6,7 +6,7 @@ Draw `draw-1204220511`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** A favourite–longshot curve fitted on margin-free probabilities in Italy, Spain and Greece finds prices where the best bookmaker's odds earn more than zero.
 - **Rule:** Bet 1% on a home or away team when its league's margin-free curve gives the side a 95% lower probability above 1 / its best odds.
-- **Result:** Sharpe +0.15 and +2.8% a year, against bills' +1.7% a year, from 2003 to 2026, with a drawdown of 34%; rejected.
+- **Result:** Sharpe +0.15 and +2.8% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 34%; rejected.
 
 ## What failed before
 

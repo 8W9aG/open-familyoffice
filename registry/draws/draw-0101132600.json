@@ -1,0 +1,15 @@
+{
+  "id": "draw-0101132600",
+  "drawn_at": "2027-01-01T13:26:00.452289+00:00",
+  "seed": 452289,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "daily",
+  "unit": "natgas-follows-micro-gold",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-0101132600"
+}

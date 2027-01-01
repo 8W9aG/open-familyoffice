@@ -6,7 +6,7 @@ Draw `draw-1204040255`: an explore draw for a quarterly strategy in the equities
 
 - **Claim:** S&P 100 stocks with the highest gross profits over total assets beat the whole universe.
 - **Rule:** Each quarter, hold in equal shares the ten S&P 100 members with the highest annual revenue less cost of goods sold, over total assets, as filed by then.
-- **Result:** Sharpe +0.78 against buy-and-hold's +0.93 from 2010 to 2026, with a drawdown of 31% against 36%; candidate.
+- **Result:** Sharpe +0.76 against buy-and-hold's +0.93 from 2010 to 2026, with a drawdown of 29% against 36%; candidate.
 
 ## The claim
 
@@ -37,6 +37,8 @@ Expected: a fully invested book with a Sharpe ratio above 1/N's and a verdict be
 Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. Among the largest companies, the high gross-profit firms are often large technology and consumer brands. Their run since 2010 may give the book a lead that comes from the sector, not from profitability. The write-up will say which names it held most.
 
 ## The result
+
+**Note, 2027-01-01 (#5136): rerun without the values that a company stopped filing, still a candidate.** The rule input `filed` gives no value once a field is more than 456 days older than the company's newest balance sheet. BKNG, FDX, INTU, SBUX and SLB last gave the cost of sales that this rule reads for years from 2017 to 2019. The rule still held them on that number, and the first four were in the last book. AAPL, HD, LOW and MO take their places there. At the same date, the Sharpe ratio is +0.763, against +0.781 before. The return a year is +12.6%, against +13.2%, and the largest fall is 29.2%, against 31.1%. The DSR is 0.999, against 0.999. The numbers below are from the earlier runs.
 
 **Note, 2026-12-28 (#1886): the fault in the measure has a revision.** [`gross-profitability-sp100-full-cost`](gross-profitability-sp100-full-cost.md) ranks on the gross profit after the full cost of sales. It never holds UNH, HAL or FDX. Its Sharpe ratio is +0.72, below 1/N's +0.81. This strategy keeps its first measure, because the live portfolio `eight-sources-equal-risk` holds it. The maintainer decided on 2026-12-28 to keep it there and let the paper trade run on (#4663).
 
