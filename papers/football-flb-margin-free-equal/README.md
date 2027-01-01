@@ -249,4 +249,4 @@ The years before 2010 are mostly the bill rate, because each curve's lower edge 
 
 ### 2026-12-31
 
-**The verdict is now *candidate* (#5044).** The evaluator caps a portfolio whose members were chosen by their records until later returns pass the checks (#4253). This portfolio's members were chosen that way, but its specification did not set the date. It now sets `chosen_by_results: 2026-12-11`. No period of the record ends after that date, so `member selection` fails. The returns, the DSR, every other check, and the findings above are unchanged.
+**The verdict is now *candidate* (#5044).** The evaluator caps a portfolio whose members were chosen by their records until later returns earn the verdict on their own (#4253). This portfolio's members were chosen that way, but its specification did not set the date. It now sets `chosen_by_results: 2026-12-11`. No period of the record ends after that date, so `member selection` fails. The returns, the DSR, every other test, and the findings above are unchanged.
