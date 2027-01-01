@@ -69,3 +69,21 @@ We fix this rule before any return. We had seen the results of LK1 to LK5, the f
 - **Value each day:** the strike and the fee move in a straight line to the expiry, with the fund at its close. At each month's end, the mid prices of the options replace this line where we hold them.
 - **Pass:** the same as above: a monthly Sharpe ratio of +2.0 from 2018, a gain of 1% a year, a t-statistic of 2.5, and a gain in 2023 to 2026.
 
+## Result: SF1 fails
+
+It ran once, on 1 January 2027, on 8,820 chains from a list of 84 funds. A fund-month needs quotes and a past leak to count, and 5,066 of them from 56 funds have both.
+
+| Years | Sharpe ratio, monthly | t | Gain a year |
+| --- | --- | --- | --- |
+| 2012 to 2026 | -0.60 | -2.3 | -0.50% |
+| From 2018 | **-0.66** | -2.0 | -0.70% |
+| From 2023 | -0.75 | -1.5 | -0.77% |
+
+- **There is almost nothing to buy.** Only 94 fund-months pass at the first close, and 58 at the next. They give 29 trades in 15 years.
+- **The prices hold no discount.** After the spread, the median fee in the option prices is between -6% and 0% in each year. The fees that the broker publishes don't show in prices that a buyer can get.
+- **The entries are chance.** In nearly all of the 58 entries, the fee is about 0 or below. They pass because the fund gained on its hedge in the past year. That gain didn't last.
+- **We compared two different numbers.** The leak of 4.2% in the rule's text is the fee with no gain for a short seller, who also loses interest. For a buyer, the median past loss of the funds on one share is between 11% and 65% a year.
+- **The program passed its check.** On made-up prices with a fee of 25%, it found a gain near the planted one. With no fee, it found a loss.
+
+**What the whole idea of leaks teaches:** each leak is real, and each has a price. The borrow fee, the option prices and the lost interest take it from both sides.
+

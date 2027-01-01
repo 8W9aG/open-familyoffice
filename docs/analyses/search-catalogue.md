@@ -164,6 +164,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Short the nearest-month fund of oil and gas, against the 12-month fund | +0.04 from 2018 | `scheduled-leaks.md` |
 | Companies with no sales that trade below their net cash | +0.34 from 2018, with a t of 1.3 over all years | `worth-less-than-cash.md` |
 | Buy a costly-to-borrow share and a put, and sell a call | Wrong sign: the holder pays the fee | `paid-to-lend.md` |
+| Buy a leaking fund through its options, and hedge it | -0.66 from 2018, in 29 trades | `paid-to-lend.md` |
 
 ## Four pages that aren't tests
 
