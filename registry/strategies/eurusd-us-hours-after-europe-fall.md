@@ -2,6 +2,12 @@
 
 Draw `draw-0101083504`. This unit revises [`eurusd-us-hours`](eurusd-us-hours.md), and it is the third trial of that family. This thesis was written before any test of this unit.
 
+## In brief
+
+- **Claim:** The euro rises by more in US hours after a large fall in the European morning, by enough to pay the costs.
+- **Rule:** After a fall of more than one standard deviation from 07:00 to 11:00 London time, hold EURUSD long from 12:00 to 20:00, else bills.
+- **Result:** Sharpe -0.17 and +1.3% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 12.3%; rejected.
+
 ## What failed in `eurusd-us-hours`
 
 `eurusd-us-hours` held EURUSD long in US hours on every weekday. On Dukascopy's hourly bars from 2003 it lost 2.8% a year, with a Sharpe ratio of −0.67. `eurusd-us-hours-timed` moved the window by one hour and lost 4.7% a year.
@@ -58,3 +64,53 @@ The values come from the session's hours and the random-walk scale. None was tun
 Expected: a position on about one weekday in five, 40 to 60 a year, and a mean exposure of about 7%. At about 3 bp each, costs are about 1.5% of capital a year. I expect 3 to 6 bp a session before costs, so a net return of 0 to 1.5% a year above bills. The standard deviation of a US session is about 45 bp, so about 1,100 sessions give a standard error of about 1.4 bp. Even if the thesis holds, the deflated Sharpe ratio will most likely stay under 0.95, and the verdict will most likely be `rejected`.
 
 Refuted: a mean return before costs in the held sessions at or below the 1.3 bp of the unconditional rule. That says that the morning's fall predicts nothing. If the mean is above 1.3 bp and below the cost of a round trip, the condition may hold, but the rule fails as a trade.
+
+## The result
+
+The test: `scripts/backtest.py eurusd-us-hours-after-europe-fall`, on Dukascopy's hourly bars from 2003-06-02 to 2026-12-31 (147,259 periods). The figures are net of costs and before UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.005 against the level 0.95, over the family's 3 trials. StepM doesn't reject a zero alpha. The monthly Sharpe ratio is 0.08 below that of bills (one-sided p = 0.77).
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | +35.3% | +52.6% |
+| A year | +1.3% | +1.8% |
+| Volatility | 2.7% | 0.1% |
+| Sharpe ratio | −0.17 | n/a |
+| Max drawdown | −12.3% | 0.0% |
+
+**The thesis is refuted.** A separate calculation, not the harness, measured each session's move from 12:00 to 20:00 London time on the same mid prices, with no costs and no carry. It was made after the thesis was committed, and it changed nothing in the rule.
+
+| The European morning | Sessions | Mean move in US hours | t-statistic | Sessions up |
+| --- | --- | --- | --- | --- |
+| A fall of more than one standard deviation (the rule) | 1,069 | +0.7 bp | +0.61 | 49% |
+| A smaller fall | 1,987 | +0.1 bp | +0.13 | 49% |
+| A smaller rise, or no change | 2,046 | +1.7 bp | +1.82 | 52% |
+| A rise of more than one standard deviation | 1,030 | +0.5 bp | +0.38 | 51% |
+| All | 6,132 | +0.8 bp | +1.55 | 50% |
+
+After a large fall the euro gained 0.7 bp, no more than in all sessions. The thesis named 1.3 bp as the line, and the result is below it. The moves also don't rise with the size of the fall, as the dealers' stock of euros would need. The standard error is about 1.2 bp, so the test can't show that the move is 0. But a mean of 3 bp, the cost that the thesis named, is almost two standard errors away.
+
+**The costs did what the revision meant.** They came to 23.0% of the starting capital over 23 years, against 175% for `eurusd-us-hours`. That is about 2 bp a session, under the 3 bp that the thesis expected. Each held session still lost about 1.0 bp against bills (t = −0.85). The rule did better than only 11.5% of random entries with the same exposure.
+
+**The gate did what it was meant to.** It held 1,069 sessions, about 45 a year, and each position lasted 8 hours. The mean gross exposure was 5.8%. So this trial doesn't have the repeated trades of `aud-nzd-sydney-hours-fade`.
+
+**After the source.** Up to the end of 2013, the mean excess over bills was just above 0. From 2014 it was below 0, so the edge didn't hold after the source. The same split shows in the session moves before costs:
+
+| Sessions | To 2013 | From 2014 |
+| --- | --- | --- |
+| After a large fall | +2.4 bp (t +1.20) | −0.6 bp (t −0.38) |
+| All | +2.0 bp (t +2.19) | −0.1 bp (t −0.18) |
+
+The euro's rise in US hours was there before the paper came out, at 2 bp a session, and it isn't there after. So the later revisions of this family have nothing left to select from. A further trial would need a different reason for the euro to move in these hours, not another gate on the same one.
+
+**The family.** The two earlier members were rerun, so each record counts 3 trials. Neither verdict changed: both are `rejected`.
+
+## What it did without
+
+- **Order flow.** The rule reads the size of the morning's fall as a proxy for the euros that dealers took. News moves the same price, and the rule can't tell the two apart. It is recorded under `wanted`.
+- **The paper's own text.** Only its indexed summaries were read, as for the rest of the family.
+
+## Literature issues opened
+
+None. Issue #1176 already covers Breedon and Ranaldo (2013).
