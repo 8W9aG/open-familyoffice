@@ -6,7 +6,7 @@ Draw `draw-1218011400`: a revise draw for a daily strategy in the sports betting
 
 - **Claim:** The average of many bookmakers' odds is a good forecast, so a named bookmaker's price far above it returns more than its cost.
 - **Rule:** In twelve divisions, bet one unit at the best named bookmaker's odds when they are above 1 over the consensus probability, less 0.05.
-- **Result:** Sharpe +0.96 and +10.9% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 14%; paper trade.
+- **Result:** Sharpe +0.94 and +10.7% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 14%; rejected.
 
 ## What failed before
 
@@ -83,6 +83,7 @@ Paper trade. Run with `scripts/backtest.py` on 2005-07-29 to 2026-05-31, 5,071 m
 
 - **2026-12-19 (#3719):** `football-odds-dispersion-kalshi` is the family's fourth trial: this rule's consensus at Kalshi's asks. It placed 24 bets and is rejected. With four trials, this unit's deflated Sharpe ratio is 0.989, and its verdict stays "paper trade".
 - **2026-12-20 (#3725):** the paper trade now reads Kalshi's order books just after it decides on a match. Its paper record gives the odds of its bets at the bookmaker and on Kalshi, and whether Kalshi had USD 1,000 on offer. The rule doesn't read these prices.
+- **2027-01-01 (`draw-0101012656`):** `football-odds-dispersion-named-within-max` is the family's sixth trial. Rerun with 6 trials on football-data through 30 December 2026 (5,191 match dates, 859 bets at +21.8% per unit staked, Sharpe +0.94, +10.7% a year), this unit's deflated Sharpe ratio drops to 0.438 against the level of 0.95, and its verdict changes from `paper trade` to `rejected`. The figures under "In brief" are the current record's.
 
 ## What it did without
 
