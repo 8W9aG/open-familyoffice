@@ -223,8 +223,8 @@ class Store(GraphVersions, TickState):
         ALFRED's record (:mod:`store.rate_holes`, #2764). It leaves out a share count that a
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
         a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695). It leaves
-        out a company fact whose period ends after its filing (:mod:`filings.early_facts`, #4816),
-        and an equity that a wider total restated (:mod:`filings.equity_totals`, #5138).
+        out a company fact whose period ends after its filing (:mod:`filings.early_facts`, #4816).
+        It leaves out an equity that a wider total restated (:mod:`filings.equity_totals`, #5138).
         It keeps one Commitments of Traders report a week (:mod:`storage.cot_weeks`, #3979). It
         leaves out a surprise against a lapsed forecast (:mod:`storage.lapsed_forecasts`, #4342).
         It leaves out the lines of EIA's gas report that count too early (:mod:`energy.early_gas`,
