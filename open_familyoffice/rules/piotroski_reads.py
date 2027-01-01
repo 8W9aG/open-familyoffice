@@ -6,11 +6,12 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from open_familyoffice.data.filings import xbrl
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.rules import piotroski
+from open_familyoffice.rules.feed import Lazy
 from open_familyoffice.rules.spec import PIOTROSKI_FIELDS as FIELDS
 from open_familyoffice.rules.spec import Parameters, SpecError
 from open_familyoffice.storage.symbol_windows import joined, symbols
@@ -20,6 +21,7 @@ from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:
     from open_familyoffice.rules.interpreter_context import Context
+    from open_familyoffice.strategies import Data
 
 CUTOFF_FIELDS = ("bm_cutoff", "cheap")
 
@@ -66,12 +68,16 @@ def _prior_year_cutoff(ctx: Context, bm_quantile: float) -> float | None:
             return None
         now = datetime.fromtimestamp(max(stamps), UTC)
     prior = now - timedelta(days=piotroski.PRIOR_YEAR_DAYS)
+    # A company can restate a period later, so read each one's value of that time (#5155). The
+    # share counts stay on the basis of today's closes, as the year-ago close does (#2311).
+    data = cast("Data", ctx.data)
+    then = replace(data, series=cast(Lazy, data.series).before(prior))
     bms: list[float] = []
     for ticker in ctx.tickers:
         bm = piotroski.book_to_market_as_of(
-            ctx.data.filed(ticker, "equity"),
-            ctx.data.filed(ticker, "shares_outstanding"),
-            ctx.data.filed(ticker, "shares_diluted"),
+            then.filed(ticker, "equity"),
+            then.filed(ticker, "shares_outstanding"),
+            then.filed(ticker, "shares_diluted"),
             ctx.data.ticker(ticker),
             prior,
         )
@@ -209,17 +215,18 @@ def screen(
         ciks = symbols(info, "sec-xbrl")  # a CIK for each dated window (#2531)
         if not ciks:
             continue
-        by_field = {
-            f: joined([bars_as_of(store, Source("sec-xbrl", xbrl.symbol(
+        by_field, then = (
+            {f: joined([bars_as_of(store, Source("sec-xbrl", xbrl.symbol(
                 cik, f, info.share_class, info.share_count)),
-                                  at, cache) for cik in ciks])  # pragma: no mutate
-            for f in piotroski.XBRL_FIELDS
-        }  # fmt: skip
+                                   when, cache) for cik in ciks])  # pragma: no mutate
+             for f in fields}
+            for when, fields in ((at, piotroski.XBRL_FIELDS), (prior, piotroski.BOOK_FIELDS))
+        )  # fmt: skip
         p_src = info.sources[0] if info.sources else None  # pragma: no mutate, units needs one
         price_bars = bars_as_of(store, p_src, at, cache) if p_src else []  # pragma: no mutate
         bm_prev = piotroski.book_to_market_as_of(
-            by_field["equity"], by_field["shares_outstanding"],
-            by_field["shares_diluted"], price_bars, prior,
+            then["equity"], then["shares_outstanding"], then["shares_diluted"],
+            price_bars, prior,
         )  # fmt: skip
         if bm_prev is not None:
             prior_bms.append(bm_prev)

@@ -249,43 +249,55 @@ def test_evaluate_falls_back_to_shares_diluted_and_handles_missing_or_bad_inputs
     assert piotroski._latest_shares({"shares_outstanding": [], "shares_diluted": []}) is None
 
 
-def test_book_to_market_as_of_respects_known_timestamps_and_splits():
+def test_book_to_market_as_of_takes_the_newest_bars_and_the_close_of_the_cutoff():
     cutoff = datetime(2024, 3, 1, tzinfo=UTC)
-    equity = [_bar("2023-12-31", 500.0, "2024-02-15"), _bar("2024-12-31", 9999.0, "2025-02-15")]
+    equity = [
+        _bar("2022-12-31", 123.0, "2024-02-16"),
+        _bar("2023-12-31", 500.0, "2024-02-15"),
+        Bar("2024-01-01T00:00:00+00:00", {}),
+    ]
     # 2-for-1 split in June 2024: backfilled close at Feb 2024 is halved (5.0 instead of 10.0).
     # Data.filed has put the filed 50 shares on that basis already: 100 (#2311).
-    shares = [_bar("2024-01-31", 100.0, "2024-02-15"), _bar("2025-01-31", 100.0, "2025-02-15")]
-    equity_unordered = [
-        Bar("2023-01-01T00:00:00+00:00", {}),
-        *equity,
-        _bar("2022-12-31", 123.0, "2024-02-16"),
-    ]
+    shares = [_bar("2024-01-31", 100.0, "2024-02-15")]
     prices = [
         _price("2024-02-28", 5.0),
         Bar("2024-02-29T00:00:00+00:00", {CLOSE: 0.0}),
         _price("2024-06-15", 6.0, split=2.0),
         _price("2025-02-28", 7.0),
     ]
-    bm = piotroski.book_to_market_as_of(equity_unordered, shares, [], prices, cutoff)
-    # equity=500 (newest period_end 2023-12-31 wins over older 2022-12-31), price=5, shares=100
-    assert bm == pytest.approx(1.0)
-
-    # Before equity is known, returns None.
-    early = datetime(2024, 1, 1, tzinfo=UTC)
-    assert piotroski.book_to_market_as_of(equity, shares, [], prices, early) is None
+    bm = piotroski.book_to_market_as_of(equity, shares, [], prices, cutoff)
+    assert bm == pytest.approx(1.0)  # 500 / (5 * 100)
 
     # Negative equity or missing shares or missing price returns None.
     neg_eq = [_bar("2023-12-31", -100.0, "2024-02-15")]
+    assert piotroski.book_to_market_as_of([], shares, [], prices, cutoff) is None
     assert piotroski.book_to_market_as_of(neg_eq, shares, [], prices, cutoff) is None
     assert piotroski.book_to_market_as_of(equity, [], [], prices, cutoff) is None
     assert piotroski.book_to_market_as_of(equity, shares, [], [], cutoff) is None
 
-    # Falls back to shares_diluted when shares_outstanding is absent.
+    # Falls back to shares_diluted when shares_outstanding is absent or not positive.
     diluted = [_bar("2023-12-31", 100.0, "2024-02-15")]
-    bm_dil = piotroski.book_to_market_as_of(
-        equity, [], diluted, [_price("2024-02-28", 10.0)], cutoff
-    )
-    assert bm_dil == pytest.approx(0.5)
+    none = [_bar("2024-01-31", 0.0, "2024-02-15")]
+    price = [_price("2024-02-28", 10.0)]
+    for outstanding in ([], none):
+        bm_dil = piotroski.book_to_market_as_of(equity, outstanding, diluted, price, cutoff)
+        assert bm_dil == pytest.approx(0.5)
+    assert piotroski.book_to_market_as_of(equity, none, none, price, cutoff) is None
+
+
+@pytest.mark.parametrize("field", ["equity", "shares_outstanding"])
+def test_the_screens_cutoff_reads_a_restated_period_as_it_was_known_a_year_ago(tmp_path, field):
+    store, registry = _make_store_and_registry(tmp_path)
+    at = datetime(2025, 3, 1, tzinfo=UTC)
+    _, before = piotroski_reads.screen(store, registry, ["CHEAP"], at)
+    assert before is not None
+    source = Source("sec-xbrl", f"100.{field}")
+    bar = max((b for b in store.as_of(source, datetime(2024, 3, 1, tzinfo=UTC))),
+              key=lambda b: b.time)  # fmt: skip
+    restated = _bar(bar.time[:10], bar.values["value"] * 7, "2024-05-15")
+    store.record(source, [restated], at)
+    assert restated in store.as_of(source, at)
+    assert piotroski_reads.screen(store, registry, ["CHEAP"], at)[1] == pytest.approx(before)
 
 
 def test_quantile_and_size_terciles_and_field_value():
