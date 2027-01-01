@@ -1,0 +1,17 @@
+{
+  "id": "draw-0101032518",
+  "drawn_at": "2027-01-01T03:25:18.839189+00:00",
+  "seed": 839189,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "daily",
+  "unit": "crack-spread-fade-ho-cl-stocks-daily",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-0101032518"
+}
