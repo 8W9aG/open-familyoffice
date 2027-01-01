@@ -58,7 +58,7 @@ The first run finished on an incomplete dividend series. `sec-xbrl` read only th
 
 ## The result
 
-**Note, 2027-01-01 (#5136): rerun without the values that a company stopped filing, still rejected.** The rule input `filed` gives no value once a field is more than 456 days older than the company's newest balance sheet. COF, BLK, MDLZ, COST and DUK had a dividend with no newer value for years. The rule still counted it, and now it doesn't. At the same date, the Sharpe ratio is +0.571, against +0.635 before. The return a year is +10.0%, against +11.2%, and the largest fall is 37.9%, against 37.8%. The DSR is 0.725, against 0.768. The numbers below are from the earlier runs.
+**Note, 2027-01-01 (#5136): rerun without the values that a company stopped filing, still rejected.** The rule input `filed` gives no value once a field is more than 456 days older than the company's newest balance sheet. COF, BLK, MDLZ, COST and DUK had a dividend with no newer value for years. The rule still counted it, and now it doesn't. At the same date, the Sharpe ratio is +0.571, against +0.635 before. The return a year is +10.0%, against +11.2%, and the largest fall is 37.9%, against 37.8%. The DSR is 0.708, against 0.768. The numbers below are from the earlier runs.
 
 **Note, 2026-12-26 (#4333): rerun after a data fix, still rejected.** `MRK` has its annual EPS of 2007 and 2008 again, which Merck filed in 2010 under its new CIK. So the rule can hold `MRK` from 2017-04. At the same date, the Sharpe ratio is +0.587, against +0.585. The return a year is 10.36%, against 10.32%. The DSR is 0.716, against 0.713.
 
