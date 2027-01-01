@@ -99,7 +99,7 @@ The price source is `yahoo-finance`, symbol `XOM`, with 16,354 daily bars from 1
 | --- | --- | --- |
 | `yahoo-finance` | Daily OHLCV bars, adjusted for splits and dividends | No intraday quotes or bid-ask history |
 | `sec-edgar` | Corporate events and 8-K Item 2.02 results | Split across `34088@..2026-06-30` (29 bars) and `2115436@2026-07-01..` (2 bars) |
-| `sec-xbrl` | Point-in-time XBRL fundamentals | `long_term_debt` stops at 2017-12-31, `cogs` is missing under `34088` |
+| `sec-xbrl` | Point-in-time XBRL fundamentals | `cogs` is missing under `34088` |
 | `sec-insiders` | Daily sums of Form 4 trades | No filer names, split across two CIKs |
 | `alpha-vantage-earnings` | Quarterly adjusted EPS and consensus surprise (123 bars, 1996-04-22 to 2026-10-30) | Street EPS rather than GAAP, survivorship-biased universe |
 | `sec-13f-filers` | Institutional 13F position opens and closes | Split across CUSIP `30231G102` (14,404 bars) and `30233Q108` (4,022 bars) |
@@ -107,14 +107,14 @@ The price source is `yahoo-finance`, symbol `XOM`, with 16,354 daily bars from 1
 | `gdelt` | Hourly news mentions and 16 GCAM emotions | Covers 2023Q1 onward, uses aliases `exxon mobil` and `exxon` |
 
 - **Two CIKs and two CUSIPs.** The 2026-07-01 redomiciliation split EDGAR filings across CIK `34088` and CIK `2115436` (#2531), and Form 13F holdings across CUSIP `30231G102` and CUSIP `30233Q108`. Rules that read `registry/tickers/XOM.yaml` stitch the windowed symbols together, but any script querying a single raw CIK misses half of 2026.
-- **Missing or stale XBRL fields.** Under `34088@..2026-06-30`, `long_term_debt` ends on 2017-12-31 at $23.10 billion and `cogs` is empty. Under `2115436`, only balance-sheet items (`assets`, `cash`, `equity`, `liabilities`, `short_term_debt`, `shares_outstanding`) and `eps_diluted_q` appear so far. Annual income-statement series will not appear under CIK `2115436` until ExxonMobil files its FY 2026 Form 10-K.
+- **Missing or stale XBRL fields.** Under `34088@..2026-06-30`, `cogs` is empty. `long_term_debt` stopped at 2017-12-31 too, until #5132 added the tag that ExxonMobil uses now. It was $33.13 billion at 2026-03-31. Under `2115436`, only balance-sheet items (`assets`, `cash`, `equity`, `liabilities`, `long_term_debt`, `short_term_debt`, `shares_outstanding`) and `eps_diluted_q` appear so far. Annual income-statement series will not appear under CIK `2115436` until ExxonMobil files its FY 2026 Form 10-K.
 - **Earnings releases.** `sec-edgar` records every recent Item 2.02 8-K between 10:31 and 11:32 UTC, before the New York open, so `8-K 2.02 close` maps cleanly to the filing day. `alpha-vantage-earnings` reaches back to 1996-04-22 and agrees on the 2026 release dates, but reports non-GAAP EPS ($4.23 in Q3 2026 vs $3.72 GAAP in `sec-xbrl`).
 - **Splits, dividends and gaps.** On 1962-01-02, the unadjusted close is $1.58 and the adjusted close is $0.087. There are zero gaps longer than 7 calendar days. The longest gap is 7 days from 2001-09-10 to 2001-09-17, when US exchanges closed.
 - **Survivorship:** `XOM` is in the registry as a long-standing S&P 100 member.
 
 **What our copy cannot show, and better sources:**
 
-- **Updated XBRL tags for debt and cost of goods** (SEC EDGAR XBRL, free, high): `long_term_debt` stopped in 2017 and `cogs` is absent. Both gaps distort accounting-ratio rules.
+- **An XBRL tag for the cost of goods** (SEC EDGAR XBRL, free, high): `cogs` is absent, and the gap distorts accounting-ratio rules.
 - **Refining crack spreads and natural gas benchmarks** (EIA or CME futures, free or paid, high): Energy Products earned $9.82 billion pretax in Q3 2026. Crude oil futures (`CL=F`) alone miss refining margins.
 - **Individual Form 4 filer identities** (SEC Form 4 XML, free, medium): daily sums hide who made the large 2022–2023 buys (#911).
 - **Point-in-time analyst revisions** (IBES or FactSet, paid, medium): `alpha-vantage-earnings` provides one estimate near the report rather than a full pre-report revision history (#3377).
@@ -229,7 +229,7 @@ In addition, `XOM` sits in `lng-energy-infrastructure-rotation` (`candidate`, 19
 
 - Eight additional `fund-copy-*` strategies are `candidate` (net Sharpe 0.53 to 0.63), and `sp100-announcement-month` (0.61), `sp100-attention-spike-skip` (0.66) and `insider-buyers-in-uptrend` (0.56) are also `candidate`. The remaining 15 `emotion-*` strategies, 4 `har-*` strategies, 5 `insider-*` strategies, 3 `graham-*` strategies, 2 `piotroski-*` long-short strategies, `pead-sp100-next-announcement` and `sp100-calm-conditions` are `rejected`.
 - **Portfolios.** Eight portfolios hold one or more of those S&P 100 strategies (`all-kinds-climbed-pool`, `bonds-daily-curve-carry-two-equity-rules-hrp`, `crypto-monthly-paper-trades-hrp`, `eight-sources-equal-risk`, `eight-sources-past-risk`, `equities-daily-four-rules-hrp`, `equities-quarterly-invvol`, `equities-weekly-four-sources-minvar`), giving indirect exposure to `XOM`.
-- **Data caveats for existing rules.** Because `sec-xbrl` lacks `cogs` for `34088` and stops `long_term_debt` in 2017 (section 3), `gross-profitability-sp100`, `piotroski-f-score-sp100` and `graham-defensive` read incomplete or stale accounting fields for `XOM`.
+- **Data caveats for existing rules.** Because `sec-xbrl` lacks `cogs` for `34088` (section 3), `gross-profitability-sp100` and `piotroski-f-score-sp100` read incomplete accounting fields for `XOM`.
 - **Earlier draws.** No earlier draw targeted `XOM`. `draw-1222080354` is its first research draw. Related energy reports exist for [SLB](SLB.md), crude oil positioning ([COT-CL](COT-CL.md)) and heating oil ([HO](HO.md)).
 
 ## 7. This quarter

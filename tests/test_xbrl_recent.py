@@ -151,6 +151,25 @@ def test_parse_instance_extracts_only_valid_undimensioned_facts():
     ]
 
 
+def test_parse_instance_extracts_each_part_of_a_sum_of_concepts():
+    def fact(name: str, value: int) -> str:
+        return f'<us-gaap:{name} contextRef="c" unitRef="usd">{value}</us-gaap:{name}>'
+
+    period = "<x:period><x:instant>2026-09-30</x:instant></x:period>"
+    xml = (
+        f'{XML_HEADER}<x:context id="c">{period}</x:context>'
+        '<x:unit id="usd"><x:measure>iso4217:USD</x:measure></x:unit>'
+        + fact("CommercialPaper", 40)
+        + fact("LongTermDebtCurrent", 2)
+        + "</x:xbrl>"
+    ).encode()
+    got = xbrl_recent.parse_instance(xml, "2026-11-05", "10-Q")
+    assert {(taxonomy, concept) for taxonomy, concept, *_ in got} == {
+        ("us-gaap", "CommercialPaper"),
+        ("us-gaap", "LongTermDebtCurrent"),
+    }
+
+
 def test_parse_instance_returns_empty_when_no_plain_contexts():
     raw = (
         XML_HEADER
