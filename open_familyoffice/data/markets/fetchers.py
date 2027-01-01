@@ -380,8 +380,11 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None, since: str = "") -> li
             _xbrl_cache.clear()
             _xbrl_cache[number] = doc
         document = _xbrl_cache[number]
-    return [Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
-            for end, filed, value in xbrl.series(document, field, since)]  # fmt: skip
+    rows = xbrl.series(document, field, since, issuer=symbol.partition(".")[0])
+    return [
+        Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
+        for end, filed, value in rows
+    ]
 
 
 def edgar_events(submissions: dict[str, Any]) -> list[Bar]:
