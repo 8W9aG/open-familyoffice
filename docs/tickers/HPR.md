@@ -55,18 +55,18 @@ The table comes from the company's XBRL facts.
 
 - **Size.** It produced 30,052 barrels of oil equivalent a day in 2020, and 34,351 in 2019. It had 4,288,087 shares on 2021-03-24.
 - **Liquidity.** The median value traded was USD 7.8 million a day over the first 252 bars, and USD 1.7 million over the last 252.
-- **Costs.** `registry/tickers/HPR.yaml` gives a spread of 30.72 basis points. It is fitted to the SEC's spreads of 2013, and not measured. It is probably too low for 2020, when the market value was a few tens of millions of dollars.
-- **Tax.** `open_familyoffice/costs/tax.py` treats it as an ordinary US share. The US uses the long-term rate after more than a year. The UK taxes the net gain under its share matching rules, and Australia halves a gain held for 12 months. New Zealand's default profile taxes the gain, and the UAE charges nothing. We did not read how the exchange of 2021 was taxed.
+- **Costs.** `registry/tickers/HPR.yaml` gives a spread of 30.72 basis points. The figure comes from a fit to the SEC's spreads of 2013, and not from a measurement. It is probably too low for 2020, when the market value was a few tens of millions of dollars.
+- **Tax.** `open_familyoffice/costs/tax.py` treats it as an ordinary US share. The US uses the long-term rate after more than a year. The UK taxes the net gain under its share matching rules, and Australia halves a gain held for 12 months. New Zealand's default profile taxes the gain, and the UAE charges nothing. We did not read the tax rules for the exchange of 2021.
 
 ## 2. Who runs it
 
-Nobody runs it now. This run was unattended, so it read the 10-K, the 10-K/A and the Form 4 data, and not the text of an 8-K. It did not check for lawsuits or enforcement against a person.
+Nobody runs it now. This run was unattended, so it read the 10-K, the 10-K/A and the Form 4 data, and not the text of an 8-K. It did not search for lawsuits or enforcement against a person.
 
 - **R. Scot Woodall, chief executive and president.**
   - Woodall rose from inside: senior vice president from April 2007, chief operating officer from July 2010, and chief executive from January 2013. Earlier jobs were at Amoco, Snyder Oil and Forest Oil (10-K/A, 2021-03-31).
   - Woodall's Form 4 filings show no purchase on the market. They show sales of about USD 278,000 in December 2020 and March 2021, at USD 8.31 to USD 12.97.
 - **William M. Crawford, chief financial officer.** Crawford joined in 2004 from Schlumberger, and took this post in May 2018. Crawford bought four times from May to August 2019, for about USD 57,000.
-- **Jim W. Mogg, chair from January 2013.** Mogg had led DCP Midstream, and also sat on the board of ONEOK (10-K/A).
+- **Jim W. Mogg, chair from January 2013.** Mogg led DCP Midstream before, and also sat on the board of ONEOK (10-K/A).
 - **Paul W. Geiger III, chief operating officer.** Geiger left on 2021-02-23, five weeks before the end. Geiger bought seven times in 2018 and 2019, for about USD 304,000.
 - **The largest owner.** Fifth Creek Energy Company, which the investment firm NGP controls, held 46.6% of the shares. Two NGP partners, Scott A. Gieselman and Craig S. Glick, were directors.
 
@@ -88,7 +88,7 @@ Only the first two are in the ticker's registry file.
 
 > **`HPR` was not a new stock on 2018-03-19.** The last close of `BBG` and the first close of `HPR` are the same: USD 4.84, or USD 242 after the split. The basket `new-listings` still counts it as a new listing (#5221).
 
-- **The split.** All bars before 2020-10-30 are multiplied by 50. The high close of USD 370.50 was USD 7.41 on the day. A rule with a price floor must undo the split.
+- **The split.** The vendor multiplies all bars before 2020-10-30 by 50. The high close of USD 370.50 was USD 7.41 on the day. A rule with a price floor must undo the split.
 - **Accounts on two bases.** Filings before the split count about 212 million shares in 2018, and later filings count about 4.2 million for the same year. Diluted earnings a share change in the same way. So a rule that uses share data must put the filings on one basis.
 - **The end.** The vendor gives no return for the exchange. At the last closes, 0.11464 of a Bonanza Creek share was worth USD 4.38, which is 7% below `HPR`'s USD 4.73. A backtest that sells at the last close is a little too good.
 - **Gaps.** There is none over 7 days, and no bar has zero volume.
@@ -124,7 +124,7 @@ Only the first two are in the ticker's registry file.
 | 2020-11-19 | +65.16% | +64.74% | An owner's Schedule 13D at 06:01. No 8-K |
 | 2021-03-24 | +118.79% | +119.30% | 8-K Item 1.03 (bankruptcy) at 06:09, before the open |
 
-**The price stayed above the value of the deal.** The number of Bonanza Creek shares was fixed in the merger agreement (10-K for 2020). We multiplied 0.11464 by Bonanza Creek's close, which Alpha Vantage has under its later symbol, `CIVI`.
+**The price stayed above the value of the deal.** The merger agreement fixed the number of Bonanza Creek shares (10-K for 2020). We multiplied 0.11464 by Bonanza Creek's close, which Alpha Vantage has under its later symbol, `CIVI`.
 
 | Session | `HPR` close | Value of the exchange | `HPR` above it |
 | --- | ---: | ---: | ---: |
@@ -142,7 +142,7 @@ Only the first two are in the ticker's registry file.
 
 ## 5. What drives it
 
-- **The price of oil, but less than it seems.** The company had hedged 91% of its oil in 2020. It sold oil at USD 34.62 a barrel, and got USD 53.25 after the hedges. So the hedges softened the fall in cash. They did not protect the value of wells that were not yet drilled. Our reviews of oil and stocks cover the whole market, and not one producer: [Oil and the Stock Markets](../literature/oil-and-stock-markets.md) and [The Impact of Oil Price Shocks on the U.S. Stock Market](../literature/oil-shocks-stock-market.md).
+- **The price of oil, but less than it seems.** Hedges covered 91% of its oil in 2020. It sold oil at USD 34.62 a barrel, and got USD 53.25 after the hedges. So the hedges softened the fall in cash. They did not protect the value of wells that were not yet drilled. Our reviews of oil cover the whole stock market, and not one producer. See [Oil and the Stock Markets](../literature/oil-and-stock-markets.md) and [The Impact of Oil Price Shocks on the U.S. Stock Market](../literature/oil-shocks-stock-market.md).
 - **Wells that cost more than they earned.** In 2018 and 2019 it spent USD 880.0 million on wells and land, and its operations brought in USD 510.1 million.
 - **The write-down.** In the first quarter of 2020 it took a charge of USD 1,265.4 million on its properties. Equity fell from USD 1,083.3 million to USD 68.5 million in that quarter. Proved reserves fell from 127.4 to 50.8 million barrels of oil equivalent in the year, because it no longer counted any undrilled wells.
 - **The bank's limit.** The lenders cut the borrowing base from USD 500 million to USD 250 million in May 2020, and to USD 185 million in November 2020. The limit depends on the reserves and the hedges, so it fell when the company needed it most.
@@ -175,6 +175,6 @@ Nothing is scheduled up to 2027-06-30. The record can change only if Alpha Vanta
 Nobody can trade `HPR` now. These ideas are for groups of companies, and each was formed with the full history in view.
 
 - **Sell a target that trades above its exchange value, and buy the acquirer.** Take mergers paid only in shares. Enter when the target closes more than 20% above the value of the exchange, and hold to the close of the deal. Keep each position small, because the gap in `HPR` grew first. Source: section 4, and [Mitchell and Pulvino](../literature/merger-arbitrage-risk.md) for the usual trade. Refuted if the net return after the real fee to borrow is not above zero by two standard errors. `data_through: 2021-04-01`.
-- **Test the new-stock short without successors.** Remove each company that only took the place of a listed one, and rerun the rule unchanged. Source: section 3, #5221. The claim about new stocks is refuted if the net return over bills is not above zero by two standard errors without them. `data_through: 2021-04-01`.
+- **Test the new-stock short without successors.** Remove each company that only took the place of a listed one, and rerun the rule unchanged. Source: section 3, #5221. Refuted if, without them, the net return over bills is not above zero by two standard errors. `data_through: 2021-04-01`.
 - **Split insiders' purchases by the company's debt.** Nine insiders bought `HPR` far above its last close. Compare the 120-session return after purchases in companies with high and low debt to assets, from `sec-insiders` and `sec-xbrl`. Source: section 2. Refuted if the two groups do not differ by two standard errors. `data_through: 2021-04-01`.
 - **Avoid a stock after a notice from its exchange.** The signal is an 8-K Item 3.01 in `sec-edgar` from a company that still trades. `HPR` filed one on 2020-03-13, at USD 12.50, and fell to USD 3.05 by 2020-11-12. But it also reached USD 33.00 in between. Hold a small-company fund without these stocks for 120 sessions. Source: section 1. Refuted if the stocks with a notice do not return less than the fund by two standard errors, delisted ones included. `data_through: 2021-04-01`.
