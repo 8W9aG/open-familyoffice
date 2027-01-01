@@ -126,7 +126,8 @@ def fill(
 ) -> Fill:
     """Buy one side of a contract as a taker or as a maker, at the trades after a decision.
 
-    Only trades after ``after``, within ``window`` and before the close, can fill.
+    Only trades after ``after``, within ``window`` and before the close (or an earlier UMA
+    outcome proposal, #5146), can fill.
     With no ``limit``, the order is a taker's. A real taker's order fills at once, at the ask
     on the book. So it never gets a price from after a scheduled event of its series. Only
     trades before the first such event after ``after`` can fill it (:attr:`Contract.events`,
@@ -157,7 +158,7 @@ def fill(
     quantity = cost = fees = 0.0
     last = None
     legs: list[tuple[datetime, float]] = []
-    end = min(after + window, contract.closes)
+    end = min(after + window, contract.trade_end())
     end = end if maker else contract.cut(after, end)
     for t in contract.trades:
         # A taker order matches a taker of the same side; a maker order, of the other side.
