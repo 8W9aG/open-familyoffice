@@ -367,8 +367,7 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None, since: str = "") -> li
         last: The newest stored bar's time, used to limit incremental class-XML reads.
         since: The first filing date to read, or "" for every filing.
 
-    Returns:
-        The bars, by period end and then filing (:func:`xbrl.series`).
+    Returns: Bars by period end and then filing (:func:`xbrl.series`).
     """
     del horizon  # a filing has no horizon
     number, share_class, field = xbrl.parse_symbol(symbol)
@@ -381,10 +380,8 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None, since: str = "") -> li
             _xbrl_cache[number] = doc
         document = _xbrl_cache[number]
     rows = xbrl.series(document, field, since, issuer=symbol.partition(".")[0])
-    return [
-        Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
-        for end, filed, value in rows
-    ]
+    return [Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
+            for end, filed, value in rows]  # fmt: skip
 
 
 def edgar_events(submissions: dict[str, Any]) -> list[Bar]:
