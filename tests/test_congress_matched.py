@@ -1,5 +1,7 @@
 """The Congress purchases' matched null (#1764): the measures, the cells, the draws and the run."""
 
+# Reads data: registry/corrections/equity-totals.json
+
 import json
 import math
 import sys
