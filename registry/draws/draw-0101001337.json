@@ -1,0 +1,27 @@
+{
+  "id": "draw-0101001337",
+  "drawn_at": "2027-01-01T00:13:37.702215+00:00",
+  "seed": 702215,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "real estate",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [
+    "mode: no portfolios in real estate at monthly to revise, so explore"
+  ],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "covered-call-lending-standards",
+      "gold-real-yield-shock-exit",
+      "schd-qqq-dividend-catering-switch",
+      "vnq-vix-calm-regime-trend"
+    ],
+    "weighting": [
+      "shrunk_min_variance"
+    ]
+  },
+  "need": null,
+  "branch": "experiment/draw-0101001337"
+}
