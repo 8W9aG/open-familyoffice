@@ -164,6 +164,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Short option-income funds on one share, against the share | -0.63 from February 2023 | `scheduled-leaks.md` |
 | Short the nearest-month fund of oil and gas, against the 12-month fund | +0.04 from 2018 | `scheduled-leaks.md` |
 | Companies with no sales that trade below their net cash | +0.34 from 2018, with a t of 1.3 over all years | `worth-less-than-cash.md` |
+| Companies that buy back 8% or more of themselves in a year, hedged | -0.02 from 2018; -0.12 over all years before costs | `companies-that-shrink.md` |
 | Buy a costly-to-borrow share and a put, and sell a call | Wrong sign: the holder pays the fee | `paid-to-lend.md` |
 | Buy a leaking fund through its options, and hedge it | -0.66 from 2018, in 29 trades | `paid-to-lend.md` |
 
@@ -180,7 +181,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 - **Dropped before a test:** the text of 8-K filings of small companies. The published weekly gain is 0.56% between the best and the worst fifth of the smallest companies (`accounting-for-news.md`). A round trip in our dearest third costs 0.47%, so both sides cost 0.94%. The paper also finds that part of the move from the text reverses.
 - **Next:** many weak signals in one model that trades only when its forecast is above the cost, on the cheapest shares. Then companies whose drug failed and that trade below their cash.
 - **Exotic ideas of 31 December, not tested:** changes in the public registry of drug trials, where the site refused our request for the history. Warrants left from SPAC mergers against listed options. Insurers after a hurricane. Contracts of the Pentagon.
-- **After those:** buybacks, short interest, and customers and suppliers. Each gets the same check of its proof before any data.
+- **After those:** short interest, and customers and suppliers. Each gets the same check of its proof before any data.
 - **Ruled out as a source for a backtest:** the news feed of Alpha Vantage, read on 31 December. It gives no article in any year for `SIVB`, `FRC`, `TWTR`, `ATVI` and `XLNX`, so a test would see only the survivors. Its coverage also grows late: `PLXS` has 2 to 7 articles in most years, and 444 in 2026. A change of the text over time would measure the sources, and not the company.
 - **Waiting for prices:** Chinese companies listed in both Shanghai and Hong Kong. Our price source has no Hong Kong shares.
 - **Dropped without a test:** short sales of new Australian listings, and of small Australian companies in a rights offer. An undated page of Interactive Brokers lists 153 of 2,630 Australian securities as available to borrow. Small new shares are unlikely to be among them.
@@ -188,5 +189,5 @@ This page lists each idea of the search from 27 December 2026, with its result a
 - **Dropped without a test:** bond funds that trade under their NAV in a stress. The junk-bond fund `JNK` closed 1% or more under its NAV on only 11 days from 2018, in 2020 and 2022. Two events can't prove a rule. The terms of BlackRock's site also forbid automated downloads.
 - **Dropped without a test:** the market on days with large dividend payments. A discussant of the paper puts the gain at about 1.5% a year. The market moves by about 7% a year on a fifth of its days, so the ratio can't pass about 0.2. Pay dates also start only in about 2020 in our data.
 - **From a web search on 30 December:** property and credit funds when they first list; the market on days with large dividend payments; spread positions in commodity futures; exchange-traded notes far above their value. Coins before a release of tokens need dates that cost USD 300 a month.
-- **Waiting:** buybacks; short interest; customers and suppliers. The first form 13D on ordinary companies was in `filing-events.md`, with a t of 1.1 to 2017.
+- **Waiting:** short interest; customers and suppliers. The first form 13D on ordinary companies was in `filing-events.md`, with a t of 1.1 to 2017.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.

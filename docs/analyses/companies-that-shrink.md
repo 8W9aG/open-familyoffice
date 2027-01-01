@@ -30,3 +30,19 @@ We fix the rule here before any return.
 
 - **The yield contains the price,** so the rule is in part a rule for cheap shares. A pass needs a check against cheap shares that don't buy back.
 - **One gain can't reach 2.0.** The portfolio without the closed-end funds has about +1.5 at this size. A new rule with no correlation needs +1.3 or so to lift it to 2.0.
+
+## Result: BB1 fails
+
+It ran once, on 2 January 2027. Each ratio is a monthly Sharpe ratio over bills, after costs.
+
+| Version | All months | t | To 2017 | From 2018 | From 2023 | Gain a year | Worst month |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **BB1, full hedge** | -0.15 | -0.6 | -0.42 | **-0.02** | -0.47 | -1.8% | -11.1% |
+| Half hedge | +0.29 | 1.2 | +0.32 | +0.30 | +0.14 | +4.2% | -21.9% |
+| No hedge | +0.49 | 2.0 | +0.70 | +0.43 | +0.47 | +10.4% | -31.7% |
+| Twice the spread | -0.18 | -0.7 | -0.45 | -0.04 | -0.50 | -2.1% | -11.1% |
+
+- **Only the worst month meets its bar.** The ratio from 2018, the two other periods and the t-statistic all fail.
+- **Costs aren't the cause.** Before costs the ratio is -0.12. The rule made 383 trades in 16 years.
+- **The gain is the market's.** The mean trade gains 10.6%, but the hedge takes all of it. Without the hedge, the rule is a risky holding of cheap shares.
+- **The check against cheap shares wasn't run.** It was needed only after a pass.
