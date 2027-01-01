@@ -157,3 +157,65 @@ def test_a_disputed_market_ties_up_cash_until_it_resolves_and_pays_its_venue_s_f
     for r in rep.returns:
         wealth *= 1 + r
     assert wealth == pytest.approx(1000.0 - paid - fees + bought)
+
+
+def test_uma_proposal_is_loaded_causally_and_stops_taker_maker_and_pending_fills(tmp_path: Path):
+    store = Store(tmp_path)
+    seen = datetime(2026, 6, 1, tzinfo=UTC)
+    # Market closes on day 10, but UMA proposes an outcome on day 2 and settles on day 3.
+    store.record(SERIES, [Bar(_at(0).isoformat(), {"M": _at(10).timestamp()})], seen)
+    store.record(Source(polymarket.DATASET, "M"), [
+        _trade(1.5, 0.6, 50.0, True, 0),  # before proposal: taker YES can fill
+        _trade(1.6, 0.4, 50.0, False, 0),  # before proposal: maker YES (limit 0.5) can fill
+        Bar(_at(2).isoformat(), {polymarket.PROPOSED: 1.0}),
+        _trade(2.5, 0.6, 50.0, True, 0),  # after proposal: must not fill
+        _trade(2.6, 0.4, 50.0, False, 0),  # after proposal: maker must not fill
+        Bar(_at(3).isoformat(), {PAYOUT: 1.0, polymarket.DISPUTED: 0.0}),
+    ], seen)  # fmt: skip
+    (c,) = event_replay.load(store, [SERIES], NOW, {SERIES: VENUE})
+    assert c.proposed == _at(2) and c.trade_end() == _at(2)
+    assert event_replay.load(store, [SERIES], _at(1.9), {SERIES: VENUE})[0].proposed is None
+    # Causal known(): proposal time is hidden before it occurs and visible at/after it.
+    assert c.known(_at(1.9)).proposed is None
+    assert c.known(_at(2)).proposed == _at(2)
+    # trade_end() stays at closes when proposal is after close.
+    late = Contract("L", "S", _at(0), _at(3), (), None, None, VENUE, proposed=_at(4))
+    assert late.trade_end() == _at(3)
+    # fill() stops at proposed for both taker and maker orders, including a trade at exact proposed.
+    free = VENUES["polymarket-geopolitics"].fee
+    at_boundary = Contract("B", "S", _at(0), _at(10), (Trade(_at(2), 0.6, 50.0, True),),
+                           None, None, VENUE, proposed=_at(2))  # fmt: skip
+    assert fill(at_boundary, YES, _at(1), 1e6, free, window=timedelta(days=5)).quantity == 0.0
+    taker = fill(c, YES, _at(1), 1e6, free, window=timedelta(days=5))
+    assert taker.quantity == pytest.approx(50.0 * (1 - polymarket.REVERT_HAIRCUT))
+    assert taker.last == _at(1.5)
+    maker = fill(c, YES, _at(1), 1e6, free, limit=0.5, window=timedelta(days=5))
+    assert maker.quantity == pytest.approx(50.0 * (1 - polymarket.REVERT_HAIRCUT))
+    assert maker.last == _at(1.6)
+    assert fill(c, YES, _at(2), 1e6, free, window=timedelta(days=5)).quantity == 0.0
+
+    # Pending orders with until=closes stop filling once proposed passes.
+    def buy_pending(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        if at == _at(1):
+            return [Order(open_[0].market, YES, 1.0, until=open_[0].closes)], state
+        return [], state
+
+    rep = event_replay.replay([c], buy_pending, {}, NOW, capital=1000.0)
+    assert rep.filled == 1 and rep.oracle_caught is True
+    # Only the pre-proposal trade (50 shares minus haircut) filled.
+    assert rep.staked == pytest.approx(
+        0.6 * 50.0 * (1 - polymarket.REVERT_HAIRCUT)
+        + VENUES[VENUE].fee(0.6, 50.0 * (1 - polymarket.REVERT_HAIRCUT), False)
+    )
+    # Oracle leak check catches a feed that exposes a future proposal time.
+    leaked = event_replay.replay([c], buy_pending, {}, NOW, capital=1000.0,
+                                 feed=lambda contract, _at: Contract(
+                                     contract.market, contract.series, contract.opened,
+                                     contract.closes, (), None, None, contract.venue,
+                                     contract.haircut, contract.events, contract.proposed,
+                                 ))  # fmt: skip
+    assert leaked.oracle_caught is False
+    # A trade or proposal at the exact decision time is not a future leak.
+    same_time = Contract("E", "S", _at(0), _at(10), (Trade(_at(2), 0.5, 1.0, True),),
+                         None, None, VENUE, proposed=_at(2))  # fmt: skip
+    assert event_replay._leaks([same_time], _at(2)) is False

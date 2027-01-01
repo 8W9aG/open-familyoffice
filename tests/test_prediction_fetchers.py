@@ -173,6 +173,13 @@ def test_polymarket_bars_with_a_disputed_50_50_resolution():
     assert polymarket.bars(GAMMA | {"startDate": None}, UMA | {"status": "proposed"}, []) == []
     no_text = polymarket.bars(GAMMA | {"description": None}, None, [])
     assert no_text[0].values == {"rules": kalshi.rules_hash("")}
+    prop_at = datetime(2024, 11, 6, 12, 14, 52, tzinfo=UTC)
+    with_prop = polymarket.bars(GAMMA, UMA, [], proposed=prop_at)
+    assert [(b.time, b.values) for b in with_prop] == [
+        ("2024-01-04T22:58:00+00:00", {"rules": kalshi.rules_hash(GAMMA["description"])}),
+        ("2024-11-06T12:14:52+00:00", {polymarket.PROPOSED: 1.0}),
+        ("2024-11-06T14:14:52+00:00", {"payout": 1.0, "disputed": 0.0}),
+    ]
 
 
 def test_trades_page_back_and_stop_at_the_floor():
@@ -216,6 +223,12 @@ def test_the_polymarket_fetch_tries_closed_markets_then_open_ones():
     got = polymarket.fetch(CONDITION, "daily", "2024-11-10T00:00:00+00:00", read)
     assert [list(b.values) for b in got] == [["rules"], ["payout", "disputed"],
                                              ["price", "size", "buy", "outcome"]]  # fmt: skip
+    prop_at = datetime(2024, 11, 6, 12, 0, 0, tzinfo=UTC)
+    got_prop = polymarket.fetch(CONDITION, "daily", "2024-11-10T00:00:00+00:00", read,
+                                lookup=lambda res: prop_at if res == UMA else None)  # fmt: skip
+    assert [list(b.values) for b in got_prop] == [["rules"], [polymarket.PROPOSED],
+                                                  ["payout", "disputed"],
+                                                  ["price", "size", "buy", "outcome"]]  # fmt: skip
     assert asked[0].endswith("&closed=true") and not asked[1].endswith("closed=true")
     assert f"/resolutions?condition={CONDITION}" in asked[2]
     assert asked[3].startswith(f"{polymarket.DATA_URL}/trades?condition={CONDITION}")
