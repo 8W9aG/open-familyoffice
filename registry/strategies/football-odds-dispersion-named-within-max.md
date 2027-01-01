@@ -2,6 +2,12 @@
 
 Draw `draw-0101012656`: a revise draw for a daily strategy in the sports betting market, of `football-odds-dispersion`. That unit is the family's first member, so this spec names `family: football-odds-dispersion`. This is the family's sixth trial, after `football-odds-dispersion`, `football-odds-dispersion-all-divisions`, `football-odds-dispersion-named-books`, `football-odds-dispersion-22-divisions`, and `football-odds-dispersion-kalshi`. This thesis was committed before any code was written or any test was run.
 
+## In brief
+
+- **Claim:** Named bookmakers' prices at or under Max that beat the consensus by 0.05 still earn a positive return across 22 divisions.
+- **Rule:** In 22 divisions, bet one unit at the best named price at or under Max when it beats 1 over the consensus less 0.05.
+- **Result:** Sharpe +0.50 and +5.0% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 11.9%; rejected.
+
 ## What failed before
 
 The family's earlier trials left one main doubt unresolved:
@@ -59,3 +65,47 @@ Every parameter (`alpha: 0.05`, `unit_stake: 0.01`, `BOOKS`, `football-all-divis
 Expected, if the claim holds: a positive return per unit staked across the 22 divisions (and after 2015) above 0 by more than two standard errors, beating the random-bet and favourite benchmarks, and a passing harness verdict (`candidate` or `paper trade`).
 
 Refuted if the return per unit staked is at or below 0, or if the harness's verdict is `rejected`.
+
+## The test
+
+`uv run python scripts/backtest.py football-odds-dispersion-named-within-max --family`, one trial, from 2005-07-29 to 2026-12-30 (5,626 match dates across all 22 divisions in `football-all-divisions`). The rule is `open_familyoffice/strategies/football/pricing/football_odds_dispersion_named_within_max.py`, with its tests in `tests/test_football_odds_dispersion_named_within_max.py`. It used the pre-test parameters above with no other parameter set tried. Football-data's `matches/` and `kalshi_matches/` were refreshed from the Modal Volume before the run. Because the family now has 6 trials, all five earlier members were rerun too; `football-odds-dispersion-named-books` moved from `paper trade` to `rejected` (DSR 0.438 over 6 trials), and a dated note was added to its write-up.
+
+## The result
+
+**Rejected.** The figures below are net of costs and before UK tax (`backtests/football-odds-dispersion-named-within-max.json`).
+
+| Metric | Strategy, net | Treasury bills |
+| --- | --- | --- |
+| Total return | +181.6% | +47.0% |
+| Return a year | +5.0% | +1.8% |
+| Volatility | 6.5% | 0.4% |
+| Sharpe ratio | +0.50 | — |
+| Sortino ratio | +0.90 | — |
+| Max drawdown | -11.9% | 0.0% |
+
+| Betting measure | Value | Reference |
+| --- | --- | --- |
+| Bets | 616 | Uncapped 22-division sibling: 1,655 |
+| Return per unit staked (ROI) | +11.28% | Random null: -8.38% (p = 0.001); favourite: -4.96% |
+| Mean closing line value | +8.06% | 87.3% of 355 bets with closing odds beat the closing line |
+| In-market periods | 487 (8.7% time in market) | In-market PSR: 0.989; null p = 0.001 |
+| Log score of consensus | 1.0035 | Closing odds: 0.9993 (DM z = +16.64, p = 0.000) |
+| Brier score of consensus | 0.6002 | Closing odds: 0.5975 (DM z = +15.79, p = 0.000) |
+
+- **It failed the deflated Sharpe ratio and forecast-scoring checks.** The deflated Sharpe ratio is 0.005 against the level of 0.95 over 6 trials, and the consensus forecast (`1 / Avg` scaled to sum to 1) scores worse than closing odds on log and Brier loss, as in every member of the family.
+- **It passed every return, drawdown, and betting-benchmark check.** StepM rejects zero alpha at a 10% family-wise error rate, monthly excess over bills passes (`p = 0.0060` over 253 months, mean excess +0.0123% a period), maximum drawdown is 11.9% (well under the 50% cap), it qualifies as a pool candidate (`in-market PSR 0.989`, `null p = 0.001`), and its +11.28% ROI beats both the price-matched random-bet null (-8.38%, `p = 0.001`) and backing the favourite (-4.96%).
+- **After the source.** Inside Kaunitz, Zhong and Kreiner's sample (to 2015-12-31, 2,725 periods), net Sharpe is +0.43 (mean excess +0.008% a period). After it (2,901 periods), net Sharpe rises to +1.30 (mean excess +0.017% a period), passing the after-source check.
+- **What the `price <= Max` filter showed.** Removing every quote above `Max` cut the 22-division bet count from 1,655 to 616 (removing 63% of bets) and lowered ROI from +17.0% to +11.28%. That confirms two things: roughly half of the uncapped named-books return came from `price > Max` quotes, yet a statistically significant +11.28% ROI (`p = 0.001`, +1.30 after-source Sharpe) still remains inside the contemporaneous `Max` envelope.
+
+**Did the thesis hold?** On the harness verdict, no: the verdict is `rejected` on the 6-trial deflated Sharpe ratio, which refutes the pre-test criterion. On the underlying betting claim, the edge did not disappear when `price > Max` quotes were removed (+11.28% ROI across 616 bets, `p = 0.001`), but with 63% fewer bets it no longer clears the multiple-testing bar of a 6-trial family.
+
+## What it had to do without
+
+- **No per-bookmaker quote timestamps.** Even among quotes with `price <= Max`, football-data does not timestamp individual bookmakers' odds against `Avg`.
+- **No live account-limit model.** Bookmakers limit winning accounts, as Kaunitz, Zhong and Kreiner (2017) documented.
+
+Timestamped per-bookmaker pre-match odds are recorded under `wanted` in `registry/strategies/football-odds-dispersion-named-within-max.yaml`.
+
+## Literature
+
+The thesis cites one source, Kaunitz, Zhong and Kreiner (2017), which `docs/literature/beating-the-bookies.md` already covers. No new literature issue was opened.
