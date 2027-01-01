@@ -379,7 +379,7 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None, since: str = "") -> li
             _xbrl_cache.clear()
             _xbrl_cache[number] = doc
         document = _xbrl_cache[number]
-    rows = xbrl.series(document, field, since, issuer=symbol.partition(".")[0])
+    rows = xbrl.series(document, field, since, issuer=symbol.split(".")[0])
     return [Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
             for end, filed, value in rows]  # fmt: skip
 

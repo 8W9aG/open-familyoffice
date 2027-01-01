@@ -382,11 +382,18 @@ def _stand_ins(read: Iterable[Values]) -> Values:
     return found
 
 
-def share_floor(issuer: str, field: str) -> float:
+def share_floor(issuer: str | None, field: str) -> float:
     """Return the minimum count for a CIK with optional class and a share field.
 
     Berkshire reports hundreds of thousands of Class A shares on its covers (#5154).
     A count in thousands would still fall well below 100,000.
+
+    Args:
+        issuer: CIK with optional class, or None for the default floor.
+        field: The share field.
+
+    Returns:
+        The smallest count to keep.
     """
     if issuer == "1067983:A" and field == COVER_COUNT:
         return 100_000
@@ -394,7 +401,7 @@ def share_floor(issuer: str, field: str) -> float:
 
 
 def facts(
-    document: Mapping[str, Any], field: str, since: str = "", *, issuer: str = ""
+    document: Mapping[str, Any], field: str, since: str = "", *, issuer: str | None = None
 ) -> list[tuple[str, str, float]]:
     """One field's values from a company-facts file, each with the date it was filed.
 
@@ -433,7 +440,7 @@ def facts(
 
 
 def series(
-    document: Mapping[str, Any], field: str, since: str = "", *, issuer: str = ""
+    document: Mapping[str, Any], field: str, since: str = "", *, issuer: str | None = None
 ) -> list[tuple[str, str, float]]:
     """A field's values, by the reader of its kind.
 
