@@ -41,3 +41,9 @@ def test_earnings_and_the_days_since_them_pull_the_announcements(node):
 def test_two_inputs_pull_the_series_of_both():
     assert _filed({"member": {"index": "sp500"}}, {"insider": {"field": "buys"}}) == [
         Source(own.INDEX, "sp500.SYM"), Source(own.INSIDERS, "11")]  # fmt: skip
+
+
+@pytest.mark.parametrize("field", ["revenue", "assets"])
+def test_a_filed_field_pulls_the_assets_that_date_it_once(field):
+    assert _filed({"filed": {"field": field}}) == [
+        Source(own.XBRL, f"33.{f}") for f in sorted({"assets", field})]  # fmt: skip
