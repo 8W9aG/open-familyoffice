@@ -1,8 +1,7 @@
 """How the hourly tick pulls each dataset's series.
 
-A fetcher takes a symbol, the horizon to pull it at, and the time of the series' last known value
-(None on a first pull). It returns bars from a little before that time, so revised values are seen
-again. :data:`FETCHERS` maps each dataset id to its fetcher; a dataset with none is logged.
+Fetchers take a symbol, horizon and last known time (initially None). They overlap pulls to
+catch revisions. :data:`FETCHERS` maps dataset IDs to fetchers. Missing fetchers are logged.
 """
 
 from __future__ import annotations
@@ -367,7 +366,8 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None, since: str = "") -> li
         last: The newest stored bar's time, used to limit incremental class-XML reads.
         since: The first filing date to read, or "" for every filing.
 
-    Returns: Bars by period end and then filing (:func:`xbrl.series`).
+    Returns:
+        The bars, by period end and then filing (:func:`xbrl.series`).
     """
     del horizon  # a filing has no horizon
     number, share_class, field = xbrl.parse_symbol(symbol)
