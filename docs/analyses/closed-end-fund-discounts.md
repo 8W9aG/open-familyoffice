@@ -214,3 +214,27 @@ The script first gave C5's own numbers again.
 | **C6** | **+1.38** | **+1.73** | +0.83 | -0.09 | 13.1 |
 
 C6 is worse on all three conditions, so C5 stays. Before costs, C6 is better from 2018 (+3.45 against +3.23) and not since 2004 (+2.74 against +2.77). Its higher turnover takes the gain. So separate bets by type don't explain the property funds' ratio since 2018, and luck is the simpler reading.
+
+## The rule at the true size of its slice (2027-01-01)
+
+The harness ran the rule again from 2017, with a new account at each size. The ratios are over the bills.
+
+| Account of the fund book (USD) | Before costs, a year | Costs, a year | After costs, a year |
+| --- | --- | --- | --- |
+| 20,000 | 4.7% | 12.9% | -8.2% |
+| 40,000 | 4.7% | 7.5% | -2.8% |
+| 100,000 | 4.7% | 4.5% | +0.2% |
+
+- **The record shows 1.7% a year for the same years.** Its account starts in 1980 and is 5.6 times larger by 2018. So the minimum fee of USD 1 for an order takes a smaller part of each trade.
+- **In `fifteen-sources-new-listings`, the book is about 33% of the capital.** An account of USD 100,000 gives it USD 32,500, and it loses money there.
+- **The cause is the number of orders.** The rule makes about 48,000 trades in nine years.
+
+## C7, fixed before it runs (2027-01-01)
+
+C7 is the same rule with few, large positions. It is the seventh trial of the family, on the same years.
+
+- **The change:** each side opens the most extreme 5% of a type, in place of 20%. A type needs 20 funds, in place of 8, so that 5% is one fund or more.
+- **All else stays:** the scores, types, exits at the middle of the type, weekly decisions, equal sides and the band of half a target.
+- **The run:** the harness, from 2017, with accounts of USD 32,500 and USD 100,000. Costs are the harness's, with the payout fix of #5170. No interest is paid on short-sale cash.
+- **C7 passes when all three hold at USD 32,500, from 2018:** its own monthly ratio is 0.5 or more; it is above 0 from 2023; and the portfolio with C7, at the weights of the old rule, has a higher ratio than the portfolio with no fund book (+1.52).
+- **What it can't show:** the borrow fees are still those of one day in 2026, and the funds are those that still trade.
