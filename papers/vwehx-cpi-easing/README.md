@@ -216,6 +216,38 @@ From protocol version 8 (#2744, 11 December 2026), the harness judges a strategy
 
 From protocol version 9 (#2745, 12 December 2026), the probabilistic and deflated Sharpe ratios allow for the serial correlation of the returns. The harness now uses the variance of López de Prado et al. (2026), with the lag-1 autocorrelation $\hat\rho_1$ of the excess over bills, at the threshold and not at the estimate. Each Sharpe ratio a year is now scaled by Lo's (2002) $\eta(q)$ for AR(1) returns, not $\sqrt{q}$. The rule's returns are the same as in the version 8 rerun, the 1,745 days from 2 January 2020. Their $\hat\rho_1$ is 0.206, and the Ljung–Box test at 10 lags rejects no autocorrelation with $p < 10^{-17}$. Holding the fund on stale prices makes the days move together, which is the reason the appendices also report monthly returns. A positive $\hat\rho_1$ makes the Sharpe ratio less certain. So the DSR over the one trial falls from 0.963 to 0.921, below the level of 0.95, and **the verdict changes from *paper trade* to *rejected***. The old formula on the same returns gives 0.963 again, so the formula alone moves the verdict. At $\hat\rho_1 = 0.206$, $\eta(252)$ is 12.9, not 15.9, so a daily Sharpe ratio is 19% smaller a year than the sections above say. This agrees with their monthly ratio of 0.37 against the daily 0.46. The paper keeps its findings. The rule is not a paper trade now, and the case for a long paper trade in the discussion lapses until a longer span after the build supports it.
 
+## Addendum: the rule on a market price
+
+The discussion asks whether the fund's stale prices make the rule's edge, and whether the rule escaped a rate effect or a credit effect in 2022. It names an index of high-yield bonds with dealer prices as the test. The long history of the ICE BofA US High Yield Index is paid, and FRED serves only its last three years. So the test uses HYG, the iShares ETF of high-yield bonds, which trades on an exchange (#2747). The rule and its dates do not change, and only the fund does. These runs are diagnostics, not trials, and the verdict does not read them. HYG starts in 2007, so they say nothing on the crises before it. Table 4 covers the days that both funds have, from 3 July 2007 to 14 December 2026. The run on VWEHX matches the recorded backtest to within $2 \times 10^{-6}$ on each day.
+
+**Table 4.** The rule on each fund and each fund held, net of costs, over the same 4,894 days. The Sharpe ratios are over bills, and the autocorrelation is of the daily excess returns at a lag of one day.
+
+| | Return a year | Sharpe ratio, daily | Sharpe ratio, monthly | Autocorrelation | Maximum drawdown |
+| --- | --- | --- | --- | --- | --- |
+| The rule on VWEHX | 5.19% | 1.14 $\pm$ 0.23 | 0.76 | 0.29 | 8.1% |
+| VWEHX held | 4.44% | 0.57 $\pm$ 0.23 | 0.38 | 0.37 | 30.8% |
+| The rule on HYG | 4.69% | 0.50 $\pm$ 0.23 | 0.48 | 0.00 | 22.6% |
+| HYG held | 3.81% | 0.26 $\pm$ 0.23 | 0.27 | 0.00 | 35.2% |
+
+On HYG the daily returns have no autocorrelation, and the rule's daily Sharpe ratio is about half of its ratio on VWEHX. On daily returns the rule leads its fund by 0.57 on VWEHX and by 0.24 on HYG. On monthly returns, where staleness matters less, it leads by 0.38 and 0.21. So a little under half of this rule's monthly lead is absent on a market price. The rule's alpha over the fund is 2.49% a year on VWEHX (t = 2.78) and 2.25% on HYG (t = 1.90). Neither lead is beyond chance: the studentised test of the two monthly Sharpe ratios gives p = 0.22 on VWEHX and 0.35 on HYG. The drawdown shows where the funds differ. The rule went back into the fund at the start of January 2009. From then to 9 March, HYG held lost 17.2% and VWEHX 2.1%. So the rule's small drawdown in the crisis holds for this fund, and not for the market. HYG also holds other bonds than VWEHX, and its price can move away from the value of its bonds. This test cannot tell those causes from stale prices.
+
+Table 5 splits HYG's loss of 2022. The Treasury part is the excess return over bills of IEF, the iShares ETF of Treasury bonds of 7 to 10 years, times the ratio of HYG's duration to IEF's. The rest is the credit part. The ratio is an assumption, because we found no published durations for 2022. [This project's paper on the two funds](../hyg-ief-relative-momentum/README.md) takes about 4 and 7.5 years, a ratio of 0.53. So the table gives three ratios around 0.5.
+
+**Table 5.** The sum of HYG's daily excess returns in 2022, in %, as a Treasury part and a credit part, by the ratio of the durations. The last three rows cover the 189 days on which the rule held bills.
+
+| Days | Ratio | Excess return | Treasury part | Credit part |
+| --- | --- | --- | --- | --- |
+| All of 2022 | 0.4 | −13.6 | −7.3 | −6.3 |
+| All of 2022 | 0.5 | −13.6 | −9.1 | −4.5 |
+| All of 2022 | 0.6 | −13.6 | −10.9 | −2.7 |
+| The rule in bills | 0.4 | −16.3 | −6.7 | −9.6 |
+| The rule in bills | 0.5 | −16.3 | −8.3 | −7.9 |
+| The rule in bills | 0.6 | −16.3 | −10.0 | −6.3 |
+
+Rates were the larger part of the year's loss: 67% of it at a ratio of 0.5, and 54% to 80% over the range. The rule held bills until the start of October, and HYG's loss over those days was larger than the year's. Rates were 51% of it, and 41% to 61% over the range. So the rule's escape of 2022 was about half a rate effect and half a credit effect.
+
+The runs are in [`market_price.jsonl`](market_price.jsonl), and [`scripts/high_yield_market_price.py`](../../scripts/high_yield_market_price.py) makes them again from the shared local store.
+
 ## References
 
 - Bailey, D. H., & López de Prado, M. (2014). *The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting, and non-normality*. Journal of Portfolio Management, 40(5), 94–107. [doi.org/10.3905/jpm.2014.40.5.094](https://doi.org/10.3905/jpm.2014.40.5.094).

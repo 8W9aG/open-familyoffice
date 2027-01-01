@@ -199,6 +199,38 @@ Bank lending standards timed high-yield bonds well in the large credit crises of
 
 **What paper trading must show.** The paper-trading-length paper of this project gives the set length of a forward test as $6.18/S^2$ years, for a one-sided test at 5% with 80% power, where $S$ is the live yearly Sharpe ratio. With the verdict *candidate*, the rule starts no paper trade, so this paragraph says what one would have to show. At the measured daily 0.94, that is 7.0 years, and at half of it, 28.1 years. At the monthly 0.65, which allows for the stale prices, it is 14.7 years. So a paper trade cannot settle the Sharpe ratio in a useful time. It can check two things faster. First, outside crises, the rule should earn about the fund's Sharpe ratio, and its returns should track the fund at 52%. A paper trade that falls well short of that, over three years or more, would show that the rule costs more than it should in quiet times. Second, the paper trade must run until a fall in high yield of at least 10%, and the rule must hold bills through most of it. That is the claim that the evidence supports.
 
+## Addendum: the rule on a market price
+
+The limitations say that the fund's stale prices make its daily Sharpe ratios too high. This addendum runs the same rule on a market price. The long history of the ICE BofA US High Yield Index is paid, and FRED serves only its last three years. So the test uses HYG, the iShares ETF of high-yield bonds, which trades on an exchange (#2747). The rule and its dates do not change, and only the fund does. These runs are diagnostics, not trials, and the verdict does not read them. HYG starts in 2007, so they say nothing on the crises before it. Table 3 covers the days that both funds have, from 3 July 2007 to 18 December 2026. The run on VWEHX matches the recorded backtest to within $2 \times 10^{-6}$ on each day.
+
+**Table 3.** The rule on each fund and each fund held, net of costs, over the same 4,898 days. The Sharpe ratios are over bills, and the autocorrelation is of the daily excess returns at a lag of one day.
+
+| | Return a year | Sharpe ratio, daily | Sharpe ratio, monthly | Autocorrelation | Maximum drawdown |
+| --- | --- | --- | --- | --- | --- |
+| The rule on VWEHX | 4.62% | 1.06 $\pm$ 0.23 | 0.67 | 0.28 | 7.3% |
+| VWEHX held | 4.45% | 0.58 $\pm$ 0.23 | 0.38 | 0.37 | 30.8% |
+| The rule on HYG | 4.92% | 0.58 $\pm$ 0.23 | 0.55 | -0.02 | 10.3% |
+| HYG held | 3.83% | 0.26 $\pm$ 0.23 | 0.27 | 0.00 | 35.2% |
+
+On HYG the daily returns have no autocorrelation, and the rule's daily Sharpe ratio is about half of its ratio on VWEHX. On daily returns the rule leads its fund by 0.48 on VWEHX and by 0.32 on HYG. On monthly returns, where staleness matters less, it leads by 0.29 and 0.28. This suggests that stale prices inflate the level of the rule's Sharpe ratio, but do not make its lead. The rule's alpha over the fund is 2.12% a year on VWEHX (t = 2.50) and 2.60% on HYG (t = 2.33). Neither lead is beyond chance: the studentised test of the two monthly Sharpe ratios gives p = 0.35 on VWEHX and 0.22 on HYG. The rule also held bills through the last fall of the crisis, from January to 9 March 2009, in which HYG held lost 17.2% and VWEHX 2.1%. The lead still rests on few events, as the paper says: HYG adds a better price for the same crises, and no new crisis.
+
+Table 4 splits HYG's loss of 2022. The Treasury part is the excess return over bills of IEF, the iShares ETF of Treasury bonds of 7 to 10 years, times the ratio of HYG's duration to IEF's. The rest is the credit part. The ratio is an assumption, because we found no published durations for 2022. [This project's paper on the two funds](../hyg-ief-relative-momentum/README.md) takes about 4 and 7.5 years, a ratio of 0.53. So the table gives three ratios around 0.5.
+
+**Table 4.** The sum of HYG's daily excess returns in 2022, in %, as a Treasury part and a credit part, by the ratio of the durations. The last three rows cover the 250 days on which the rule held bills.
+
+| Days | Ratio | Excess return | Treasury part | Credit part |
+| --- | --- | --- | --- | --- |
+| All of 2022 | 0.4 | −13.6 | −7.3 | −6.3 |
+| All of 2022 | 0.5 | −13.6 | −9.1 | −4.5 |
+| All of 2022 | 0.6 | −13.6 | −10.9 | −2.7 |
+| The rule in bills | 0.4 | −13.6 | −6.9 | −6.6 |
+| The rule in bills | 0.5 | −13.6 | −8.6 | −4.9 |
+| The rule in bills | 0.6 | −13.6 | −10.4 | −3.2 |
+
+Rates were the larger part of the year's loss: 67% of it at a ratio of 0.5, and 54% to 80% over the range. The rule held bills on all but one day of the year, so its escape has the same split. A signal from bank lending should warn of credit losses, not of a rise in rates. So at least half of what the rule escaped in 2022 was not the mechanism of its thesis.
+
+The runs are in [`market_price.jsonl`](market_price.jsonl), and [`scripts/high_yield_market_price.py`](../../scripts/high_yield_market_price.py) makes them again from the shared local store.
+
 ## References
 
 - Bailey, D. H., & López de Prado, M. (2014). *The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting, and non-normality*. Journal of Portfolio Management, 40(5), 94–107. [doi.org/10.3905/jpm.2014.40.5.094](https://doi.org/10.3905/jpm.2014.40.5.094).
