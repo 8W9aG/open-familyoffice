@@ -238,3 +238,17 @@ C7 is the same rule with few, large positions. It is the seventh trial of the fa
 - **The run:** the harness, from 2017, with accounts of USD 32,500 and USD 100,000. Costs are the harness's, with the payout fix of #5170. No interest is paid on short-sale cash.
 - **C7 passes when all three hold at USD 32,500, from 2018:** its own monthly ratio is 0.5 or more; it is above 0 from 2023; and the portfolio with C7, at the weights of the old rule, has a higher ratio than the portfolio with no fund book (+1.52).
 - **What it can't show:** the borrow fees are still those of one day in 2026, and the funds are those that still trade.
+
+## Result of C7: it fails all three conditions
+
+C7 ran once. The ratios are monthly, over the bills, from 2018, with no interest on short-sale cash.
+
+| Account of the fund book (USD) | Ratio | Ratio from 2023 | Before costs, a year | Costs, a year | After costs, a year |
+| --- | --- | --- | --- | --- | --- |
+| **32,500** | **-0.63** | **-1.66** | 4.8% | 5.4% | -2.0% |
+| 100,000 | -0.02 | -1.08 | 4.8% | 3.5% | -0.1% |
+
+- **The portfolio is worse with it:** +1.26, against +1.52 with no fund book. From 2023 it is +0.70, against +1.51.
+- **The extreme funds earn no more.** Before costs, the rule earns 4.8% a year, and the old rule earns 4.7%. So fewer positions only add risk.
+- **Costs still take all of it.** The rule holds 54 positions on average and makes 21,500 trades, less than half as many as before.
+- **At USD 100,000 the fund rule is closed.** The edge before costs is real in this sample, but a small account cannot collect it.

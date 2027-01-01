@@ -73,6 +73,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Idea | Result | Page |
 | --- | --- | --- |
 | Closed-end funds with equal risk for each type | +1.73, against +1.74 for the rule in use | `closed-end-fund-discounts.md` |
+| Closed-end funds with few, large positions, at a slice of USD 32,500 | -0.63; the old rule also loses money at that size | `closed-end-fund-discounts.md` |
 | Business development companies, cheap against dear | +0.64, but t of 1.96 and no help to the pool | `bdc-discounts.md` |
 | Closed-end funds after an activist's filing | +0.58, but t of 1.6 from 2010 | `activist-filings.md` |
 | Funds that buy back their shares | -0.51 | `fund-tender-offers.md` |
