@@ -4,7 +4,7 @@
 
 - **Claim:** Spot Bitcoin ETFs outperform futures-based Bitcoin ETFs by eliminating CME futures contango roll drag and charging lower sponsor fees.
 - **Rule:** Each month, rank `IBIT` and `BITO` on trailing 63-day return and hold the winner long and the laggard short in equal shares, half the book each.
-- **Result:** Sharpe +3.76 and +9.3% a year, against bills' +4.3% a year, from 2024 to 2026, with a drawdown of 0.5%; paper trade.
+- **Result:** Sharpe +2.59 and +6.1% a year, against bills' +4.3% a year, from 2024 to 2026, with a drawdown of 0.5%; paper trade.
 
 ## The claim
 

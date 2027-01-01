@@ -6,7 +6,7 @@ Draw `draw-1229145737`: an explore draw for a weekly strategy in real estate. Th
 
 - **Claim:** The price ratio of the UK's two large warehouse companies comes back to its mean of the last year.
 - **Rule:** Each week, buy the cheap one of `SGRO.L` and `BBOX.L` and sell the dear one short when their spread is two standard deviations out, else hold bills.
-- **Result:** A return of -2.1% a year against bills' +2.2% from 2014 to 2026, with a drawdown of 35%; rejected.
+- **Result:** A return of -2.4% a year against bills' +2.2% from 2014 to 2026, with a drawdown of 36%; rejected.
 
 ## The claim
 

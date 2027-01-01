@@ -4,7 +4,7 @@
 
 - **Claim:** Equal-dollar relative momentum between `XME` and `SPY` tests whether cyclical mining divergence generates positive market-neutral alpha.
 - **Rule:** Monthly rank `XME` and `SPY` by 126-day return, holding the leader long and laggard short in equal weights.
-- **Result:** 2007-01-04 to 2026-12-30: +5.75%/yr, 13.99% vol, Sharpe +0.35, max drawdown -37.56%; rejected.
+- **Result:** 2007-01-04 to 2026-12-30: +5.63%/yr, 13.99% vol, Sharpe +0.34, max drawdown -37.77%; rejected.
 
 ## Thesis
 

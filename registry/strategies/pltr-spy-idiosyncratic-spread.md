@@ -4,7 +4,7 @@
 
 - **Claim:** Equal-dollar long-short relative momentum between `PLTR` and `SPY` captures Palantir's idiosyncratic divergence from the broad market at near-zero equity beta.
 - **Rule:** Monthly, rank `PLTR` and `SPY` by trailing 126-day return, holding the leader long and the laggard short in equal dollar weights against a cash (three-month T-bill) benchmark.
-- **Result:** 2021-05-04 to 2026-12-29: +2.10%/yr, 30.36% vol, Sharpe +0.10 (benchmark +3.63%/yr), max drawdown -62.96% (benchmark 0.00%); rejected.
+- **Result:** 2021-05-04 to 2026-12-29: +2.05%/yr, 30.36% vol, Sharpe +0.10 (benchmark +3.63%/yr), max drawdown -63.01% (benchmark 0.00%); rejected.
 
 ## Thesis
 

@@ -4,7 +4,7 @@
 
 - **Claim:** A monthly long-short 126-day momentum spread between `XAR` and `SPY` isolates defense budget cycles with zero equity beta.
 - **Rule:** Monthly, rank `XAR` and `SPY` by trailing 126-day return and hold the leader long and the laggard short in equal dollars.
-- **Result:** Net +1.92%/yr, Sharpe +0.06, max drawdown -20.27%, DSR 0.584, StepM fail; rejected.
+- **Result:** Net +1.81%/yr, Sharpe +0.04, max drawdown -20.49%, DSR 0.563, StepM fail; rejected.
 
 ## Thesis
 

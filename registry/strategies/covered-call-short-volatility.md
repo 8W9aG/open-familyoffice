@@ -6,7 +6,7 @@ Draw `draw-1224161012`: an explore draw for a monthly strategy in the options ma
 
 - **Claim:** A covered call with its stock beta sold keeps the premium that option buyers pay, and earns more than bills.
 - **Rule:** Each month, hold `CBOE-BXM` at 100% of capital and sell `SPY` short at 62%.
-- **Result:** Return of +0.7% a year against bills' +1.8% from 2002 to 2026, with a drawdown of 25%; rejected.
+- **Result:** Return of +0.6% a year against bills' +1.8% from 2002 to 2026, with a drawdown of 27%; rejected.
 
 ## The claim
 

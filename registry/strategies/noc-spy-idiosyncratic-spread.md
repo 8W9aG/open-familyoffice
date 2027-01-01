@@ -4,7 +4,7 @@
 
 - **Claim:** Ranking `NOC` and `SPY` monthly by 126-day return and trading long-short isolates defense alpha with near-zero market beta.
 - **Rule:** Monthly, rank `NOC` and `SPY` by 126-day return and hold the leader long and the laggard short in equal dollar weights.
-- **Result:** Net -0.89%/yr at 12.51% volatility (Sharpe -0.21, max drawdown -53.46%) from 1993-08-03 to 2026-12-29, failing DSR and StepM; rejected.
+- **Result:** Net -1.04%/yr at 12.51% volatility (Sharpe -0.22, max drawdown -54.43%) from 1993-08-03 to 2026-12-29, failing DSR and StepM; rejected.
 
 ## Thesis
 

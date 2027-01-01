@@ -4,7 +4,7 @@
 
 - **Claim:** A market-neutral long-short momentum spread between `GOOG` and `SPY` earns positive alpha at near-zero equity beta.
 - **Rule:** Monthly rank `GOOG` and `SPY` by trailing 126-day return, holding the leader long and the laggard short in equal dollar weights against cash.
-- **Result:** 2005–2026, -1.2% a year net, Sharpe -0.20, max drawdown -64.6%; rejected.
+- **Result:** 2005–2026, -1.3% a year net, Sharpe -0.21, max drawdown -65.1%; rejected.
 
 ## Thesis
 
