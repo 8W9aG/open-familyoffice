@@ -89,7 +89,7 @@ The six rejections are just as informative as the four candidates:
 - **Pass-through accounting distorts XBRL gross profitability (`lng-gross-profitability-cycle`, Sharpe +0.354, DSR 0.865).** Unlike `WDC`, where gross profitability beat buy-and-hold, Cheniere's 115%-of-Henry-Hub pass-through revenue inflates top-line dollars when gas prices spike and contracts them when gas falls, while non-cash derivative mark-to-market swings whipsaw GAAP operating margins. Annual filing lag compounded the noise, leaving the strategy with buy-and-hold's full −57.5% drawdown at less than half its return (+8.01% vs. +21.99%).
 - **Benign credit-spread window (`lng-credit-spread-regime`, Sharpe +0.329, DSR 0.717).** Our local `BAMLH0A0HYM2` high-yield spread series begins in December 2023 (765 days). High-yield spreads stayed benign throughout that 3-year bull window, so the 5.0% OAS filter never had a credit crisis to dodge, leaving too few observations to clear DSR.
 
-**Note, 2027-01-01 (#5136).** `lng-gross-profitability-cycle` held `LNG` from October 2020 on a cost of sales that Cheniere had stopped filing. Without that old number it holds bills from then on. Its return is +1.9% a year and its Sharpe ratio is +0.084, against the +8.01% and +0.354 above. It stays rejected.
+**Note, 2027-01-01 (#5136).** `lng-gross-profitability-cycle` held `LNG` from October 2020 on a cost of sales that Cheniere had stopped filing. Without that old number it holds bills from then on. Its return is +1.8% a year and its Sharpe ratio is +0.083, against the +8.01% and +0.354 above. It stays rejected.
 
 ## 7. Practical Takeaways and Caveats
 
