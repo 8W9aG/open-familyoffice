@@ -3,10 +3,11 @@
 Draw-0101050649. A revision of ``kalshi-gdp-lending-standards``, in its family. It chooses the
 markets and sides with that unit's ``step`` and the spec's parameters. Then it reads the
 Atlanta Fed's GDPNow nowcast of each market's quarter, as known at the decision. It keeps an
-order only when the nowcast is on the order's side of the market's threshold, by ``margin``
-points or more (:func:`kalshi_gdp_industrial_production_nowcast_agree.agrees`).
-:mod:`open_familyoffice.betting.event_replay` fills each order as a taker and holds it to its
-payout.
+order only when the nowcast agrees with the order's side
+(:func:`kalshi_gdp_industrial_production_nowcast_agree.agrees`). That is, the nowcast is
+``margin`` points or more past the market's threshold, on that side.
+:mod:`open_familyoffice.betting.event_replay` fills each order as a taker. It holds each
+contract to its payout.
 """
 
 from __future__ import annotations
