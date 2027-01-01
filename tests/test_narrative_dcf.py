@@ -310,6 +310,11 @@ def test_dcf_expected_value_base_year_bar_decoding_and_fields():
     no_ebit = _xbrl_bars()
     no_ebit["operating_income"] = []
     assert dcf_reads.base_year_from_xbrl(no_ebit) is None
+    # A stale income or investment counts as absent, and a stale debt still counts (#5132).
+    old = [Bar("2023-12-31T00:00:00+00:00", {"value": 30.0})]
+    assert dcf_reads.base_year_from_xbrl(_xbrl_bars() | {"operating_income": old}) is None
+    assert dcf_reads.base_year_from_xbrl(_xbrl_bars() | {"short_term_investments": old}).cash == 100
+    assert dcf_reads.base_year_from_xbrl(_xbrl_bars() | {"long_term_debt": old}).debt == 50.0
 
     # stories_from_bar round-trip and invalid rejection
     flat = narrative.bar_values(stories, is_8k=True)

@@ -1,0 +1,25 @@
+name: IBIT and GLD VIX-calm regime filter
+description: "Weekly VIX-calm and trend-filtered allocation across iShares Bitcoin Trust ETF (IBIT) and SPDR Gold Shares (GLD), grounded in Ben-David, Franzoni and Moussawi (2018), Moreira and Muir (2017), and docs/tickers/IBIT.md. Because IBIT trades on Nasdaq equity hours with 1.28 SPY beta and averaged -2.144% per day during high-VIX stress condition 4, stepping aside during equity-volatility spikes aims to cut equity correlation and tail drawdowns. Each week it holds each ticker whose trailing 126-day return is positive whenever FRED VIXCLS is below 22, weighted inversely by trailing 63-day volatility and scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of IBIT and GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [IBIT, GLD]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  trend_window: 126
+  vol_window: 63
+  vix_cap: 22.0
+  target_vol: 0.12
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero and series(fred.VIXCLS) < $vix_cap
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Ben-David, Franzoni and Moussawi (2018); Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2018

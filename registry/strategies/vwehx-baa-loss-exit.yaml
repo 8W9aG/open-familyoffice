@@ -1,0 +1,36 @@
+name: Leave high yield when wider spreads coincide with a fund loss
+description: "Each quarter, hold VWEHX unless the Baa spread widened and the fund lost money including dividends over the past 63 observations. Hold three-month bills then. The benchmark holds VWEHX throughout."
+horizon: quarterly
+status: prelive
+family: hyg-credit-spread-value
+tickers: [VWEHX]
+benchmark: VWEHX
+datasets:
+  - {dataset: fred, symbol: BAA10Y}
+parameters:
+  quarter: 63
+rule:
+  score: price
+  when:
+    or:
+      of:
+        - le:
+            a: {series: {dataset: fred, symbol: BAA10Y}}
+            b: {lag: {of: {series: {dataset: fred, symbol: BAA10Y}}, bars: quarter}}
+        - ge:
+            a: {price: {dividends: reinvested}}
+            b: {lag: {of: {price: {dividends: reinvested}}, bars: quarter}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Greenwood and Hanson (2013)
+  sample_end: 2008
+  published: 2013-04-14
+wanted:
+  - dataset: ice-bofa-hy-oas-history
+    provider: ICE Data Indices
+    access: paid
+    adds: Daily US high-yield option-adjusted spreads from 1996.
+    expected: Identify stress in the fund's credit segment that investment-grade Baa yields miss.
+    impact: medium

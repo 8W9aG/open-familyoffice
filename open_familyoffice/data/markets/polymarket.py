@@ -17,6 +17,7 @@ market's bars are:
   for a buy, and the outcome's index (0 is usually "Yes").
 - the resolution, at its resolution time or its last update, not the market's close. It
   holds the first outcome's payout (1, 0, or 0.5 for a 50/50), and a flag for a dispute.
+- the on-chain UMA outcome proposal, at its proposal time when available (#5146).
 - the rules, at the market's start: a hash of the description, so an edit is a vintage.
 """
 
@@ -40,6 +41,7 @@ from open_familyoffice.data.markets.kalshi import (
     SIZE,
     rules_hash,
 )
+from open_familyoffice.data.markets.prediction import uma as polymarket_uma
 from open_familyoffice.store.store import Bar
 
 DATASET = "polymarket"  # the dataset's registry id
@@ -52,6 +54,7 @@ EVENTS_PAGE = 500  # the events a page asks for
 GZIP = b"\x1f\x8b"  # the first two bytes of a gzip stream
 SCALE = 10**18  # a resolution's price is the payout in units of 10^-18
 BUY, OUTCOME, DISPUTED = "buy", "outcome", "disputed"
+PROPOSED = polymarket_uma.PROPOSED  # the bar field for an on-chain UMA proposal (#5146)
 # The share of a matched trade that the contract replay takes to revert on-chain (#1752). It is
 # the worst daily rate in Shen et al. (2026), arXiv 2606.16852: reverts "peaked at 8.5% of all
 # settlements". The paper gives no rate over its whole sample, so the worst day stands in for
@@ -166,34 +169,40 @@ def trade_values(trade: dict[str, Any]) -> dict[str, float]:
 Values = Callable[[dict[str, Any]], dict[str, float]]  # a trade's values, such as trade_values
 # Lists a market's trades from a time, such as trades. The maker rows have their own (#3408).
 Lister = Callable[[str, datetime | None, Get], list[dict[str, Any]]]
+# Looks up a market's UMA proposal time from its resolution record (#5146).
+ProposalLookup = Callable[[dict[str, Any] | None], datetime | None]
 
 
 def bars(market: dict[str, Any] | None, resolution: dict[str, Any] | None,
-         found: list[dict[str, Any]], values: Values = trade_values) -> list[Bar]:  # fmt: skip
-    """A market's bars: its trades, its rules at its start, and its resolution once resolved.
+         found: list[dict[str, Any]], values: Values = trade_values,
+         proposed: datetime | None = None) -> list[Bar]:  # fmt: skip
+    """A market's bars: its trades, its rules, its UMA proposal and its resolution.
 
     Args:
         market: The market's Gamma record, or None.
         resolution: Its resolution record, or None.
         found: Its trades.
         values: A trade's values. The ``polymarket-wallets`` dataset adds the taker's wallet.
+        proposed: When UMA first proposed the outcome on-chain, or None.
 
     Returns:
         The bars, in time order. Two at one time are a microsecond apart.
     """
     events = [(_at(t["timestamp"]), values(t)) for t in found]
-    return ordered(events + edges(market, resolution))
+    return ordered(events + edges(market, resolution, proposed))
 
 
 Event = tuple[datetime, dict[str, float]]  # a bar's time and values, before ordering
 
 
-def edges(market: dict[str, Any] | None, resolution: dict[str, Any] | None) -> list[Event]:
-    """A market's rules at its start, and its payout once it resolved, each at its time.
+def edges(market: dict[str, Any] | None, resolution: dict[str, Any] | None,
+          proposed: datetime | None = None) -> list[Event]:  # fmt: skip
+    """A market's rules, UMA proposal and payout, each at its own time.
 
     Args:
         market: The market's Gamma record, or None.
         resolution: Its resolution record, or None.
+        proposed: When UMA first proposed the outcome on-chain, or None.
 
     Returns:
         The events, each a time and its values. There is none for a market with no start, or
@@ -203,6 +212,8 @@ def edges(market: dict[str, Any] | None, resolution: dict[str, Any] | None) -> l
     if market is not None and market.get("startDate"):
         events.append((datetime.fromisoformat(market["startDate"]),
                        {RULES: rules_hash(market.get("description") or "")}))  # fmt: skip
+    if proposed is not None:
+        events.append((proposed, {PROPOSED: 1.0}))
     if resolution is not None and resolution.get("status") == "resolved":
         when = resolution.get("resolved_at") or resolution["last_update_timestamp"]
         events.append((_at(when), {PAYOUT: payout(resolution),
@@ -241,7 +252,8 @@ def since(last: str | None) -> datetime | None:
 
 def _market_bars(condition: str, market: dict[str, Any] | None, last: str | None,
                  read: Get, values: Values = trade_values,
-                 listed: Lister = trades) -> list[Bar]:  # fmt: skip
+                 listed: Lister = trades,
+                 lookup: ProposalLookup = polymarket_uma.proposal_time) -> list[Bar]:  # fmt: skip
     """A market's bars, from its Gamma record, its resolution and its trades.
 
     Args:
@@ -251,12 +263,13 @@ def _market_bars(condition: str, market: dict[str, Any] | None, last: str | None
         read: Reads a URL as JSON.
         values: A trade's values (:func:`bars`).
         listed: Lists the market's trades (:data:`Lister`).
+        lookup: Looks up the market's UMA proposal time (:data:`ProposalLookup`).
 
     Returns:
         The bars (:func:`bars`).
     """
     found = resolution(condition, read)
-    return bars(market, found, listed(condition, since(last), read), values)
+    return bars(market, found, listed(condition, since(last), read), values, lookup(found))
 
 
 def resolution(condition: str, read: Get) -> dict[str, Any] | None:
@@ -366,7 +379,8 @@ def members(records: dict[str, dict[str, Any]]) -> list[Listed]:
 
 def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
           root: Path | None = None, *, dataset: str = DATASET,
-          values: Values = trade_values, listed: Lister = trades) -> list[Bar]:  # fmt: skip
+          values: Values = trade_values, listed: Lister = trades,
+          lookup: ProposalLookup = polymarket_uma.proposal_time) -> list[Bar]:  # fmt: skip
     """Pull one Polymarket market's trades, rules and resolution, or each market of a series.
 
     Args:
@@ -380,6 +394,7 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
         dataset: The dataset whose folder a series records its markets in.
         values: A trade's values (:func:`bars`).
         listed: Lists a market's trades (:data:`Lister`).
+        lookup: Looks up each market's UMA proposal time (:data:`ProposalLookup`).
 
     Returns:
         A market's bars (:func:`bars`), or a series' membership bars
@@ -388,8 +403,8 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
     """
     which = series_filter(symbol, read)
     if which is None:
-        return _market_bars(symbol, market(symbol, read), last, read, values, listed)
+        return _market_bars(symbol, market(symbol, read), last, read, values, listed, lookup)
     records = series_markets(*which, read)
     return pull(root, dataset, members(records),
-                lambda c, end: _market_bars(c, records[c], end, read, values, listed),
+                lambda c, end: _market_bars(c, records[c], end, read, values, listed, lookup),
                 horizon)  # fmt: skip

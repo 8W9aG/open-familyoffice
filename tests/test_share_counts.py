@@ -62,3 +62,26 @@ def test_another_series_keeps_a_small_value(tmp_path, source):
     store, bar = Store(tmp_path), _bar("2024-12-31", 721.9)
     store.record(source, [bar], NOW)
     assert store.bars(source) == [bar]
+
+
+@pytest.mark.parametrize(
+    ("issuer", "expected"),
+    [("1067983:A", [100_000, 510_000, 1e6]), ("1067983:B", [1e6]), ("123:A", [1e6])],
+)
+def test_only_berkshire_a_cover_counts_have_a_lower_floor(monkeypatch, tmp_path, issuer, expected):
+    from open_familyoffice.data.markets import fetchers
+
+    counts = [510, 99_999, 100_000, 510_000, 1e6]
+    rows = [_fact(f"2024-01-0{i}", "2024-02-20", n) for i, n in enumerate(counts, 1)]
+    doc = {"facts": {"dei": {"EntityCommonStockSharesOutstanding": {"units": {"shares": rows}}}}}
+    monkeypatch.setattr(fetchers.xbrl_class, "cached_document", lambda *args: doc)
+    symbol = f"{issuer}.shares_outstanding"
+    bars = fetchers.sec_xbrl(symbol, "daily", None)
+    assert [bar.values["value"] for bar in bars] == expected
+
+    store = Store(tmp_path)
+    for window in ("", "@2024-01-01.."):
+        source = Source("sec-xbrl", f"{issuer}{window}.shares_outstanding")
+        store.record(source, [_bar(row["end"], row["val"]) for row in rows], NOW)
+        assert [bar.values["value"] for bar in store.bars(source)] == expected
+    assert xbrl.share_floor(issuer, "shares_diluted") == 1e6

@@ -4,15 +4,15 @@
 
 import io
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.data.filings import xbrl
+from open_familyoffice.data.filings import stale_facts, xbrl, xbrl_fields
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.fetchers import FetchSkipped, fred_known, sec_xbrl
-from open_familyoffice.store.store import KNOWN, Store
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.strategies import Data
 from open_familyoffice.units import Source
 
@@ -127,6 +127,11 @@ def test_an_unknown_field_is_refused():
 # The fetcher
 
 
+EMPTY_SUBMISSIONS = {
+    "filings": {"recent": {"form": [], "filingDate": [], "accessionNumber": [], "isXBRL": []}}
+}
+
+
 @pytest.fixture
 def sec(monkeypatch):
     """A fake data.sec.gov that records each request and returns :data:`FACTS`."""
@@ -134,7 +139,8 @@ def sec(monkeypatch):
 
     def urlopen(request, timeout):
         requests.append((request, timeout))
-        return io.BytesIO(json.dumps(FACTS).encode())
+        body = EMPTY_SUBMISSIONS if "/submissions/" in request.full_url else FACTS
+        return io.BytesIO(json.dumps(body).encode())
 
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
     monkeypatch.setenv("SEC_USER_AGENT", "A client contact@example.org")
@@ -245,7 +251,8 @@ def test_a_first_filing_date_leaves_out_the_values_of_the_earlier_filings():
 
 def test_a_windowed_cik_reads_no_filing_from_before_its_window(monkeypatch):
     def urlopen(request, timeout):
-        return io.BytesIO(json.dumps(QUARTERS).encode())
+        body = EMPTY_SUBMISSIONS if "/submissions/" in request.full_url else QUARTERS
+        return io.BytesIO(json.dumps(body).encode())
 
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
     monkeypatch.setenv("SEC_USER_AGENT", "A client contact@example.org")
@@ -314,7 +321,8 @@ def test_the_annual_series_ignores_quarters_and_the_names_list_every_field():
 
 def test_the_fetcher_reads_a_quarterly_field(monkeypatch):
     def urlopen(request, timeout):
-        return io.BytesIO(json.dumps(QUARTERS).encode())
+        body = EMPTY_SUBMISSIONS if "/submissions/" in request.full_url else QUARTERS
+        return io.BytesIO(json.dumps(body).encode())
 
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
     monkeypatch.setenv("SEC_USER_AGENT", "A client contact@example.org")
@@ -448,11 +456,11 @@ def test_the_quality_score_s_fields_are_named_and_the_fetcher_reads_them():
 def test_sec_xbrl_reuses_the_last_company_facts_file_and_clears_on_new_cik(sec):
     first = sec_xbrl("320193.revenue", "quarterly", None)
     second = sec_xbrl("0000320193.net_income", "quarterly", None)
-    assert len(sec) == 1 and first and second == []
+    assert len(sec) == 2 and first and second == []
     sec_xbrl("789019.revenue", "quarterly", None)
-    assert len(sec) == 2 and list(fetchers._xbrl_cache) == [789019]
+    assert len(sec) == 4 and list(fetchers._xbrl_cache) == [789019]
     sec_xbrl("320193.revenue", "quarterly", None)
-    assert len(sec) == 3 and list(fetchers._xbrl_cache) == [320193]
+    assert len(sec) == 6 and list(fetchers._xbrl_cache) == [320193]
 
 
 def test_tick_pull_clears_the_xbrl_cache_at_the_start_of_each_tick(sec, tmp_path):
@@ -462,9 +470,9 @@ def test_tick_pull_clears_the_xbrl_cache_at_the_start_of_each_tick(sec, tmp_path
     source = Source("sec-xbrl", "320193.revenue")
     needed = {(source, "daily"): "daily"}
     tick.pull(store, {"sec-xbrl": sec_xbrl}, needed, datetime(2026, 1, 1, tzinfo=UTC))
-    assert len(sec) == 1 and 320193 in fetchers._xbrl_cache
+    assert len(sec) == 2 and 320193 in fetchers._xbrl_cache
     tick.pull(store, {"sec-xbrl": sec_xbrl}, needed, datetime(2026, 1, 2, tzinfo=UTC))
-    assert len(sec) == 2
+    assert len(sec) == 4
 
 
 def test_a_failed_xbrl_pull_leaves_the_cache_unchanged(sec, monkeypatch):
@@ -542,11 +550,15 @@ def test_a_fact_of_a_period_that_had_not_ended_is_left_out():
 CASH, OTHER_CASH, RESTRICTED, WITH_DISPOSALS, PLAIN = xbrl.FIELDS["cash"][0]
 
 
-def _cash(concepts, since=""):
-    """The cash field of a file with these balances: (period end, filing date, value)."""
+def _balance(field, concepts, since=""):
+    """A balance's field of a file with these balances: (period end, filing date, value)."""
     facts = {name: {"units": {"USD": [_fact(*row) for row in rows]}}
              for name, rows in concepts.items()}  # fmt: skip
-    return xbrl.facts({"facts": {"us-gaap": facts}}, "cash", since)
+    return xbrl.facts({"facts": {"us-gaap": facts}}, field, since)
+
+
+def _cash(concepts, since=""):
+    return _balance("cash", concepts, since)
 
 
 def test_cash_goes_on_under_the_restricted_total_when_a_company_changes_its_tag():
@@ -637,3 +649,82 @@ def test_a_field_with_no_stand_ins_still_fills_an_older_period_from_a_later_conc
                                  for name, rows in facts.items()}}}  # fmt: skip
     assert xbrl.facts(doc, "long_term_debt") == [
         ("2018-12-31", "2020-02-20", 4.0), ("2019-12-31", "2020-02-20", 5.0)]  # fmt: skip
+
+
+# The other fields with stand-ins, sums of concepts, and stale values (#5132)
+
+NOW, LATER = ("2024-12-31", "2025-02-10"), ("2025-12-31", "2026-02-10")
+LEASES = "LongTermDebtAndCapitalLeaseObligations"
+
+
+def test_long_term_debt_goes_on_under_the_tag_with_leases():
+    # Norfolk Southern's debt, in millions, before and after its change of tag (#2986).
+    assert _balance("long_term_debt", {
+        "LongTermDebtNoncurrent": [("2018-03-31", "2018-04-25", 10241)],
+        LEASES: [("2018-06-30", "2018-07-25", 10250), ("2017-12-31", "2018-07-25", 9136)],
+        LEASES + "IncludingCurrentMaturities": [("2018-06-30", "2018-07-25", 10850)],
+    }) == [("2017-12-31", "2018-07-25", 9136.0), ("2018-03-31", "2018-04-25", 10241.0),
+           ("2018-06-30", "2018-07-25", 10250.0)]  # fmt: skip
+
+
+@pytest.mark.parametrize("field", sorted(xbrl_fields.STAND_INS))
+def test_only_the_plain_concepts_of_a_field_fill_an_older_period_of_the_same_filing(field):
+    concepts, flow = xbrl.FIELDS[field]
+    assert 1 <= xbrl_fields.STAND_INS[field] < len(concepts)
+    for k, concept in enumerate(concepts[1:], start=1):
+        names = {concepts[0]: ("2025-12-31", 9)} | {
+            name: ("2024-12-31", 4) for name in concept.split(xbrl_fields.SUM)
+        }
+        facts = {name: {"units": {"USD": [
+            _fact(end, "2026-02-10", value) | ({"start": f"{end[:4]}-01-01"} if flow else {})]}}
+            for name, (end, value) in names.items()}  # fmt: skip
+        ends = [row[0] for row in xbrl.facts({"facts": {"us-gaap": facts}}, field)]
+        plain = k < xbrl_fields.STAND_INS[field]
+        assert ends == (["2024-12-31", "2025-12-31"] if plain else ["2025-12-31"]), concept
+
+
+def test_short_term_debt_adds_commercial_paper_to_the_debt_due_within_a_year():
+    paper, due = "CommercialPaper", "LongTermDebtCurrent"
+    assert _balance("short_term_debt", {paper: [(*LATER, 5)], due: [(*LATER, 3)]}) == [
+        (*LATER, 8.0)]  # fmt: skip
+    assert _balance("short_term_debt", {due: [(*LATER, 3)]}) == [(*LATER, 3.0)]
+    assert _balance("short_term_debt", {paper: [(*LATER, 5)]}) == []  # a part, not the total
+    # The parts of two filings don't make a sum.
+    late = ("2025-12-31", "2026-05-10")
+    assert _balance("short_term_debt", {paper: [(*late, 5)], due: [(*LATER, 3)]}) == [(*LATER, 3.0)]
+    whole = {"DebtCurrent": [(*LATER, 7)], paper: [(*LATER, 5)], due: [(*LATER, 3)]}
+    assert _balance("short_term_debt", whole) == [(*LATER, 7.0)]
+
+
+def test_pretax_income_is_the_us_part_plus_the_foreign_part_when_a_filing_has_no_total():
+    stem = "IncomeLossFromContinuingOperationsBeforeIncomeTaxes"
+    year = {"start": "2025-01-01"}
+    parts = {stem + "Domestic": -2, stem + "Foreign": 11}
+    facts = {name: {"units": {"USD": [_fact(*LATER, value) | year]}}
+             for name, value in parts.items()}  # fmt: skip
+    assert xbrl.facts({"facts": {"us-gaap": facts}}, "pretax_income") == [(*LATER, 9.0)]
+    facts.pop(stem + "Foreign")
+    assert xbrl.facts({"facts": {"us-gaap": facts}}, "pretax_income") == []
+
+
+def _bars(*ends):
+    return [Bar(f"{end}T00:00:00+00:00", {"value": 1.0}) for end in ends]
+
+
+def test_a_value_is_stale_once_it_is_more_than_456_days_older_than_the_newest():
+    new, edge, old = "2026-04-01", "2024-12-31", "2024-12-30"
+    assert (date.fromisoformat(new) - date.fromisoformat(edge)).days == stale_facts.STALE_DAYS
+    by_field = {"cash": _bars(old, new), "revenue": _bars(edge), "capex": _bars(old),
+                "long_term_debt": _bars(old), "equity": []}  # fmt: skip
+    assert stale_facts.fresh(by_field) == by_field | {"capex": ()}  # an old debt still counts
+    assert stale_facts.fresh({"capex": _bars(old)}) == {"capex": _bars(old)}
+    assert stale_facts.fresh({"capex": []}) == {"capex": []}
+    assert stale_facts.fresh({}) == {}
+
+
+def test_a_bar_with_no_value_makes_no_field_fresh_or_stale():
+    other = Bar("2026-06-01T00:00:00+00:00", {"other": 1.0})
+    by_field = {"capex": [*_bars("2020-12-31"), other], "revenue": _bars("2021-12-31")}
+    assert stale_facts.fresh(by_field) == by_field
+    by_field["cash"] = _bars("2025-12-31")
+    assert stale_facts.fresh(by_field) == {"capex": (), "revenue": (), "cash": by_field["cash"]}

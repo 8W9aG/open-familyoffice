@@ -66,3 +66,5 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-31: [Forty-Seven Years and 0.01 Correlation: Why Abbott Laboratories Needs Gold, Not Timing](abt-forty-seven-years-and-zero-point-zero-one-correlation/README.md)
 - 2026-12-31: [My 2027 outlook: Who keeps the cash from the AI boom?](outlook-2027/README.md)
 - 2026-12-31: [Zero Equity Beta at 67% Volatility: Eleven Years of Bitcoin Across Ten Uncorrelated Engines](btc-zero-equity-beta-hard-asset-engines/README.md)
+- 2027-01-01: [One Point Two Eight Equity Beta, Four Hundred Ninety-Seven Basis Points of Roll Drag: Ten Uncorrelated Tests Around IBIT](ibit-three-seventy-six-sharpe-spot-futures-spread/README.md)
+- 2027-01-01: [One Model, Twenty-Five Weak Signals, and the One-Dollar Fee That Stops It](one-model-twenty-five-weak-signals/README.md)

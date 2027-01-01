@@ -104,6 +104,7 @@ class Contract:
             matched trade reverts on-chain (:data:`HAIRCUTS`). 0 at Kalshi.
         events: The times of its series' scheduled events, such as the CPI releases, in order.
             A taker's order is cancelled at the first one after its decision (#2852).
+        proposed: When UMA first proposed an outcome on-chain, or None (#5146).
     """
 
     market: str
@@ -116,6 +117,7 @@ class Contract:
     venue: str = FEE_VENUE
     haircut: float = 0.0
     events: tuple[datetime, ...] = ()
+    proposed: datetime | None = None
 
     @functools.cached_property
     def times(self) -> list[datetime]:
@@ -133,10 +135,19 @@ class Contract:
             at: The time of the decision.
 
         Returns:
-            A copy with the trades up to ``at`` and no payout.
+            A copy with the trades up to ``at``, no payout, and ``proposed`` only once reached.
         """
         kept = bisect.bisect_right(self.times, at)
-        return replace(self, trades=self.trades[:kept], payout=None, settled=None)
+        prop = self.proposed if self.proposed is not None and self.proposed <= at else None
+        return replace(self, trades=self.trades[:kept], payout=None, settled=None, proposed=prop)
+
+    def trade_end(self) -> datetime:
+        """When entry fills stop: the scheduled close, or an earlier UMA proposal (#5146).
+
+        Returns:
+            ``min(closes, proposed)`` when ``proposed`` is set, else ``closes``.
+        """
+        return min(self.closes, self.proposed) if self.proposed is not None else self.closes
 
     def cut(self, after: datetime, end: datetime) -> datetime:
         """When a taker's order made at ``after`` stops: ``end``, or an earlier event (#2852).
@@ -430,11 +441,12 @@ def load(store: Store, sources: Sequence[Source], at: datetime,
                         if _when(b.time) <= at]  # fmt: skip
                 trades = tuple(_trade(source.dataset, b) for b in bars if kalshi.PRICE in b.values)
                 paid = next((b for b in bars if PAYOUT in b.values), None)
+                prop = next((b for b in bars if polymarket.PROPOSED in b.values), None)
                 found.append(Contract(
                     market, source.symbol, opened, datetime.fromtimestamp(closes, UTC), trades,
                     paid.values[PAYOUT] if paid else None, _when(paid.time) if paid else None,
                     (venues or {}).get(source, FEE_VENUE), HAIRCUTS.get(source.dataset, 0.0),
-                    cuts,
+                    cuts, _when(prop.time) if prop else None,
                 ))  # fmt: skip
     return sorted(found, key=lambda c: (c.opened, c.market))
 
