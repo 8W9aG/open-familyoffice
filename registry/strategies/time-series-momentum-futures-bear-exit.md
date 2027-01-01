@@ -109,6 +109,6 @@ So the vote's fault was its sales in corrections. The other half of the thesis, 
 
 ## Literature issues opened
 
-- #5153: Goulding, Harvey and Mazzoleni (2023), "Breaking bad trends".
+- Goulding, Harvey and Mazzoleni (2023), "Breaking bad trends" (#5153).
 
-#2291 already covers "Momentum turning points". The other two sources are reviewed in `docs/literature/`.
+"Momentum turning points" already has its issue, #2291. The other two sources are reviewed in `docs/literature/`.
