@@ -1,0 +1,1 @@
+- Onboard `CRCL` (Circle Internet Group), add three stablecoin literature reviews, publish `docs/tickers/CRCL.md`, backtest ten uncorrelated `crcl-*` strategies, and publish the deep-dive post.
