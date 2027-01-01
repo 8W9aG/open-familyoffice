@@ -2,6 +2,12 @@
 
 Draw `draw-0101063757`: an explore draw for a monthly strategy in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** After oil has risen over a quarter, the currency of oil-exporting Canada earns more than that of oil-importing Japan.
+- **Rule:** Each month, hold the Canadian dollar against the yen while oil is above its 63-day mean, else the yen against it.
+- **Result:** Sharpe +0.08, with a return of +2.1% a year against bills' +1.9% from 2000 to 2026, and a drawdown of 20%; rejected.
+
 ## The claim
 
 After a quarter in which crude oil rose, the Canadian dollar earns more than the Japanese yen over the next month. After a quarter in which oil fell, it earns less. So each month, hold the Canadian dollar long against the yen when oil is above its three-month mean, and the yen long against the Canadian dollar when oil is below it. The net Sharpe ratio over bills is above 0.
@@ -44,3 +50,56 @@ The reports on [CADUSD](../../docs/tickers/CADUSD.md) and [CL](../../docs/ticker
 Expected: a Sharpe ratio over bills from 0.0 to 0.3. The large trends in oil, in 2007 to 2008, 2014 to 2015 and 2021 to 2022, should earn the most, and the years when oil had no trend should lose.
 
 Refuted if the net Sharpe ratio over bills is at or below 0. Also refuted if the rule earns less than bills after the two trends of 2007 to 2008 and 2014 to 2015 are over, so from 2016 on: then the lag was a feature of those two episodes only.
+
+## The test
+
+`uv run python scripts/backtest.py cad-jpy-oil-trend` ran the spec once, from 2000-12-04 to 2026-12-31, over 6,785 daily bars. Yahoo's oil history starts in August 2000. The harness charged each pair's spread, IBKR's FX commission and the carry of each side. This is the family's only trial.
+
+## The result
+
+The verdict is **rejected**. Figures are net of costs and before UK tax.
+
+| | The rule | Bills |
+| --- | --- | --- |
+| Return a year | +2.1% | +1.9% |
+| Volatility | 7.4% | 0.1% |
+| Sharpe ratio | +0.08 | none |
+| Largest drawdown | 19.8% | 0.0% |
+
+- The deflated Sharpe ratio is 0.656, against the level of 0.95, over 1 trial. StepM does not reject a zero alpha.
+- The monthly Sharpe ratio over bills is above zero by too little to count: one-sided p 0.36.
+- A random exposure of the same size did at least as well in 36% of draws.
+- Costs came to 16% of capital over 26 years, and took 16% of the Sharpe ratio before costs. So costs did not decide the result.
+- The largest drawdown ran from September 2001 to June 2005.
+
+**The thesis did not hold.** It had two refutation tests. The first was a Sharpe ratio at or below 0, and the rule passed it, but by far less than one standard error (0.20). The second was a return below bills' from 2016 on, and that refutes it. These figures come from the record's daily returns:
+
+| Span | Return a year | Bills a year | Sharpe ratio | Standard error |
+| --- | --- | --- | --- | --- |
+| 2000-12 to 2003-09, the yen alone | +4.0% | +2.3% | +0.2 | 0.6 |
+| 2003-10 to 2015 | +3.5% | +1.3% | +0.3 | 0.3 |
+| 2016 to 2026 | +0.2% | +2.4% | −0.4 | 0.3 |
+
+The gain came from a few years. The rule beat bills by 17 points in 2008, by 14 in 2001, by 8 in 2015 and by 6 in 2007. In the 11 years from 2016, it beat bills by more than 1 point in two of them, 2018 and 2021. The rise in oil of 2021 and 2022, which the thesis expected to be among the best spells, gave 2 points and then nothing.
+
+**Why it failed: the link is in the same month.** After the test, a separate calculation compared month-end closes from October 2003, over 278 months, with no costs or carry. It is a description, not another trial.
+
+| | |
+| --- | --- |
+| Correlation of oil's month with the Canadian dollar against the yen in the same month | 0.39 |
+| Correlation of oil's month with the currencies' next month | 0.06 |
+| Mean gain in the next month on the rule's side | +0.05% (t 0.5) |
+| The same from 2016 | −0.00% (t −0.0) |
+
+So the two currencies do move apart with oil, as the trade between the two countries says they should. But traders price it at once, and the slow payments leave nothing to earn a month later. This is the case against the claim that the thesis named, and it agrees with `cad-oil-catch-up`, which found no catch-up on the US dollar pair.
+
+## What it had to do without
+
+- **The Canadian dollar before September 2003.** Yahoo's USDCAD starts then, so for the first three years the book was the yen against the US dollar, and the dollar did not cancel.
+- **Part of the yen's carry.** The Japanese rate was not known yet in 397 of the yen's 6,784 held periods, all counted as no carry.
+- **Clean yen closes.** Yahoo's JPYUSD closes of 2008-10-08 and 2008-12-08 are false (#3156), and that of 2008-04-08 also reverses on the next bar. The book moved by up to 9% on those days, and back on the next. Without the six bars the Sharpe ratio changes by about 0.01.
+- **The payments themselves.** Monthly customs data on Japan's oil and gas imports would show the lag from price to payment. No such dataset is under `wanted`, because the currencies' next month shows no link to oil that a better measure of the lag could sharpen.
+
+## Literature issues
+
+None opened. Open issues already cover the two papers that the thesis names (#2585 and #2059). This run was unattended, so no new source was searched for.
