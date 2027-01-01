@@ -70,7 +70,7 @@ Expected: the Sharpe ratio is above the slots unit's +0.68, with a daily turnove
 
 ## The result
 
-The test: `uv run python scripts/backtest.py time-series-momentum-futures-bear-exit`, on Yahoo Finance daily continuous front-month bars, back-adjusted at each roll, from 2001-09-05 to 2026-12-29 (6,399 periods). Idle cash earns the three-month bill rate (`DTB3`), which is also the benchmark. This unit is the family's 41st trial, so the 40 earlier members were rerun at the time of their own records.
+The test: `uv run python scripts/backtest.py time-series-momentum-futures-bear-exit`, on Yahoo Finance daily continuous front-month bars, back-adjusted at each roll, from 2001-09-05 to 2026-12-29 (6,399 periods). Idle cash earns the three-month bill rate (`DTB3`), which is also the benchmark. This unit is the family's 41st trial, so the 40 earlier members were rerun at the time of their own records. No member's verdict changed.
 
 **Verdict label: rejected.** One gating check fails: the deflated Sharpe ratio, **0.675** against 0.95 over 41 trials. StepM, the excess over bills after costs and tax (one-sided p = 0.005), the drawdown and the exposure pass.
 
