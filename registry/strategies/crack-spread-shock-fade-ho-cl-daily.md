@@ -2,6 +2,12 @@
 
 Draw `draw-0101032518`: a revise draw for a daily strategy in the futures market. It revises `crack-spread-fade-ho-cl-stocks-daily`, a rejected unit, as a new trial in the family of `crack-spread-fade-ho-cl-daily`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** a large one-day move of HO against CL partly reverses over the next five days, so fading it earns money.
+- **Rule:** For five days after the HO–CL return gap passes ±2 standard deviations, hold the pair against the move; else bills.
+- **Result:** Return -6.7% a year against bills' +1.8% from 2001 to 2026, Sharpe -0.93, with a drawdown of 83%; rejected.
+
 ## The claim
 
 When `HO` beats or lags `CL` by an unusually large amount in one day, part of the gap closes over the next five days. So a position against the move, held for five days, earns money.
@@ -47,3 +53,38 @@ As in the earlier units, the score is (own price − `HO`'s price) / signal, wit
 
 - **Expected:** a small positive net Sharpe ratio against bills, with the pair held on a fifth to a third of days.
 - **Refuted** if the net Sharpe ratio over bills is not above zero, or if the unit fails the deflated Sharpe ratio, which counts all three trials of the family. If the return before costs is above zero and the net one is not, the reversion exists but is too small to trade.
+
+## The result
+
+`scripts/backtest.py crack-spread-shock-fade-ho-cl-daily` ran on daily bars from 2001-09-20, the first day with a year of returns behind the z-score, to 2026-12-30: 6,352 periods. The pair was held on 18% of them, in 229 separate spells.
+
+| | Net |
+| --- | ---: |
+| Return a year | −6.7% (bills +1.8%) |
+| Sharpe ratio over bills | −0.93 |
+| Largest loss | −83.1% |
+| Costs, summed over the run | 147% of the book |
+| Deflated Sharpe ratio | 0.000 (3 trials), against 0.95 |
+
+**Verdict: rejected.** It failed the deflated Sharpe ratio, StepM, the excess after costs and the maximum drawdown. The in-market return over bills was −0.18% a period, and the exposure null put it at the 0.1th percentile (p = 1.00).
+
+**Before costs.** The record keeps only net returns. Its mean excess over bills is −8.3% a year, and its recorded costs are about 5.8% a year. Adding them back leaves about −2.5% a year. So the fade lost money before costs too: after a large one-day move, the gap widened a little more on average. This estimate is not a trial and is not in the ledger.
+
+**By period.** The mean excess over bills was −7.0% a year from 2001 to 2009 (Sharpe −0.88), −8.3% from 2010 to 2019 (−1.58), −0.9% in 2020 (−0.03) and −11.3% from 2021 to 2026 (−1.24). No span was above zero.
+
+**Did the thesis hold?** No. The net Sharpe ratio is below zero, and the estimate before costs is too, so the thesis is refuted by its own test. The short exit did what it was meant to do: the pair was held on 18% of days, against 71% for the parent. But the shock itself did not reverse. This fits the counter-argument: a large move of one leg is mostly news, and these two futures are too liquid to pay much for supplying liquidity.
+
+**After the source.** The paper is dated 28 November 2024. Over the 524 periods since, the Sharpe ratio was −1.62, and the mean excess was −0.08% a period, worse than before that date. The paper's finding for naphtha against Brent did not carry over to this pair. This doesn't test the paper itself, which studies another market, with a rule that this run could not read.
+
+**The family.** Three trials have now faded this margin: its level, its level when stocks don't explain it, and its one-day shocks. All three lost. All three also lost before costs by the same rough estimate, which gives about −2% a year for `crack-spread-fade-ho-cl-stocks-daily` on its longer rerun from 2003. A fourth fade of the same two series is not worth a trial without single contracts.
+
+## What it did without
+
+- **Tradable contracts.** Both legs are Yahoo's continuous front months. At each roll, the harness removes the gap from the last close to the next open, so a real overnight move on that day is lost with it. Any roll that it dates wrongly still looks like a shock, which the rule then fades.
+- **Quoted spreads.** The harness charges a spread estimated from daily ranges, about 0.30% of each dollar traded here with fees. A front-month `HO` or `CL` spread is about one tick, so the costs are too high (#1659). The result does not depend on it, because the estimate before costs is below zero too.
+- **Settlement at one time.** The signal compares two daily closes from Yahoo. If the two closes are not from the same minute, part of a gap is only a difference in time. That would help a fade on paper, and it still lost.
+- **The paper's rule.** Only the abstract was read, so the threshold and the exit here are this unit's own.
+
+## Literature issues opened
+
+- Issue #5179: Turquet, Bajgrowicz and Scaillet (2024), "Mean Reversion Trading on the Naphtha Crack".

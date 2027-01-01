@@ -1,0 +1,59 @@
+name: Fade a large one-day move in the heating oil crack spread for five days, daily
+description: "Each day it takes the one-day return of HO (NY Harbor ULSD futures) less that of CL (WTI crude futures), as a z-score over the past 252 daily bars. When more of the last 5 bars have a z-score above +2 than below -2, it holds CL long and HO short in equal dollar halves. When more are below -2, it holds the reverse, and otherwise three-month Treasury bills. So each shock is faded for five days. It revises crack-spread-fade-ho-cl-stocks-daily: both earlier units of the family faded the level of the margin and lost, because a margin can stay stretched for months. The idea comes from Turquet, Bajgrowicz and Scaillet (2024), who find reversion after large daily moves in the naphtha crack. Both futures are Yahoo's continuous front months, back-adjusted by ratio at each roll. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: crack-spread-fade-ho-cl-daily
+tickers: [HO, CL]
+parameters:
+  day: 1
+  year: 252
+  high: 2
+  low: -2
+  hold: 5
+  top: 1
+  buffer: 0.25
+rule:
+  score:
+    ratio:
+      a:
+        difference:
+          a: {price: {}}
+          b: {ticker: {id: HO}}
+      b:
+        difference:
+          a:
+            sum:
+              of:
+                gt:
+                  a: &shock
+                    zscore:
+                      of:
+                        difference:
+                          a: {return: {of: {ticker: {id: HO}}, window: day}}
+                          b: {return: {of: {ticker: {id: CL}}, window: day}}
+                      window: year
+                  b: {value: {name: high}}
+              window: hold
+          b:
+            sum:
+              of:
+                lt:
+                  a: *shock
+                  b: {value: {name: low}}
+              window: hold
+  sizing:
+    weights: equal
+    side: long_short
+    top: top
+    buffer: buffer
+benchmark: cash
+source:
+  cite: Turquet, Bajgrowicz and Scaillet (2024), Mean Reversion Trading on the Naphtha Crack
+  published: 2024-11-28
+wanted:
+  - dataset: HO and CL futures, each listed contract's daily settle
+    provider: Norgate Futures or Databento CME Globex
+    access: paid
+    adds: "Both legs settled at the same minute, with a stated roll, so that no roll jump or time difference can look like a shock in the margin."
+    expected: "Cleaner shocks. The fade lost before costs here, so a pass is unlikely."
+    impact: low
