@@ -6,7 +6,7 @@ Draw `draw-1219082546`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** The favourite–longshot curves of Italy, Spain and Greece, fitted at Pinnacle, find sides whose second-best bookmaker price earns more than zero.
 - **Rule:** Bet 1% on a home or away team at the second-best of 14 bookmakers' prices when the 95% lower edge of its league's Pinnacle curve is above 1 / that price.
-- **Result:** Sharpe −0.07 and +1.9% a year, against bills' +2.1% a year, from 2015 to 2026, with a drawdown of 3%; rejected.
+- **Result:** Sharpe −0.07 and +2.0% a year, against bills' +2.2% a year, from 2015 to 2026, with a drawdown of 3%; rejected.
 
 ## What failed before
 

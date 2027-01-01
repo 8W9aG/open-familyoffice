@@ -1,0 +1,17 @@
+{
+  "id": "draw-0101135240",
+  "drawn_at": "2027-01-01T13:52:40.984658+00:00",
+  "seed": 984658,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": "football-flb-calibration-second-best-portugal",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-0101135240"
+}

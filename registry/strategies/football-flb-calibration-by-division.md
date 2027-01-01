@@ -6,7 +6,7 @@ Draw `draw-1203065804`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** One favourite–longshot curve per English division finds odds where the best bookmaker's price earns more than zero.
 - **Rule:** Bet 1% on a home or away team when its division's causal efficiency curve has a 95% lower edge above zero.
-- **Result:** It placed no bets from 2002 to 2026, so it earned +1.7% a year, the same as bills; rejected.
+- **Result:** It placed no bets from 2002 to 2026, so it earned +1.8% a year, the same as bills; rejected.
 
 ## What failed in `football-flb-calibration`
 

@@ -6,7 +6,7 @@ Draw `draw-1223020106`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** A quadratic forecast-error curve on English best pre-match odds finds curved favourite–longshot mispricing that the linear baseline missed.
 - **Rule:** Each quarter, fit a quadratic weighted least-squares curve on past `E0` to `E3` `Max` odds and bet 1% when the 95% lower band clears zero.
-- **Result:** It placed zero bets from 2005 to 2026, earning +1.7% a year against bills' +1.7% a year with undefined Sharpe; rejected.
+- **Result:** It placed zero bets from 2005 to 2026, earning +1.8% a year against bills' +1.8% a year with undefined Sharpe; rejected.
 
 ## What failed before
 
