@@ -6,6 +6,7 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
+from open_familyoffice.data.filings import stale_facts
 from open_familyoffice.rules import dcf
 from open_familyoffice.rules.spec import NARRATIVE_FIELDS as FIELDS
 from open_familyoffice.rules.spec import Parameters, SpecError
@@ -60,12 +61,15 @@ def _latest(bars: Sequence[Bar]) -> float | None:
 def base_year_from_xbrl(by_field: Mapping[str, Sequence[Bar]]) -> dcf.BaseYear | None:
     """Assemble a :class:`dcf.BaseYear` from point-in-time ``sec-xbrl`` bars.
 
+    A stale field counts as absent, but not a stale debt (:func:`stale_facts.fresh`, #5132).
+
     Args:
         by_field: Mapping from XBRL field name to point-in-time bars.
 
     Returns:
         :class:`dcf.BaseYear`, or None when revenue, operating income or positive shares are absent.
     """
+    by_field = stale_facts.fresh(by_field)
     revenue = _latest(by_field.get("revenue", ()))
     operating_income = _latest(by_field.get("operating_income", ()))
     shares = _latest(by_field.get("shares_diluted", ())) or _latest(

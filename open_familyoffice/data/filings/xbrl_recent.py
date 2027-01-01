@@ -20,6 +20,7 @@ from labinacan.progress import Progress
 from open_familyoffice.data.filings import gross_profit, spincos, spinoffs, xbrl, xbrl_class
 from open_familyoffice.data.filings.spinoffs import FILING_URL, SUBMISSIONS_URL, Get
 from open_familyoffice.data.filings.xbrl_class import DIM_NS, XBR_NS
+from open_familyoffice.data.filings.xbrl_fields import SUM
 
 TAXONOMIES = ("us-gaap", "dei")  # taxonomies checked for periodic freshness
 
@@ -34,8 +35,9 @@ def _concepts() -> dict[str, str]:
     out = dict.fromkeys(gross_profit._concepts(), "us-gaap")
     for concepts, _ in xbrl.FIELDS.values():
         for concept in concepts:
-            taxonomy, _, local = concept.rpartition(":")
-            out[local] = taxonomy or "us-gaap"
+            for part in concept.split(SUM):
+                taxonomy, _, local = part.rpartition(":")
+                out[local] = taxonomy or "us-gaap"
     return out
 
 

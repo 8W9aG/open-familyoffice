@@ -6,7 +6,7 @@ A pre-registered single trial for `#800`, from `docs/literature/narrative-and-nu
 
 - **Claim:** Translating dated 10-Ks into Damodaran's DCF drivers with a language model beats buying and holding the same stocks.
 - **Rule:** Each week hold up to 5 of 20 S&P 100 stocks with at least 15% upside to a fixed DCF, revising inputs only on 10-Ks and 8-K earnings dates.
-- **Result:** with `deepseek-flash` readings and prompt `v2` (#4537), Sharpe +0.27 against buy-and-hold's +1.00 from 2020 to 2026, with a drawdown of 52.2% against 27.4%; rejected.
+- **Result:** with `deepseek-flash` readings and prompt `v2` (#4537), Sharpe +0.29 against buy-and-hold's +1.00 from 2020 to 2026, with a drawdown of 43.2% against 27.4%; rejected.
 
 ## Change of prompt to v2 (#4537)
 
@@ -160,3 +160,5 @@ These scores are from the `muse-spark-1.3-contributor` readings, before the chan
 - **Pre-release leakage (O10):** `claude-haiku-5-5` was released on `2026-10-07`, so nearly every backtest trading day and all scored historical 10-K revenue outcomes fall in the model's training window (`docs/soundness.md` O10, `docs/literature/real-time-versus-replay.md`). Clean evidence comes only from a paper trade after that date. The one here ran from 2026-12-04 to 2026-12-23 (#3942).
 - **Survivorship bias:** Yahoo Finance omits delisted stocks, and these 20 tickers are current S&P 100 leaders. A screen that buys stocks far below estimated intrinsic value concentrates in companies facing distress, so missing failures flatter historical returns.
 - **Admissible-model comparison:** Comparing against chronologically consistent checkpoints (`ChronoBERT` / `ChronoGPT`) and scramble tests are tracked separately in `#1973` and `#1970`.
+
+**Note, 2027-01-01 (#5132): rerun with the debt and investments of companies that changed their tag, still rejected.** A valuation now takes no operating income, cash or investment from years ago. So a company such as Johnson & Johnson, whose operating income stops in 2014, has none. The return goes from +6.9% to +7.2% a year, the Sharpe ratio from +0.27 to +0.29 against 1/N's +0.93, and the DSR from 0.762 to 0.775. The model's readings are the same.
