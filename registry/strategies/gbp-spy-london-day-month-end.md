@@ -2,6 +2,12 @@
 
 Draw `draw-0101101043`: a revise draw for an hourly strategy in the fx market, on `month-end-fix-gbp-spy-hour`. It is the seventh trial in the family of `usd-european-fix-reversal` (#1217). This thesis was written before any test of this rule.
 
+## In brief
+
+- **Claim:** On the month's last weekday, the pound moves to the side of SPY's month from the start of the London day.
+- **Rule:** On that day, hold GBPUSD from 08:00 to 16:00 London time, long if SPY is up for the month and short if down, else bills.
+- **Result:** Sharpe +0.61 and +2.8% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 3.4%; rejected.
+
 ## The claim
 
 On the month's last weekday, the pound moves to the side of SPY's month from the start of the London day, not only in the last hour before the 4 p.m. fix. So a position in GBPUSD from 08:00 to 16:00 London time, long when SPY is up for the month to the day before and short when it is down, earns more than the one-hour position, for the same two fills.
@@ -57,3 +63,58 @@ Nothing that bears on the rule. `GBPUSD` has no research report, and the committ
 Expected: about +10 to +12 bp a month before costs, of which 2 to 4 bp come from 08:00 to 15:00, and about 1.5 bp of costs. Eight hours of the pound have a volatility of about 45 bp, so the Sharpe ratio is likely below the parent's +0.84. The family has two members that lost heavily every day, and they widen the DSR's bar. So the most likely label is rejected.
 
 Refuted: a mean return before costs from 08:00 to 15:00 that isn't above 0. That says that the move is in the last hour only, and the earlier entry adds only noise. A mean above 0 with a t-statistic under 2 gives the thesis weak support at most.
+
+## The test
+
+`uv run python scripts/backtest.py gbp-spy-london-day-month-end --verbose`, on Dukascopy's hourly `GBPUSD` mid bars and Alpha Vantage's hourly `SPY` bars from 2003-05-05 to 2026-12-31 (147,727 periods). Idle cash earned the three-month bill rate, a held position earned or paid its carry, and a fill paid half of the bar's quoted spread or of 1 bp, whichever is wider, and IBKR's spot-FX commission. The unit ran once, and the rule did not change after the thesis. The record is `backtests/gbp-spy-london-day-month-end.json`.
+
+## The result
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's seven trials. StepM doesn't reject a zero alpha. The monthly Sharpe gap over bills has a one-sided p of 0.11, and the level is 0.10.
+
+| Metric | This revision, net | Bills |
+| --- | --- | --- |
+| Total | +92.9% | +52.7% |
+| A year | +2.8% | +1.8% |
+| Volatility | 1.7% | 0.1% |
+| Sharpe ratio over bills | +0.61 | n/a |
+| Max drawdown | −3.4% | 0.0% |
+| Costs, share of capital | 6.2% | |
+
+These figures are net of costs and before UK tax. The rule held 284 positions of eight hours each. Each earned 8.4 bp over bills after costs.
+
+**The revision fixed the exposure, and nothing else.** Mean gross exposure is 1.54%, so the `position` check now passes. The return rose from the parent's +2.7% a year to +2.8%, and the volatility rose from 1.0% to 1.7%. So the Sharpe ratio fell from +0.84 to +0.61.
+
+**The thesis has weak support at most.** A separate check on the same bars, outside the harness, splits the day (283 month-ends from June 2003 to December 2026, before costs, on the side of SPY's month):
+
+| Month-ends | 08:00 to 15:00, new | 15:00 to 16:00, known |
+| --- | --- | --- |
+| All 283 | +1.6 bp (t = 0.7) | +8.6 bp (t = 5.1) |
+| Always long, all 283 | +0.6 bp (t = 0.3) | +5.9 bp (t = 3.5) |
+
+The thesis named two lines in advance. A mean from 08:00 to 15:00 that isn't above 0 refutes it, and a t-statistic under 2 is weak support at most. The mean is above 0, and the t-statistic is 0.7. A true drift of 0 fits these numbers, and so does one of 5 bp. What they do show is that five sixths of the day's move comes in the last of its eight hours. That fits dealers who wait for the order, not desks that trade ahead of it from the morning.
+
+**The single hours say no more.** From 11:00 to 12:00 the pound moved 2.7 bp to the side of SPY's month (t = 3.6), and four of the other six new hours moved against it. That hour is the best of seven, seen after the test, and no mechanism here names it. It is not a reason for an entry at 11:00.
+
+**After the source.** One month-end, 31 December 2026, falls after 2026-12-28. The harness calls that too short to judge. The rule lost about 16 bp on it.
+
+**The pool candidate check** passes (2,272 hours in the market, null p = 0.001, in-market PSR 0.999). The pass rests on the last hour, which the parent already holds, and that hour was picked with hindsight. So this unit gives a pool nothing that the parent doesn't.
+
+**The family.** It now counts seven trials. The other six members were rerun as of their records' own times, and all stay rejected.
+
+**What a next revision should not do.** It should not choose other hours on these bars. The family has now looked at the whole London day before the fix, and only the last hour pays. Only month-ends after 2026-12-28 can test that hour.
+
+## What it had to do without
+
+- **Month-ends that nobody has seen.** One has passed since the parent's test.
+- **Minute bars.** An hourly bar can't say when in the last hour the move starts.
+- **An exchange holiday calendar.** `month_end(weekdays)` counts a bank holiday as a weekday, and some desks close early on 31 December.
+- **Order flow.** Nothing here sees the hedgers' orders. SPY's month stands in for them.
+
+## Datasets wanted
+
+None beyond those that the family's other members name.
+
+## Literature issues opened
+
+None. #1857 already asks for a review of Melvin and Prins (2015), and Serfaty (2026) has its page.
