@@ -96,7 +96,15 @@ def _plain_contexts(root: ET.Element) -> dict[str, tuple[str, str]]:
 
 
 def _measures(parent: ET.Element, path: str) -> str:
-    """Join local measure names under ``path`` with ``/``."""
+    """Join local measure names under ``path`` with ``/``.
+
+    Args:
+        parent: Element containing the measure nodes.
+        path: ElementTree path to the ``measure`` children.
+
+    Returns:
+        Slash-joined local measure names, or ``""`` when none have text.
+    """
     return "/".join(m.text.strip().rpartition(":")[2] for m in parent.findall(path) if m.text)
 
 
@@ -191,6 +199,7 @@ def supplement(cik: int, document: dict[str, Any], get: Get) -> int:
     if not missing:
         return 0
     facts = document["facts"]
+    # Report progress because a filer that fell several quarters behind reads multiple XMLs (#1120).
     progress = Progress(f"sec-xbrl {cik}", len(missing))
     for filed, form, accession in missing:
         progress.step()
