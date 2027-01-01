@@ -2,7 +2,7 @@
 
 - **Claim:** Rising filed gross profitability signals liquefaction train completions and expanding contracted cash flow (Novy-Marx, 2011; Esty, 2004).
 - **Rule:** Quarterly, hold `LNG` long when point-in-time `(revenue - cogs) / assets` is positive and exceeds its prior filing; else bills.
-- **Result:** +8.01%/yr, Sharpe +0.354, DD −57.5%, DSR 0.865 over 2,444 days; rejected.
+- **Result:** +1.85%/yr, Sharpe +0.083, DD −57.5%, DSR 0.603 over 2,444 days; rejected.
 
 ## Thesis
 
