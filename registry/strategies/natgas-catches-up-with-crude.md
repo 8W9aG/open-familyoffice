@@ -2,6 +2,12 @@
 
 Draw `draw-0101132600`: a revise draw for a daily strategy in the futures market. It revises `natgas-follows-micro-gold`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Natural gas futures catch up with crude oil after one has gained much more than the other over a quarter.
+- **Rule:** Hold NG long after crude leads by 20% over 63 days, short after it lags by 20%, until the gap closes, else bills.
+- **Result:** Return −4.1% a year against bills' +1.9% from 2000 to 2026, Sharpe −0.23, with a drawdown of 75%; rejected.
+
 ## The claim
 
 When crude oil has gained much more than natural gas over the last three months, natural gas futures (`NG`) then rise, and when crude oil has gained much less, they then fall. A rule that holds `NG` on the side of that gap until it closes earns more than bills after costs.
@@ -60,3 +66,52 @@ The thesis is refuted if any of these holds:
 - The net Sharpe ratio over bills isn't above 0 on the full sample.
 - The mean excess over bills after 2008 isn't above 0.
 - The rule fails the deflated Sharpe ratio, counted over its family.
+
+## The result
+
+`uv run python scripts/backtest.py natgas-catches-up-with-crude` ran from 2000-12-06 to 2026-12-30, 6,547 daily periods (`backtests/natgas-catches-up-with-crude.json`). The verdict is **rejected**. The figures are net of costs and before UK tax.
+
+| | The rule | Bills (DTB3) |
+| --- | ---: | ---: |
+| Return a year | −4.1% | +1.9% |
+| Volatility | 18.6% | 0.2% |
+| Sharpe ratio over bills | −0.23 | n/a |
+| Largest drawdown | −75.4% | 0.0% |
+
+- **Checks failed:** the deflated Sharpe ratio (0.000 against 0.95, over two trials in the family), StepM on alpha, the excess over bills after costs and tax, and the drawdown cap of 50%. The look-ahead oracle and the position check passed.
+- **Exposure:** the rule held `NG` on 70% of days, in 102 spells, at a mean gross exposure of 28%.
+- **After the source:** in the 4,527 periods after 2008, the mean excess over bills is −0.004% a period. Before that it is −0.045%. So the result was worse in the years nearer to the source's own data.
+- **The family:** the rerun of `natgas-follows-micro-gold` now counts two trials. Its verdict is still rejected, and no other figure changed.
+
+**The thesis is refuted,** by all three of the tests set before the run.
+
+**What the revision fixed, and what it didn't.** Turnover fell from 0.70 of the book a day to 0.014, and the volatility from about 61% to 19%. So the loss is no longer the whole book. But there is still almost no edge to pay the costs that remain. The harness's trading-speed check says that costs take 164% of the Sharpe ratio before costs.
+
+**The two sides, before costs.** I worked this out outside the harness, from the same stored bars, with a fill one bar after each decision. The first row is the rule at its own size. The other rows are the mean return of `NG` itself on those days, so on short days a fall is a gain for the rule.
+
+| | Full sample | To 2008 | After 2008 |
+| --- | ---: | ---: | ---: |
+| The rule, Sharpe ratio before costs | +0.11 | −0.25 | +0.28 |
+| `NG` on long days, mean a day | −0.001% ± 0.065% | −0.036% ± 0.110% | +0.016% ± 0.081% |
+| `NG` on short days, mean a day | −0.112% ± 0.098% | +0.050% ± 0.208% | −0.168% ± 0.110% |
+
+- **No side is two standard errors from zero** in any of the three columns.
+- **Gas did not catch up.** After crude led by 20%, gas then earned about nothing. That is the half of the claim that the source supports best.
+- **The short side is not evidence for oil.** Always being short of `NG` at the same size gives a Sharpe ratio before costs of +0.10, as good as the rule's +0.11. So crude oil adds nothing that a plain short position doesn't have.
+- **The costs don't decide the verdict.** Over 26 years, a Sharpe ratio of +0.11 is about half a standard error above zero. It would fail the deflated Sharpe ratio with no cost at all.
+
+This agrees with Ramberg and Parsons, who find that oil explains little of gas's short-run moves.
+
+**For the next revision:** two rules in this family have now followed another commodity into gas, and neither found an edge before costs. A third leader isn't worth a trial without a new reason.
+
+## What it did without
+
+- **Spot prices.** The gap compares returns with rolls in them, so the cost of rolling gas is part of the signal and pushes it toward long. The registry has a spot price for crude but none for gas.
+- **A quoted spread for `NG`.** The costs rest on an estimate from daily ranges, which is probably far too high (#1659).
+- **The full text of the source.** The review read its abstract and summaries, so the speed of the adjustment that it measures is unknown here. The window of a quarter is a guess.
+
+The datasets that would help are under `wanted` in the spec.
+
+## Literature issues opened
+
+None. `docs/literature/` already reviews both papers.
