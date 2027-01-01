@@ -1,6 +1,7 @@
 """Scheduled-events feed and before/after rule operators (#644)."""
 
 import math
+from dataclasses import replace
 from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
@@ -349,6 +350,16 @@ def test_the_tick_gives_a_strategy_each_scheduled_event_s_first_visibility(tmp_p
     lines = store.records(ev_src)
     assert seen["first"] == vintages.released(lines, timedelta(0), True)
     assert seen["first"] != vintages.released(lines, timedelta(0), False)  # known ahead
+
+
+def test_an_hourly_strategy_s_tick_reads_the_events_daily_lines(tmp_path):
+    from open_familyoffice import tick_reads
+
+    reg, s, store, ev_src, _ = _ahead(tmp_path)
+    at = datetime(2024, 1, 30, 21, tzinfo=UTC)
+    daily = tick_reads.data_at(reg, store, s, at).series[ev_src]
+    hourly = tick_reads.data_at(reg, store, replace(s, horizon="hourly"), at).series[ev_src]
+    assert daily and hourly == daily
 
 
 def test_a_portfolio_s_holdings_see_scheduled_events_ahead(tmp_path):

@@ -279,10 +279,34 @@ def test_book_to_market_as_of_takes_the_newest_bars_and_the_close_of_the_cutoff(
     diluted = [_bar("2023-12-31", 100.0, "2024-02-15")]
     none = [_bar("2024-01-31", 0.0, "2024-02-15")]
     price = [_price("2024-02-28", 10.0)]
+    assert piotroski.book_to_market_as_of(none, shares, [], price, cutoff) is None
     for outstanding in ([], none):
         bm_dil = piotroski.book_to_market_as_of(equity, outstanding, diluted, price, cutoff)
         assert bm_dil == pytest.approx(0.5)
     assert piotroski.book_to_market_as_of(equity, none, none, price, cutoff) is None
+
+
+@pytest.mark.parametrize(
+    ("share_class", "share_count", "head"),
+    [("A", None, "500:A"), (None, "ALL", "500:ALL"), ("A", "ALL", "500:ALL")],
+)
+def test_the_screen_reads_the_count_of_a_tickers_share_class(
+    tmp_path, share_class, share_count, head
+):
+    store, registry = _make_store_and_registry(tmp_path)
+    at = datetime(2025, 3, 1, tzinfo=UTC)
+    for fld, bars in _perfect_fields().items():
+        cik = head if fld == "shares_outstanding" else "500"
+        store.record(Source("sec-xbrl", f"{cik}.{fld}"), millions(bars), at)
+    plain = registry.tickers["CHEAP"]
+    sources = (plain.sources[0], Source("sec-xbrl", "500"))
+    registry.tickers["DUAL"] = replace(
+        plain, id="DUAL", sources=sources, share_class=share_class, share_count=share_count
+    )
+    (dual,), cutoff = piotroski_reads.screen(store, registry, ["DUAL"], at)
+    (single,), expected = piotroski_reads.screen(store, registry, ["CHEAP"], at)
+    assert cutoff == pytest.approx(expected)
+    assert replace(dual, ticker="CHEAP") == single
 
 
 @pytest.mark.parametrize("field", ["equity", "shares_outstanding"])

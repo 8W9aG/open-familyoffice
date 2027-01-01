@@ -347,8 +347,8 @@ def test_the_tick_reads_last_years_cutoff_as_a_backtest_does(tmp_path, field, va
 
 
 def test_last_years_share_count_is_on_the_basis_of_todays_closes():
-    # A 2-for-1 split in June 2024 halved the back-filled close of a year ago, so the 100 shares
-    # filed before it count as 200 (#2311).
+    # A 2-for-1 split in June 2024 halved the back-filled close of a year ago (#2311).
+    # So the 100 shares filed before it count as 200.
     series = _restated("equity", (900.0, 2000.0, 7000.0))
     series[Source("yahoo-finance", "HIGH")] = [
         Bar("2024-02-28T00:00:00+00:00", {CLOSE: 5.0}),

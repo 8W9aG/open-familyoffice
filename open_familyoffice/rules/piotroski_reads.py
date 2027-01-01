@@ -6,12 +6,11 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.data.filings import xbrl
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.rules import piotroski
-from open_familyoffice.rules.feed import Lazy
 from open_familyoffice.rules.spec import PIOTROSKI_FIELDS as FIELDS
 from open_familyoffice.rules.spec import Parameters, SpecError
 from open_familyoffice.storage.symbol_windows import joined, symbols
@@ -21,7 +20,6 @@ from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:
     from open_familyoffice.rules.interpreter_context import Context
-    from open_familyoffice.strategies import Data
 
 CUTOFF_FIELDS = ("bm_cutoff", "cheap")
 
@@ -70,8 +68,8 @@ def _prior_year_cutoff(ctx: Context, bm_quantile: float) -> float | None:
     prior = now - timedelta(days=piotroski.PRIOR_YEAR_DAYS)
     # A company can restate a period later, so read each one's value of that time (#5155). The
     # share counts stay on the basis of today's closes, as the year-ago close does (#2311).
-    data = cast("Data", ctx.data)
-    then = replace(data, series=cast(Lazy, data.series).before(prior))
+    data: Any = ctx.data  # a strategies.Data, whose series are a feed.Lazy
+    then = replace(data, series=data.series.before(prior))
     bms: list[float] = []
     for ticker in ctx.tickers:
         bm = piotroski.book_to_market_as_of(
