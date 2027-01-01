@@ -6,7 +6,7 @@ Issue #4865. This portfolio revises [`fourteen-sources-serve-first`](fourteen-so
 
 - **Claim:** A pool that adds new listings sold short has a monthly Sharpe ratio of 2.0 or more from 2018.
 - **Rule:** Hold the parent's fourteen strategies, and add a short position in each new stock from day 100 to day 200.
-- **Result:** Sharpe +1.39 from 1980 to 2026, with a drawdown of 3.8%. From 2018 the monthly ratio is 1.85, under the 2.0 claimed; paper trade.
+- **Result:** Sharpe +1.39 from 1980 to 2026, with a drawdown of 3.9%. From 2018 the monthly ratio is 1.85, under the 2.0 claimed; paper trade.
 
 ## The claim
 
@@ -67,3 +67,5 @@ It has the limits of its parent. The fee to borrow a new stock is an estimate fr
 The harness ran the portfolio again after a correction to the data of two members (#5012). They are `closed-end-fund-discounts-within-type` and `rights-offering-funds-short`. The returns of the other members are the same as before. The verdict is the same. The monthly Sharpe ratio from 2018 is still 1.847, and no other ratio moved by more than 0.002. The tables above are from the first run.
 
 A further rerun on the same day followed fixes to `RCS` and `PCM` data and persistent premiums in `fund_reads.matched` (#5105), affecting `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.847 to 1.828 from 2018, from 1.428 to 1.415 from July 2021, and from 1.651 to 1.668 from 2023.
+
+On 2027-01-01 the harness ran the portfolio again after undoing Yahoo's ex-rights close divisions in `nav(gap)` (#5028), affecting `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.828 to 1.819 from 2018, from 1.415 to 1.426 from July 2021, and from 1.668 to 1.671 from 2023.
