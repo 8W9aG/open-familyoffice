@@ -1,0 +1,26 @@
+name: BTC and ETH with two votes, bank lending standards and the coin's trend
+description: "At the start of each quarter, gives each of BTC-USD and ETH-USD half its equal share when the net share of US banks that tightened standards on commercial and industrial loans to large and middle-market firms (the Federal Reserve's Senior Loan Officer Opinion Survey, FRED DRTSCILM, read as it was public then) is lower than in the survey before, and the other half when the coin closes above its own 200-day mean. Holds three-month Treasury bills with the rest. It revises crypto-lending-standards, which held through crypto's own fall in 2018 and missed its rebounds in 2020 and 2023. It rests on Lown and Morgan (2006) and on time-series momentum. Both coins are survivors. The benchmark is 1/N of the two coins. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: crypto-lending-standards
+tickers: [BTC-USD, ETH-USD]
+datasets:
+  - {dataset: fred, symbol: DRTSCILM}
+parameters:
+  surveys: 1
+  window: 200
+  one: 1
+  two: 2
+rule:
+  score: price
+  scale: difference(difference($one, ratio(not(series(fred.DRTSCILM) < lag(series(fred.DRTSCILM), surveys)), $two)), ratio(not(price > mean(price, window)), $two))
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: defillama-stablecoins
+    provider: DefiLlama
+    access: free
+    adds: "The daily supply of dollar stablecoins, as a measure of the dollars inside crypto markets."
+    expected: "Gates crypto on its own funding in place of bank loans to firms, which still tightened while crypto recovered in 2020 and 2023. Its history is short, and whether it keeps values as first published must be checked."
+    impact: medium

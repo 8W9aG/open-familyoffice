@@ -1,0 +1,17 @@
+{
+  "id": "draw-0101142941",
+  "drawn_at": "2027-01-01T14:29:41.472162+00:00",
+  "seed": 472162,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "quarterly",
+  "unit": "crypto-lending-standards",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 0.2886751345948129,
+  "branch": "experiment/draw-0101142941"
+}
