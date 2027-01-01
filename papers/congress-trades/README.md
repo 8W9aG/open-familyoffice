@@ -326,7 +326,7 @@ An agent built on Claude Opus 5.5 proposed the design from the issue's plan and 
 
 **The matched nulls leave out share counts below one million (#2532, #2577).** The size of a ticker in Tables 3 and 4 is its close times its latest share count in the SEC's XBRL company facts. Some filers tag that count in thousands or millions, or put 0, 100 or 1,000 on the cover page. Such a ticker got a market value a thousandth or a millionth of the true one, so it went in the smallest size quintile. Since #2532, `sec-xbrl` and each read of a store leave out a count below one million shares. The latest count above that stands in. A ticker whose only count was 0 had no cell before, so the fix adds purchases to the matched sample. It removes none.
 
-We reran `scripts/congress_matched_run.py --no-pull` on 2026-12-11, on the same trades and the same XBRL facts. The sample line does not change: 2,876 priced tickers, 2,034 of them with a CIK. The prices are the ones cached on 2026-12-11. Other runs have updated that cache since the published run, so the priced purchases are now 24,288, 24,168 and 23,457, not 24,296, 24,127 and 23,466. To separate the two changes, we also ran the script on the same cache with the filter turned off. The filter alone adds 36, 36 and 36 matched purchases. It moves the amount-weighted nulls most: at 120 days, the equal-chance matched null's mean goes from −0.40% to +0.57%, and the value-weighted one from −0.83% to +0.48%. At 60 days, the value-weighted mean goes from −0.42% to −0.11%. The other nulls' means move by 0.1 points or less. `matched.jsonl` and the two tables below give the rerun. Tables 3 and 4 and the text above give the published run.
+We reran `scripts/congress_matched_run.py --no-pull` on 2026-12-11, on the same trades and the same XBRL facts. The sample line does not change: 2,876 priced tickers, 2,034 of them with a CIK. The prices are the ones cached on 2026-12-11. Other runs have updated that cache since the published run, so the priced purchases are now 24,288, 24,168 and 23,457, not 24,296, 24,127 and 23,466. To separate the two changes, we also ran the script on the same cache with the filter turned off. The filter alone adds 36, 36 and 36 matched purchases. It moves the amount-weighted nulls most: at 120 days, the equal-chance matched null's mean goes from −0.40% to +0.57%, and the value-weighted one from −0.83% to +0.48%. At 60 days, the value-weighted mean goes from −0.42% to −0.11%. The other nulls' means move by 0.1 points or less. The two tables below give the December rerun. Tables 3 and 4 and the text above give the published run.
 
 **Table 3, rerun.** The columns are those of Table 3.
 
@@ -361,3 +361,23 @@ We reran `scripts/congress_matched_run.py --no-pull` on 2026-12-11, on the same 
 | Smallest tail p, value-weighted null | 0.40 | 0.43 |
 
 **No conclusion changes.** Against either matched null, no trial's purchases come near the 5% level before any correction, and their right tail never exceeds the null's. The amount-weighted nulls at 60 and 120 days are now near or above zero, so the purchases' negative amount-weighted means now sit below them, at p = 0.65 to 0.73.
+
+### 2027-01-01
+
+**Share counts by class (#5090).** We repeated the matched study on the same 58,074 trades. The price cache now covers 2,602 tickers, down from 2,876 in December. Of these, 1,896 have a CIK. To isolate the effect of the share counts, we ran both versions on the same prices, equity figures and filing dates. `matched.jsonl` gives the new run.
+
+We found 22 tickers whose company-wide series had no count dated in 2026 by the November 29 filing cutoff and whose filings report shares by class. We used the registry's choice of classes, including its spin-off entries by CIK. We added classes only where they have equal claims. We kept the filing dates and the date ranges of successive issuers. We found a count dated in September, October or November 2026 for 21 tickers.
+
+- Eight had no count at all. They were DELL, GOOG, GOOGL, META, NWS, NWSA, PLTR and VSNT.
+- Thirteen had an old count. They were ACN, BLK, BRK-B, CHTR, CMCSA, F, IBKR, MA, NKE, REGN, SPG, UPS and V.
+- BRK-A still has only an old count. The one-million-share floor leaves its last class A count in April 2010 (#5154). We did not assume that every other gap in company facts came from share classes.
+
+| Hold (days) | Purchases matched before | After | Added | Equal-weight mean over SPY before | After |
+| --- | --- | --- | --- | --- | --- |
+| 20 | 18,026 | 18,433 | 407 | 0.04% | 0.08% |
+| 60 | 17,877 | 18,277 | 400 | −0.04% | 0.06% |
+| 120 | 17,360 | 17,741 | 381 | −0.07% | 0.15% |
+
+**The mean returns still show no significant advantage.** Across the nine trials, the smallest one-sided p-value for a mean was 0.151 against the equal-chance matched null and 0.108 against the value-weighted matched null.
+
+One tail comparison now crosses 5% before correction. At 60 days the purchases' 95th percentile rose from 24.33% to 24.85% over SPY. The equal-chance matched null rose from 24.08% to 24.18% (p fell from 0.234 to 0.044). The value-weighted null gives 24.33% (p = 0.056). This was the only p-value below 0.05 across two percentiles, three holds and two matched nulls. It does not pass a Holm correction across those 12 comparisons.

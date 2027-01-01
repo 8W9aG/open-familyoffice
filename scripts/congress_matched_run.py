@@ -113,7 +113,11 @@ def fundamentals(
         # The spin-off registry keys issuers by CIK. Only an equal-claim total
         # applies to every traded class of the issuer (#5090).
         spin = registry.tickers.get(f"SPINCO-{cik}")
-        if info is None and spin and spin.share_count == xbrl.ALL_CLASSES:
+        if (
+            spin
+            and spin.share_count == xbrl.ALL_CLASSES
+            and not (info and (info.share_class or info.share_count))
+        ):
             info = spin
         fields = {f: [Source(XBRL, xbrl.symbol(cik, f))] for f in FIELDS}
         if ticker == "BRK-A" and cik == "1067983":

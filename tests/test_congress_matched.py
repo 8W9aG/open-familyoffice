@@ -331,6 +331,7 @@ def test_class_counts_follow_issuer_windows_and_keep_equity_unqualified(tmp_path
             "OLD": issuer("3", count="ALL"),
             "ONE": issuer("4"),
             "NONE": issuer(code="A"),
+            "NEWS": issuer(),
             "SPINCO-7": issuer("7", count="ALL"),
             "SPINCO-8": issuer("8", count="A"),
         }
