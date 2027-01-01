@@ -81,3 +81,20 @@ The old crypto trusts, which we did not test, lost this much a year against a ch
 Those gaps are near the difference of the published fees, and they are too small to pay for a borrowed share.
 
 **What it means:** the person who lends the share takes the leak. The next test must sell something that needs no borrowed share, such as a futures contract.
+
+## The true borrow fees on one day
+
+After the run, we read the fees that Interactive Brokers publishes for each share, in its file of 31 December 2026 at 22:44. They are for one day, and we have no history.
+
+| Short side | Assumed fee | Mean fee | Median fee | Range | Fee with no gain |
+| --- | --- | --- | --- | --- | --- |
+| LK1, 17 of 18 funds | 5% | 12.9% | 9.5% | 3.8% to 61.7% | 4.2% |
+| LK2, 13 funds | 3% | 4.6% | 2.8% | 0.7% to 14.8% | 1.2% |
+| LK3, 20 funds | 3% | 12.1% | 9.8% | 0.7% to 38.9% | 6.1% |
+| LK4, 13 funds | 5% | 3.9% | 3.8% | 1.0% to 8.1% | 1.6% |
+| LK5, 2 funds | 3% | 2.3% | 3.1% | 1.5% to 3.1% | 3.4% |
+
+- **The lenders know about the leak.** The mean fee is above the fee with no gain in four of the five trades. LK5 is the exception, and it has a t-statistic of only 0.2 at a fee of 3%.
+- **The funds that lose most cost most.** The fee is 101% a year for `UVIX`, 36% for `VIXY` and 29% for `UVXY`, which all hold near-month futures on volatility.
+- **The fee for `BITO` was 4.1%.** That is the same as its yearly gap to `IBIT`, so the trade on `main` has about no gain at this fee.
+
