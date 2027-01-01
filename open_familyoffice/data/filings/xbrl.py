@@ -383,10 +383,7 @@ def _stand_ins(read: Iterable[Values]) -> Values:
 
 
 def share_floor(issuer: str | None, field: str) -> float:
-    """Return the minimum count for a CIK with optional class and a share field.
-
-    Berkshire reports hundreds of thousands of Class A shares on its covers (#5154).
-    A count in thousands would still fall well below 100,000.
+    """Keep Berkshire Class A counts in the hundreds of thousands (#5154).
 
     Args:
         issuer: CIK with optional class, or None for the default floor.
@@ -405,14 +402,9 @@ def facts(
 ) -> list[tuple[str, str, float]]:
     """One field's values from a company-facts file, each with the date it was filed.
 
-    A flow is kept only for a period of a year (:data:`YEAR`), so quarterly and
-    year-to-date values don't mix in. A balance is a value at one date. Where two of a
-    field's concepts give a value for the same period end and filing, the first concept in
-    :data:`FIELDS` wins. A field of :data:`STAND_INS` has a stricter rule. A later filing
-    that repeats a period's value unchanged, as each 10-K repeats last year's, is left out.
-    So each value after a period's first is a restatement. A share count below
-    its :func:`share_floor` is left out (#2532), and so is a proxy statement's fact
-    (:data:`PROXY_FORMS`, #2695). So is a fact that isn't :func:`reported` (#4805).
+    Keep annual flows and balances. Prefer the first concept in :data:`FIELDS` for each
+    period and filing unless :data:`STAND_INS` is stricter. Skip repeats, counts below
+    :func:`share_floor` (#2532), proxies (#2695) and facts that fail :func:`reported` (#4805).
 
     Args:
         document: The parsed JSON of ``data.sec.gov/api/xbrl/companyfacts/CIK##########.json``.
