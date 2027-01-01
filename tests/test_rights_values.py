@@ -53,12 +53,31 @@ def test_a_close_is_read_back_as_it_traded():
     midnight = datetime(2025, 6, 12, tzinfo=UTC).timestamp()
     assert rights_values.as_traded("SCD", [midnight - 1, midnight], [1.0, 1.0]) == [1.019, 1.0]
     closes = [2.0, 3.0]
-    assert rights_values.as_traded("GUT", stamps, closes) is closes
+    assert rights_values.as_traded("RFI", stamps, closes) is closes
+
+
+def test_yahoo_divided_rights_are_undone_for_nav_and_multiply_across_offers():
+    nro_mid = datetime(2025, 1, 23, tzinfo=UTC).timestamp()
+    assert rights_values.as_traded("NRO", [nro_mid - 1, nro_mid], [1.0, 1.0]) == pytest.approx(
+        [1.048, 1.0]
+    )
+    gut_days = [
+        datetime(2012, 11, 6, 4, tzinfo=UTC).timestamp(),
+        datetime(2012, 11, 7, 4, tzinfo=UTC).timestamp(),
+        datetime(2024, 9, 8, 4, tzinfo=UTC).timestamp(),
+        datetime(2024, 9, 9, 4, tzinfo=UTC).timestamp(),
+    ]
+    assert rights_values.as_traded("GUT", gut_days, [1.0, 1.0, 1.0, 1.0]) == pytest.approx(
+        [1.026 * 1.026, 1.026, 1.026, 1.0]
+    )
+    assert set(rights_values.RIGHTS).isdisjoint(rights_values.YAHOO_RIGHTS)
 
 
 def test_times_and_closes_of_different_lengths_are_refused():
     with pytest.raises(ValueError, match="shorter"):
         rights_values.as_traded("SCD", [0.0, 1.0], [1.0])
+    with pytest.raises(ValueError, match="shorter"):
+        rights_values.as_traded("NRO", [0.0, 1.0], [1.0])
 
 
 class _Reading:
@@ -82,6 +101,15 @@ def test_the_gap_to_the_net_asset_value_has_no_step_on_the_day():
     navs = [Bar(BEFORE, {"Close": 10.0}), Bar(EX, {"Close": 10.0})]
     gaps = fund_reads.on_bars(_Reading("SCD", [10.0 / 1.019, 10.0], navs), "gap")
     assert gaps == pytest.approx([0.0, 0.0], abs=1e-12)
+    gut_navs = [
+        Bar("2012-11-06T04:00:00+00:00", {"Close": 10.0}),
+        Bar("2012-11-07T04:00:00+00:00", {"Close": 10.0}),
+        Bar("2024-09-09T04:00:00+00:00", {"Close": 10.0}),
+    ]
+    gut_closes = [10.0 / (1.026 * 1.026), 10.0 / 1.026, 10.0]
+    assert fund_reads.on_bars(_Reading("GUT", gut_closes, gut_navs), "gap") == pytest.approx(
+        [0.0, 0.0, 0.0], abs=1e-12
+    )
 
 
 def test_the_two_missing_payments_make_the_filed_totals():

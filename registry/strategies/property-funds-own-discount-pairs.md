@@ -6,7 +6,7 @@ Draw `draw-1229190751`: an explore draw for a monthly strategy in real estate. T
 
 - **Claim:** Closed-end property funds own much the same shares, so one that is cheap for itself beats one that is dear for itself.
 - **Rule:** Each month, buy the two of five funds whose discount is widest against its own last year, and sell short the two whose discount is narrowest.
-- **Result:** A return of +2.6% a year against bills' +1.8% from 2004 to 2026, with a drawdown of 28%; rejected.
+- **Result:** A return of +2.5% a year against bills' +1.8% from 2004 to 2026, with a drawdown of 28%; rejected.
 
 ## The claim
 
@@ -136,6 +136,10 @@ A revision that starts in 2012, or that trades only a wide gap, would be fitted 
 - **The property funds that closed.** Several merged after 2008. The five here are the survivors, and the size and sign of that bias are not known.
 - **A history of the fees to borrow.** One day's fees in December 2026 stand in for every year.
 - **Measured spreads before December 2011.** The harness estimates them.
+
+## The rerun of 2027-01-01
+
+On 2027-01-01 the harness ran the rule again after undoing Yahoo's 2025-01-23 ex-rights close division (`1.048`) for `NRO` in `nav(gap)` (#5028). The verdict is still **rejected**. The return a year went from +2.6% to +2.5%, the daily Sharpe ratio over bills went from +0.146 to +0.132, the monthly ratio over all 270 months went from +0.160 to +0.141, and the deflated Sharpe ratio went from 0.755 to 0.734. The tables above are from the first run.
 
 ## Literature issues
 
