@@ -47,10 +47,10 @@ It ran once, on 1 January 2027. Each ratio is a monthly Sharpe ratio over bills,
 
 - **It misses each bar.** The ratio, the t-statistic and the worst month all fail.
 - **The gain comes from a few shares.** The mean trade gains 15.5%, but the median trade loses 2.9%. Five of 258 trades gained about 280% or more, and four lost more than 90%.
-- **2026 lost 44.7%.** The book then held the smallest of these companies, which sold many new shares.
+- **2026 lost 44.7%.** The loss is from many companies. Of 50 trades that closed or were open at the end, the median lost 19%, and eight lost more than 60%. We didn't find one cause.
 - **Costs aren't the cause.** Before costs the ratio is only +0.38.
 
-**A change before the run:** the first list of companies counted general long-term investments as cash. That let in a lender, `SLRC`. We removed that field before we computed any return. `SLRC` still passes on a few dates, because the accounts of its merger are incomplete.
+**A change before the run:** the first list of companies counted general long-term investments as cash. That let in a lender, `SLRC`. We removed that field before we computed any return. `SLRC` still passes on a few dates, because its filings put its loans in the field for cash and short-term investments. It is one of the 258 trades at most, so it doesn't change the result.
 
 **What it means:** to trade below the cash isn't enough. The company must also stop its spending. A rule could wait for the announcement of a review of its options, or for a holder with more than 5% who asks for the cash. Those need the text of filings.
 
