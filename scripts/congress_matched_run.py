@@ -84,6 +84,41 @@ def vintages(records: Sequence[dict[str, Any]]) -> list[cm.Vintage]:
              r["values"]["value"]) for r in records]  # fmt: skip
 
 
+def field_sources(registry: units.Registry, ticker: str, cik: str) -> dict[str, list[Source]]:
+    """Select the company's equity and the counts for its traded shares.
+
+    Args:
+        registry: The ticker definitions and their share classes.
+        ticker: The panel's Yahoo symbol.
+        cik: The current issuer in the SEC ticker list.
+
+    Returns:
+        Each field's sources in issuer order.
+    """
+    info = registry.tickers.get(ticker)
+    # The spin-off registry keys issuers by CIK. Only an equal-claim total
+    # applies to every traded class of the issuer (#5090).
+    spin = registry.tickers.get(f"SPINCO-{cik}")
+    if (
+        spin
+        and spin.share_count == xbrl.ALL_CLASSES
+        and not (info and (info.share_class or info.share_count))
+    ):
+        info = spin
+    fields = {f: [Source(XBRL, xbrl.symbol(cik, f))] for f in FIELDS}
+    if ticker == "BRK-A" and cik == "1067983":
+        fields[xbrl.COVER_COUNT] = [Source(XBRL, xbrl.symbol(cik, xbrl.COVER_COUNT, "A"))]
+    elif info and (info.share_class or info.share_count):
+        windows = symbol_windows.symbols(info, XBRL)
+        # A reused ticker must not borrow another issuer's class rules.
+        if windows and symbol_windows.window(windows[-1])[0] == cik:
+            fields[xbrl.COVER_COUNT] = [
+                Source(XBRL, xbrl.symbol(w, xbrl.COVER_COUNT, info.share_class, info.share_count))
+                for w in windows
+            ]
+    return fields
+
+
 def fundamentals(
     store: Store,
     found: dict[str, int],
@@ -109,30 +144,7 @@ def fundamentals(
         if ticker not in found:
             continue
         cik = str(found[ticker])
-        info = registry.tickers.get(ticker)
-        # The spin-off registry keys issuers by CIK. Only an equal-claim total
-        # applies to every traded class of the issuer (#5090).
-        spin = registry.tickers.get(f"SPINCO-{cik}")
-        if (
-            spin
-            and spin.share_count == xbrl.ALL_CLASSES
-            and not (info and (info.share_class or info.share_count))
-        ):
-            info = spin
-        fields = {f: [Source(XBRL, xbrl.symbol(cik, f))] for f in FIELDS}
-        if ticker == "BRK-A" and cik == "1067983":
-            fields[xbrl.COVER_COUNT] = [Source(XBRL, xbrl.symbol(cik, xbrl.COVER_COUNT, "A"))]
-        elif info and (info.share_class or info.share_count):
-            windows = symbol_windows.symbols(info, XBRL)
-            # A reused ticker must not borrow another issuer's class rules.
-            if windows and symbol_windows.window(windows[-1])[0] == cik:
-                fields[xbrl.COVER_COUNT] = [
-                    Source(
-                        XBRL, xbrl.symbol(w, xbrl.COVER_COUNT, info.share_class, info.share_count)
-                    )
-                    for w in windows
-                ]
-        sources[ticker] = fields
+        sources[ticker] = field_sources(registry, ticker, cik)
     if get is not None:
         needed = {(src, DAILY): DAILY for row in sources.values() for group in row.values()
                   for src in group}  # fmt: skip
