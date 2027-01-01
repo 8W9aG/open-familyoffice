@@ -265,9 +265,7 @@ class Scheduled:
             prev = self.latest.get(time)
             if prev is None:
                 bisect.insort(self.times, time)
-                self.latest[time] = (at, Bar(time_iso, values))
-                dirty = True
-            elif at >= prev[0]:
+            if prev is None or at >= prev[0]:
                 self.latest[time] = (at, Bar(time_iso, values))
                 dirty = True
         if dirty:
@@ -346,13 +344,26 @@ class Lazy(Mapping[Any, list[Bar]]):
             The bars of ``src`` visible at ``now``.
         """
         if src not in self._cache:
-            reader = (
-                self._events
-                if self._events is not None and src.dataset in SCHEDULED
-                else self._read
-            )
+            reader = (src.dataset in SCHEDULED and self._events) or self._read
             self._cache[src] = reader(self._records[src], self._now, self._delays.get(src.dataset))
         return self._cache[src]
+
+    def before(self, t: datetime) -> Lazy:
+        """The same series as they were known at ``t``, each time with its value then (#5155).
+
+        Args:
+            t: The earlier time of the read, with a time zone.
+
+        Returns:
+            A new map, whose lists are copies that no later read changes.
+
+        Raises:
+            ValueError: ``t`` is after this map's own time, so the read would look ahead.
+        """
+        if t > self._now:
+            raise ValueError(f"{t} is after {self._now}, the time of the read")
+        lines = self._records
+        return Lazy(lines, t, lambda *a: [*self._read(*a)], self._delays, events=self._events)
 
     def __iter__(self) -> Iterator[Any]:
         """Yield each available source without reading its lines.

@@ -21,8 +21,8 @@ source:
   published: 1998
 wanted:
   - dataset: ice-bofa-high-yield-total-return
-    provider: ICE Data Indices, via FRED (BAMLHYH0A0HYM2TRIV)
-    access: free
+    provider: ICE Data Indices, by subscription (FRED's BAMLHYH0A0HYM2TRIV keeps only the last three years)
+    access: paid
     adds: "The daily total return of the ICE BofA US High Yield Index, with no fund fees, from 1986."
     expected: "Tests the inversion exit on the index, not on one fund's net asset value, with less of the smoothing that inflates VWEHX's Sharpe ratio."
     impact: medium
