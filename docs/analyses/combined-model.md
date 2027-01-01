@@ -88,3 +88,30 @@ This check was not fixed before the result, so it is a description and not a tes
 - **The goal isn't met.** The harness has not run this, and we read the share of the risk after the result.
 - **An equal share isn't enough.** One part in sixteen gives 1.85.
 - **Small accounts can't hold it at this size.** The portfolio has a volatility of only 1.8% a year. A quarter of the risk is then about 8% of the capital in CM2. At USD 100,000 its trades would be about USD 160, and the fee of USD 1 would take the gain. CM2 needs about USD 100,000 for itself.
+
+## Stress tests of CM2
+
+We fixed the list before the first test, and the rule doesn't change. Each line changes one assumption. All ratios are after costs.
+
+| Change | All years | From 2018 | From 2023 |
+| --- | --- | --- | --- |
+| None | +0.69 (t +2.7) | +0.75 | +0.63 |
+| Twice the spread | +0.63 | +0.72 | +0.60 |
+| Twice the spread and the fee | +0.48 | +0.63 | +0.53 |
+| One more session of delay | +0.62 | +0.69 | +0.59 |
+| Three more sessions of delay | +0.59 | +0.66 | +0.54 |
+| A borrow fee of 3% a year | +0.43 | +0.52 | +0.41 |
+| A loss of 0% or 60% at a failure | +0.69 | +0.75 | +0.63 |
+| Random half A of the shares | +0.32 | +0.43 | +0.27 |
+| Random half B of the shares | +0.69 | +0.84 | +0.47 |
+| No own-price signals | +0.23 | +0.14 | −0.06 |
+| No accounts | +0.18 | +0.28 | +0.50 |
+| No signals of one other group (six tests) | +0.64 to +0.78 | +0.77 to +0.87 | +0.34 to +0.78 |
+| Without the 3 best months | +0.56 | +0.55 | |
+| Without the 6 best months | +0.44 | +0.36 | |
+
+- **It bends and doesn't break.** The ratio from 2018 is above 0 in each test.
+- **Two groups do the work:** own price and accounts. The other six add nothing that we can see, and that includes the score of SA1. We don't remove them now, because that would fit the rule to these years.
+- **The borrow fee matters most of the costs.** We have no record of true fees.
+- **It is uncertain.** Blocks of six months, drawn again 5,000 times, give a ratio from 0.26 to 1.20 in 95% of the draws.
+- **No held share failed,** so the loss at a failure changes nothing.
