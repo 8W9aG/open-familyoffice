@@ -303,7 +303,9 @@ def test_the_screen_reads_the_count_of_a_tickers_share_class(
     registry.tickers["DUAL"] = replace(
         plain, id="DUAL", sources=sources, share_class=share_class, share_count=share_count
     )
-    (dual,), cutoff = piotroski_reads.screen(store, registry, ["DUAL"], at)
+    cache: piotroski_reads.RecordCache = {}
+    (dual,), cutoff = piotroski_reads.screen(store, registry, ["DUAL"], at, cache=cache)
+    assert {source.dataset for source in cache} == {"yahoo-finance", "sec-xbrl"}
     (single,), expected = piotroski_reads.screen(store, registry, ["CHEAP"], at)
     assert cutoff == pytest.approx(expected)
     assert replace(dual, ticker="CHEAP") == single
@@ -593,6 +595,9 @@ def test_a_market_value_or_share_count_below_one_still_gives_book_to_market():
     shares = [_bar("2024-01-31", 0.5, "2024-02-15")]
     bm = piotroski.book_to_market_as_of(equity, shares, [], [_price("2024-02-28", 2.0)], cutoff)
     assert bm == pytest.approx(5.0)
+    small = [_bar("2023-12-31", 0.5, "2024-02-15")]
+    bm = piotroski.book_to_market_as_of(small, shares, [], [_price("2024-02-28", 2.0)], cutoff)
+    assert bm == pytest.approx(0.5)
 
 
 def test_a_ticker_with_a_cik_for_each_window_screens_as_if_it_had_one(tmp_path):
