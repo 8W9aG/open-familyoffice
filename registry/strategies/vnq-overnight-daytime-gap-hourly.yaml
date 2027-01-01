@@ -1,0 +1,34 @@
+name: US property, except after a month in which the days beat the nights
+description: "Each hour, it holds VNQ (US real estate investment trusts) unless daytime buying has carried the last month. It sums VNQ's returns over the last 147 hourly bars (21 sessions) in two parts: the night, from 16:00 to 10:30 New York time with any dividend, and the day, from 10:30 to 16:00. It moves to three-month Treasury bills when the night's sum is more than 2% below the day's. It returns when the night's sum is no longer below, or 147 bars after the last bar past the 2% line. Lou, Polk and Skouras (2019) find that the two parts come from different investors, and that the gap between them forecasts returns. The rule divides each day return by about a million, which leaves the nights in the first sum. The hourly bars come from Alpha Vantage. The benchmark is VNQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [VNQ]
+benchmark: VNQ
+parameters:
+  one: 1
+  minus: -1
+  zero: 0
+  half: 0.5
+  tiny: 0.000001
+  morning: 10
+  day: 11
+  month: 147
+  open: 0.02
+  close: 0
+rule:
+  score: price
+  when: band(difference(ratio(sum(ratio(return(price(all, reinvested), one), difference(ratio(clock(America/New_York) < $morning or clock(America/New_York) >= $day, $tiny), $minus)), month), $half), sum(return(price(all, reinvested), one), month)), open, close, month) >= $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lou, Polk and Skouras (2019)
+  sample_end: 2013
+  published: 2019
+wanted:
+  - dataset: VNQ official opening prints
+    provider: Polygon.io
+    access: paid
+    adds: "The 09:30 opening auction price, in place of an hourly grid whose first bar ends at 10:30."
+    expected: "A night that ends at the open, as in the paper, so the gap doesn't count the first hour of trading as night."
+    impact: medium
