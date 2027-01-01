@@ -6,7 +6,7 @@ A revision of `piotroski-f-score-long-short-sp100`, for draw `draw-1209152201`, 
 
 - **Claim:** Among cheap S&P 100 stocks, those with an F-score of 5–9 beat those with 0–4.
 - **Rule:** Each quarter, hold +50% long in cheap S&P 100 members with F-score 5–9 and −50% short in 0–4, else Treasury bills.
-- **Result:** Sharpe −0.13 and −2.9% a year, against bills' +1.6% a year, from 2010 to 2026, with a drawdown of 68%; rejected.
+- **Result:** Sharpe −0.11 and −2.4% a year, against bills' +1.6% a year, from 2010 to 2026, with a drawdown of 69%; rejected.
 
 ## Thesis
 
@@ -105,3 +105,5 @@ The source is reviewed in `docs/literature/piotroski-f-score.md`, so no literatu
 **Note, 2026-12-31 (#2723): rerun with the share counts of companies with several classes, still rejected.** SEC's company-facts file omits a cover count that has a share class. So `shares_outstanding` had stopped or was missing for about 14 members, such as Alphabet, Meta, Mastercard, Nike and Charter. It now comes from the filings' cover pages. The return goes from −4.6% to −5.0% a year, the Sharpe ratio from −0.32 to −0.27, and the drawdown from 75% to 76%.
 
 **Note, 2027-01-01 (#5132): rerun with the debt of companies that changed their tag, still rejected.** More companies have a score, because `sec-xbrl` had lost the long-term debt of 40 of them. The return goes from −5.0% to −2.9% a year, and the Sharpe ratio from −0.27 to −0.13.
+
+**Note, 2027-01-01 (#5138): rerun with each company's own equity, still rejected.** Last year's cutoff of book-to-market now uses the right balance more often (see `piotroski-f-score-sp100`). The return goes from −2.9% to −2.4% a year, and the Sharpe ratio from −0.13 to −0.11.
