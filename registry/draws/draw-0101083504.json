@@ -1,0 +1,17 @@
+{
+  "id": "draw-0101083504",
+  "drawn_at": "2027-01-01T08:35:04.439199+00:00",
+  "seed": 439199,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "hourly",
+  "unit": "eurusd-us-hours",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-0101083504"
+}
