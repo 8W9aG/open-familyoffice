@@ -124,3 +124,7 @@ This rerun uses the same run time (`2026-12-16`) on the strategies' present seri
 | Deflated Sharpe ratio | 1.000 | 1.000 |
 
 Over the all-eight-live span (`2016-02-02` to `2026-12-15`, 3,970 periods), the book's net Sharpe ratio moves from +0.97 to +0.96 (+9.4% a year, 7.2% volatility, −17.1% max drawdown). `accruals-sp100` moves from +1.04 to +1.03, and `platinum-cheap-against-gold` moves from +0.27 to +0.29. The verdict stays "candidate", and the thesis stays refuted.
+
+## Rerun without the values that a company stopped filing (2027-01-02, #5136)
+
+The rule input `filed` now gives no value once a field is more than 456 days older than the company's newest balance sheet. This changed the `accruals-sp100` sleeve, and no other. At the same run time (`2026-12-16`), the net Sharpe ratio is +0.706, against +0.705, and the return a year is the same, +7.8%. No check changed, and the portfolio is still a candidate. The numbers above are from the earlier runs.

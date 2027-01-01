@@ -6,7 +6,7 @@ Draw `draw-1202234709`: a revise draw for a quarterly strategy in the equities m
 
 - **Claim:** Holding the S&P 100 stocks that pass the most of Graham's defensive tests beats the universe.
 - **Rule:** Each quarter, hold the ten members that pass the most of seven tests, in equal shares, with ties broken by earnings yield.
-- **Result:** Sharpe +0.71 against buy-and-hold's +0.94 from 2016 to 2026, with a drawdown of 34% against 36%; rejected.
+- **Result:** Sharpe +0.75 against buy-and-hold's +0.94 from 2016 to 2026, with a drawdown of 34% against 36%; rejected.
 
 ## What failed before
 
@@ -48,6 +48,8 @@ Expected: a book that is invested all the time, with a Sharpe ratio above 1/N's 
 Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. The period from 2016 favoured large growth companies, which fail most of Graham's tests, so the count may lag 1/N. That would also refute the claim.
 
 ## The result
+
+**Note, 2027-01-01 (#5136): rerun without the values that a company stopped filing, still rejected.** The rule input `filed` gives no value once a field is more than 456 days older than the company's newest balance sheet. Most of the change is F, whose long-term debt ended in 2020. The debt test passed on that old number. At the same date, the Sharpe ratio is +0.752, against +0.706 before. The return a year is +14.6%, against +13.9%, and the largest fall is 34.4%, against 34.1%. The DSR is 0.881, against 0.853. The numbers below are from the earlier runs.
 
 **Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 1.1% of the starting capital, against 14.6% before. The Sharpe ratio is +0.63, against +0.60, and the return a year is 13.8%, against 13.1%. Buy-and-hold has a Sharpe ratio of +0.82. The DSR is 0.922 over 4 trials, against 0.912. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 

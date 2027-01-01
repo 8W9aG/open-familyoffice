@@ -36,7 +36,7 @@ def _records(registry, company, price):
     return out
 
 
-def _held(changes, price=20.0, member=1.0):
+def _held(changes, price=20.0, member=1.0, age=None):
     registry = units.load()
     strategy = registry.strategies["graham-defensive"]
     records = {registry.tickers[t].sources[0]: [] for t in strategy.tickers}
@@ -45,6 +45,12 @@ def _held(changes, price=20.0, member=1.0):
     joined = datetime(2010, 1, 1, tzinfo=UTC)
     records[Source(INDEX, "sp100.MSFT")] = [_line(joined, {"member": member})]
     cik = next(s.symbol for s in registry.tickers["MSFT"].sources if s.dataset == XBRL)
+    if age is not None:  # every field but the assets ends this many days before them (#5136)
+        last = NOW - timedelta(days=100)
+        for source, lines in records.items():
+            for n, line in enumerate(reversed(lines) if source.dataset == XBRL else ()):
+                line.update(_line(last - timedelta(days=age + 365 * n), line["values"]))
+        records[Source(XBRL, f"{cik}.assets")] = [_line(last, {"value": 1e10})]
     for field, values in changes.items():
         lines = records[Source(XBRL, f"{cik}.{field}")]
         for line, v in zip(lines[-len(values) :], values, strict=True):
@@ -54,6 +60,11 @@ def _held(changes, price=20.0, member=1.0):
 
 def test_a_stock_that_passes_every_test_is_held():
     assert _held({}) == {"MSFT": 1.0}  # P/E 20 / 2.0 = 10, under 15
+
+
+@pytest.mark.parametrize(("age", "held"), [(365, {"MSFT": 1.0}), (456, {"MSFT": 1.0}), (457, {})])
+def test_a_stock_whose_fields_ended_long_before_its_assets_is_not_held(age, held):
+    assert _held({}, age=age) == held
 
 
 def test_a_stock_that_is_not_a_member_then_is_not_held():
@@ -82,8 +93,9 @@ def test_the_strategy_reads_each_field_of_each_ticker_and_the_tick_pulls_no_bare
     assert len(strategy.tickers) == 101 + 39 + 17 and strategy.horizon == "quarterly"  # #890, #1352
     series = filed(registry, strategy)
     assert Source(XBRL, "320193.eps_diluted") in series
-    # The second CIK of XOM (#2531), ten more tickers (#2558) and MRK (#4329) reads six again.
-    assert len(series) == 157 * 7 + 12 * 6
+    # The second CIK of XOM (#2531), ten more tickers (#2558) and MRK (#4329) reads seven again.
+    # One of the seven fields of a CIK is assets, which date the others (#5136).
+    assert len(series) == 157 * 8 + 12 * 7
     assert Source(INDEX, "sp100.AAPL") in series and Source(INDEX, "sp100.BRK.B") in series
     assert reads(registry, strategy)[0] == registry.tickers[strategy.tickers[0]].sources[0]
     needed = tick.needs(registry, graphs=[])
