@@ -162,6 +162,8 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Short both the bull and the bear fund of an index | +0.24 from 2018; +0.89 to 2017 | `scheduled-leaks.md` |
 | Short option-income funds on one share, against the share | -0.63 from February 2023 | `scheduled-leaks.md` |
 | Short the nearest-month fund of oil and gas, against the 12-month fund | +0.04 from 2018 | `scheduled-leaks.md` |
+| Companies with no sales that trade below their net cash | +0.34 from 2018, with a t of 1.3 over all years | `worth-less-than-cash.md` |
+| Buy a costly-to-borrow share and a put, and sell a call | Wrong sign: the holder pays the fee | `paid-to-lend.md` |
 
 ## Four pages that aren't tests
 

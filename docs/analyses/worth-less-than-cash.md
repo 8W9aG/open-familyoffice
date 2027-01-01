@@ -11,7 +11,7 @@ We fix the rule here before any return. We saw only the names of the fields in t
 - **Accounts:** the last 10-K or 10-Q that the company filed before the day, and at most 200 days old. The day of use is the session after the filing date.
 - **Net cash:** cash, short-term investments and long-term marketable securities, less all liabilities.
 - **Company:** no more than 10% of its assets in revenue over the last reported period, which shows a company that has not started to sell. Its cash and investments are at least 60% of its assets.
-- **Value:** the share's close times the shares on the cover of the filing. We correct the count for a later split.
+- **Value:** the share's close times the shares on the cover of the filing. We adjust the count for a later split.
 - **Buy:** net cash of at least 1.2 times the value, at the close of each month's last session. The trade is at the next close.
 - **Price and trading:** a price of USD 0.50 or more, and a median of USD 100,000 or more traded a day over 60 sessions.
 - **Sell:** when net cash is below 0.9 times the value, when the accounts are older than 200 days, or after 12 months.
@@ -33,3 +33,24 @@ If it passes, we add it to the portfolio with its true fees. It needs a ratio of
 - **The accounts are old.** A company can spend a quarter of its cash between two filings.
 - **Few companies pass in a good market.** 2022 to 2024 probably has most of them, so the years are not equal.
 - **Chinese companies** with a United States listing that file a 10-K can show cash that isn't there. We don't remove them.
+
+## Result: NC1 fails
+
+It ran once, on 1 January 2027. Each ratio is a monthly Sharpe ratio over bills, after costs.
+
+| Version | All months | t | To 2017 | From 2018 | From 2023 | Gain a year | Worst month |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **NC1, half hedged** | +0.32 | 1.3 | +0.34 | **+0.34** | +0.05 | +6.2% | -17.3% |
+| No hedge | +0.39 | 1.6 | +0.49 | +0.41 | +0.26 | +8.5% | -17.4% |
+| Full hedge | +0.21 | 0.8 | +0.18 | +0.24 | -0.18 | +4.0% | -17.7% |
+| Twice the spread | +0.26 | 1.0 | +0.31 | +0.27 | -0.03 | +5.1% | -17.5% |
+
+- **It misses each bar.** The ratio, the t-statistic and the worst month all fail.
+- **The gain comes from a few shares.** The mean trade gains 15.5%, but the median trade loses 2.9%. Five of 258 trades gained about 280% or more, and four lost more than 90%.
+- **2026 lost 44.7%.** The book then held the smallest of these companies, which sold many new shares.
+- **Costs aren't the cause.** Before costs the ratio is only +0.38.
+
+**A change before the run:** the first list of companies counted general long-term investments as cash. That let in a lender, `SLRC`. We removed that field before we computed any return. `SLRC` still passes on a few dates, because the accounts of its merger are incomplete.
+
+**What it means:** to trade below the cash isn't enough. The company must also stop its spending. A rule could wait for the announcement of a review of its options, or for a holder with more than 5% who asks for the cash. Those need the text of filings.
+
