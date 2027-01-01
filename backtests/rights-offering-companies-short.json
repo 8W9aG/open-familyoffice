@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.882 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.898 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -107,37 +107,37 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ACIU, 2579 bars: 98 expected days missing in 98 runs, the longest 1, 0 runs of 5 or more equal closes, 6 suspect moves, first 2018-07-06T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ACIU, 2578 bars: 97 expected days missing in 97 runs, the longest 1, 0 runs of 5 or more equal closes, 6 suspect moves, first 2018-07-06T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ACNT, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 13 runs of 5 or more equal closes, the longest 7, 5 suspect moves, first 2005-04-21T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ACNT, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 13 runs of 5 or more equal closes, the longest 7, 5 suspect moves, first 2005-04-21T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ACTG, 6046 bars: 225 expected days missing in 223 runs, the longest 2, 0 runs of 5 or more equal closes, 8 suspect moves, first 2003-09-04T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ACTG, 6045 bars: 224 expected days missing in 222 runs, the longest 2, 0 runs of 5 or more equal closes, 8 suspect moves, first 2003-09-04T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AIM, 2006 bars: 3212 expected days missing in 75 runs, the longest 3136, 15 runs of 5 or more equal closes, the longest 8, 6 suspect moves, first 2008-04-24T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AIM, 2005 bars: 3211 expected days missing in 74 runs, the longest 3136, 15 runs of 5 or more equal closes, the longest 8, 6 suspect moves, first 2008-04-24T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMPG, 6746 bars: 340 expected days missing in 308 runs, the longest 6, 46 runs of 5 or more equal closes, the longest 2222, 14 suspect moves, first 1999-12-14T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMPG, 6745 bars: 339 expected days missing in 307 runs, the longest 6, 46 runs of 5 or more equal closes, the longest 2222, 14 suspect moves, first 1999-12-14T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ANIX, 6529 bars: 251 expected days missing in 246 runs, the longest 4, 5 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2004-04-15T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ANIX, 6528 bars: 250 expected days missing in 245 runs, the longest 4, 5 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2004-04-15T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AP, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 6, 3 suspect moves, first 2006-01-27T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AP, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 7 runs of 5 or more equal closes, the longest 6, 3 suspect moves, first 2006-01-27T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -147,22 +147,22 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): APWC, 5902 bars: 218 expected days missing in 216 runs, the longest 2, 85 runs of 5 or more equal closes, the longest 22, 8 suspect moves, first 2004-07-08T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): APWC, 5901 bars: 217 expected days missing in 215 runs, the longest 2, 85 runs of 5 or more equal closes, the longest 22, 8 suspect moves, first 2004-07-08T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ARCW, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 118 runs of 5 or more equal closes, the longest 21, 14 suspect moves, first 2007-09-06T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ARCW, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 118 runs of 5 or more equal closes, the longest 21, 14 suspect moves, first 2007-09-06T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ATNM, 3521 bars: 132 expected days missing in 132 runs, the longest 1, 6 runs of 5 or more equal closes, the longest 54, 8 suspect moves, first 2013-03-18T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ATNM, 3520 bars: 131 expected days missing in 131 runs, the longest 1, 6 runs of 5 or more equal closes, the longest 54, 8 suspect moves, first 2013-03-18T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ATOS, 3554 bars: 134 expected days missing in 134 runs, the longest 1, 0 runs of 5 or more equal closes, 8 suspect moves, first 2013-10-07T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ATOS, 3553 bars: 133 expected days missing in 133 runs, the longest 1, 0 runs of 5 or more equal closes, 8 suspect moves, first 2013-10-07T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -182,17 +182,17 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AXR, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 16 runs of 5 or more equal closes, the longest 7, 7 suspect moves, first 2004-12-09T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AXR, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 16 runs of 5 or more equal closes, the longest 7, 7 suspect moves, first 2004-12-09T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AZREF, 2565 bars: 99 expected days missing in 99 runs, the longest 1, 39 runs of 5 or more equal closes, the longest 49, 17 suspect moves, first 2023-07-14T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AZREF, 2564 bars: 98 expected days missing in 98 runs, the longest 1, 39 runs of 5 or more equal closes, the longest 49, 17 suspect moves, first 2023-07-14T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BH, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 2007-05-10T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BH, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 2007-05-10T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -202,12 +202,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BIOCQ, 5479 bars: 218 expected days missing in 215 runs, the longest 2, 34 runs of 5 or more equal closes, the longest 228, 30 suspect moves, first 2013-01-30T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BIOCQ, 5478 bars: 217 expected days missing in 214 runs, the longest 2, 34 runs of 5 or more equal closes, the longest 228, 30 suspect moves, first 2013-01-30T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BIOL, 6826 bars: 260 expected days missing in 255 runs, the longest 4, 20 runs of 5 or more equal closes, the longest 116, 20 suspect moves, first 2000-02-18T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BIOL, 6825 bars: 259 expected days missing in 254 runs, the longest 4, 20 runs of 5 or more equal closes, the longest 116, 20 suspect moves, first 2000-02-18T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -217,27 +217,27 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BLDR, 5409 bars: 201 expected days missing in 199 runs, the longest 2, 0 runs of 5 or more equal closes, 3 suspect moves, first 2015-04-13T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BLDR, 5408 bars: 200 expected days missing in 198 runs, the longest 2, 0 runs of 5 or more equal closes, 3 suspect moves, first 2015-04-13T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BNED, 2868 bars: 108 expected days missing in 108 runs, the longest 1, 0 runs of 5 or more equal closes, 7 suspect moves, first 2015-12-08T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BNED, 2867 bars: 107 expected days missing in 107 runs, the longest 1, 0 runs of 5 or more equal closes, 7 suspect moves, first 2015-12-08T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BW, 2890 bars: 109 expected days missing in 109 runs, the longest 1, 0 runs of 5 or more equal closes, 5 suspect moves, first 2016-06-28T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BW, 2889 bars: 108 expected days missing in 108 runs, the longest 1, 0 runs of 5 or more equal closes, 5 suspect moves, first 2016-06-28T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BXC, 5544 bars: 206 expected days missing in 204 runs, the longest 2, 0 runs of 5 or more equal closes, 6 suspect moves, first 2008-07-16T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BXC, 5543 bars: 205 expected days missing in 203 runs, the longest 2, 0 runs of 5 or more equal closes, 6 suspect moves, first 2008-07-16T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CCU, 6517 bars: 263 expected days missing in 256 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 23, 5 suspect moves, first 2006-10-26T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CCU, 6516 bars: 262 expected days missing in 255 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 23, 5 suspect moves, first 2006-10-26T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -247,32 +247,32 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CETX, 2894 bars: 109 expected days missing in 109 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 2018-05-16T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CETX, 2893 bars: 108 expected days missing in 108 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 2018-05-16T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CFBK, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 65 runs of 5 or more equal closes, the longest 23, 5 suspect moves, first 2000-09-05T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CFBK, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 65 runs of 5 or more equal closes, the longest 23, 5 suspect moves, first 2000-09-05T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CLIR, 3690 bars: 139 expected days missing in 138 runs, the longest 2, 0 runs of 5 or more equal closes, 3 suspect moves, first 2020-03-25T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CLIR, 3689 bars: 138 expected days missing in 137 runs, the longest 2, 0 runs of 5 or more equal closes, 3 suspect moves, first 2020-03-25T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CLRO, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 9 runs of 5 or more equal closes, the longest 62, 18 suspect moves, first 2002-09-26T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CLRO, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 9 runs of 5 or more equal closes, the longest 62, 18 suspect moves, first 2002-09-26T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CMCT, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 12 suspect moves, first 2008-03-17T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CMCT, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 5, 12 suspect moves, first 2008-03-17T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CNOB, 6829 bars: 257 expected days missing in 251 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 11, 2 suspect moves, first 2000-06-30T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CNOB, 6828 bars: 256 expected days missing in 250 runs, the longest 4, 14 runs of 5 or more equal closes, the longest 11, 2 suspect moves, first 2000-06-30T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -307,12 +307,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CTSO, 3518 bars: 131 expected days missing in 131 runs, the longest 1, 16 runs of 5 or more equal closes, the longest 36, 3 suspect moves, first 2014-01-22T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CTSO, 3517 bars: 130 expected days missing in 130 runs, the longest 1, 16 runs of 5 or more equal closes, the longest 36, 3 suspect moves, first 2014-01-22T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DCTH, 6204 bars: 229 expected days missing in 227 runs, the longest 2, 9 runs of 5 or more equal closes, the longest 11, 14 suspect moves, first 2007-10-23T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DCTH, 6203 bars: 228 expected days missing in 226 runs, the longest 2, 9 runs of 5 or more equal closes, the longest 11, 14 suspect moves, first 2007-10-23T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -327,7 +327,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DLHC, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 24 runs of 5 or more equal closes, the longest 76, 6 suspect moves, first 2002-07-31T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DLHC, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 24 runs of 5 or more equal closes, the longest 76, 6 suspect moves, first 2002-07-31T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -342,7 +342,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EBTC, 5347 bars: 359 expected days missing in 200 runs, the longest 157, 18 runs of 5 or more equal closes, the longest 222, 5 suspect moves, first 2006-03-08T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EBTC, 5346 bars: 358 expected days missing in 199 runs, the longest 157, 18 runs of 5 or more equal closes, the longest 221, 5 suspect moves, first 2006-03-08T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -352,22 +352,22 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ELTK, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 15 runs of 5 or more equal closes, the longest 12, 11 suspect moves, first 1999-11-22T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ELTK, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 15 runs of 5 or more equal closes, the longest 12, 11 suspect moves, first 1999-11-22T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ENIC, 2683 bars: 101 expected days missing in 101 runs, the longest 1, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-16T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ENIC, 2682 bars: 100 expected days missing in 100 runs, the longest 1, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-16T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ERNA, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 13 runs of 5 or more equal closes, the longest 6, 5 suspect moves, first 2015-09-18T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ERNA, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 13 runs of 5 or more equal closes, the longest 6, 5 suspect moves, first 2015-09-18T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ESEA, 5194 bars: 193 expected days missing in 191 runs, the longest 2, 11 runs of 5 or more equal closes, the longest 21, 5 suspect moves, first 2006-11-17T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ESEA, 5193 bars: 192 expected days missing in 190 runs, the longest 2, 11 runs of 5 or more equal closes, the longest 21, 5 suspect moves, first 2006-11-17T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -397,37 +397,37 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FECOF, 5144 bars: 448 expected days missing in 330 runs, the longest 9, 212 runs of 5 or more equal closes, the longest 28, 32 suspect moves, first 2008-09-05T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FECOF, 5143 bars: 447 expected days missing in 329 runs, the longest 9, 211 runs of 5 or more equal closes, the longest 28, 32 suspect moves, first 2008-09-05T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FGF, 3205 bars: 120 expected days missing in 120 runs, the longest 1, 4 runs of 5 or more equal closes, the longest 6, 3 suspect moves, first 2020-12-18T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FGF, 3204 bars: 119 expected days missing in 119 runs, the longest 1, 4 runs of 5 or more equal closes, the longest 6, 3 suspect moves, first 2020-12-18T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FMBM, 6523 bars: 257 expected days missing in 247 runs, the longest 4, 353 runs of 5 or more equal closes, the longest 38, 16 suspect moves, first 2001-03-22T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FMBM, 6522 bars: 256 expected days missing in 246 runs, the longest 4, 353 runs of 5 or more equal closes, the longest 38, 16 suspect moves, first 2001-03-22T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FUNC, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 5 suspect moves, first 2012-02-16T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FUNC, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 5 suspect moves, first 2012-02-16T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FXNC, 6526 bars: 254 expected days missing in 246 runs, the longest 4, 248 runs of 5 or more equal closes, the longest 27, 5 suspect moves, first 2003-06-02T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FXNC, 6525 bars: 253 expected days missing in 245 runs, the longest 4, 248 runs of 5 or more equal closes, the longest 27, 5 suspect moves, first 2003-06-02T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GALT, 6115 bars: 226 expected days missing in 224 runs, the longest 2, 6 runs of 5 or more equal closes, the longest 7, 13 suspect moves, first 2003-01-06T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GALT, 6114 bars: 225 expected days missing in 223 runs, the longest 2, 6 runs of 5 or more equal closes, the longest 7, 13 suspect moves, first 2003-01-06T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GFF, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 2006-11-03T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GFF, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 2006-11-03T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -437,37 +437,37 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GGAL, 6645 bars: 250 expected days missing in 245 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2002-01-22T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GGAL, 6644 bars: 249 expected days missing in 244 runs, the longest 4, 0 runs of 5 or more equal closes, 3 suspect moves, first 2002-01-22T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GILT, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 2008-08-13T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GILT, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 2008-08-13T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLIBA, 1075 bars: 1221 expected days missing in 39 runs, the longest 1183, 1 runs of 5 or more equal closes, the longest 8, 4 suspect moves, first 2019-01-31T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLIBA, 1074 bars: 1220 expected days missing in 38 runs, the longest 1183, 1 runs of 5 or more equal closes, the longest 8, 4 suspect moves, first 2019-01-31T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GNS, 1182 bars: 48 expected days missing in 48 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 9, 3 suspect moves, first 2023-01-19T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GNS, 1181 bars: 47 expected days missing in 47 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 9, 3 suspect moves, first 2023-01-19T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GRPN, 3807 bars: 145 expected days missing in 144 runs, the longest 2, 0 runs of 5 or more equal closes, 6 suspect moves, first 2014-10-31T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GRPN, 3806 bars: 144 expected days missing in 143 runs, the longest 2, 0 runs of 5 or more equal closes, 6 suspect moves, first 2014-10-31T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GYRO, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 189 runs of 5 or more equal closes, the longest 15, 20 suspect moves, first 2000-06-07T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GYRO, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 189 runs of 5 or more equal closes, the longest 15, 20 suspect moves, first 2000-06-07T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HAFC, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 5 runs of 5 or more equal closes, the longest 17, 6 suspect moves, first 2007-10-24T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HAFC, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 5 runs of 5 or more equal closes, the longest 17, 6 suspect moves, first 2007-10-24T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -477,12 +477,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HCMC, 6264 bars: 498 expected days missing in 393 runs, the longest 5, 186 runs of 5 or more equal closes, the longest 306, 227 suspect moves, first 2002-05-24T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HCMC, 6263 bars: 496 expected days missing in 392 runs, the longest 5, 186 runs of 5 or more equal closes, the longest 306, 227 suspect moves, first 2002-05-24T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HEPA, 3239 bars: 121 expected days missing in 121 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 6, 5 suspect moves, first 2014-10-15T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HEPA, 3238 bars: 120 expected days missing in 120 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 6, 5 suspect moves, first 2014-10-15T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -492,12 +492,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IEP, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 9, 2 suspect moves, first 2023-05-02T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IEP, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 9, 2 suspect moves, first 2023-05-02T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IESC, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 2000-02-02T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IESC, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 2000-02-02T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -517,7 +517,7 @@
     {
       "name": "data quality",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): KLXE, 2081 bars: 80 expected days missing in 80 runs, the longest 1, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KLXE, 2080 bars: 79 expected days missing in 79 runs, the longest 1, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -527,27 +527,27 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KTRA, 3483 bars: 129 expected days missing in 129 runs, the longest 1, 5 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 2017-12-26T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KTRA, 3482 bars: 128 expected days missing in 128 runs, the longest 1, 5 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 2017-12-26T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LFT, 3463 bars: 129 expected days missing in 129 runs, the longest 1, 3 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 2015-03-17T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LFT, 3462 bars: 128 expected days missing in 128 runs, the longest 1, 3 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 2015-03-17T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LGL, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 70 runs of 5 or more equal closes, the longest 14, 13 suspect moves, first 2000-07-25T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LGL, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 70 runs of 5 or more equal closes, the longest 14, 13 suspect moves, first 2000-07-25T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LGVN, 1475 bars: 57 expected days missing in 57 runs, the longest 1, 0 runs of 5 or more equal closes, 9 suspect moves, first 2021-11-18T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LGVN, 1474 bars: 56 expected days missing in 56 runs, the longest 1, 0 runs of 5 or more equal closes, 9 suspect moves, first 2021-11-18T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LXRX, 6720 bars: 252 expected days missing in 247 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 2009-09-16T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LXRX, 6719 bars: 251 expected days missing in 246 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 2009-09-16T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -567,7 +567,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MLP, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 8 runs of 5 or more equal closes, the longest 7, 11 suspect moves, first 2000-04-10T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MLP, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 8 runs of 5 or more equal closes, the longest 7, 11 suspect moves, first 2000-04-10T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -577,17 +577,17 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MPTI, 1063 bars: 43 expected days missing in 43 runs, the longest 1, 0 runs of 5 or more equal closes, 1 suspect moves, first 2023-08-11T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MPTI, 1062 bars: 42 expected days missing in 42 runs, the longest 1, 0 runs of 5 or more equal closes, 1 suspect moves, first 2023-08-11T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MUX, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 27 runs of 5 or more equal closes, the longest 23, 5 suspect moves, first 2003-10-06T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MUX, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 27 runs of 5 or more equal closes, the longest 23, 5 suspect moves, first 2003-10-06T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MVBF, 2941 bars: 1846 expected days missing in 333 runs, the longest 166, 10 runs of 5 or more equal closes, the longest 9, 2 suspect moves, first 2020-03-18T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MVBF, 2940 bars: 1845 expected days missing in 332 runs, the longest 166, 10 runs of 5 or more equal closes, the longest 9, 2 suspect moves, first 2020-03-18T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -597,22 +597,22 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NWPP, 3870 bars: 165 expected days missing in 159 runs, the longest 2, 210 runs of 5 or more equal closes, the longest 128, 21 suspect moves, first 2012-01-12T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NWPP, 3869 bars: 164 expected days missing in 158 runs, the longest 2, 210 runs of 5 or more equal closes, the longest 128, 21 suspect moves, first 2012-01-12T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NYC, 1598 bars: 62 expected days missing in 62 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2021-12-30T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NYC, 1597 bars: 61 expected days missing in 61 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2021-12-30T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NYT, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 2012-10-25T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NYT, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 6 suspect moves, first 2012-10-25T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): OPCH, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 14 suspect moves, first 2006-11-22T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): OPCH, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 14 suspect moves, first 2006-11-22T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -627,12 +627,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PATK, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 16 runs of 5 or more equal closes, the longest 7, 4 suspect moves, first 2001-09-17T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PATK, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 16 runs of 5 or more equal closes, the longest 7, 4 suspect moves, first 2001-09-17T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PAVM, 2619 bars: 99 expected days missing in 99 runs, the longest 1, 6 runs of 5 or more equal closes, the longest 14, 1 suspect moves, first 2026-01-21T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PAVM, 2618 bars: 98 expected days missing in 98 runs, the longest 1, 6 runs of 5 or more equal closes, the longest 14, 1 suspect moves, first 2026-01-21T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -642,12 +642,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PDEX, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 18 runs of 5 or more equal closes, the longest 9, 12 suspect moves, first 2001-04-10T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PDEX, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 18 runs of 5 or more equal closes, the longest 9, 12 suspect moves, first 2001-04-10T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PGC, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 26 runs of 5 or more equal closes, the longest 20, 5 suspect moves, first 2000-09-20T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PGC, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 26 runs of 5 or more equal closes, the longest 20, 5 suspect moves, first 2000-09-20T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -667,12 +667,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PLBY, 1589 bars: 62 expected days missing in 62 runs, the longest 1, 2 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 2020-12-10T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PLBY, 1588 bars: 61 expected days missing in 61 runs, the longest 1, 2 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 2020-12-10T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PLSE, 2668 bars: 101 expected days missing in 101 runs, the longest 1, 0 runs of 5 or more equal closes, 4 suspect moves, first 2017-02-10T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PLSE, 2667 bars: 100 expected days missing in 100 runs, the longest 1, 0 runs of 5 or more equal closes, 4 suspect moves, first 2017-02-10T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -682,12 +682,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PPC, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 2006-01-03T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PPC, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 7 suspect moves, first 2006-01-03T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PRHI, 2860 bars: 108 expected days missing in 108 runs, the longest 1, 12 runs of 5 or more equal closes, the longest 10, 3 suspect moves, first 2020-02-24T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PRHI, 2859 bars: 107 expected days missing in 107 runs, the longest 1, 12 runs of 5 or more equal closes, the longest 10, 3 suspect moves, first 2020-02-24T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -697,42 +697,42 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PSTV, 6565 bars: 248 expected days missing in 243 runs, the longest 4, 68 runs of 5 or more equal closes, the longest 31, 14 suspect moves, first 2002-03-11T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PSTV, 6564 bars: 247 expected days missing in 242 runs, the longest 4, 68 runs of 5 or more equal closes, the longest 31, 14 suspect moves, first 2002-03-11T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PVCT, 6662 bars: 252 expected days missing in 247 runs, the longest 4, 47 runs of 5 or more equal closes, the longest 87, 18 suspect moves, first 2000-08-10T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PVCT, 6661 bars: 251 expected days missing in 246 runs, the longest 4, 47 runs of 5 or more equal closes, the longest 87, 18 suspect moves, first 2000-08-10T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PW, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 23 runs of 5 or more equal closes, the longest 8, 12 suspect moves, first 2003-05-06T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PW, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 23 runs of 5 or more equal closes, the longest 8, 12 suspect moves, first 2003-05-06T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): QMCO, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 2012-07-10T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): QMCO, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 2012-07-10T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): RAVE, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 13 runs of 5 or more equal closes, the longest 8, 7 suspect moves, first 2008-11-17T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): RAVE, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 13 runs of 5 or more equal closes, the longest 8, 7 suspect moves, first 2008-11-17T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): REED, 4947 bars: 183 expected days missing in 182 runs, the longest 2, 5 runs of 5 or more equal closes, the longest 5, 9 suspect moves, first 2008-03-26T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): REED, 4946 bars: 182 expected days missing in 181 runs, the longest 2, 5 runs of 5 or more equal closes, the longest 5, 9 suspect moves, first 2008-03-26T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): REEMF, 2762 bars: 104 expected days missing in 104 runs, the longest 1, 3 runs of 5 or more equal closes, the longest 8, 7 suspect moves, first 2017-08-21T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): REEMF, 2761 bars: 103 expected days missing in 103 runs, the longest 1, 3 runs of 5 or more equal closes, the longest 8, 7 suspect moves, first 2017-08-21T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): RENT, 1297 bars: 52 expected days missing in 52 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2022-12-08T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): RENT, 1296 bars: 51 expected days missing in 51 runs, the longest 1, 0 runs of 5 or more equal closes, 3 suspect moves, first 2022-12-08T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -747,7 +747,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SANW, 4161 bars: 155 expected days missing in 154 runs, the longest 2, 19 runs of 5 or more equal closes, the longest 35, 4 suspect moves, first 2025-06-23T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SANW, 4160 bars: 154 expected days missing in 153 runs, the longest 2, 19 runs of 5 or more equal closes, the longest 34, 4 suspect moves, first 2025-06-23T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -762,22 +762,22 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SIFY, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 2002-09-25T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SIFY, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 2002-09-25T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SIGA, 6828 bars: 258 expected days missing in 253 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 6, 11 suspect moves, first 2001-10-04T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SIGA, 6827 bars: 257 expected days missing in 252 runs, the longest 4, 3 runs of 5 or more equal closes, the longest 6, 11 suspect moves, first 2001-10-04T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SINT, 3237 bars: 121 expected days missing in 121 runs, the longest 1, 0 runs of 5 or more equal closes, 8 suspect moves, first 2014-08-12T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SINT, 3236 bars: 120 expected days missing in 120 runs, the longest 1, 0 runs of 5 or more equal closes, 8 suspect moves, first 2014-08-12T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SMIT, 6825 bars: 261 expected days missing in 255 runs, the longest 4, 107 runs of 5 or more equal closes, the longest 42, 23 suspect moves, first 2003-01-02T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SMIT, 6824 bars: 260 expected days missing in 254 runs, the longest 4, 107 runs of 5 or more equal closes, the longest 42, 23 suspect moves, first 2003-01-02T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -787,7 +787,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SMMT, 2972 bars: 111 expected days missing in 111 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 2016-04-26T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SMMT, 2971 bars: 110 expected days missing in 110 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 2016-04-26T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -797,12 +797,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SNDA, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 2017-11-02T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SNDA, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 2017-11-02T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SNES, 2526 bars: 97 expected days missing in 97 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 6, 5 suspect moves, first 2017-10-23T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SNES, 2525 bars: 96 expected days missing in 96 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 6, 5 suspect moves, first 2017-10-23T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -812,12 +812,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SONN, 4826 bars: 434 expected days missing in 181 runs, the longest 252, 85 runs of 5 or more equal closes, the longest 86, 23 suspect moves, first 2007-10-02T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SONN, 4825 bars: 433 expected days missing in 180 runs, the longest 252, 85 runs of 5 or more equal closes, the longest 86, 23 suspect moves, first 2007-10-02T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SOWG, 2709 bars: 157 expected days missing in 123 runs, the longest 22, 63 runs of 5 or more equal closes, the longest 18, 18 suspect moves, first 2017-03-06T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SOWG, 2708 bars: 156 expected days missing in 122 runs, the longest 22, 63 runs of 5 or more equal closes, the longest 18, 18 suspect moves, first 2017-03-06T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -827,12 +827,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPRO, 5091 bars: 675 expected days missing in 189 runs, the longest 485, 22 runs of 5 or more equal closes, the longest 13, 7 suspect moves, first 2007-03-07T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPRO, 5090 bars: 674 expected days missing in 188 runs, the longest 485, 22 runs of 5 or more equal closes, the longest 13, 7 suspect moves, first 2007-03-07T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SQM, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-07-30T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SQM, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-07-30T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -842,12 +842,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): STKS, 3144 bars: 118 expected days missing in 118 runs, the longest 1, 12 runs of 5 or more equal closes, the longest 14, 3 suspect moves, first 2014-12-26T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): STKS, 3143 bars: 117 expected days missing in 117 runs, the longest 1, 12 runs of 5 or more equal closes, the longest 14, 3 suspect moves, first 2014-12-26T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): STLY, 6828 bars: 258 expected days missing in 251 runs, the longest 4, 112 runs of 5 or more equal closes, the longest 34, 8 suspect moves, first 2004-01-13T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): STLY, 6827 bars: 257 expected days missing in 250 runs, the longest 4, 112 runs of 5 or more equal closes, the longest 34, 8 suspect moves, first 2004-01-13T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -857,7 +857,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): STXS, 5628 bars: 210 expected days missing in 207 runs, the longest 2, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 2011-08-09T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): STXS, 5627 bars: 209 expected days missing in 206 runs, the longest 2, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 2011-08-09T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -872,7 +872,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TIGO, 3891 bars: 174 expected days missing in 168 runs, the longest 2, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2023-01-25T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TIGO, 3890 bars: 173 expected days missing in 167 runs, the longest 2, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2023-01-25T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -882,32 +882,32 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TNLX, 4027 bars: 176 expected days missing in 167 runs, the longest 2, 239 runs of 5 or more equal closes, the longest 96, 26 suspect moves, first 2011-06-24T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TNLX, 4026 bars: 175 expected days missing in 166 runs, the longest 2, 239 runs of 5 or more equal closes, the longest 96, 26 suspect moves, first 2011-06-24T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TPHS, 3583 bars: 136 expected days missing in 135 runs, the longest 2, 39 runs of 5 or more equal closes, the longest 19, 3 suspect moves, first 2013-03-13T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TPHS, 3582 bars: 135 expected days missing in 134 runs, the longest 2, 39 runs of 5 or more equal closes, the longest 19, 3 suspect moves, first 2013-03-13T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TRAW, 6535 bars: 245 expected days missing in 240 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 2810, 8 suspect moves, first 2002-05-28T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TRAW, 6534 bars: 244 expected days missing in 239 runs, the longest 4, 2 runs of 5 or more equal closes, the longest 2810, 8 suspect moves, first 2002-05-28T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TRC, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2002-01-14T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TRC, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2002-01-14T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TROO, 4709 bars: 175 expected days missing in 174 runs, the longest 2, 39 runs of 5 or more equal closes, the longest 131, 24 suspect moves, first 2008-09-30T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TROO, 4708 bars: 174 expected days missing in 173 runs, the longest 2, 39 runs of 5 or more equal closes, the longest 131, 24 suspect moves, first 2008-09-30T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TSEM, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 2013-12-20T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TSEM, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 0 runs of 5 or more equal closes, 4 suspect moves, first 2013-12-20T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -917,27 +917,27 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TULP, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 8 runs of 5 or more equal closes, the longest 7, 11 suspect moves, first 2003-02-12T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TULP, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 8 runs of 5 or more equal closes, the longest 7, 11 suspect moves, first 2003-02-12T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UNTY, 6830 bars: 256 expected days missing in 251 runs, the longest 4, 27 runs of 5 or more equal closes, the longest 10, 2 suspect moves, first 2018-11-13T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UNTY, 6829 bars: 255 expected days missing in 250 runs, the longest 4, 27 runs of 5 or more equal closes, the longest 10, 2 suspect moves, first 2018-11-13T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UWMC, 1462 bars: 56 expected days missing in 56 runs, the longest 1, 0 runs of 5 or more equal closes, 1 suspect moves, first 2026-08-06T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UWMC, 1461 bars: 55 expected days missing in 55 runs, the longest 1, 0 runs of 5 or more equal closes, 1 suspect moves, first 2026-08-06T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): VANI, 3043 bars: 116 expected days missing in 116 runs, the longest 1, 2 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 2017-02-07T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): VANI, 3042 bars: 115 expected days missing in 115 runs, the longest 1, 2 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 2017-02-07T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): VATE, 4393 bars: 163 expected days missing in 162 runs, the longest 2, 4 runs of 5 or more equal closes, the longest 7, 10 suspect moves, first 2012-11-23T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): VATE, 4392 bars: 162 expected days missing in 161 runs, the longest 2, 4 runs of 5 or more equal closes, the longest 7, 10 suspect moves, first 2012-11-23T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -947,7 +947,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): VNCE, 3292 bars: 125 expected days missing in 125 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 2014-12-02T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): VNCE, 3291 bars: 124 expected days missing in 124 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 2014-12-02T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -957,7 +957,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WCRS, 3967 bars: 163 expected days missing in 159 runs, the longest 3, 221 runs of 5 or more equal closes, the longest 335, 28 suspect moves, first 2012-07-31T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WCRS, 3966 bars: 162 expected days missing in 158 runs, the longest 3, 221 runs of 5 or more equal closes, the longest 335, 28 suspect moves, first 2012-07-31T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -972,12 +972,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XTNT, 2814 bars: 107 expected days missing in 107 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 2018-02-16T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XTNT, 2813 bars: 106 expected days missing in 106 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 2018-02-16T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZNOG, 5028 bars: 186 expected days missing in 185 runs, the longest 2, 0 runs of 5 or more equal closes, 11 suspect moves, first 2009-06-26T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZNOG, 5027 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 11 suspect moves, first 2009-06-26T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -38707,11 +38707,6 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): XTNT bar 2026-12-28T05:00:00+00:00 moved -22.90% (4.3\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): ZNOG bar 2007-06-18T04:00:00+00:00 moved -10.25% (4.7\u03c3, over 4\u03c3)"
     },
     {
@@ -39907,7 +39902,7 @@
     "mean gross exposure": 0.026740173491,
     "time in market": 0.0687756297598,
     "capital efficiency": 0.159081704233,
-    "dsr": 0.882068876267,
+    "dsr": 0.898458282806,
     "sharpe": 0.118123345481,
     "sharpe, excess": 0.0170474296442,
     "autocorrelation": 0.0218774205883,

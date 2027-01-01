@@ -4,7 +4,7 @@
 
 - **Claim:** a closed-end fund that is cheap for itself, next to funds of its own type, beats one that is dear for itself.
 - **Rule:** each week it buys the cheapest fifth of each type and sells short the dearest fifth, with half of the gross on each side.
-- **Result:** 5.0% a year against bills' 4.1% from 1980 to 2026, with a drawdown of 5.4%, and no positions before November 1999; paper trade.
+- **Result:** 4.6% a year against bills' 4.1% from 1980 to 2026, with a drawdown of 5.7%, and no positions before November 1999; paper trade.
 
 ## The claim
 

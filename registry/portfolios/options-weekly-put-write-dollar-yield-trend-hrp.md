@@ -13,7 +13,7 @@ In their place I use three weekly rules that no portfolio holds yet.
 
 - **Claim:** Two rules that can go long or short the dollar lift a put-writing rule's Sharpe ratio and cut its drawdown by a third.
 - **Rule:** Each week, hold the three rules at hierarchical risk parity weights from their last 252 daily returns, with no capital for a rule in bills.
-- **Result:** Sharpe +0.43 against buy and hold's +0.16 from 1996 to 2026, with a drawdown of 21% against 24%; candidate.
+- **Result:** Sharpe +0.43 against buy and hold's +0.16 from 1996 to 2026, with a drawdown of 21% against 25%; candidate.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1229190751`: an explore draw for a monthly strategy in real estate. T
 
 - **Claim:** Closed-end property funds own much the same shares, so one that is cheap for itself beats one that is dear for itself.
 - **Rule:** Each month, buy the two of five funds whose discount is widest against its own last year, and sell short the two whose discount is narrowest.
-- **Result:** A return of +2.5% a year against bills' +1.8% from 2004 to 2026, with a drawdown of 28%; rejected.
+- **Result:** A return of +1.8% a year against bills' +1.8% from 2004 to 2026, with a drawdown of 30%; rejected.
 
 ## The claim
 
