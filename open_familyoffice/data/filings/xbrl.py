@@ -36,9 +36,9 @@ ADDITIVE = ("revenue_q", "dividends_per_share_q")
 # and multiplies a share count by r. A filed value has only the splits before its filing.
 PER_SHARE = ("eps_diluted", "dividends_per_share", "eps_diluted_q", "dividends_per_share_q")
 SHARE_COUNTS = ("shares_outstanding", "shares_diluted")
-# A share count below this is not a count of shares, so it is left out (#2532). Some filers tag
+# Leave out small counts by default (#2532). Some filers tag
 # the count in thousands or millions, such as McDonald's 721.9 for 2024. Others give a
-# placeholder of 0, 100 or 1,000. No S&P 100 company has fewer shares.
+# placeholder of 0, 100 or 1,000. See share_floor for the verified exception.
 MIN_SHARES = 1e6
 # The ends of the form types of a proxy or information statement, such as DEF 14A, DEFA14A,
 # PRE 14A and DEF 14C (#2695). Their pay-versus-performance table tags net income for five
@@ -295,22 +295,35 @@ def _stand_ins(read: Iterable[Values]) -> Values:
     return found
 
 
-def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tuple[str, str, float]]:
+def share_floor(issuer: str | None, field: str) -> float:
+    """Keep Berkshire Class A counts in the hundreds of thousands (#5154).
+
+    Args:
+        issuer: CIK with optional class, or None for the default floor.
+        field: The share field.
+
+    Returns:
+        The smallest count to keep.
+    """
+    if issuer == "1067983:A" and field == COVER_COUNT:
+        return 100_000
+    return MIN_SHARES
+
+
+def facts(
+    document: Mapping[str, Any], field: str, since: str = "", *, issuer: str | None = None
+) -> list[tuple[str, str, float]]:
     """One field's values from a company-facts file, each with the date it was filed.
 
-    A flow is kept only for a period of a year (:data:`YEAR`), so quarterly and
-    year-to-date values don't mix in. A balance is a value at one date. Where two of a
-    field's concepts give a value for the same period end and filing, the first concept in
-    :data:`FIELDS` wins. A field of :data:`STAND_INS` has a stricter rule. A later filing
-    that repeats a period's value unchanged, as each 10-K repeats last year's, is left out.
-    So each value after a period's first is a restatement. A share count below
-    :data:`MIN_SHARES` is left out (#2532), and so is a proxy statement's fact
-    (:data:`PROXY_FORMS`, #2695). So is a fact that isn't :func:`reported` (#4805).
+    Keep annual flows and balances. Prefer the first concept in :data:`FIELDS` for each
+    period and filing unless :data:`STAND_INS` is stricter. Skip repeats, counts below
+    :func:`share_floor` (#2532), proxies (#2695) and facts that fail :func:`reported` (#4805).
 
     Args:
         document: The parsed JSON of ``data.sec.gov/api/xbrl/companyfacts/CIK##########.json``.
         field: A key of :data:`FIELDS`.
         since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
+        issuer: CIK with optional class, for the share floor.
 
     Returns:
         ``(period end, filing date, value)`` for each first value and each restatement,
@@ -322,7 +335,7 @@ def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tupl
     if field not in FIELDS:
         raise ValueError(f"unknown field {field!r}: one of {', '.join(FIELDS)}")
     concepts, flow = FIELDS[field]
-    least = MIN_SHARES if field in SHARE_COUNTS else -math.inf
+    least = share_floor(issuer, field) if field in SHARE_COUNTS else -math.inf
     read = [_values(document, concept, flow, since, least) for concept in concepts]
     plain = STAND_INS[field] if field in STAND_INS else len(read)
     first = {key: value for values in reversed(read[:plain]) for key, value in values.items()}
@@ -331,7 +344,7 @@ def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tupl
 
 
 def series(
-    document: Mapping[str, Any], field: str, since: str = ""
+    document: Mapping[str, Any], field: str, since: str = "", *, issuer: str | None = None
 ) -> list[tuple[str, str, float]]:
     """A field's values, by the reader of its kind.
 
@@ -345,6 +358,7 @@ def series(
         document: The company-facts file.
         field: One of :data:`NAMES`.
         since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
+        issuer: CIK with optional class, for the share floor.
 
     Returns:
         ``(period end, filing date, value)``, sorted.
@@ -353,8 +367,9 @@ def series(
         from open_familyoffice.data.filings import gross_profit  # it imports this module
 
         return gross_profit.years(document, field, since)
-    read = quarters if field in QUARTERLY else facts
-    return read(document, field, since)
+    if field in QUARTERLY:
+        return quarters(document, field, since)
+    return facts(document, field, since, issuer=issuer)
 
 
 def quarters(

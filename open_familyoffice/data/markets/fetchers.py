@@ -1,8 +1,7 @@
 """How the hourly tick pulls each dataset's series.
 
-A fetcher takes a symbol, the horizon to pull it at, and the time of the series' last known value
-(None on a first pull). It returns bars from a little before that time, so revised values are seen
-again. :data:`FETCHERS` maps each dataset id to its fetcher; a dataset with none is logged.
+Fetchers take a symbol, horizon and last known time (initially None). They overlap pulls to
+catch revisions. :data:`FETCHERS` maps dataset IDs to fetchers. Missing fetchers are logged.
 """
 
 from __future__ import annotations
@@ -28,6 +27,7 @@ from open_familyoffice.data.filings import (
     spinoffs,
     xbrl,
     xbrl_class,
+    xbrl_recent,
 )
 from open_familyoffice.data.filings import holdings as sec13f
 from open_familyoffice.data.filings.filing_times import utc_text
@@ -372,16 +372,14 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None, since: str = "") -> li
     """
     del horizon  # a filing has no horizon
     number, share_class, field = xbrl.parse_symbol(symbol)
-    if share_class is not None:
-        document = xbrl_class.cached_document(number, share_class, _sec, last, since)
-    else:
-        if number not in _xbrl_cache:
-            doc = json.loads(_sec(XBRL_URL.format(cik=number)))
-            _xbrl_cache.clear()
-            _xbrl_cache[number] = doc
-        document = _xbrl_cache[number]
+    document = (
+        xbrl_class.cached_document(number, share_class, _sec, last, since)
+        if share_class is not None
+        else xbrl_recent.cached_facts(number, XBRL_URL, _sec, _xbrl_cache)
+    )
+    rows = xbrl.series(document, field, since, issuer=symbol.split(".")[0])
     return [Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
-            for end, filed, value in xbrl.series(document, field, since)]  # fmt: skip
+            for end, filed, value in rows]  # fmt: skip
 
 
 def edgar_events(submissions: dict[str, Any]) -> list[Bar]:

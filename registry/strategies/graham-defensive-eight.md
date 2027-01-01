@@ -6,7 +6,7 @@ Draw `draw-1204165347`: a revise draw for a quarterly strategy in the equities m
 
 - **Claim:** Counting all eight of Graham's defensive tests, with his price-to-book test, picks S&P 100 stocks that beat the universe.
 - **Rule:** Each quarter, hold the ten members that pass the most of eight tests, in equal shares, with ties broken by earnings yield.
-- **Result:** Sharpe +0.87 against buy-and-hold's +0.94 from 2016 to 2026, with a drawdown of 31% against 36%; rejected.
+- **Result:** Sharpe +0.71 against buy-and-hold's +0.94 from 2016 to 2026, with a drawdown of 34% against 36%; rejected.
 
 ## What failed before
 
@@ -85,4 +85,4 @@ None opened. Both sources are already reviewed: `docs/literature/intelligent-inv
 
 **Note, 2026-12-09 (#2311): rerun with no split look-ahead, still rejected.** `Data.filed` now puts each filed EPS and share count on the basis of the close. So the P/E, the price-to-book and the tie-break read no later split. On 2021-04-05, NVDA's 3-year mean P/E now reads 92, not 2.3. The rerun gives +17.4% a year and a Sharpe ratio of +0.73 against 1/N's +0.67, with a DSR of 0.878. The run before the fix gave +15.8%, +0.68 and 0.944. So the look-ahead did not make this unit look better. The DSR is lower because the family's trials have a higher Sharpe variance.
 
-**Note, 2027-01-01 (#5132): rerun with the debt of companies that changed their tag, still rejected.** `sec-xbrl` had lost the long-term debt of 40 companies, or kept a value of years ago. The return goes from +14.2% to +16.7% a year, the Sharpe ratio from +0.71 to +0.87 against 1/N's +0.75, and the DSR from 0.843 to 0.925. The same change lowers `graham-defensive-count`. So the gain comes from a few holdings, and is no sign that the debt test works.
+**Note, 2027-01-01 (#5132): rerun with the debt of companies that changed their tag, still rejected.** `sec-xbrl` had lost the long-term debt of 40 companies, or kept a value of years ago. The return goes from +14.2% to +14.1% a year. The Sharpe ratio stays at +0.71 against 1/N's +0.75. The maximum drawdown goes from −32.2% to −34.1%, and the DSR from 0.843 to 0.855.

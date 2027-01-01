@@ -127,6 +127,11 @@ def test_an_unknown_field_is_refused():
 # The fetcher
 
 
+EMPTY_SUBMISSIONS = {
+    "filings": {"recent": {"form": [], "filingDate": [], "accessionNumber": [], "isXBRL": []}}
+}
+
+
 @pytest.fixture
 def sec(monkeypatch):
     """A fake data.sec.gov that records each request and returns :data:`FACTS`."""
@@ -134,7 +139,8 @@ def sec(monkeypatch):
 
     def urlopen(request, timeout):
         requests.append((request, timeout))
-        return io.BytesIO(json.dumps(FACTS).encode())
+        body = EMPTY_SUBMISSIONS if "/submissions/" in request.full_url else FACTS
+        return io.BytesIO(json.dumps(body).encode())
 
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
     monkeypatch.setenv("SEC_USER_AGENT", "A client contact@example.org")
@@ -245,7 +251,8 @@ def test_a_first_filing_date_leaves_out_the_values_of_the_earlier_filings():
 
 def test_a_windowed_cik_reads_no_filing_from_before_its_window(monkeypatch):
     def urlopen(request, timeout):
-        return io.BytesIO(json.dumps(QUARTERS).encode())
+        body = EMPTY_SUBMISSIONS if "/submissions/" in request.full_url else QUARTERS
+        return io.BytesIO(json.dumps(body).encode())
 
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
     monkeypatch.setenv("SEC_USER_AGENT", "A client contact@example.org")
@@ -314,7 +321,8 @@ def test_the_annual_series_ignores_quarters_and_the_names_list_every_field():
 
 def test_the_fetcher_reads_a_quarterly_field(monkeypatch):
     def urlopen(request, timeout):
-        return io.BytesIO(json.dumps(QUARTERS).encode())
+        body = EMPTY_SUBMISSIONS if "/submissions/" in request.full_url else QUARTERS
+        return io.BytesIO(json.dumps(body).encode())
 
     monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
     monkeypatch.setenv("SEC_USER_AGENT", "A client contact@example.org")
@@ -448,11 +456,11 @@ def test_the_quality_score_s_fields_are_named_and_the_fetcher_reads_them():
 def test_sec_xbrl_reuses_the_last_company_facts_file_and_clears_on_new_cik(sec):
     first = sec_xbrl("320193.revenue", "quarterly", None)
     second = sec_xbrl("0000320193.net_income", "quarterly", None)
-    assert len(sec) == 1 and first and second == []
+    assert len(sec) == 2 and first and second == []
     sec_xbrl("789019.revenue", "quarterly", None)
-    assert len(sec) == 2 and list(fetchers._xbrl_cache) == [789019]
+    assert len(sec) == 4 and list(fetchers._xbrl_cache) == [789019]
     sec_xbrl("320193.revenue", "quarterly", None)
-    assert len(sec) == 3 and list(fetchers._xbrl_cache) == [320193]
+    assert len(sec) == 6 and list(fetchers._xbrl_cache) == [320193]
 
 
 def test_tick_pull_clears_the_xbrl_cache_at_the_start_of_each_tick(sec, tmp_path):
@@ -462,9 +470,9 @@ def test_tick_pull_clears_the_xbrl_cache_at_the_start_of_each_tick(sec, tmp_path
     source = Source("sec-xbrl", "320193.revenue")
     needed = {(source, "daily"): "daily"}
     tick.pull(store, {"sec-xbrl": sec_xbrl}, needed, datetime(2026, 1, 1, tzinfo=UTC))
-    assert len(sec) == 1 and 320193 in fetchers._xbrl_cache
+    assert len(sec) == 2 and 320193 in fetchers._xbrl_cache
     tick.pull(store, {"sec-xbrl": sec_xbrl}, needed, datetime(2026, 1, 2, tzinfo=UTC))
-    assert len(sec) == 2
+    assert len(sec) == 4
 
 
 def test_a_failed_xbrl_pull_leaves_the_cache_unchanged(sec, monkeypatch):
