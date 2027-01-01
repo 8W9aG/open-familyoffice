@@ -30,7 +30,7 @@ from labinacan.progress import Stages
 from open_familyoffice import offshore_funds
 from open_familyoffice.costs import a_shares, cash, currency, fills, futures, offer_fees
 from open_familyoffice.costs.costs import CostModel
-from open_familyoffice.costs.dividend_tax import Dividend
+from open_familyoffice.costs.dividend_tax import Dividend, for_side
 from open_familyoffice.costs.matching import Trade, reinvested
 from open_familyoffice.costs.quotes import Spread, own_spreads, quoted, traded
 from open_familyoffice.costs.spreads import lagged, monthly
@@ -255,7 +255,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         resized += ledger.rolled(units, rolling, end, contracts)
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
-        bar_divs = ex_divs.get(end, {})
+        bar_divs = for_side(ex_divs.get(end, {}), target, m.kept)  # a short pays all (#5170)
         moves = {t: (futures.period_close(m, t, end) + sum(bar_divs.get(t, {}).values()))
                  / m.closes[t][start] - 1 for t in target}  # hold; the weights drift  # fmt: skip
         later = {t: paydates.deferred(bar_divs[t], m.pay_lags.get(t, {}), start, end)

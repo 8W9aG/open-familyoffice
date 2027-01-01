@@ -13,7 +13,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING
 
 from open_familyoffice.costs import a_shares, cash, currency, futures, fxcarry, offer_fees
-from open_familyoffice.costs.dividend_tax import net_dividends
+from open_familyoffice.costs.dividend_tax import kept_shares, net_dividends
 from open_familyoffice.data.markets import paydates
 from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.overnight import opens
@@ -58,6 +58,8 @@ class Market:
             position's value (``rolls.replicated``, #3925).
         borrow: The yearly fee to borrow each ticker that has its own (#4585).
         loans: When each ticker's shares are hard to borrow, and the fee then (``offer_fees``).
+        kept: The share of a dividend that a holder keeps, for each ticker with tax withheld. A
+            short pays the whole dividend (``dividend_tax.for_side``, #5170).
         halts: The sides that can't trade at each time, for each A share (``a_shares``, #1547).
     """
 
@@ -82,6 +84,7 @@ class Market:
     replications: dict[str, float] = field(default_factory=dict)
     borrow: dict[str, float] = field(default_factory=dict)
     loans: dict[str, list[offer_fees.Loan]] = field(default_factory=dict)
+    kept: dict[str, float] = field(default_factory=dict)
     halts: dict[str, a_shares.Halts] = field(default_factory=dict)
 
     def spread(self, ticker: str, at: datetime) -> float:
@@ -107,6 +110,21 @@ class Market:
         """
         return {t: min(k for k, v in vs.items() if v > 0)
                 for t, vs in self.volumes.items() if any(v > 0 for v in vs.values())}  # fmt: skip
+
+
+def withheld(m: Market, sources: dict[str, str], regime: str) -> Market:
+    """The market with its dividends net of the tax withheld, and the share that a holder keeps.
+
+    Args:
+        m: The market, with gross dividends.
+        sources: The country each ticker's dividends come from (``withholding.source_of``).
+        regime: The holder's regime.
+
+    Returns:
+        The market. A short reads ``kept`` to pay the whole dividend (#5170).
+    """
+    return replace(m, dividends=net_dividends(m.dividends, sources, regime),
+                   kept=kept_shares(sources, regime))  # fmt: skip
 
 
 def prepared(m: Market, registry: Registry, records: Records, strategy: Strategy, at: datetime,
@@ -137,7 +155,7 @@ def prepared(m: Market, registry: Registry, records: Records, strategy: Strategy
     sources = {t: source_of(registry.tickers[t]) for t in tickers}
     pays = {t: s for t in tickers for s in registry.tickers[t].sources
             if s.dataset == paydates.DATASET}  # fmt: skip
-    m = replace(m, dividends=net_dividends(m.dividends, sources, regime),
+    m = replace(withheld(m, sources, regime),
                 cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
                 pay_lags={t: paydates.lags(records.get(s, ()), at) for t, s in pays.items()},
                 dividend_sources=sources)  # fmt: skip

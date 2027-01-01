@@ -88,6 +88,37 @@ def net_dividends(dividends: dict[str, dict[datetime, float]], sources: dict[str
     return {t: {k: v * kept[t] for k, v in d.items()} for t, d in dividends.items()}
 
 
+def kept_shares(sources: Mapping[str, str], regime: str) -> dict[str, float]:
+    """The share of each ticker's dividends that a holder keeps after the tax withheld.
+
+    Args:
+        sources: The country each ticker's dividends come from (``withholding.source_of``).
+        regime: The holder's regime.
+
+    Returns:
+        The share, by ticker, for each ticker that has tax withheld.
+    """
+    return {t: 1 - rate for t, s in sources.items() if (rate := withheld(s, regime))}
+
+
+def for_side(dividends: Mapping[str, Mapping[datetime, float]], weights: Mapping[str, float],
+             kept: Mapping[str, float]) -> dict[str, Mapping[datetime, float]]:  # fmt: skip
+    """A period's dividends as each side has them: net for a holder, gross for a short (#5170).
+
+    A short pays the lender the whole dividend. The tax withheld is the holder's alone.
+
+    Args:
+        dividends: Each ticker's dividends a unit, net of the tax withheld, by ex-date.
+        weights: Each ticker's weight over the period. A weight below 0 is a short.
+        kept: The share of a dividend that a holder keeps (:func:`kept_shares`).
+
+    Returns:
+        The dividends. Those of a short are before the tax.
+    """
+    return {t: {x: d / kept[t] for x, d in ds.items()} if weights.get(t, 0.0) < 0 and t in kept
+            else ds for t, ds in dividends.items()}  # fmt: skip
+
+
 def gross_and_withheld(d: Dividend, regime: str) -> tuple[float, float]:
     """A dividend's gross amount and the tax withheld from it, under a regime.
 
