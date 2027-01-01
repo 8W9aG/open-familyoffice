@@ -1,0 +1,17 @@
+{
+  "id": "draw-0101050649",
+  "drawn_at": "2027-01-01T05:06:49.292221+00:00",
+  "seed": 292221,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "quarterly",
+  "unit": "kalshi-gdp-lending-standards",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-0101050649"
+}
