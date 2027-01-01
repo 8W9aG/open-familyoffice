@@ -1,0 +1,17 @@
+{
+  "id": "draw-0101024009",
+  "drawn_at": "2027-01-01T02:40:09.960509+00:00",
+  "seed": 960509,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "quarterly",
+  "unit": "vwehx-baa-wide-widening-exit",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 0.25,
+  "branch": "experiment/draw-0101024009"
+}
