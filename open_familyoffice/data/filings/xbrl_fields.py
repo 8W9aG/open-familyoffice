@@ -143,7 +143,8 @@ FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
 SUM = "+"  # joins the parts of a concept that is a sum
 # The fields whose later concepts hold more than the first ones, or less (#2782, #5132). The
 # cash-flow statement gives cash with restricted cash for older year-ends too. Such a total must
-# not restate a period's cash. So these fields read their later concepts by the rule of
+# not restate a period's cash. A statement of equity does the same with the total that includes
+# noncontrolling interests (#5138). So these fields read their later concepts by the rule of
 # _stand_ins. The number is the count of a field's first concepts that don't follow that rule.
-STAND_INS = {"cash": 1, "long_term_debt": 2, "capex": 2, "short_term_investments": 2,
+STAND_INS = {"cash": 1, "equity": 1, "long_term_debt": 2, "capex": 2, "short_term_investments": 2,
              "short_term_debt": 2, "pretax_income": 2}  # fmt: skip

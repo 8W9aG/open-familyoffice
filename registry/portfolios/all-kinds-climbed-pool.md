@@ -6,7 +6,7 @@ Issues #3481 and #3485. The sections before *The result* were written before the
 
 - **Claim:** Strategies of every kind, sharing one pool of capital and each held only in its market regime, beat the best of them alone.
 - **Rule:** Hold ten strategies at the sizes that the climb found, each only while its regime holds, and use at most 87% of the capital.
-- **Result:** Sharpe +0.82 from 2000 to 2026, below its best member's, with a drawdown of 48%, and a loss against bills in the five years before those that the climb chose from; rejected.
+- **Result:** Sharpe +1.12 from 2000 to 2026, below its best member's, with a drawdown of 14%, and a loss against bills in the five years before those that the climb chose from; rejected.
 
 ## The claim
 
@@ -148,3 +148,18 @@ The sleeve differs from the earlier one on 62 days, from 2022-10-04 to 2023-01-0
 | Deflated Sharpe ratio | 0.000 | 0.000 |
 
 The Piotroski sleeve alone differs on 1,507 days, and no other member's returns alone moved. The climb chose this member, its size and its gate on earlier data. So the better numbers are no new evidence for the pool.
+
+## Rerun with each company's own equity (2027-01-01, #5138)
+
+`piotroski-f-score-sp100` computed last year's cutoff of book-to-market from balances that were too old, for 31% of the companies and quarters. A wider total had restated the equity of older years. With that fixed, the strategy was rerun, and so was this pool, as of the same time as the earlier record. The verdict stays rejected.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +12.51% | +14.24% |
+| Sharpe ratio, net | +0.818 | +1.116 |
+| Maximum drawdown | -47.9% | -14.2% |
+| Excess after costs and tax | pass (p = 0.009) | pass (p = 0.0004) |
+| Deflated Sharpe ratio | 0.000 | 0.000 |
+
+Most of the change is one quarter. From January to March 2020, the sleeve was in stocks that lost 39%, and now it is in bills. So the better numbers are no new evidence for the pool.
