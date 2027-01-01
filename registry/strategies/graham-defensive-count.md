@@ -6,7 +6,7 @@ Draw `draw-1202234709`: a revise draw for a quarterly strategy in the equities m
 
 - **Claim:** Holding the S&P 100 stocks that pass the most of Graham's defensive tests beats the universe.
 - **Rule:** Each quarter, hold the ten members that pass the most of seven tests, in equal shares, with ties broken by earnings yield.
-- **Result:** Sharpe +0.78 against buy-and-hold's +0.94 from 2016 to 2026, with a drawdown of 32% against 36%; rejected.
+- **Result:** Sharpe +0.71 against buy-and-hold's +0.94 from 2016 to 2026, with a drawdown of 34% against 36%; rejected.
 
 ## What failed before
 
@@ -83,3 +83,5 @@ None opened. Both sources are already reviewed: `docs/literature/intelligent-inv
 **Note, 2026-12-09 (#2300, #2306, #2311): rerun on a fuller dividend series, still rejected.** `sec-xbrl` now also reads dividends paid per share, so companies such as KO and JNJ have a dividend record. The rerun counts the family's 4 trials. It gives +13.1% a year, a Sharpe ratio of +0.60 against 1/N's +0.61, and a DSR of 0.912. The numbers above are from earlier runs. The P/E test and the tie-break also have a look-ahead: the close is adjusted for later splits, and the EPS as filed isn't. So the result is too good by an unknown amount.
 
 **Note, 2026-12-09 (#2311): rerun with no split look-ahead, still rejected.** `Data.filed` now puts each filed EPS and share count on the basis of the close, so a price over a filed EPS reads no later split. The rerun gives +15.1% a year and a Sharpe ratio of +0.68 against 1/N's +0.67, with a DSR of 0.848. The run before the fix gave +13.8%, +0.63 and 0.922. So the look-ahead did not help this unit. The DSR is lower because the family's trials have a higher Sharpe variance.
+
+**Note, 2027-01-01 (#5132): rerun with the debt of companies that changed their tag, still rejected.** The debt test compares long-term debt with net current assets, and `sec-xbrl` had lost the debt of 40 companies, or kept a value of years ago. The return goes from +15.5% to +13.9% a year, the Sharpe ratio from +0.78 to +0.71 against 1/N's +0.75, and the DSR from 0.887 to 0.824.
