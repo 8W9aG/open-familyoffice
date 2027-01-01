@@ -115,3 +115,19 @@ We fixed the list before the first test, and the rule doesn't change. Each line 
 - **The borrow fee matters most of the costs.** We have no record of true fees.
 - **It is uncertain.** Blocks of six months, drawn again 5,000 times, give a ratio from 0.26 to 1.20 in 95% of the draws.
 - **No held share failed,** so the loss at a failure changes nothing.
+
+## The size of the account decides
+
+The pool of the harness gives most members a risk of 0.75% a year. With that rule, CM2 gets about 11% of the capital. We didn't choose this share for its result. The harness runs each member alone on USD 100,000, and then scales its returns. So a member never pays the fees of its true, smaller trades (`docs/soundness.md`).
+
+| The whole account | Money in CM2 | The portfolio alone | With CM2 | With CM2, from 2023 |
+| --- | --- | --- | --- | --- |
+| As the harness counts | USD 100,000 | 1.83 | **2.05** | 1.75 |
+| USD 1,000,000 | USD 104,000 | 1.83 | 2.05 | 1.75 |
+| USD 500,000 | USD 52,000 | 1.83 | 2.02 | 1.73 |
+| USD 250,000 | USD 26,000 | 1.83 | 1.97 | 1.69 |
+| USD 100,000 | USD 10,400 | 1.83 | **1.82** | 1.57 |
+
+- These are monthly Sharpe ratios from 2018, over bills, from a sum of two records. They are not a run of the harness.
+- Only the fees of CM2 change with the account here. The other fifteen members have the same problem, so their 1.83 is too high for a small account. We haven't measured by how much.
+- At USD 100,000 in all, CM2 adds nothing. With the fees of the harness, it takes the portfolio past 2.0.
