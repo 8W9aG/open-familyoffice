@@ -1,0 +1,33 @@
+name: Long the euro in US hours, only after a large fall in the European morning
+description: "A revision of eurusd-us-hours, whose costs of two fills a day were larger than the move it held. Breedon and Ranaldo (2013) find that a currency weakens in its own trading hours and recovers in others. Once a day, at 11:00 London time, it reads EURUSD's return since 07:00. When that is a fall of more than one standard deviation of a 4-hour move (2 hourly standard deviations over the last 480 bars), it holds EURUSD long from 12:00 to 20:00 London time, and three-month Treasury bills otherwise. The gate isn't read again in the session, so a held session pays one round trip. The values were chosen before the test, not tuned. The benchmark is bills. It is prelive: it trades nothing until promoted. Its hourly bars are Dukascopy's from 2003."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: eurusd-us-hours
+tickers: [EURUSD]
+parameters:
+  entry_start: 11
+  entry_end: 12
+  morning: 4
+  vol_window: 480
+  fall: -2
+  hold: 8
+  none: 0
+  buffer: 0.10
+rule:
+  score: price
+  when: sum(clock(Europe/London) >= $entry_start and clock(Europe/London) < $entry_end and ratio(return(price, morning), volatility(price, vol_window)) < $fall, hold) > $none
+  sizing:
+    weights: equal
+    side: long
+    buffer: buffer
+source:
+  cite: Breedon and Ranaldo (2013)
+  published: 2013
+wanted:
+  - dataset: fx-customer-order-flow
+    provider: CLS, through a data vendor
+    access: paid
+    adds: "Hourly signed order flow of funds, companies and banks in EURUSD, in place of the sign and size of the morning's move."
+    expected: "A direct test of whether customers sell euros in the European morning and dealers pass them on in US hours. The held sessions earned less than 1 bp before costs, so the verdict most likely stays the same."
+    impact: low
