@@ -384,4 +384,4 @@ One tail comparison now crosses 5% before correction. At 60 days the purchases' 
 
 **Berkshire Class A (#5154).** Berkshire reported 1,001,313 Class A shares on April 30, 2010. Its [next cover](https://www.sec.gov/Archives/edgar/data/1067983/000115752310004882/brka-20100630.xml) reported 976,414 on July 30. The one-million-share floor dropped that count and the next 65. The [October 28, 2026 count](https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/brka-20260930_htm.xml) was 480,476. We used it only from November 9, when Berkshire filed it.
 
-We lowered the floor to 100,000 shares only for Berkshire's Class A cover count. That keeps all 69 observations and still excludes any of these counts expressed in thousands. We repeated the comparison with both floors on the same trades, prices and filings. `matched.jsonl` gives the corrected run.
+We lowered the floor to 100,000 shares only for Berkshire's Class A cover count. That keeps all 69 observations and still excludes any of these counts expressed in thousands. We repeated the comparison with both floors on the same trades, prices and filings. `matched.jsonl` gives the run with all 69 counts.
