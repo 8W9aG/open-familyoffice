@@ -1,0 +1,30 @@
+name: Step out of US property after three midday losses
+description: "Hold VNQ unless three losses in the hour ending at 12:30 New York time occur within 21 hourly bars. Move to three-month Treasury bills for 35 bars after each trigger. Repeated midday sales may signal a large seller who needs several more sessions to finish."
+horizon: hourly
+status: prelive
+tickers: [VNQ]
+benchmark: VNQ
+parameters:
+  one: 1
+  zero: 0
+  noon: 12.5
+  end: 13
+  span: 21
+  hits: 3
+  wait: 35
+rule:
+  score: price
+  when: sum(sum(return(price(all, reinvested), one) < $zero and clock(America/New_York) >= $noon and clock(America/New_York) < $end, span) >= $hits and clock(America/New_York) >= $noon and clock(America/New_York) < $end and return(price(all, reinvested), one) < $zero, wait) <= $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Heston, Korajczyk and Sadka (2008 conference version)
+  published: 2008-04-14
+wanted:
+  - dataset: VNQ intraday trades and quotes
+    provider: NYSE TAQ
+    access: paid
+    adds: "Trade direction inferred from quotes and observed spreads at execution."
+    expected: "Check whether repeated losses reflect persistent selling and measure the cost of leaving and returning."
+    impact: medium
