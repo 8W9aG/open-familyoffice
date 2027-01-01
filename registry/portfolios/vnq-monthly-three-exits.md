@@ -1,11 +1,11 @@
 # Three ways out of US property
 
-
 ## In brief
 
 - **Claim:** Combining three property rules should beat each rule alone and an equal mix of the funds.
 - **Rule:** Each month weight three VNQ strategies by minimum variance using a year of daily returns.
 - **Result:** Sharpe +0.29 against +0.53 from 2002 to 2026, with a drawdown of 33% against 27%; rejected.
+
 ## Claim
 
 A monthly mix of three property strategies should earn a higher net Sharpe ratio than each strategy alone and an equal holding of VNQ, GLD and TLT. A tie or loss against any of the four refutes the claim.
