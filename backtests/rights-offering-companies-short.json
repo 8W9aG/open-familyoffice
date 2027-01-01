@@ -592,7 +592,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NES, 3182 bars: 540 expected days missing in 119 runs, the longest 421, 2 runs of 5 or more equal closes, the longest 30, 3 suspect moves, first 2012-09-04T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NES, 1099 bars: 41 expected days missing in 41 runs, the longest 1, 1 runs of 5 or more equal closes, the longest 6, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -22572,96 +22572,6 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2008-05-20T04:00:00+00:00 moved +4.15% (7.9\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2008-05-22T04:00:00+00:00 moved +5.08% (6.7\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2008-06-03T04:00:00+00:00 moved +6.82% (6.3\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2008-06-04T04:00:00+00:00 moved +6.83% (5.0\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2008-09-19T04:00:00+00:00 moved +8.80% (4.2\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2009-05-08T04:00:00+00:00 moved -13.23% (5.0\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2010-02-09T05:00:00+00:00 moved +11.27% (4.9\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2012-08-07T04:00:00+00:00 moved -22.78% (7.6\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2012-09-04T04:00:00+00:00 moved +37.92% (9.7\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2013-03-12T04:00:00+00:00 moved +11.59% (4.4\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2013-07-30T04:00:00+00:00 moved -12.89% (4.9\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2013-08-26T04:00:00+00:00 moved -11.76% (4.1\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2013-11-08T05:00:00+00:00 moved -31.22% (9.8\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2014-08-08T04:00:00+00:00 moved -17.35% (5.8\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2014-12-17T05:00:00+00:00 moved +31.98% (5.2\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2015-05-11T04:00:00+00:00 moved +31.04% (5.5\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2015-08-27T04:00:00+00:00 moved +24.88% (4.6\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): NES bar 2017-10-12T04:00:00+00:00 moved +5751.39% (1090.2\u03c3, over 4\u03c3)"
-    },
-    {
-      "name": "bad tick",
-      "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): NES bar 2018-03-14T04:00:00+00:00 moved -21.16% (4.9\u03c3, over 4\u03c3)"
     },
     {
@@ -39957,11 +39867,6 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#2219): NES, 1 gaps of more than 31 days between two bars, the first after 2016-01-19, the longest 589 days. 31 days into a gap, a rule reads the ticker as ended"
-    },
-    {
-      "name": "data quality",
-      "passed": false,
       "reason": "a warning that doesn't change the verdict (#2219): PGRX, 3 gaps of more than 31 days between two bars, the first after 2011-01-06, the longest 49 days. 31 days into a gap, a rule reads the ticker as ended"
     },
     {
@@ -40002,7 +39907,7 @@
     "mean gross exposure": 0.026740173491,
     "time in market": 0.0687756297598,
     "capital efficiency": 0.159081704233,
-    "dsr": 0.882109768843,
+    "dsr": 0.882068876267,
     "sharpe": 0.118123345481,
     "sharpe, excess": 0.0170474296442,
     "autocorrelation": 0.0218774205883,

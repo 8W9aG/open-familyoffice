@@ -18,6 +18,7 @@ import pytest_timeout
 from load_clock import LoadClock, call_after, communicate, wait_until
 from reads_guard import Guard
 
+from open_familyoffice.data.filings import equity_totals
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import clear_xbrl
 from open_familyoffice.site import literature, paper_index
@@ -127,6 +128,16 @@ def _new_memo_versions():
     """
     for kept in memo._MEMOS:
         kept._version = None
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _new_equity_totals():
+    """Each test file reads the list of false equity lines itself (#5138).
+
+    The process keeps the list. Without this, only the first test file that needs it reads the
+    file, so the order of the files decides what the guard sees.
+    """
+    equity_totals.listed.cache_clear()
 
 
 @pytest.fixture(autouse=True)

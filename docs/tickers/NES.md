@@ -7,8 +7,8 @@ driver: ""
 summary: >-
   NES was Nuverra Environmental Solutions, a company that moved and disposed of water for US
   shale drillers. Its first share was cancelled for nothing in the 2017 bankruptcy, and its
-  second was exchanged for Select Energy Services shares in 2022. Our prices join the two
-  shares, so the numbers block shows a gain of 5,751% on one day that nobody earned.
+  second was exchanged for Select Energy Services shares in 2022. The registry now reads only
+  the second share. The original vendor series showed a false gain of 5,751% in one day.
 sources:
   - https://www.sec.gov/Archives/edgar/data/1403853/000140385321000014/nes-20201231.htm
   - https://www.sec.gov/Archives/edgar/data/1403853/000119312522049920/d216624d8k.htm
@@ -96,11 +96,11 @@ Nobody runs it now. These people held the posts when the company was sold, or sh
 
 | Dataset | What it gives | Main limit |
 | --- | --- | --- |
-| `alpha-vantage-prices` | Daily bars from 2007-11-20 to 2022-02-23 | Joins two securities in one series |
+| `alpha-vantage-prices` | Daily bars from 2017-10-12 to 2022-02-23 | Only the second share |
 | `sec-edgar` | The filings of CIK 1403853 | Covers both shares under one key |
 | `gdelt` | Nothing | No series for this ticker |
 
-> **The series has a false return of +5,751% on 2017-10-12.** The vendor has no bars from 2016-01-20 to 2017-08-30. It then repeats the first share's last close, USD 0.2584, on bars with no volume. On 2017-10-12 the second share trades at USD 15.12. The holders of the first share had lost everything two months before. #5041 has the fault and a possible fix.
+> **The full vendor series has a false return of +5,751% on 2017-10-12.** The vendor has no bars from 2016-01-20 to 2017-08-30. It then repeats the first share's last close, USD 0.2584, on bars with no volume. On 2017-10-12 the second share trades at USD 15.12. The holders of the first share had lost everything two months before. The registry starts at that first trade (`NES@2017-10-12..`, #5041), so there is no preceding close for the new share.
 
 - **The first share's last months are missing.** It traded as `NESC` and `NESCQ` for about another 19 months, and then became worth nothing. The series shows neither.
 - **Splits:** the 1-for-10 reverse split of December 2013 is in all the earlier prices. A price of USD 72.60 in 2007 was USD 7.26 on the day. So a rule with a price floor must undo it.
@@ -114,7 +114,7 @@ Nobody runs it now. These people held the posts when the company was sold, or sh
 
 ## 4. How it behaves
 
-The figures come from `scripts/ticker_profile.py NES`, unless the text says otherwise. The false return of 2017-10-12 spoils most of them.
+These historical figures describe the original, unfiltered vendor series used by `scripts/ticker_profile.py NES` before #5041. The false return of 2017-10-12 spoils most of them.
 
 **Figures that the false return spoils:**
 
@@ -158,7 +158,7 @@ The figures come from `scripts/ticker_profile.py NES`, unless the text says othe
 
 - **One strategy can trade it.** `rights-offering-companies-short` has `NES` in its basket, and its verdict is rejected. The company sold rights in December 2018, at USD 9.61 a share. The rule needs USD 1 million traded a day over 60 sessions, and `NES` had about USD 0.2 million. So the rule should not have traded it.
 - **Three portfolios hold that strategy:** `fourteen-sources-past-risk`, `fourteen-sources-serve-first` and `fifteen-sources-new-listings`. Each has the verdict paper trade.
-- **The false return should not reach these records,** for the same reason. #5041 asks for a check.
+- **The registry excludes the false return** from all four units by starting with the second share (#5041).
 - **Earlier draws:** none chose `NES` before `draw-1230230625`.
 
 ## 7. This quarter

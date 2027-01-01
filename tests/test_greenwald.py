@@ -1,5 +1,7 @@
 """Tests for Greenwald's EPV against asset value screen and CLI command (#806)."""
 
+# Reads data: registry/corrections/equity-totals.json
+
 from __future__ import annotations
 
 from dataclasses import replace
