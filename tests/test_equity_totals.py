@@ -92,13 +92,17 @@ def test_the_script_reads_a_saved_file(tmp_path):
     assert script.company(("1841666", {"", "2023-01-01"}, tmp_path)) == ("1841666", FALSE)
 
 
-def test_the_script_downloads_a_file_when_it_has_no_folder(monkeypatch):
+def test_the_script_downloads_the_file_and_the_filings_that_it_lacks(monkeypatch):
+    def supplement(cik, document, get):
+        document["facts"]["us-gaap"] = _document(APA)["facts"]["us-gaap"]
+
     asked = []
-    monkeypatch.setattr(script.time, "sleep", asked.append)
+    monkeypatch.setattr(script.spinoffs.time, "sleep", asked.append)
+    monkeypatch.setattr(script.xbrl_recent, "supplement", supplement)
     monkeypatch.setattr(script.fetchers, "_sec", lambda url: (
-        asked.append(url), json.dumps(_document(APA)).encode())[1])  # fmt: skip
+        asked.append(url), json.dumps(_document({})).encode())[1])  # fmt: skip
     assert script.company(("1841666", {""}, None)) == ("1841666", FALSE)
-    assert asked == [script.WAIT, "https://data.sec.gov/api/xbrl/companyfacts/CIK0001841666.json"]
+    assert asked[-1] == "https://data.sec.gov/api/xbrl/companyfacts/CIK0001841666.json"
 
 
 def test_the_script_writes_the_list_of_every_registered_company(tmp_path, monkeypatch, capsys):
@@ -113,6 +117,12 @@ def test_the_script_writes_the_list_of_every_registered_company(tmp_path, monkey
     script.main()
     assert (tmp_path / "new" / "list.json").read_text() == script.text({"1841666": FALSE})
     assert "3 lines of 1 companies" in capsys.readouterr().out
+    # A second run keeps what the list has, also of a company that the registry no longer has.
+    (tmp_path / "new" / "list.json").write_text(script.text({"5": {("2020-01-01", "2019-01-01")}}))
+    equity_totals.listed.cache_clear()
+    script.main()
+    equity_totals.listed.cache_clear()
+    assert "4 lines of 2 companies" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("symbol", ["1841666.equity", "1841666@2021-03-01...equity"])

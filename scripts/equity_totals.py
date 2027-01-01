@@ -4,7 +4,8 @@ Before #5138, ``sec-xbrl`` read the total with noncontrolling interests as a res
 company's own equity. This reads each registered company's companyfacts file by the old rule and
 by the new one. It writes the lines that only the old rule gives to
 ``registry/corrections/equity-totals.json``. ``filings.equity_totals`` leaves those out of each
-read of a store. It needs ``SEC_USER_AGENT``, or a folder of saved files:
+read of a store. It keeps the lines that the list has already, because a store can still hold them.
+It needs ``SEC_USER_AGENT``, or a folder of saved files:
 
     uv run python scripts/equity_totals.py [--facts <folder>]
 
@@ -17,7 +18,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import time
 from collections.abc import Mapping
 from multiprocessing import Pool
 from pathlib import Path
@@ -26,7 +26,7 @@ from typing import Any
 from labinacan.progress import Progress
 
 from open_familyoffice import units
-from open_familyoffice.data.filings import equity_totals, xbrl
+from open_familyoffice.data.filings import equity_totals, spinoffs, xbrl, xbrl_recent
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.storage.symbol_windows import first_filing, window
 
@@ -82,13 +82,11 @@ def company(job: tuple[str, set[str], Path | None]) -> tuple[str, set[tuple[str,
         The CIK, and its false lines in any window.
     """
     cik, dates, folder = job
-    url = fetchers.XBRL_URL.format(cik=int(cik))
-    if folder is None:
-        time.sleep(WAIT)
-        raw = fetchers._sec(url)
+    if folder is None:  # with the filings that the SEC's file doesn't have yet (#5089)
+        get = spinoffs.paced(fetchers._sec, WAIT)
+        document = xbrl_recent.cached_facts(int(cik), fetchers.XBRL_URL, get, {})
     else:
-        raw = (folder / url.rsplit("/", 1)[1]).read_bytes()
-    document = json.loads(raw)
+        document = json.loads((folder / f"CIK{int(cik):010d}.json").read_bytes())
     return cik, set().union(*(false_lines(document, since) for since in dates))
 
 
@@ -127,6 +125,8 @@ def main() -> None:
         for cik, lines in pool.imap_unordered(company, jobs):
             found[cik] = lines
             progress.step()
+    for cik, lines in (equity_totals.listed() if equity_totals.FILE.exists() else {}).items():
+        found[cik] = found.get(cik, set()) | lines
     equity_totals.FILE.parent.mkdir(exist_ok=True)
     equity_totals.FILE.write_text(text(found), encoding="utf-8")
     print(sum(map(len, found.values())), "lines of", sum(map(bool, found.values())), "companies")
