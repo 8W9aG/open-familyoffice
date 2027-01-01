@@ -2,6 +2,12 @@
 
 Draw `draw-0101142941`: a revise draw (`strategies`, `crypto`, `quarterly`) of `crypto-lending-standards`. This unit is the second trial of that unit's family. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Half a vote for easing banks and half for the coin's own trend beats the bank survey alone and holding both coins.
+- **Rule:** Each quarter, each of BTC-USD and ETH-USD gets half its share when net bank tightening fell, and half above its 200-day mean, else bills.
+- **Result:** Sharpe +0.88 against 1/N's +0.99 from 2016 to 2026, with a drawdown of 84% against 89%; candidate.
+
 ## What failed in the unit that this revises
 
 `crypto-lending-standards` holds `BTC-USD` and `ETH-USD` while the net share of US banks that tighten their business-loan standards (FRED `DRTSCILM`) is lower than in the survey before, and bills otherwise. Its Sharpe ratio was +0.76 against 1/N's +1.02, and its maximum drawdown was 89%, the same as 1/N's. Its write-up found two failures:
@@ -60,3 +66,90 @@ The thesis is refuted if any of these holds:
 - The net Sharpe ratio is at or below 1/N's, or at or below the parent's on its rerun.
 - The maximum drawdown isn't smaller than 1/N's.
 - The survey vote adds nothing: the Sharpe ratio is at or below that of the trend vote alone at the same dates. This is computed beside the harness from the stored closes, as a diagnostic, and it isn't a new unit.
+
+## The test
+
+`uv run python scripts/backtest.py crypto-lending-standards-trend-votes`, on Coinbase Exchange's daily bars for `BTC-USD` and `ETH-USD` and FRED's `DRTSCILM` as it was public at each bar. It ran from 2016-04-02 to 2026-12-31 (3,926 periods, 43 calendar quarters). It starts six months after the parent's run, because the trend vote needs 200 bars. It is the second trial of the family. Idle cash earns the three-month bill rate (`DTB3`). The returns below are net of costs and before UK tax.
+
+## The result
+
+**Verdict label: candidate. The thesis is refuted**, because the net Sharpe ratio is below 1/N's.
+
+The look-ahead oracle, the deflated Sharpe ratio (0.996 against 0.95, over 2 trials) and the position check (51.9% mean gross exposure) passed. These failed:
+
+- **StepM:** it doesn't reject a zero alpha at a 10% family-wise error rate.
+- **Excess after costs and tax:** the monthly Sharpe ratio is 0.062 below the benchmark's, and the mean excess is −0.0889% a period.
+- **Maximum drawdown:** 83.5%, over the cap of 50%.
+
+| | The rule, net | Buy and hold | 1/N |
+| --- | ---: | ---: | ---: |
+| Return a year | +40.6% | +68.3% | +55.0% |
+| Volatility | 52.9% | 74.8% | not recorded |
+| Sharpe ratio | +0.88 | +1.10 | +0.99 |
+| Maximum drawdown | −83.5% | −88.0% | −88.7% |
+
+A random rule with the same exposure does as well 42% of the time (exposure null p = 0.419). So the timing isn't distinguishable from luck. The label `candidate` comes from the rule's own Sharpe ratio, which is above zero because the coins rose.
+
+### Each refutation
+
+| Condition | Met? | Figures |
+| --- | --- | --- |
+| Sharpe ratio at or below 1/N's | **Yes** | +0.88 against +0.99 |
+| Sharpe ratio at or below the parent's | No | +0.88 against +0.76; on the 3,910 days that both records hold, +0.84 against +0.67 |
+| Drawdown not smaller than 1/N's | No | 83.5% against 88.7% |
+| The survey vote adds nothing to the trend vote | No, by 0.02 | +0.89 against +0.87, before costs |
+
+So it improves on the parent, and it still loses to holding the coins. The result also misses what the thesis expected, a Sharpe ratio near +1.1 and a drawdown near 75%.
+
+### Each vote alone
+
+This is my own replay from the stored closes, before costs, and not a harness check. Its two-vote version follows the record (a daily correlation of 0.998). Each Sharpe ratio here is over bills, on 365 days a year, so the record's own daily returns give +0.86 on this scale, not +0.88.
+
+| Sharpe ratio | Both votes | Survey alone | Trend alone | 1/N reset each quarter |
+| --- | ---: | ---: | ---: | ---: |
+| All days | +0.89 | +0.74 | +0.87 | +1.08 |
+| Without 2017 | +0.23 | +0.03 | +0.38 | +0.59 |
+| From 2022 | −0.47 | −0.38 | −0.45 | +0.12 |
+
+The survey vote's small gain comes from 2017, when banks eased and the coins rose at once. Without that year, it lowers the trend vote's ratio by 0.15. The split by 2017 is the parent's, and the one from 2022 was made after the result was seen. Both describe the result and test nothing.
+
+### By year
+
+Net returns of the two records, and the harness's benchmark (the two coins, reset each quarter):
+
+| Year | Two votes | Parent | Benchmark |
+| --- | ---: | ---: | ---: |
+| 2018 | −65% | −77% | −77% |
+| 2019 | −32% | −31% | +40% |
+| 2020 | +149% | +47% | +391% |
+| 2021 | +177% | +192% | +197% |
+| 2022 | +1% | +3% | −66% |
+| 2023 | +1% | +5% | +122% |
+| 2024 | +61% | +102% | +81% |
+| 2025 | −47% | −48% | −4% |
+| 2026 | −54% | −69% | −45% |
+
+- **2018 was repaired only in part.** Both votes were on in January 2018, near the peak, and the first quarter alone lost 49%. Then the trend vote cut the share. The worst drawdown still runs from 2018-01-13 to 2019-09-26.
+- **The rebounds were still missed.** The trend vote helped in 2020. But in 2019 and 2023 the coins turned up inside a quarter, and the rule next acts at the start of the following one. In 2023 it earned 1% against 122%.
+- **The turns down were missed too.** From its peak on 2024-12-16, the rule had lost 78% by the end of 2026.
+
+**The likely reason.** A rule that acts four times a year is too slow for both signals here. Crypto's falls and rebounds often take less than a quarter, so a 200-day trend read each quarter buys late and sells late. The earlier units with the same trend vote act each month or each week, and they have higher Sharpe ratios. They differ in their other vote too, so that isn't a clean test of speed.
+
+**The family.** The parent was rerun at its record's own time, so that it counts two trials. Its returns are the same, and its verdict stays candidate.
+
+## What it had to do without
+
+- **A long sample.** 43 quarters gave 43 decisions, and one year, 2017, carries most of the gain.
+- **More coins.** Both coins are survivors, and they move together. Until `ETH-USD` was listed in May 2016, `BTC-USD` had the whole equal share, not half.
+- **A source on this horizon.** No source tests either vote on crypto by the quarter.
+- **A measure of credit inside crypto.** The survey covers loans to firms.
+
+One line of the thesis is wrong. It says that the parent's gate was open in three of the four quarters from 2025Q4. The parent's write-up names four of the five: 2025Q4, 2026Q1, 2026Q2 and 2026Q4. The rule doesn't depend on it.
+
+## Datasets that would make it better
+
+Recorded under `wanted` in the YAML: the supply of dollar stablecoins, as for the parent. It changes daily, so it could show funding inside crypto sooner than a quarterly survey does.
+
+## Literature
+
+Each source has a review or an open issue: Lown and Morgan (2006) is #1628, Liu and Tsyvinski (2021) is #1158, and Moskowitz, Ooi and Pedersen (2012) is in `docs/literature/time-series-momentum.md`. No new issue was opened.
