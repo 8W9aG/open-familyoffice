@@ -1,0 +1,4 @@
+credit: Liu & Tsyvinski, 2021
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: Bitcoin returns show near-zero traditional factor exposure and strong time-series momentum and attention predictability in 2011–2018 gross data, motivating our low-correlation cross-asset and trend strategies.

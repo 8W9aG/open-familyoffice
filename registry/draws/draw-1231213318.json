@@ -1,0 +1,18 @@
+{
+  "id": "draw-1231213318",
+  "drawn_at": "2026-12-31T21:33:18.374717+00:00",
+  "seed": 374717,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "daily",
+  "unit": "option-side-vix-over-policy-news",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices options at it"
+  ],
+  "suggestions": {},
+  "need": 0.7071067811865475,
+  "branch": "experiment/draw-1231213318"
+}

@@ -1,0 +1,4 @@
+credit: Guliyev & Ahmadova, 2025
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: Tests FMOLS, DOLS, and CCR cointegration between spot Bitcoin ETF net assets and price over Jan 2024–May 2025, motivating trend/flow-regime risk controls and an ETF-flow data upgrade.
