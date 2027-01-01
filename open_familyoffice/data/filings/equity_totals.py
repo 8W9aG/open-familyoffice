@@ -9,8 +9,8 @@ false lines, and a pull never removes a stored line. So ``Store.records`` leaves
 too. Then every store gives the same run.
 
 A stored line doesn't say which concept gave it, so no rule can find the false ones. The list
-:data:`FILE` names them. ``scripts/equity_totals.py`` made it from each company's companyfacts file
-of 2027-01-01, for the companies of the registry. A company that joins the registry later is pulled
+:data:`FILE` names them. ``scripts/equity_totals.py`` made it on 2027-01-01 from the filings of
+each company of the registry. A company that joins the registry later is pulled
 by the new rule, so it needs no entry.
 """
 
