@@ -1,16 +1,22 @@
 """Tests for the ``piotroski`` rule input in spec, expr, own.filed and interpreter (#811)."""
 
+# Reads data: registry/corrections/equity-totals.json
+
 from __future__ import annotations
 
 from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import strategies
+from open_familyoffice import strategies, tick_reads
 from open_familyoffice.data.markets.actions import CLOSE
-from open_familyoffice.rules import expr, interpreter, piotroski, piotroski_reads, spec
-from open_familyoffice.store.store import KNOWN, Bar
+from open_familyoffice.data.markets.fetchers import BACKFILL
+from open_familyoffice.rules import expr, feed, interpreter, piotroski, piotroski_reads, spec
+from open_familyoffice.store.store import KNOWN, Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+from tests.test_share_counts import millions
+
+NOW = datetime(2025, 3, 1, tzinfo=UTC)
 
 
 def _bar(day: str, value: float, known_day: str) -> Bar:
@@ -213,7 +219,16 @@ def _make_data(reg: Registry, *, include_low: bool = True) -> strategies.Data:
             Bar("2024-02-28T00:00:00+00:00", {CLOSE: px}),
             Bar("2025-02-28T00:00:00+00:00", {CLOSE: px}),
         ]
-    return strategies.Data(reg, series)
+    return strategies.Data(reg, _lazy(series))
+
+
+def _lazy(series: dict[Source, list[Bar]], now: datetime = NOW) -> feed.Lazy:
+    """The series as a backtest gives them: read at ``now`` from lines that were seen then."""
+    lines = {
+        src: [{"time": b.time, "values": b.values, "seen_at": now.isoformat()} for b in bars]
+        for src, bars in series.items()
+    }
+    return feed.Lazy(lines, now, feed.incremental(), BACKFILL)
 
 
 def test_interpreter_long_only_and_long_short_piotroski_rules():
@@ -272,7 +287,73 @@ def test_piotroski_read_all_fields_and_missing_now():
     assert piotroski_reads.field_value(zero_bm, "cheap", 0.0) == 0.0
 
     # Empty data returns empty list for bm_cutoff and score.
-    empty = strategies.Data(reg, {Source("yahoo-finance", "HIGH"): []})
+    empty = strategies.Data(reg, _lazy({Source("yahoo-finance", "HIGH"): []}))
     empty_ctx = interpreter.Context(empty, ("HIGH",), {"bm_q": 0.5}, ticker="HIGH", now=None)
     assert piotroski_reads.read(empty_ctx, {"field": "bm_cutoff", "bm_quantile": "bm_q"}) == []
     assert piotroski_reads.read(empty_ctx, {"field": "score"}) == []
+
+
+RESTATED = [  # each field's older period, and the last one with its restatement of May 2024
+    ("equity", (900.0, 2000.0, 7000.0), 2000.0 / 1000.0),
+    ("shares_outstanding", (50.0, 100.0, 400.0), 2000.0 / 1000.0),
+    ("shares_diluted", (50.0, 80.0, 400.0), 2000.0 / 800.0),
+]
+
+
+def _restated(field: str, values: tuple[float, float, float]) -> dict[Source, list[Bar]]:
+    """HIGH's series, with one field's newest period of a year ago restated since."""
+    series = _xbrl_series("100", strong=True, equity=2000.0)
+    if field == "shares_diluted":  # it counts only when no shares_outstanding was filed
+        del series[Source("sec-xbrl", "100.shares_outstanding")]
+    older, filed, restated = values
+    series[Source("sec-xbrl", f"100.{field}")] = [
+        _bar("2023-09-30", older, "2023-11-15"),
+        _bar("2023-12-31", filed, "2024-02-15"),
+        _bar("2023-12-31", restated, "2024-05-15"),
+        _bar("2024-12-31", filed, "2025-02-15"),
+    ]
+    series[Source("yahoo-finance", "HIGH")] = [
+        Bar("2024-02-28T00:00:00+00:00", {CLOSE: 10.0}),
+        Bar("2025-02-28T00:00:00+00:00", {CLOSE: 10.0}),
+    ]
+    return series
+
+
+def _cutoff(data: strategies.Data) -> list[float]:
+    ctx = interpreter.Context(data, ("HIGH",), {"bm_q": 0.5}, ticker="HIGH", now=NOW)
+    return piotroski_reads.read(ctx, {"field": "bm_cutoff", "bm_quantile": "bm_q"})
+
+
+@pytest.mark.parametrize(("field", "values", "expected"), RESTATED)
+def test_last_years_cutoff_reads_a_restated_period_as_it_was_known_then(field, values, expected):
+    data = strategies.Data(_registry(), _lazy(_restated(field, values)))
+    assert _cutoff(data) == [pytest.approx(expected)]
+    # The read of last year leaves today's reads alone: they still give the restatement.
+    known = {b.time[:10]: b.values["value"] for b in data.filed("HIGH", field)}
+    assert known["2023-12-31"] == values[2]
+
+
+@pytest.mark.parametrize(("field", "values", "expected"), RESTATED)
+def test_the_tick_reads_last_years_cutoff_as_a_backtest_does(tmp_path, field, values, expected):
+    registry, store = _registry(), Store(tmp_path)
+    for src, bars in _restated(field, values).items():
+        # A count under a million reads as one tagged in millions, so the store drops it.
+        store.record(src, millions(bars) if src.dataset == "sec-xbrl" else bars, NOW)
+    rule = expr.compile_rule({"score": "piotroski(score)", "when": "piotroski(cheap, bm_q) > $zero",
+                              "sizing": {"weights": "equal", "side": "long"}})  # fmt: skip
+    strat = Strategy("p", "P", "", "prelive", "quarterly", ("HIGH",), (),
+                     {"bm_q": 0.5, "zero": 0}, rule=rule)  # fmt: skip
+    assert _cutoff(tick_reads.data_at(registry, store, strat, NOW)) == [pytest.approx(expected)]
+
+
+def test_last_years_share_count_is_on_the_basis_of_todays_closes():
+    # A 2-for-1 split in June 2024 halved the back-filled close of a year ago (#2311).
+    # So the 100 shares filed before it count as 200.
+    series = _restated("equity", (900.0, 2000.0, 7000.0))
+    series[Source("yahoo-finance", "HIGH")] = [
+        Bar("2024-02-28T00:00:00+00:00", {CLOSE: 5.0}),
+        Bar("2025-02-28T00:00:00+00:00", {CLOSE: 5.0}),
+    ]
+    split = ((datetime(2024, 6, 10, tzinfo=UTC), 2.0),)
+    data = strategies.Data(_registry(), _lazy(series), splits=lambda src: split)
+    assert _cutoff(data) == [pytest.approx(2000.0 / (5.0 * 200.0))]

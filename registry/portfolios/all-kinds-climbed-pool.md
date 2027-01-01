@@ -163,3 +163,7 @@ The Piotroski sleeve alone differs on 1,507 days, and no other member's returns 
 | Deflated Sharpe ratio | 0.000 | 0.000 |
 
 Most of the change is one quarter. From January to March 2020, the sleeve was in stocks that lost 39%, and now it is in bills. So the better numbers are no new evidence for the pool.
+
+## Rerun with last year's values as a reader had them then (2027-01-01, #5155)
+
+`piotroski-f-score-sp100` dropped a period from last year's book-to-market when the company restated it later. With that fixed, its own record changes in one quarter, January to March 2024. This pool was rerun too, as of the same time as the earlier record. It stays rejected, and its return, Sharpe ratio and drawdown are the same to three decimals. The `fear` gate held the sleeve out of the market in that quarter.
