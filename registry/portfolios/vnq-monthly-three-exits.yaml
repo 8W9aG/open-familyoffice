@@ -1,0 +1,9 @@
+name: Three ways out of US property
+description: "Each month, combine a VNQ trend rule with two rules that can switch from property to gold or long Treasuries. Use the past 252 daily bars to estimate minimum variance weights with constant-correlation shrinkage. Compare with equal holdings of VNQ, GLD and TLT and each rule alone."
+status: prelive
+weighting: shrunk_min_variance
+window: 252
+strategies:
+  - strategy: vnq-vol-managed-long-trend
+  - strategy: vnq-gld-real-asset-barbell
+  - strategy: vnq-tlt-property-duration-barbell
