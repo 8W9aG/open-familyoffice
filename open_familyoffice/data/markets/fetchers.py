@@ -27,6 +27,7 @@ from open_familyoffice.data.filings import (
     spinoffs,
     xbrl,
     xbrl_class,
+    xbrl_recent,
 )
 from open_familyoffice.data.filings import holdings as sec13f
 from open_familyoffice.data.filings.filing_times import utc_text
@@ -371,14 +372,11 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None, since: str = "") -> li
     """
     del horizon  # a filing has no horizon
     number, share_class, field = xbrl.parse_symbol(symbol)
-    if share_class is not None:
-        document = xbrl_class.cached_document(number, share_class, _sec, last, since)
-    else:
-        if number not in _xbrl_cache:
-            doc = json.loads(_sec(XBRL_URL.format(cik=number)))
-            _xbrl_cache.clear()
-            _xbrl_cache[number] = doc
-        document = _xbrl_cache[number]
+    document = (
+        xbrl_class.cached_document(number, share_class, _sec, last, since)
+        if share_class is not None
+        else xbrl_recent.cached_facts(number, XBRL_URL, _sec, _xbrl_cache)
+    )
     rows = xbrl.series(document, field, since, issuer=symbol.split(".")[0])
     return [Bar(f"{end}T00:00:00+00:00", {"value": value, KNOWN: fred_known(filed)})
             for end, filed, value in rows]  # fmt: skip
