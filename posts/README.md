@@ -67,3 +67,4 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2026-12-31: [My 2027 outlook: Who keeps the cash from the AI boom?](outlook-2027/README.md)
 - 2026-12-31: [Zero Equity Beta at 67% Volatility: Eleven Years of Bitcoin Across Ten Uncorrelated Engines](btc-zero-equity-beta-hard-asset-engines/README.md)
 - 2027-01-01: [One Point Two Eight Equity Beta, Four Hundred Ninety-Seven Basis Points of Roll Drag: Ten Uncorrelated Tests Around IBIT](ibit-three-seventy-six-sharpe-spot-futures-spread/README.md)
+- 2027-01-01: [One Hundred Five Percent Volatility, Fifty-Four Percent Revenue Share, and the Eighty-Five Percent Cliff: Ten Uncorrelated Tests Around Circle (CRCL)](crcl-one-hundred-five-percent-vol-eighty-five-percent-cliff/README.md)

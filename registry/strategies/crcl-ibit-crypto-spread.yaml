@@ -1,0 +1,19 @@
+name: CRCL versus IBIT crypto-issuer relative-value spread
+description: "Monthly market-neutral long-short spread between Circle Internet Group (CRCL) and iShares Bitcoin Trust ETF (IBIT), grounded in Lyons and Viswanath-Natraj (2023), Hornback and Whaley (2025), and docs/tickers/CRCL.md. CRCL carries a 1.12 beta to Bitcoin and 104.77% annual volatility with heavy variance drag, whereas IBIT provides direct regulated spot Bitcoin exposure. Each month it ranks CRCL and IBIT on trailing 42-day return and holds the winner long and the laggard short in equal halves, targeting zero net equity and Bitcoin beta. The benchmark is cash because the book is market-neutral. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [CRCL, IBIT]
+parameters:
+  lookback: 42
+  holdings: 1
+rule:
+  score: return(price, lookback)
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+benchmark: cash
+source:
+  cite: Lyons and Viswanath-Natraj (2023)
+  sample_end: 2020
+  published: 2023
