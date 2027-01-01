@@ -145,7 +145,7 @@ class Replay:
 
 
 def _leaks(visible: Sequence[Contract], at: datetime) -> bool:
-    """Whether a contract given to the strategy holds a payout or a trade after ``at``.
+    """Whether a contract given to the strategy holds a payout, future proposal or later trade.
 
     Args:
         visible: The contracts given to the strategy.
@@ -155,7 +155,12 @@ def _leaks(visible: Sequence[Contract], at: datetime) -> bool:
         True when the feed leaked the future.
     """
     # The trades are in time order, so the last one is the latest.
-    return any(c.payout is not None or (c.trades and c.trades[-1].time > at) for c in visible)
+    return any(
+        c.payout is not None
+        or (c.proposed is not None and c.proposed > at)
+        or (c.trades and c.trades[-1].time > at)
+        for c in visible
+    )
 
 
 def _days(contracts: Sequence[Contract], at: datetime) -> list[datetime]:
@@ -342,7 +347,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                            None, rest.order.limit, end - after,
                            fee_at=venue_fee(rest.contract, fee))  # fmt: skip
                 rest.since = end
-                if end >= min(rest.until, rest.contract.closes):
+                if end >= min(rest.until, rest.contract.trade_end()):
                     pending.pop(market)
                 if got.quantity <= 0:
                     continue
