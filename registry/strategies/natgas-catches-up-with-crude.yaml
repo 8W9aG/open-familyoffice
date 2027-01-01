@@ -1,0 +1,53 @@
+name: Natural gas futures catch up with crude oil
+description: "Brown and Yücel (2008) find that natural gas prices adjust toward a long-run balance with crude oil. Each day this compares the last 63 bars' return of crude oil's front month (Yahoo Finance CL=F, its 5-bar median close, read only as a signal) with that of natural gas futures (NG). It holds NG long from the day that crude leads by more than 20% to the day that the gap closes, short in the mirror case, and bills otherwise. The book is scaled down to a volatility of 20% a year, and a held position stays while its target is within 25% of it. It revises natgas-follows-micro-gold, whose signal was a data fault and whose costs took the whole book. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: natgas-follows-micro-gold
+benchmark: cash
+tickers: [NG]
+datasets:
+  - {dataset: yahoo-finance, symbol: CL=F}
+parameters:
+  quarter: 63
+  week: 5
+  open: 0.2
+  close: 0
+  hold: 252
+  target: 0.2
+  buffer: 0.25
+rule:
+  score:
+    band:
+      of:
+        difference:
+          a:
+            return:
+              of: {median: {of: {series: {dataset: yahoo-finance, symbol: CL=F, field: Close}}, window: week}}
+              window: quarter
+          b: {return: {of: {price: {}}, window: quarter}}
+      open: open
+      close: close
+      window: hold
+  sizing:
+    weights: equal
+    side: sign
+    window: quarter
+    target_volatility: target
+    buffer: buffer
+source:
+  cite: Brown and Yücel (2008)
+  published: 2008
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Top-of-book quotes for NYMEX natural gas futures, in place of the spread that the harness estimates from daily ranges (#1659)."
+    expected: "A much lower cost for each trade and each monthly roll. With no cost at all, the Sharpe ratio over bills is only about +0.11, so the verdict most likely stays rejected."
+    impact: low
+  - dataset: Henry Hub natural gas spot price, daily
+    provider: US Energy Information Administration, through FRED
+    access: key
+    adds: "A gas price with no futures rolls in it, to compare with the spot price of crude oil that the registry already has."
+    expected: "It takes the cost of rolling gas out of the signal, which now leans toward long. The gap would then be the one that the source describes."
+    impact: low
