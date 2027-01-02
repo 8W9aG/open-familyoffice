@@ -1,8 +1,11 @@
-"""Cboe's options strategy benchmark indices, from its daily price files (#3925).
+"""Cboe's options strategy benchmark indices and its VVIX, from its daily price files (#3925).
 
 Each index is the value of a fixed rule that trades listed options. BXM, for example, holds the
 S&P 500 and sells a one-month call on it each month. Cboe publishes one CSV for each index, with a
 ``DATE`` column and the index's close. It posts a day's row at about 22:30 UTC on that day.
+
+VVIX is no strategy. It is the volatility of the VIX that the prices of VIX options imply, in
+percent a year. Strategies read it as a signal, so its ticker is untradable.
 
 Cboe's terms allow a copy for personal use only, and forbid publishing the values. So the
 dataset is ``publish: derived``: the values stay private on the Modal Volume. The maintainer
@@ -29,8 +32,9 @@ URL = "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/{symbol}_Hist
 MAX = 5 * 1024 * 1024  # the most bytes that a file may have: the longest has 230 KB in 2026
 # The first true daily row of a series with bad rows before it. PUT has 7 rows from 1991 to 2004,
 # then one each day. CLL falls 19.8% on its day here and stays there, while BXM moves 0.2%. Its
-# put bounds its loss. So the rows before are on another basis.
-FIRST = {"PUT": date(2007, 1, 3), "CLL": date(2009, 10, 16)}
+# put bounds its loss. So the rows before are on another basis. VVIX has 150 rows in 2006, with
+# gaps of weeks and values that can't be true, such as 15.71 on 2006-03-15. Then it has one each day.
+FIRST = {"PUT": date(2007, 1, 3), "CLL": date(2009, 10, 16), "VVIX": date(2007, 1, 3)}
 # Rows that are false. CLL falls 5.4% on this day, where the S&P 500 falls 0.8%. It gains 12.4%
 # on the next, where the S&P 500 gains 4.6%. A collar moves less than the stocks that it holds.
 FALSE = {"CLL": frozenset({date(2020, 2, 28)})}

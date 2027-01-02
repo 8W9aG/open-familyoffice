@@ -58,6 +58,13 @@ def test_the_collar_s_false_row_and_its_rows_on_another_basis_are_left_out():
     assert kept == ["2009-10-16", "2020-02-27", "2020-03-02"]
 
 
+def test_the_vvix_starts_at_its_first_full_year():
+    days = ("03/15/2006", "12/29/2006", "01/03/2007", "01/04/2007")
+    text = "DATE,VVIX\n" + "".join(f"{d},80.0\n" for d in days)
+    kept = [b.time[:10] for b in cboe_indices.bars(text, "VVIX")]
+    assert kept == ["2007-01-03", "2007-01-04"]
+
+
 @pytest.mark.parametrize("value", ["0.0", "-1.0", "nan", "inf"])
 def test_a_close_that_is_no_price_is_refused(value):
     with pytest.raises(ValueError, match=f"^BXM: the close of 01/03/2007 is {value}$"):
@@ -114,8 +121,15 @@ def test_each_index_is_a_tradable_options_ticker_with_its_costs(index):
 
 
 def test_a_spread_holds_from_its_series_first_day():
-    for symbol, first in cboe_indices.FIRST.items():
-        assert REGISTRY.tickers[f"CBOE-{symbol}"].spread.since == first
+    for symbol in INDICES:
+        if first := cboe_indices.FIRST.get(symbol):
+            assert REGISTRY.tickers[f"CBOE-{symbol}"].spread.since == first
+
+
+def test_the_vvix_is_a_signal_that_no_strategy_can_hold():
+    ticker = REGISTRY.tickers["CBOE-VVIX"]
+    assert not ticker.tradable and ticker.replication is None and ticker.spread is None
+    assert ticker.sources == (units.Source("cboe-indices", "VVIX"),)
 
 
 def test_the_options_market_is_priced_up_to_daily_and_a_draw_lands_on_it():
