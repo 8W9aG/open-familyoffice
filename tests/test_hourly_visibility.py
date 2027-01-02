@@ -197,6 +197,8 @@ def test_the_harness_market_keeps_each_ticker_s_currency(monkeypatch):
 
 
 def test_a_climb_charges_each_run_the_net_dividends(monkeypatch):
+    from dataclasses import replace
+
     from open_familyoffice import climb
     from tests.test_harness import AT, FREE
     from tests.test_portfolios import TARGETS, _world
@@ -204,7 +206,7 @@ def test_a_climb_charges_each_run_the_net_dividends(monkeypatch):
     reg, _p, records = _world()
     net = {"AAA": {}, "BBB": {}}
     seen = []
-    monkeypatch.setattr(climb.portfolios, "net_dividends", lambda *_a: net)
+    monkeypatch.setattr(climb.portfolios, "withheld", lambda m, *_a: replace(m, dividends=net))
     monkeypatch.setattr(climb, "simulate", lambda m, *_a, **_k: seen.append(m.dividends))
     climb.alone_runs(reg, records, ["a", "b"], TARGETS, AT, climb.Settings(FREE))
     assert seen and all(d is net for d in seen)

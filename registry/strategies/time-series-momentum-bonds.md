@@ -6,7 +6,7 @@ Draw `draw-1204001427`: a revise draw for `time-series-momentum-etf` (monthly, i
 
 - **Claim:** Bond ETFs trend, so each one's 12-month total return less bills predicts the sign of its next month.
 - **Rule:** Each month, hold each of TLT, IEF, AGG and HYG long if its 12-month total return beats bills, else short, weighted by inverse volatility.
-- **Result:** Sharpe +0.14 against 1/N's +0.19 from 2003 to 2026, with a drawdown of 13% against 26%; rejected.
+- **Result:** Sharpe +0.11 against 1/N's +0.19 from 2003 to 2026, with a drawdown of 13% against 26%; rejected.
 
 ## What failed in `time-series-momentum-etf`
 
@@ -81,3 +81,7 @@ The family's 11 trials were rerun with this one (`--family`). No member's verdic
 ## Literature issues opened
 
 None. Its sources are reviewed already (`docs/literature/time-series-momentum.md`, `time-series-momentum-is-it-there.md`).
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +2.46% to +2.26%, and the daily Sharpe ratio over bills went from +0.142 to +0.108. The figures above, other than those in the summary, are from earlier runs.

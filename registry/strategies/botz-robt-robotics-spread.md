@@ -39,3 +39,7 @@ Expected: positive net Sharpe above cash with near-zero `Mkt-RF` beta. Refuted i
 ## The result
 
 **Rejected.** The pair neutralized equity exposure (`Mkt-RF = -0.019`, `R² = 0.012`), posted `+0.32%/yr` FF5+Mom alpha, and delivered `+0.53` post-2019 out-of-sample Sharpe. However, `13.21%` cumulative trading costs (driven by `ROBT`'s 19 bps spread) left full-sample net return at `+2.43%` a year versus cash's `+2.84%`, for a Sharpe of `-0.05`, drawdown `-22.79%`, and DSR `0.448`.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +2.43% to +2.40%, and the daily Sharpe ratio over bills went from -0.045 to -0.051. The figures above, other than those in the summary, are from earlier runs.

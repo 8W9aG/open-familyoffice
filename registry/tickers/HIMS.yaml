@@ -1,0 +1,19 @@
+name: "Hims & Hers Health"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+# U.S. domestic NYSE issuer (CIK 1773751; listed via Oaktree Acquisition Corp
+# SPAC merger on 2021-01-21); direct-to-consumer telehealth platform for
+# dermatology, sexual health, mental health, and weight management.
+sources:
+  - dataset: yahoo-finance
+    symbol: HIMS
+  - dataset: sec-edgar
+    symbol: "1773751"
+  - dataset: sec-xbrl
+    symbol: "1773751"
+  - dataset: sec-insiders
+    symbol: "1773751"
+wikipedia: "Hims_&_Hers_Health"
+aliases: ["hims & hers", "hims and hers", "hims & hers health"]

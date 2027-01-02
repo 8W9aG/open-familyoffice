@@ -6,7 +6,7 @@ Issue #928. This thesis is committed before any test.
 
 - **Claim:** Firms that change their filings the most underperform over the next months.
 - **Rule:** Each month, hold the 20 S&P 100 members with the most similar new filing long and the 20 least similar short.
-- **Result:** Sharpe −0.24 against buy-and-hold's +0.97 from 2009 to 2026, with a drawdown of 23% against 36%; rejected.
+- **Result:** Sharpe −0.29 against buy-and-hold's +0.97 from 2009 to 2026, with a drawdown of 24% against 36%; rejected.
 
 ## The claim
 
@@ -68,3 +68,7 @@ Costs summed to 34.7% of the starting capital, about 1.9% a year. Turnover was 2
 **What it means.** The thesis is refuted on each of its tests. The net return is below cash, the net Sharpe ratio is far below 1/N's, the DSR fails, and the most similar fifth does not beat the least similar fifth before costs. So costs did not eat a signal: there was no signal to eat. That agrees with the decay that the thesis expected, but goes further. The thesis expected about half the paper's 0.27% to 0.45% a month, and found none, on the large, closely watched stocks where the paper's alpha is weakest. A test on all EDGAR firms, value-weighted, or on the paper's other measures, would be a new trial (#7), and is not part of this one.
 
 **Runs.** This is the rule's one test. Two earlier runs tested nothing: the first held no stock (`sec-text` had no back-fill delay, fixed in #1549), and the second ran on quarterly prices (#1548, fixed in #1566).
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +0.18% to -0.04%, and the daily Sharpe ratio over bills went from -0.240 to -0.287. The figures above, other than those in the summary, are from earlier runs.

@@ -6,7 +6,7 @@ A revision of `time-series-momentum-etf` in the `time-series-momentum` family, d
 
 - **Claim:** Trend in commodity funds earns more when it is held long and short, because a short collects the roll cost that the fund's holder pays.
 - **Rule:** Each month, hold each of GLD, SLV, USO, DBA, DBB and DBE long if its 252-day total return beats bills, else short, at 0.15 / σ / 6, capped at a sixth.
-- **Result:** Sharpe +0.17 against buy and hold's +0.21 from 2005 to 2026, with a drawdown of 24% against 65%; rejected.
+- **Result:** Sharpe +0.16 against buy and hold's +0.21 from 2005 to 2026, with a drawdown of 25% against 65%; rejected.
 
 ## What failed in `time-series-momentum-etf`
 

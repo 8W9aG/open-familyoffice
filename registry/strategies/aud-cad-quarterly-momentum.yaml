@@ -1,0 +1,29 @@
+name: Follow the stronger commodity currency for a quarter
+description: "Each quarter buy the Australian or Canadian dollar that gained more against the US dollar over 63 weekdays and short the other. Split gross exposure equally. Staggered export receipts could sustain the lead. Compare with US bills."
+horizon: quarterly
+status: prelive
+benchmark: cash
+tickers: [AUDUSD, CADUSD]
+parameters:
+  window: 63
+  holdings: 1
+rule:
+  score:
+    return:
+      of: {price: {days: weekdays}}
+      window: window
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+source:
+  cite: Menkhoff, Sarno, Schmeling and Schrimpf (BIS Working Paper 366)
+  sample_end: 2010-01-31
+  published: 2011-12-13
+wanted:
+  - dataset: Three-month AUD and CAD forward bid and ask quotes against USD
+    provider: LSEG
+    access: paid
+    adds: Executable quarterly roll prices in place of monthly interbank rate gaps.
+    expected: Check whether the return survives actual funding costs on both legs.
+    impact: medium

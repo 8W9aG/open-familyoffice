@@ -6,7 +6,7 @@ Draw `draw-1224210422`: a revise draw for an hourly strategy in the bonds market
 
 - **Claim:** The FOMC windows carry the trend in long yields whatever its sign, so trading TLT on the trend's side in them beats bills.
 - **Rule:** In the 48 hours around each FOMC statement, hold TLT long while the 10-year yield is below its one-year mean and short while above, else bills.
-- **Result:** Sharpe -0.00 and +1.7% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 13%; rejected.
+- **Result:** Sharpe -0.01 and +1.7% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 13%; rejected.
 
 ## The claim
 
@@ -127,3 +127,7 @@ The long side did about as well as the parent's, with +25 basis points a meeting
 ## Literature
 
 No new issue was opened. #1084 already asks for the review of Hillenbrand (2025), and Moskowitz, Ooi and Pedersen (2012) has its review here.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +1.69% to +1.66%, and the daily Sharpe ratio over bills went from -0.002 to -0.011. The data also changed between the two runs, so the correction is not the only cause. The figures above, other than those in the summary, are from earlier runs.

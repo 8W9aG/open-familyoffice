@@ -1,0 +1,25 @@
+name: HIMS, WMT, and IEF retail-demand shield
+description: "Monthly macro-filtered inverse-volatility sleeve across Hims & Hers Health, Inc. (HIMS), Walmart Inc. (WMT), and iShares 7-10 Year Treasury Bond ETF (IEF), conditioned on non-falling real retail sales (FRED RRSFS), grounded in Ashwood et al. (2017), Sinkinson and Starc (2019), and docs/tickers/HIMS.md. Pairing high-growth cash-pay telehealth with defensive mass-market retail and intermediate Treasuries captures U.S. consumer spending expansions while exiting into Treasury bills when real retail sales contract. Each month it holds qualifying sleeves with positive 126-day return when 63-day RRSFS return is at or above zero, weighted inversely by 63-day volatility to a 10% target. The benchmark is 1/N of HIMS, WMT, and IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [HIMS, WMT, IEF]
+datasets:
+  - {dataset: fred, symbol: RRSFS}
+parameters:
+  trend_window: 126
+  retail_window: 63
+  vol_window: 63
+  target_vol: 0.10
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero and return(series(fred.RRSFS), retail_window) >= $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Ashwood et al. (2017); Sinkinson and Starc (2019)
+  sample_end: 2013
+  published: 2019
