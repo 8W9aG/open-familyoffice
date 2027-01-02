@@ -76,7 +76,7 @@ Check the original rules for each meeting and rate bound first. Rule hashes alon
 Map buys of Yes and sales of No to positive flow. Reverse the sign for the other trades.
 Freeze that convention and the size thresholds before testing later meetings.
 Compare next-half-hour returns against a model with only the venue's own lags. Cluster errors by meeting and repeat with shifted clocks.
-This tests a proposed horizon in one category. The registry alone cannot confirm complete pairs.
+This tests a proposed horizon in one category. The registry alone gives no count of complete pairs.
 
 **Execution needs more data.** Neither trade feed supplies synchronized historical books or receipt times.
 The football snapshots in `kalshi-matches` cover one venue at selected times.
