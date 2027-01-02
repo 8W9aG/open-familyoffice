@@ -192,3 +192,4 @@ This page lists each idea of the search from 27 December 2026, with its result a
 - **From a web search on 30 December:** property and credit funds when they first list; the market on days with large dividend payments; spread positions in commodity futures; exchange-traded notes far above their value. Coins before a release of tokens need dates that cost USD 300 a month.
 - **Done earlier:** the first form 13D on ordinary companies was in `filing-events.md`, with a t of 1.1 to 2017.
 - **Needs data that we don't have:** UK investment trusts, listed parents in Korea and Japan.
+- **Failed on 2 January 2027:** 200 monthly rules on 20 random FRED series, in [the first draw](fred-ten-signals.md) and [the second](fred-ten-signals-2.md). Seven had a chance of 5% or less, and luck gives about 10. The best ratio was 0.73, and no rule passed.
