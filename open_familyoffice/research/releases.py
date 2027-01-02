@@ -26,6 +26,7 @@ DELAYS: Mapping[str, float] = {
     # Weekly. The graph reads a week on its Sunday.
     "CCSA": 11.0, "FINCP": -3.0, "GASREGW": -6.0, "ICSA": 4.0, "NFCI": 3.0, "TREAST": -3.0,
     "WSHOMCB": -3.0,
+    "NFCINONFINLEVERAGE": 3.0,  # the same release as NFCI, measured on 2027-01-02
     # Monthly.
     "ADPMNUSNERSA": 3.0, "CP0000EZ19M086NEST": 17.0, "CPIAUCSL": 12.5, "FEDFUNDS": 1.0,
     "IPN213111S": 16.0,  # the same release as INDPRO

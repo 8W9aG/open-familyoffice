@@ -129,6 +129,7 @@ FRED = {
     "T10Y3M": ("daily", "diff"),
     "T5YIE": ("daily", "diff"), "T10YIE": ("daily", "diff"), "TREAST": ("weekly", "log"),
     "WSHOMCB": ("weekly", "diff"),
+    "NFCINONFINLEVERAGE": ("weekly", "diff"),
     "TRFVOLUSM227NFWA": ("monthly", "log"),
     # The real effective exchange rates of the BIS (#5079).
     **{f"RB{c}BIS": ("monthly", "log") for c in ("AU", "CA", "CH", "GB", "JP", "NZ", "XM")},
