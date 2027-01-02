@@ -6,7 +6,11 @@
 
 **Sample.** The English pages of 2,002 US companies that have prices. Wikidata links each page to an SEC number. The list is the one of 2 January 2027, so it can lack some companies that failed early.
 
-**Bad-news section.** The edit's note names a section with one of these words: controversy, controversies, criticism, lawsuit, litigation, legal, scandal, fraud, investigation, fine, settlement, recall, violation, allegation, misconduct, safety, environmental or antitrust.
+**Bad-news section.** The edit's note names a section with one of these words:
+
+- controversy, controversies, criticism, scandal, fraud, allegation, misconduct, violation.
+- lawsuit, litigation, legal, investigation, fine, settlement, antitrust.
+- recall, safety, environmental.
 
 **Scrub.** An edit that removes 300 bytes or more from a bad-news section. The edit isn't a revert, and a bot didn't make it.
 
@@ -23,4 +27,10 @@
 
 **Return.** Each day, the mean return of the open positions, less the mean return of all sample companies with prices that day. Shares under USD 5 and under USD 2 million of median daily volume are left out. The years are 2008 to 2026.
 
-**Bar.** A monthly t-statistic of 2.5 or more, the same sign to 2017 and from 2018, and a mean gain of 1% or more for each trade before costs. If a test passes, it then goes to the harness with real costs on USD 100,000. No other threshold or hold time is tried.
+**Bar.** A test needs all three of these:
+
+- a monthly t-statistic of 2.5 or more.
+- the same sign to 2017 and from 2018.
+- a mean gain of 1% or more for each trade before costs.
+
+ If a test passes, it then goes to the harness with real costs on USD 100,000. No other threshold or hold time is tried.
