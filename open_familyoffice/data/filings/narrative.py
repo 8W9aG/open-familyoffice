@@ -26,7 +26,7 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice.data.filings import filings, xbrl
+from open_familyoffice.data.filings import filings, stale_facts, xbrl
 from open_familyoffice.data.filings.narrative_prompt import (
     FORMAT_INSTRUCTION as FORMAT_INSTRUCTION,
 )
@@ -59,7 +59,7 @@ FOLDER = "narratives"
 API_URL = "https://api.deepseek.com/chat/completions"
 API_KEY_ENV = "DEEPSEEK_API_KEY"
 DEFAULT_MODEL = "deepseek-flash"
-DEFAULT_PROMPT = "v2"
+DEFAULT_PROMPT = "v3"
 # The thinking effort (``reasoning_effort``), set because the default can change. "high" is
 # DeepSeek's default on 2026-12-26. Each artifact records it.
 EFFORT = "high"
@@ -229,17 +229,20 @@ def call_llm(
     return json.loads(content), str(reply.get("model", model_id))
 
 
-def _xbrl_snapshot(document: Mapping[str, Any], as_of_day: str) -> dict[str, float]:
+def _xbrl_snapshot(
+    document: Mapping[str, Any], as_of_day: str, prompt_version: str = DEFAULT_PROMPT
+) -> dict[str, float]:
     """Extract the latest annual XBRL base-year values filed on or before ``as_of_day``.
 
     Args:
         document: Parsed SEC XBRL company-facts JSON.
         as_of_day: Filing acceptance date ``YYYY-MM-DD``.
+        prompt_version: Versions 1 and 2 keep stale figures for reproducibility.
 
     Returns:
         Dictionary of available base-year financial fields known as of ``as_of_day``.
     """
-    snapshot: dict[str, float] = {}
+    latest: dict[str, Sequence[Bar]] = {}
     for field in dcf.XBRL_FIELDS:
         known = [
             (end, filed, val)
@@ -249,8 +252,11 @@ def _xbrl_snapshot(document: Mapping[str, Any], as_of_day: str) -> dict[str, flo
         if known:
             # Prefer the newest fiscal period end, then the newest filing vintage for that period.
             known.sort(key=lambda row: (row[0], row[1]))
-            snapshot[field] = float(known[-1][2])
-    return snapshot
+            end, _, value = known[-1]
+            latest[field] = (Bar(end, {"value": float(value)}),)
+    if prompt_version not in ("v1", "v2"):
+        latest = stale_facts.fresh(latest)
+    return {field: bars[0].values["value"] for field, bars in latest.items() if bars}
 
 
 def select_filings(
@@ -458,7 +464,7 @@ def fetch(
             if error.code != filings.NOT_FOUND:
                 raise
             continue
-        snapshot = _xbrl_snapshot(facts, filing.accepted[:10])
+        snapshot = _xbrl_snapshot(facts, filing.accepted[:10], prompt_version)
         try:
             stories = read_or_call(
                 root, cik, filing, model_id, prompt_version, parts, snapshot, invoke
