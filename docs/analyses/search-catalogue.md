@@ -207,3 +207,4 @@ This page lists each idea of the search from 27 December 2026, with its result a
 - **Failed at gate 3, on 2 January 2027:** three rules of [batch 2](search-batches.md). Shares bought after a large cash payout had -0.72% a trade before costs to 2017. New listings sold short after one year had -0.83%. Buyers bought after a share deal closes had +1.42%, in 54 trades with a t of 0.84.
 - **Can't be tested, on 2 January 2027:** forced purchases of undelivered shares. Nasdaq's site blocks scripts, and the SEC's copy comes two weeks late ([batch 1](search-batches.md)).
 - **Failed at gate 3, on 3 January 2027:** [ranges for the close of the S&P 500 at Kalshi](search-batches.md). +0.57 cents a contract after fees to June 2024, with a t of 0.32. Kalshi's prices beat our model.
+- **Stopped at gate 1, on 3 January 2027:** [companies that wind up and pay out their cash](search-batches.md). Only 20 cases have prices, and some of them aren't real.

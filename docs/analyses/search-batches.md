@@ -167,3 +167,9 @@ The run was on 2027-01-03, once, on 543 days to June 2024. There were 1,467 quot
 
 Kalshi's middle price was a better forecast than our model. Its mean squared error was 0.1590, against 0.1607 for the model. Cheap ranges weren't too dear here: those at 5 cents or less cost 3.4 cents on average, and 5.1% of them won. So the loss of takers in the study doesn't show in this market. The days from July 2024 were not read.
 
+### Idea 2: companies that wind up and pay out their cash
+
+**Stopped at gate 1.** Large funds often can't keep a share that will soon stop trading. But we have too few cases. Two exact phrases in the SEC's text search, in 8-K filings and proxy papers, name 559 companies from 2001. Only 72 have prices here. Of these, 20 stopped trading within 900 days and traded USD 100,000 a day, the first in 2014. Some of the 20 aren't real cases, such as `CIT` and `EFC`. That is about one a year, and the skill asks for 100 events.
+
+Part of the cash is also paid after the last trading day, and our prices don't show it.
+
