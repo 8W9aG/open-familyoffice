@@ -2,6 +2,12 @@
 
 Draw `draw-0102132313`: an explore draw for a daily portfolio in the FX market. It suggested four strategies and the `shared_pool` weighting, and this unit takes all five as drawn. This thesis was written before any test of this unit.
 
+## In brief
+
+- **Claim:** Four timing rules on different assets, at fixed shares of the risk, beat the best of them alone.
+- **Rule:** Hold a multi-asset trend rule, a chip-stock switch and two crypto gates at 2.5% a year for each asset class, and keep unused capital in bills.
+- **Result:** +6.76% a year against bills' +3.82% from 1981 to 2027, with Sharpe +0.66 and a drawdown of 7.9%; paper trade.
+
 ## The claim
 
 Four timing rules on different assets, each with a fixed share of the risk and with idle capital in bills, have a higher Sharpe ratio over bills together than the best of them has alone.
@@ -60,3 +66,62 @@ Refuted if one of these is true:
 - The maximum drawdown is more than 13%, three times the volatility of three unrelated classes at 2.5% each.
 - In the sized years, the two crypto rules give more than half of the variance.
 - The deflated Sharpe ratio is below 0.95.
+
+## The result
+
+The harness says **paper trade**, but **the thesis is refuted**: one member alone beat the pool. The run covers 1981-10-02 to 2027-01-01, 16,004 periods, with `scripts/backtest_portfolios.py --betting`. It was the only run. All figures are net of costs and before UK tax, with dividends net of the tax withheld at source.
+
+| Metric | This unit | Bills |
+| --- | --- | --- |
+| A year | +6.76% | +3.82% |
+| Volatility | 4.4% | 0.3% |
+| Sharpe ratio over bills | +0.66 | |
+| Maximum drawdown | 7.9% | 0.0% |
+
+Each check that decides the verdict passes. The five refutations, with Sharpe ratios from daily returns:
+
+| Test | Result | Refuted? |
+| --- | --- | --- |
+| Above the trend rule alone, from 1995-02-03 | +0.78 against +0.60 | no |
+| Above the stock switch alone, from 1983-11-03 | +0.67 against +0.51 | no |
+| Above `crypto-baa-turn` alone, from 2016-11-16 | +0.88 against +0.94 | **yes** |
+| Above `fil-btc-trend-gate` alone, from 2022-01-30 | +0.51 against −0.54 | no |
+| Above the equal mix in the sized years, from 2022-01-30 | +0.51 against −0.24 | no |
+| Maximum drawdown at most 13% | 7.9% | no |
+| Crypto at most half of the variance in the sized years | 13% | no |
+| Deflated Sharpe ratio at least 0.95 | 1.000, over 1 trial | no |
+
+I drew 4,000 bootstrap samples of the paired daily returns, in blocks of 63 days. The 95% intervals of the gaps are:
+
+- **Trend rule:** −0.02 to +0.39.
+- **Stock switch:** −0.01 to +0.32.
+- **`crypto-baa-turn`:** −0.72 to +0.64. So the test that refutes the thesis can't tell the two apart.
+- **Equal mix:** −0.04 to +1.60.
+
+Only the gap over Filecoin's rule is clear of zero.
+
+## Don't read "paper trade" as an edge
+
+**About half of the result comes from two stocks picked with hindsight.** The stock switch gives 48% of the return over bills, the trend rule 46%, `crypto-baa-turn` 9% and Filecoin's rule −2%. The switch holds `AAPL` and `TSM`, which were picked in 2026 because they had become two of the largest companies. No check of the harness measures that choice. The deflated Sharpe ratio counts one trial, and the spec doesn't set `chosen_by_results`, because the draw chose the members.
+
+I measured the following after the test, so none of it is a test of the thesis:
+
+- **Without the switch,** the other three parts have a Sharpe ratio of +0.69 from 1995-02-03, against the pool's +0.78. The 95% interval of the gap is −0.10 to +0.28. So the pool doesn't rest on the switch alone, but its first 12 years do: until 1995 no other member has a size.
+- **In the sized years, the trend rule alone beat the pool,** at +0.75 against +0.51. Both crypto rules added risk and almost no return: +0.1% a year from `crypto-baa-turn`, and −0.5% from Filecoin's rule.
+
+## Why the mix helped less than expected
+
+- **The two large members move together.** In the sized years, the trend rule and the stock switch have a correlation of 0.54, and the trend rule can hold three US stock funds at once. They give 86% of the variance. So three shares of the risk act more like two.
+- **Crypto had less than an equal share, mostly by design.** It gives 13% of the variance, against 45% from the switch and 41% from the trend rule. Two rules at 1.25% each, with a correlation of 0.38, have a volatility near 2.1% together, not 2.5%. They also move little with the other two.
+- **The pool never ran short of capital.** It never scaled a request down, and its mean gross exposure is 31%. So the pro rata rule had no effect.
+- **Currencies are a small part.** Only the trend rule holds `EURUSD` and `USDJPY`. This unit says almost nothing about the FX market that the draw named.
+
+## What it did without
+
+- **Companies that failed.** A switch between two stocks chosen from a list of the largest companies of each past year would remove the main hindsight.
+- **Delisted coins.** `fil-btc-trend-gate` already asks for a crypto history without survivorship, so this spec doesn't repeat it under `wanted`.
+- **A paper trade.** A pool with `risks` can't be `live` yet, because the paper records are too short to size from.
+
+## Literature issues opened
+
+None. The sources above are reviewed in `docs/literature/`. Detzel and others (2021), the source of `fil-btc-trend-gate`, has the open issue #1064.
