@@ -1,0 +1,43 @@
+{
+  "id": "draw-1215022246",
+  "drawn_at": "2026-12-15T02:22:46.968187+00:00",
+  "seed": 968187,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "P1",
+      "F2",
+      "D2",
+      "E1",
+      "E3"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "sec-13f",
+      "databento-cme",
+      "polymarket-prices",
+      "spinco-prices",
+      "sec-insiders"
+    ],
+    "ideas": [
+      "D1 (data_through 2026-05-16): **The ghost-game home share, out of sample.** The home share in 2024/25 (38.6%) was below",
+      "D1 (data_through 2026-05-16): **Draws at Pinnacle's close.** Flat draws at Pinnacle's close returned +0.8% a bet from",
+      "D1 (data_through 2026-05-16): **Mid-priced sides.** Outcomes priced at 0.4 to 0.6 won 2 points less often than their",
+      "E3 (data_through 2026-05-02): **The draw carries the margin.** At Pinnacle's close, E3 draws from 0.2 to 0.4 lost 4.4% a",
+      "E3 (data_through 2026-05-02): **Short favourites in the fourth tier.** At Pinnacle's close, E3 outcomes priced over 0.6"
+    ]
+  },
+  "branch": "experiment/draw-1215022246",
+  "driver": "agy/gemini-4-neon-high"
+}
