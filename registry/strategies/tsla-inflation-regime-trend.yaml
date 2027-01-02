@@ -1,0 +1,25 @@
+name: TSLA inflation-discipline trend
+description: "Monthly single-asset inflation-gated trend strategy on Tesla, Inc. (TSLA), grounded in Moreira and Muir (2017), Nykvist and Nilsson (2015), and docs/tickers/TSLA.md. Rising inflation expectations compress high-multiple growth equities and raise battery raw-material costs. Each month it holds TSLA scaled to a 12% volatility target when TSLA's trailing 63-day return is positive and 10-year breakeven inflation (FRED T10YIE) is at or below its trailing 126-day mean, holding Treasury bills otherwise. The benchmark is TSLA bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [TSLA]
+datasets:
+  - {dataset: fred, symbol: T10YIE}
+parameters:
+  trend_window: 63
+  infl_window: 126
+  vol_window: 63
+  target_vol: 0.12
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero and series(fred.T10YIE) <= mean(series(fred.T10YIE), infl_window)
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017); Nykvist and Nilsson (2015)
+  sample_end: 2015
+  published: 2017
