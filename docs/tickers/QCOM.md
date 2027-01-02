@@ -80,6 +80,8 @@ Four existing strategies in `registry/strategies/` include `QCOM` as part of a m
 - `sndk-semi-vol-managed-trend`: `candidate` (net Sharpe 0.351), weekly volatility-managed trend across ten semiconductor equities including `QCOM`.
 - `sndk-mu-earnings-diffusion`: `rejected` (net Sharpe 0.174), testing post-`MU` earnings diffusion across nine semiconductor peers including `QCOM`.
 
+**Note, 2027-01-02 (#2762):** `sndk-mu-earnings-diffusion` now reads every `MU` earnings release since 2004, where it read those since December 2017. Its Sharpe ratio falls to −0.348, its drawdown is −77.1%, and its DSR is 0.022. The verdict stays `rejected`.
+
 No prior single-name strategy or dedicated research draw focused solely on `QCOM`.
 
 ## 7. This quarter

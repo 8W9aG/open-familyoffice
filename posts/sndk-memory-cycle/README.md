@@ -71,6 +71,8 @@ We implemented and ran all ten strategies causally net of spreads, fees, and UK 
 | 9 | `sp100-post-inclusion-fade` | Monthly, 1962–2026 (16,351d) | +4.6% | — | — | 0.0% (0% exposure) | — | **rejected** |
 | 10 | `sndk-memory-wfe-pairs` | Daily, 1984–2026 (10,656d) | −40.0% | −3.12 | — | −100.0% | 0.0000 | **rejected** |
 
+**Note, 2027-01-02 (#2762):** `sndk-mu-earnings-diffusion` now reads every `MU` earnings release since 2004, where it read those since December 2017. Its Sharpe ratio falls to −0.348, its drawdown is −77.1%, and its DSR is 0.022. The verdict stays `rejected`. The table and the text show the earlier run.
+
 ## 5. What worked, what failed, and takeaway for 2027
 
 **What worked:**

@@ -76,6 +76,8 @@ No standalone `nvda-*` strategy suite exists yet, and no prior draw targeted `NV
 - **Other candidates (8):** `financial-comps-sp100` (Sharpe 0.57), `amd-semi-tech-leaders-rotation` (0.43), `asml-foundry-customer-lead` (0.42), and `amd-nvda-leader-diffusion` (0.39). Also `stx-storage-leaders-rotation` (0.38), `pwr-ai-power-stack-rotation` (0.38), `sndk-semi-vol-managed-trend` (0.35), and `tsm-silicon-stack-winner-take-all` (0.32).
 - **Rejected (5):** `narrative-dcf-sp100` (Sharpe 0.27), `pwr-hyperscaler-grid-lead` (0.26), `soxx-nvda-breadth-confirmation` (0.26), `sndk-mu-earnings-diffusion` (0.17), and `smh-megacap-breadth-filter` (0.07).
 
+**Note, 2027-01-02 (#2762):** `sndk-mu-earnings-diffusion` now reads every `MU` earnings release since 2004, where it read those since December 2017. Its Sharpe ratio falls to −0.348, its drawdown is −77.1%, and its DSR is 0.022. The verdict stays `rejected`.
+
 Multi-asset rotations and two-leg switches pairing `NVDA` with cloud (`MSFT`), power (`GEV`), or foundry (`TSM`) counterparts clear project gates reliably. Breadth filters and short-window diffusion signals do not.
 
 ## 7. This quarter
