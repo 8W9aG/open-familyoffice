@@ -1,0 +1,23 @@
+name: NVO versus JNJ pharma relative-value spread
+description: "Monthly market-neutral long-short relative-momentum spread between Novo Nordisk A/S (NVO) and Johnson & Johnson (JNJ), grounded in Lakdawalla (2018), Cunningham, Ederer, and Ma (2021), and docs/tickers/NVO.md. Pairing concentrated metabolic-disease innovation against diversified US healthcare neutralizes broad sector beta while capturing multi-year product-cycle and patent-cliff divergence across 45 years. Each month it ranks NVO and JNJ on trailing 126-day return, going long the leader and short the laggard with inverse-volatility leg weights scaled to a 10% annualized volatility target. The benchmark is cash because the book is market-neutral. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [NVO, JNJ]
+parameters:
+  lookback: 126
+  vol_window: 63
+  target_vol: 0.10
+  holdings: 1
+rule:
+  score: return(price, lookback)
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long_short
+    top: holdings
+    target_volatility: target_vol
+benchmark: cash
+source:
+  cite: Lakdawalla (2018); Cunningham, Ederer, and Ma (2021)
+  sample_end: 2018
+  published: 2021
