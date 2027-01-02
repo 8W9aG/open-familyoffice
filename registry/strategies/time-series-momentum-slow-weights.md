@@ -95,3 +95,7 @@ This strategy holds `USO`, which had no registered spread. So each fill paid an 
 | Deflated Sharpe ratio | 0.113 | 0.116 |
 
 The verdict does not change.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +5.80% to +5.72%, and the daily Sharpe ratio over bills went from +0.325 to +0.319. The figures above, other than those in the summary, are from earlier runs.

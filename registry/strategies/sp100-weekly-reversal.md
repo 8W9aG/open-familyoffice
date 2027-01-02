@@ -70,3 +70,7 @@ None opened. Lehmann (1990) has its review in `docs/literature/weekly-reversal-l
 ## Note, 2026-12-25: a purchase spends only the cash that the bar has
 
 When the volume cap cut a sale, the purchase beside it still filled in full. So the run held more than its limit. Now the purchase waits for the sale (#4243). The rerun at the record's time also uses the units that remain after each cost (#4000). The Sharpe ratio goes from −3.62 to −5.10, and the largest drawdown stays at 100.0%. The verdict stays *rejected*. The book is almost empty at the end, so the flat fee of a trade decides this ratio. The size of the change has no meaning. The text above keeps the figures of the earlier run.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from -42.75% to -43.08%, and the daily Sharpe ratio over bills went from -5.101 to -5.149. The figures above, other than those in the summary, are from earlier runs.

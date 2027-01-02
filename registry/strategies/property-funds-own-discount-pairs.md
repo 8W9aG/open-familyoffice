@@ -144,3 +144,7 @@ On 2027-01-01 the harness ran the rule again after undoing Yahoo's 2025-01-23 ex
 ## Literature issues
 
 None was opened. The paper has a [page](../../docs/literature/exploiting-closed-end-fund-discounts.md). This was an unattended run with no web search.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +2.47% to +1.78%, and the daily Sharpe ratio over bills went from +0.132 to +0.033. The figures above, other than those in the summary, are from earlier runs.

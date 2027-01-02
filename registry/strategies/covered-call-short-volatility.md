@@ -115,3 +115,7 @@ This test does not show that the variance premium is gone. It shows that a month
 ## Literature
 
 Both sources have their reviews in `docs/literature/`, so this draw opens no literature issue.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +0.74% to +0.57%, and the daily Sharpe ratio over bills went from -0.178 to -0.212. The figures above, other than those in the summary, are from earlier runs.

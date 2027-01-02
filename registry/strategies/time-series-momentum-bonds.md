@@ -81,3 +81,7 @@ The family's 11 trials were rerun with this one (`--family`). No member's verdic
 ## Literature issues opened
 
 None. Its sources are reviewed already (`docs/literature/time-series-momentum.md`, `time-series-momentum-is-it-there.md`).
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +2.46% to +2.26%, and the daily Sharpe ratio over bills went from +0.142 to +0.108. The figures above, other than those in the summary, are from earlier runs.

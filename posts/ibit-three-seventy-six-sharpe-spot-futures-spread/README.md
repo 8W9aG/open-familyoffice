@@ -2,6 +2,8 @@
 
 Published 2027-01-01.
 
+**Correction, 2 January 2027 (#5170).** The results of `ibit-bito-roll-spread` below are too good. The harness charged a short only 85% of each payout, and a true short pays the whole of it. With the correction, the spread returns +6.10% a year, not +9.28%. Its Sharpe ratio is +2.59, not +3.76, and its excess over bills is +1.79% a year, not +4.97%. The true fee to borrow `BITO` was 4.08% a year on 2026-12-31, not the 0.20% of the harness. By our estimate, that fee takes the whole gain that is left. So the spread is not evidence of an edge that a real account could keep. The fee levels that section 4 gives as safe are also too high. The other nine strategies hold no shorts, and their results don't change.
+
 Wrap spot bitcoin inside a Nasdaq-listed BlackRock trust and two things happen at once. First, the friction of self-custody and futures roll drag vanishes: [iShares Bitcoin Trust ETF](../../docs/tickers/IBIT.md) (`IBIT`) charges a 0.25% sponsor fee, trades at a 4-basis-point median bid-ask spread, clears through ordinary brokerage accounts, and—since July 2025—supports SEC-approved in-kind creations and redemptions. Second, bitcoin inherits Wall Street's trading clock and liquidity shocks. Across its first three years (`2024-01-11` through `2026-12-31`), `IBIT` posted a `0.423` daily correlation and a `1.28 ± 0.18` beta to `SPY`, far above spot `BTC-USD`'s eleven-year `0.253` correlation and `0.85` beta.
 
 Worse, passive holders who bought `IBIT` at its launch close (`$26.63`) and held through `2026-12-31` (`$27.86`) endured a `49.21%` annualised volatility ride and an unrecovered `65.27%` drawdown from `2025-10-06` to `2026-12-16` for just `+1.53%` a year (Sharpe `0.19 ± 0.58` over three-month Treasury bills).

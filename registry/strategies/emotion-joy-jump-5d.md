@@ -67,3 +67,7 @@ The test ran on Yahoo Finance daily prices and GDELT 15-minute emotion counts fr
 - The seven `#2007` tickers (`JNJ, PG, MCD, LOW, T, CPB, MMM`) whose historical GDELT back-fill is tracked separately.
 - Smaller, less liquid stocks where behavioural literature finds stronger attention and sentiment effects.
 - Quoted bid-ask spreads of each month. The harness uses one quoted spread from 2013 for each stock (#2302).
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from -25.33% to -26.25%, and the daily Sharpe ratio over bills went from -2.223 to -2.280. The data also changed between the two runs, so the correction is not the only cause. The figures above, other than those in the summary, are from earlier runs.

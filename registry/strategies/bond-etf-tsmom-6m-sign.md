@@ -115,3 +115,7 @@ This confirms the warning in Huang, Li, Wang and Zhou (2020) on bond ETFs: the s
 ## Literature issues opened
 
 None. Every source cited (Moskowitz, Ooi and Pedersen 2012; Hurst, Ooi and Pedersen 2017; Huang, Li, Wang and Zhou 2020; Carver 2023) already has a review in `docs/literature/`.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +0.27% to +0.03%, and the daily Sharpe ratio over bills went from -0.246 to -0.289. The figures above, other than those in the summary, are from earlier runs.

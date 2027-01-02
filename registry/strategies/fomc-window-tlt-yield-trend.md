@@ -127,3 +127,7 @@ The long side did about as well as the parent's, with +25 basis points a meeting
 ## Literature
 
 No new issue was opened. #1084 already asks for the review of Hillenbrand (2025), and Moskowitz, Ooi and Pedersen (2012) has its review here.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +1.69% to +1.66%, and the daily Sharpe ratio over bills went from -0.002 to -0.011. The data also changed between the two runs, so the correction is not the only cause. The figures above, other than those in the summary, are from earlier runs.

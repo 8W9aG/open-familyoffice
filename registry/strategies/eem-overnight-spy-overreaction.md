@@ -64,3 +64,7 @@ The book holds short positions, which the tax rules here don't cover, so the res
 ## Literature
 
 Levy and Lieberman (2013) is open as #2226. This write-up read its working paper and answers the issue's two questions: the funds and dates are above, and the paper gives no net return. No new issue is opened.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from -4.51% to -4.65%, and the daily Sharpe ratio over bills went from -0.221 to -0.228. The figures above, other than those in the summary, are from earlier runs.

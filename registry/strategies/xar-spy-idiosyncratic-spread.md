@@ -13,3 +13,7 @@
 ## Result
 
 Net annual return reached +1.92% at 7.52% volatility (+0.056 Sharpe, -20.27% max drawdown) with -0.007 market beta (`FF5 + momentum` alpha +0.47% ± 1.86%). Both DSR (0.585) and StepM fail. Stripping out the equity risk premium via a two-asset long-short pair leaves turnover and mean-reverting sector whipsaws, confirming that multi-asset risk parity beats naive market-neutral spreads.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +1.92% to +1.81%, and the daily Sharpe ratio over bills went from +0.056 to +0.041. The figures above, other than those in the summary, are from earlier runs.
