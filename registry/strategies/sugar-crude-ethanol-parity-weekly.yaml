@@ -1,0 +1,38 @@
+name: Sugar futures back to their usual price against crude oil
+description: "A Brazilian cane mill makes sugar or ethanol from the same cane, and ethanol's price follows crude. So sugar that is cheap against crude should rise as mills move to ethanol, and dear sugar should fall. Each week this divides FRED's spot WTI crude price (DCOILWTICO, as known then, the median of its last 5 values) by the close of sugar No. 11 futures (SB), and takes the z-score of that ratio over the last 252 daily bars. It holds SB long from a z-score above +1 to its return to 0, short from below -1 to its return to 0, and three-month Treasury bills otherwise. The position is scaled down to a volatility of 20% a year, and a held position stays while its target is within 25% of it. No value is tuned, and no outside source was read. SB is Yahoo's continuous front month, back-adjusted by ratio at each roll. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+benchmark: cash
+tickers: [SB]
+datasets:
+  - {dataset: fred, symbol: DCOILWTICO}
+parameters:
+  week: 5
+  year: 252
+  open: 1
+  close: 0
+  hold: 252
+  quarter: 63
+  target: 0.2
+  buffer: 0.25
+rule:
+  score: band(zscore(ratio(median(series(fred.DCOILWTICO), week), price), year), open, close, hold)
+  sizing:
+    weights: equal
+    side: sign
+    window: quarter
+    target_volatility: target
+    buffer: buffer
+wanted:
+  - dataset: Brazilian hydrous ethanol price, weekly
+    provider: CEPEA/ESALQ, University of São Paulo
+    access: free
+    adds: "The price that a mill gets for ethanol, in place of crude oil as a proxy, so the ratio is the choice that the mill makes."
+    expected: "A direct test of the switch between sugar and ethanol. Crude showed no edge in any part of the sample, so the verdict most likely stays rejected."
+    impact: medium
+  - dataset: SB futures quotes and single contracts
+    provider: Databento, ICE Futures U.S.
+    access: paid
+    adds: "A quoted spread and a stated roll, in place of the spread that the harness estimates from daily ranges."
+    expected: "Lower costs. Before costs the Sharpe ratio is only about +0.09, so the verdict most likely stays rejected."
+    impact: low

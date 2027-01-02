@@ -2,6 +2,12 @@
 
 Draw `draw-0102095013`: an explore draw for a weekly strategy in the futures market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Sugar futures return to their usual price against crude oil, because Brazilian mills switch between sugar and ethanol.
+- **Rule:** Each week, hold SB long after crude's price over sugar's stretches above its one-year mean, short after the mirror case, else bills.
+- **Result:** Return −3.4% a year against bills' +1.8% from 2001 to 2026, Sharpe −0.19, with a drawdown of 85%; rejected.
+
 ## The claim
 
 When sugar is cheap against crude oil by the standard of the last year, sugar futures rise in the weeks after. When sugar is dear against crude, they fall. So a rule that holds `SB` long from a stretch of crude over sugar to its return to the mean, and short in the mirror case, earns more than bills after costs.
@@ -59,3 +65,44 @@ None of these holds sugar by its price against oil, so this is a new family.
 
 - **Expected:** a net Sharpe ratio above zero, and a better result from October 2016 to May 2023 than outside those dates.
 - **Refuted:** a net Sharpe ratio at or below zero, or a rule that fails the deflated Sharpe ratio. If the rule earns money but no more in October 2016 to May 2023 than outside, then the mechanism is refuted even if the rule passes.
+
+## The test
+
+`uv run python scripts/backtest.py sugar-crude-ethanol-parity-weekly` ran the spec from 2001-05-08 to 2026-12-30 (6,433 daily periods, rebalanced weekly). It is the first trial of its family. A second run, after the `wanted` entries went into the spec, changed no value of the rule.
+
+## The result
+
+The verdict is **rejected**. Net of costs and before UK tax, the rule lost 3.4% a year, against a gain of 1.8% a year on bills. Its volatility was 18.6%, its Sharpe ratio −0.19 and its largest drawdown 85%.
+
+- **The deflated Sharpe ratio** is 0.170 over 1 trial, against the level of 0.95. StepM does not reject a zero alpha.
+- **The timing is no better than chance.** The rule held a position in 79% of the periods. The exposure null puts it at its 16th percentile (p = 0.84).
+- **Costs are not the whole cause.** They took 313% of the Sharpe ratio before costs, so that ratio was about +0.09. That is too small to prove anything over 25 years.
+- **Both sides lost.** The record keeps only the gross exposure, so I found each position's side by comparing its returns with the returns of `SB`. The 21 long positions lost 36% of capital in total over bills, and the 16 short ones lost 46%. Both are sums of daily returns, not compounded.
+
+The thesis fixed one split before the test. Each row is the return over bills, net of costs, with the standard error of the Sharpe ratio:
+
+| Span | Periods | A year | Sharpe ratio |
+| --- | ---: | ---: | ---: |
+| October 2016 to May 2023 | 1,674 | −3.9% | −0.21 ± 0.39 |
+| All other dates | 4,759 | −3.5% | −0.19 ± 0.23 |
+
+## Did the thesis hold?
+
+**No.** The net Sharpe ratio is below zero and the rule fails the deflated Sharpe ratio, and each of these refutes it. The split does not help the mechanism either. The rule lost about as much when Brazil's petrol followed the world price as at other times.
+
+The mills can still switch between sugar and ethanol. The result says only that the gap between crude and sugar does not tell a trader when to hold sugar. The price may hold the oil news already, or the gap may close because crude moves.
+
+## What the unit had to do without
+
+- **The price of ethanol.** The mill compares sugar with ethanol, and the rule reads crude in place of it. Tax, the exchange rate and the price policy of Petrobras all stand between the two.
+- **A source.** This unattended run read no outside paper. The one-year window, the stretch of 1 and the dates of the split are this test's own choices, and the dates come from memory.
+- **A quoted spread.** The harness estimates the cost of `SB` from daily ranges, which is probably more than the real spread (#1659).
+- **A like-for-like ratio.** Crude is a spot price, and `SB` is back-adjusted, so the ratio drifts with sugar's roll yield. The z-score takes out most of that drift over one year, but not all.
+
+## Datasets that would help
+
+Two entries are under `wanted` in the spec: a weekly price of Brazilian ethanol, and quotes with single contracts for `SB`.
+
+## Literature issues
+
+None. The thesis cites only Gatev, Goetzmann and Rouwenhorst (2006), which `docs/literature/` already reviews.
