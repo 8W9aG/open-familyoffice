@@ -1,0 +1,17 @@
+{
+  "id": "draw-0102074438",
+  "drawn_at": "2027-01-02T07:44:38.824292+00:00",
+  "seed": 824292,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "monthly",
+  "unit": "haven-fx-carry-spread",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-0102074438"
+}
