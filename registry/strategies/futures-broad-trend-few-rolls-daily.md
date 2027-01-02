@@ -2,6 +2,12 @@
 
 Draw `draw-0102075826`: a revise draw for a daily strategy in the futures market. It revises `futures-broad-trend-slow-daily`, as trial 2 of its family. This thesis was committed before any test.
 
+## In brief
+
+- **Claim:** The slow futures trend was paid away in rolls, so it beats bills when it holds only contracts that roll at most six times a year.
+- **Rule:** Hold sixteen futures long or short by their 64/256-day trend, each at 20% volatility, capped at 2x gross, with a 10% buffer.
+- **Result:** Return +2.5% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.12, with a drawdown of 31%; rejected.
+
 ## The claim
 
 The parent's slow trend was mostly paid away in rolls, not in trades. The same 64/256-day trend, with the same sizing, beats three-month Treasury bills after costs when it holds only the contracts that roll at most six times a year.
@@ -64,3 +70,53 @@ Refuted if any of these is true:
 2. It is not above the parent's on the same days.
 3. Costs take as large a share of the Sharpe ratio before costs as the parent's 59%, or more.
 4. The record's `exposure null p-value` is above 0.10. Then random timing with the same exposure does as well.
+
+## The result
+
+The test: `scripts/backtest.py futures-broad-trend-few-rolls-daily`, on Yahoo Finance's daily front months, from 2001-09-28 to 2026-12-30 (6,383 periods). The returns, the Sharpe ratio and the drawdown are net of costs and before UK tax. Only the verdict's excess over bills is after UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.699 against 0.95, over the family's 2 trials. StepM does not reject a zero alpha. The excess over bills after costs and tax has a one-sided p of 0.22 over 304 months. The maximum drawdown, 30.9%, is inside the 50% cap.
+
+**Did the thesis hold? No.** Two of its four tests refute it.
+
+| Test, set before the run | Result | Passed |
+| --- | --- | --- |
+| 1. Sharpe ratio over bills above zero | +0.12 | yes |
+| 2. Above the parent's on the same days | +0.12 against +0.07 | yes, but see below |
+| 3. Costs' share of the Sharpe ratio before costs below the parent's | 57% against 57% | **no** |
+| 4. Exposure null p-value at or below 0.10 | 0.739 | **no** |
+
+The parent's 59% in the third test came from its first write-up. Its record before this trial says 57%.
+
+**Against the parent, on the same 6,378 days.** I made this comparison after the test, from the two cached simulations. Every Sharpe ratio here is over bills.
+
+| | This unit | Parent |
+| --- | --- | --- |
+| Sharpe ratio after costs | +0.12 | +0.07 |
+| Sharpe ratio before costs | +0.53 | +0.61 |
+| Costs, percent of capital a year | 3.9% | 4.7% |
+| Sharpe ratio after costs, 2001–2008 | +0.06 | +0.12 |
+| 2009–2017 | +0.10 | −0.09 |
+| 2018–2026 | +0.19 | +0.20 |
+
+The daily difference has a t-statistic of 0.7, and the two books' correlation is 0.92. So the second test passed by chance as far as these data can tell.
+
+**What the cut did.** The costs fell from about 0.54 to 0.41 of a Sharpe ratio a year. But the Sharpe ratio before costs fell too, by 0.08. That agrees with the case against: the five contracts that roll often also gave diversification. The net gain is 0.05.
+
+**Where the costs are.** Rolls are 60% of this unit's costs and 65% of the parent's, so the thesis was right that rolls cost more than trades. The cut could not remove enough of them. The sixteen contracts still roll four to six times a year, and each roll pays the full estimated spread. The cut also made each contract's slot larger, one sixteenth in place of one twenty-first. So the gross exposure rose from 107% to 128%, and the turnover from 1.69% to 1.94% a day.
+
+**The harness's cost share is kind to a futures book.** The 57% counts the bill interest on idle capital as return before costs. Over bills alone, costs take 77% of this unit's Sharpe ratio before costs, and 88% of the parent's on the same days.
+
+**After the source.** In the 754 days after Carver's book, 2024 to 2026, the mean excess over bills is +0.029% a day, against +0.0015% before. Three years are too few to call that an edge. The parent had the same good years.
+
+## What the unit had to do without
+
+- **Quoted spreads.** The registry has no quoted spread for any of these futures, so each fill and roll pays a spread estimated from the day's range. That estimate is 39 basis points for `ES` and 13 for `ZN`. The tick of `ES` is 0.25 points, far below one basis point of today's price. #1659 covers the estimator. With costs at 77% of the edge, this is the input that matters most. A rerun with quoted spreads could change the verdict of both trials.
+- **Carver's averages.** The grammar has no exponential moving average, so the rule uses simple ones, as the parent does.
+- **A stated roll.** Yahoo holds each contract to its last trading day. `norgate-futures` would roll earlier, where the contract is liquid.
+
+The `wanted` list keeps the parent's two datasets, for these reasons.
+
+## Literature
+
+`docs/literature/` already reviews every source that this thesis cites, so I opened no new literature issue.
