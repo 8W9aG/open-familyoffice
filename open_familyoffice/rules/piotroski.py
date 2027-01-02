@@ -12,6 +12,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime
 
+from open_familyoffice.data.filings import stale_facts
 from open_familyoffice.data.markets.actions import CLOSE
 from open_familyoffice.store.store import Bar
 
@@ -250,7 +251,9 @@ def _balances_for(
     Returns:
         ``(a_t, a_1, a_2, debt_t, debt_prev, ca_t, ca_prev, cl_t, cl_prev)`` or None.
     """
-    assets = _by_date(by_field.get("assets", ()))
+    assets = _by_date(by_field.get(stale_facts.CLOCK, ()))
+    if stale_facts.stale(d_t, max(assets, default=None)):
+        return None
     d_prev2 = _prior_year_date(sorted(assets), d_prev)
     if d_prev2 is None:
         return None
