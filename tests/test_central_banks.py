@@ -649,6 +649,53 @@ def test_an_rba_list_that_is_due_and_absent_raises(status, missing, today):
     assert caught.value.code == status
 
 
+def _ecb_new_year(status: int, missing: int, *ahead: str):
+    """A reader of the ECB's pages in 2027, with one year's list that answers an error."""
+    site = _site(2027)
+    gone = pages.ECB_YEAR.format(year=missing)
+    site[pages.ECB_CALENDAR] = " ".join(
+        f"{day} Governing Council of the ECB: monetary policy meeting, followed by press conference"
+        for day in ahead
+    ).encode()
+
+    def get(url):
+        if url == gone:
+            raise _http_error(url, status)
+        return site[url]
+
+    return get
+
+
+@pytest.mark.parametrize(
+    ("first", "today"),
+    [
+        ("04/02/2027", date(2027, 1, 2)),
+        ("04/02/2027", date(2027, 2, 4)),  # the day of the first decision
+        ("28/02/2027", date(2027, 1, 2)),  # the latest first meeting
+    ],
+)
+def test_the_ecb_has_no_list_of_a_year_before_its_first_decision(first, today):
+    got = [d.day for d in pages.read(ECB, _ecb_new_year(404, 2027, first, "18/03/2027"), today)]
+    day, month, _ = map(int, first.split("/"))
+    assert got == [date(2026, 10, 29), date(2027, month, day), date(2027, 3, 18)]
+
+
+@pytest.mark.parametrize(
+    ("status", "missing", "ahead", "today"),
+    [
+        (404, 2027, ("04/02/2027", "18/03/2027"), date(2027, 2, 5)),  # the first is past
+        (404, 2027, ("18/03/2027",), date(2027, 2, 5)),  # and the calendar has dropped it
+        (404, 2027, ("01/03/2027",), date(2027, 1, 2)),  # no first meeting is known
+        (404, 2026, ("04/02/2027",), date(2027, 1, 2)),  # an older list is always due
+        (403, 2027, ("04/02/2027",), date(2027, 1, 2)),  # a refusal is not an absent page
+    ],
+)
+def test_an_ecb_list_that_is_due_and_absent_raises(status, missing, ahead, today):
+    with pytest.raises(urllib.error.HTTPError) as caught:
+        pages.read(ECB, _ecb_new_year(status, missing, *ahead), today)
+    assert caught.value.code == status
+
+
 def test_read_defaults_to_this_year():
     asked = []
 
