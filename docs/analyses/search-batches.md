@@ -8,7 +8,7 @@ The skill `search-for-strategies` holds the steps and the bars. Each table here 
 
 | # | Who must trade | Why | N | Needed | Expected | Stopped at |
 |---|---|---|---|---|---|---|
-| 1 | Funds that buy a company's new convertible notes sell its shares short | It hedges the notes | about 80, in 38 weeks | 0.8% | 1.4% (a) | Open |
+| 1 | Funds that buy a company's new convertible notes sell its shares short | It hedges the notes | about 80, in 38 weeks | 0.8% | 1.4% (a) | Gate 3 |
 | 2 | Merger traders sell the buyer's shares short in a share-for-share deal | It locks in the gap | about 50 (b) | 0.7% | 1.25% (c) | Open |
 | 3 | Brokers must buy shares that were sold and not delivered | SEC Rule 203(b)(3) | not counted | – | studies disagree | Open |
 | 4 | Funds and brokers that can't keep a share under USD 5 | House rules and loan rules | 66 | 0.6% | no estimate | Gate 2 |
@@ -39,3 +39,23 @@ The skill `search-for-strategies` holds the steps and the bars. Each table here 
 **Measure.** Each month, take the mean daily return of the open trades, with equal weights. A month with no trade counts as zero. The t-statistic is from those months.
 
 **Gate 3** uses events to November 2017, and passes as the skill says: a t-statistic of 2.5 after costs, and a gain before costs of twice the cost. The cost is 0.28% a trade, so the gain must be 0.56% or more. **Gate 4** uses events from 2018, once, and only if gate 3 passes.
+
+### Result: idea 1 fails gate 3
+
+The run was on 2027-01-02, once. It has 265 trades to November 2017, which is 27 a year. That is a third of the count at gate 1, because the count used all years and included notes that aren't convertible.
+
+| Measure | Result | Bar |
+|---|---|---|
+| Mean gain before costs | −0.28% | +0.56% |
+| t-statistic after costs | −1.69 | +2.5 |
+| Yearly ratio after costs | −0.54 | – |
+| Trades that gained | 50.9% | – |
+
+The shares don't come back in the month after the sale. The years from 2018 were not read.
+
+## Idea 2: the rule, written before any return was read
+
+**Events.** The first 425 filing that names the company in 365 days. The company filed it, and the filing's subject is another company. So it is the buyer. The text gives a number of shares for each target share, or an exchange ratio. Blank-cheque companies are out. The share closes at USD 5 or more the day before, and trades USD 2 million a day or more.
+
+**Trade, costs, measure and bars** are those of idea 1: buy at the close of the first trading day after the filing, hold 21 trading days, and sell `IWM` short. Gate 3 uses events to November 2017.
+
