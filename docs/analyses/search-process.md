@@ -1,6 +1,6 @@
 # How an idea is tested from now on
 
-This page replaces picking ideas one at a time. An idea passes five gates in order, and the cheap gates come first. It stops at the first gate it fails. Each result goes into `search-catalogue.md`.
+This page replaces picking ideas one at a time. The skill `search-for-strategies` holds the steps and the exact bars, and this page gives the reasons. An idea passes five gates in order, and the cheap gates come first. It stops at the first gate it fails. Each result goes into `search-catalogue.md`.
 
 ## Where ideas come from
 
@@ -38,12 +38,13 @@ A yearly Sharpe ratio is about the net gain of a trade, divided by its spread of
 
 The gates save time and keep the unused years clean. They can't promise a ratio of 2.0.
 
-## The first three ideas through it, on 2 January 2027
+## The first four ideas through it, on 2 January 2027
 
 | Idea | Stopped at | Reason |
 |---|---|---|
 | [Holes in filing numbers](missing-filing-numbers.md) | Gate 2 | Bursts don't come before mergers, restatements or share sales |
 | [An audit partner's other clients](auditor-partner-contagion.md) | Gate 1 | About 0.3% a trade before costs |
+| [Deleted bad news on Wikipedia](wikipedia-scrubbing.md) | Gate 2 | No more trouble follows than in the company's other years |
 | Companies in the office suite of a company in trouble | Gate 1 | 95 cases in 16 years |
 
 **The office suites.** Addresses are as filed, from the SEC's financial statement files, 2009 to 2026. Trouble is a bankruptcy, a cancelled registration, or accounts that are withdrawn. Within a year, 8 of 95 companies in the same suite had trouble too (8.4%). The rate is 1.8% in other suites of the building and 1.9% in the same postcode. All eight cases follow withdrawn accounts. We removed companies whose names start with the same word, but some of the eight may still have one owner.

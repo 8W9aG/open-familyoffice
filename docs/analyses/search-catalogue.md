@@ -198,3 +198,4 @@ This page lists each idea of the search from 27 December 2026, with its result a
 - **Dropped before a test, on 2 January 2027:** [other clients of an audit partner](auditor-partner-contagion.md) whose client withdraws its accounts. The link is weak, and worth about 0.3% a trade before costs.
 - **Dropped before a test, on 2 January 2027:** [companies in the office suite of a company in trouble](search-process.md). 95 cases in 16 years are too few.
 - **From 2 January 2027:** each idea goes through [five gates](search-process.md), and the cheap ones come first.
+- **Stopped at gate 2, on 2 January 2027:** [deleted bad news on a company's Wikipedia page](wikipedia-scrubbing.md). No more trouble follows in the company's filings than in its other years.
