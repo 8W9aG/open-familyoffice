@@ -4,7 +4,7 @@
 
 - **Claim:** the price of a fund falls while it sells rights to its holders.
 - **Rule:** it sells the fund short from two sessions after the record date until the rights expire, with a long hedge in four ETFs.
-- **Result:** 5.1% a year against bills' 4.1% from 1980 to 2026, with a drawdown of 9.0%, and no positions before March 2008; paper trade.
+- **Result:** 5.0% a year against bills' 4.1% from 1980 to 2026, with a drawdown of 9.3%, and no positions before March 2008; paper trade.
 
 ## The claim
 
@@ -65,3 +65,7 @@ The harness ran the rule once. The verdict is **paper trade**.
 
 - **No trade that could be checked holds a fund over its ex-rights day.** On that day the price falls by the right's value, and a short would seem to gain it. Alpha Vantage gives that value for 35 of the basket's 211 offers. In each of the 35, the day is on or before the entry. The other 176 offers have no value to check.
 - **The record was rerun on 2026-12-31 (#5012).** Yahoo's closes of nine funds did not count the right: `BHK`, `BIT`, `BKT`, `BUI`, `HYT`, `NHS`, `SCD`, `TYG` and `UTF`. The rule reads the days before a trade to size its hedge, so a few hedges changed. No figure on this page changed at the precision shown.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **paper trade**. The return a year went from +5.06% to +4.97%, and the daily Sharpe ratio over bills went from +0.334 to +0.303. The figures above, other than those in the summary, are from earlier runs.

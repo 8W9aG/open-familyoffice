@@ -6,7 +6,7 @@ Draw `draw-1210064843`: an explore draw for an hourly strategy in the equities m
 
 - **Claim:** EEM follows SPY too far during the US session while its Asian markets are closed, and gives the excess back overnight.
 - **Rule:** Hold EEM from the 16:00 close to 10:30 against the sign of SPY's return from 10:30 to 16:00, and bills otherwise.
-- **Result:** Sharpe −0.22 and −4.5% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 79%; rejected.
+- **Result:** Sharpe −0.23 and −4.6% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 80%; rejected.
 
 ## The claim
 
@@ -64,3 +64,7 @@ The book holds short positions, which the tax rules here don't cover, so the res
 ## Literature
 
 Levy and Lieberman (2013) is open as #2226. This write-up read its working paper and answers the issue's two questions: the funds and dates are above, and the paper gives no net return. No new issue is opened.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from -4.51% to -4.65%, and the daily Sharpe ratio over bills went from -0.221 to -0.228. The figures above, other than those in the summary, are from earlier runs.
