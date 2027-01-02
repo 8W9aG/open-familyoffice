@@ -74,3 +74,28 @@ The mean gain is above its bar, but the middle trade lost 0.30%. The gain in 200
 
 **Lesson for gate 1.** Both counts were about three times too high. From now on, read a sample of the filings before the count goes into the table.
 
+
+## Batch 2, 2 January 2027: taxes, deals and risks that people pay to lose
+
+Most known payments for risk are in the registry already, such as the overnight gain, sold options and days of a central bank's decision. So this batch looks for rare events with large trades. `Needed` uses a spread of 10% for a month, or 14% for new listings.
+
+| # | Who must trade, or pays | Why | N | Needed | Stopped at |
+|---|---|---|---|---|---|
+| 1 | Foreign and taxed holders sell before a large cash payout | Tax on the payout | about 40 | 0.8% | Open |
+| 2 | Early buyers of a new listing that rose sell after one year | A lower US tax rate starts | about 28 | 1.3% | Open |
+| 3 | Holders of a target get the buyer's shares and sell them | They didn't choose the share | about 10 | 1.6% | Open |
+| 4 | Holders sell insurers after a hurricane | Fear of the loss | 2 (guess) | 3.5% | Gate 1 |
+| 5 | Holders leave before a report, in the cheapest shares | They don't want the risk | many | – | Entry: a near copy of rule Q2 in `liquid-stock-news.md`, whose years from 2018 were read |
+| 6 | A fund that fails must sell its holdings | Its lenders ask for cash | 1 (guess) | 5% | Gate 1 |
+| 7 | A state sells the shares that it got in a rescue | Policy | 1 (guess) | 5% | Gate 1 |
+| 8 | Holders sell before a drug's trial result | They don't want the risk | – | – | Entry: the registry of trials refused our request |
+| 9 | Lenders sell shares that an executive pledged | The loan contract | under 5 (guess) | 2.2% | Gate 1 |
+| 10 | Staff plans must sell their own company's shares | A court or a law asks for it | under 5 (guess) | 2.2% | Gate 1 |
+
+**Gate 2.** Ideas 1 and 2 rest on tax law: a tax of up to 30% at source on US payouts to foreigners, and the lower US rate on gains after one year. For idea 3, Mitchell, Pulvino and Stafford (2004) measured pressure around the close of share deals. We know that from a web search.
+
+**The rules, written before any return was read.** All use the liquidity, hedge, measure and bars of batch 1, and hold 21 trading days.
+
+- **Idea 1.** The cash payout is from 5% to 25% of the price. A step that matches a share split is left out. Buy at the close of the day when the share first trades without the payout.
+- **Idea 2.** The share gained 30% or more from its first close to ten days before its first year ends. Sell it short at the first close after the year. The borrow fee is 3% a year, which is an assumption.
+- **Idea 3.** The buyer is from batch 1, idea 2. Buy it at the first close after the target's last trading day.
