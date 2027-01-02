@@ -97,12 +97,12 @@ Each interval is a 95% interval of the difference, from a paired block bootstrap
 | Catastrophe bond funds | 1.07 times | -0.06% |
 | High-yield bond fund | 0.68 times | -0.02% |
 | Rights offerings, companies sold short | 1.17 times | +0.12% |
-| The nine others, together | | +0.09% |
+| The nine others, together | | +0.10% |
 
-- **A run of gains counts as risk.** Crypto timing holds a trend, so its 30-day returns vary more than its daily ones say. It gets a quarter less money, and it has one of the two highest Sharpe ratios of the fourteen since 2018.
+- **A run of gains counts as risk.** Crypto timing holds a trend, so its 30-day returns vary more than its daily ones say. It gets a quarter less money, and it has the highest Sharpe ratio of the fourteen since 2018.
 - **The freed risk went to a weaker member.** The rule that sells companies short in rights offerings has a 30-day risk below its daily risk. It gets 17% more, and its Sharpe ratio is 0.43.
-- **The high-yield fund did what the thesis said.** Its size fell by a third at almost no cost. That is the one member for which a lagged price was known to be the cause.
-- **A change in size during the years can cost return.** The catastrophe bond funds have a larger mean size and a smaller return, because the size was smaller in their best years.
+- **The high-yield fund did what the thesis said.** Its size fell by a third at almost no cost.
+- **A change in size during the years can cost return.** The catastrophe bond funds have a larger mean size and a smaller return, because the size was smaller when they earned the most.
 
 **The expectations.** I expected a change between -0.05 and +0.10, and it was -0.07. I expected a lower volatility, and it is slightly higher. The verdict is as expected.
 
