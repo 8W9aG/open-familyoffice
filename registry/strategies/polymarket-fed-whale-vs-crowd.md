@@ -4,6 +4,12 @@ Draw `draw-0102041514`: an explore draw for a quarterly strategy in the predicti
 
 This thesis was committed before any code was written or any backtest was run. No prices, payouts, or signal counts on `POLYMARKET-FED` were inspected for this rule. Every threshold is carried directly from `polymarket-btc-daily-whale-vs-crowd` and `polymarket-fed-far-favourites`, with a seven-day lookback for the quarterly horizon.
 
+## In brief
+
+- **Claim:** When concentrated taker dollars disagree with most wallets in Polymarket's far Fed markets, following the dollars beats bills.
+- **Rule:** Each day, buy the side with at least 70% of 7-day net taker dollars opposing most wallets, 30 to 120 days out, at 15c to 85c.
+- **Result:** +2.8% a year against bills' +4.5% a year from 2023 to 2027, Sharpe -0.44, drawdown 3.3%, DSR 0.107; rejected.
+
 ## The claim
 
 In Polymarket's markets on the Federal Reserve that close one to four months out, when most distinct taker wallets over the last seven days are net buyers of one side while at least 70% of directional net taker dollars are on the opposite side, the concentrated dollars are better informed than the small-ticket crowd. Buying the dollar-majority side once a day at 15c to 85c as a taker and holding to payout earns a positive mean excess return over three-month Treasury bills after Polymarket's fee.
@@ -59,3 +65,47 @@ This is the whale-versus-crowd idea of `polymarket-btc-daily-whale-vs-crowd` tes
 Expected: the chosen side wins more often than its mean fill price plus Polymarket's fee, the bankroll earns a positive excess return over three-month bills with lower volatility than the daily Bitcoin sibling, and the edge holds after 25 March 2026.
 
 Refuted if the mean excess return over bills is at or below 0, if the dollar-weighted return per dollar staked after fees is at or below 0, or if the harness rejects the rule.
+
+## The test
+
+`uv run python scripts/backtest.py polymarket-fed-whale-vs-crowd --family` replayed the rule on `POLYMARKET-FED` (`polymarket-wallets`, `tag:fed-rates`, refreshed from the Modal Volume on 2 January 2027) from 8 December 2023 to 2 January 2027 (`1,122` daily periods) with `open_familyoffice/betting/event_replay.py`. The step lives in `open_familyoffice/strategies/polymarket/wallets/polymarket_fed_whale_vs_crowd.py` and reuses `signal` from `polymarket_btc_daily_whale_vs_crowd`. One parameter set was run, with no search.
+
+The family (`polymarket-btc-daily-whale-vs-crowd`) now has two trials. Rerunning the sibling through 2 January 2027 (`658` periods) gave `+7.1%` a year against bills' `+4.0%`, Sharpe `+0.27`, drawdown `33.9%`, and lowered its deflated Sharpe ratio from `0.642` to `0.456`; its verdict remains `rejected`.
+
+## The result
+
+**Rejected.** The strategy returned `+2.8%` a year (`+8.9%` total) net of costs and before UK tax, trailing three-month bills' `+4.5%` a year (`+14.3%` total). Annualised volatility was `3.8%`, the Sharpe ratio was `-0.44`, the Sortino ratio was `-0.58`, and the maximum drawdown was `3.3%`.
+
+- **Gating checks.** The rule passed `look-ahead oracle`, `maximum drawdown` (`3.3%` against the `50%` cap), `position` (`127` filled orders), `risk-free rate`, `contract fills`, and `tax` (UK). It failed all three statistical and excess-return gates:
+  - `deflated Sharpe ratio`: `0.107` against `0.95` over `2` trials.
+  - `StepM`: did not reject zero alpha at a `10%` family-wise error rate.
+  - `excess after costs and tax`: monthly Sharpe ratio over bills beat the benchmark by `-0.1203` (one-sided `p = 0.7682` over `38` months; per-period gap `-0.020579`, mean excess `-0.000041`).
+- **Fills and costs.** `127` of `997` daily orders filled at later taker trades within the day (`0` sales before settlement; fees `0.09%` of starting capital).
+- **Non-gating warnings.** `crisis windows` failed (the 2023–2027 sample covers none of the historical crisis windows), `tail exponent` failed (lower tail exponent `1.94 ± 0.26`, more than 2 SE below `4`), and `after the source` failed (`283` periods after 25 March 2026: mean excess `-0.002%` a period).
+
+By calendar year, from the record's daily returns:
+
+| Year | Strategy | Bills |
+| --- | --- | --- |
+| 2023 (from Dec 8) | +0.3% | +0.3% |
+| 2024 | +3.3% | +5.2% |
+| 2025 | +1.2% | +4.2% |
+| 2026 | +3.6% | +3.9% |
+| 2027 (to Jan 2) | +0.2% | +0.0% |
+
+The strategy trailed bills in every full calendar year (2024, 2025, and 2026).
+
+## Did the thesis hold?
+
+**Refuted.** Although annualised volatility was much lower than the daily Bitcoin sibling (`3.8%` against `38.7%`), the mean excess return over bills was negative (`-0.0041%` a period, Sharpe `-0.44`), the strategy trailed bills in every full year, and the harness rejected it.
+
+**After the source.** Split at 25 March 2026 (publication of Mitts and Ofir's account), the `after the source` check failed over the `283` subsequent periods with a mean excess return of `-0.002%` a period. Concentrated taker dollar flow opposing wallet-count breadth in far-dated Fed markets does not deliver a capturable edge for a daily taker.
+
+## What it had to do without
+
+- **Historical order book.** Without historical quotes and depth, the replay fills only at later taker trades on the same side within 24 hours; `870` of `997` daily orders went unfilled. Recorded in `wanted`.
+- **Wallet entity clustering.** One trader operating multiple Polygon addresses counts as multiple wallets, blurring the split between concentrated whales and the retail crowd. Recorded in `wanted`.
+
+## Literature issues
+
+None opened. All four cited sources—Mitts and Ofir (2026), Reichenbach and Walther (2026), Le (2026), and Bürgi, Deng and Whelan (2025)—are already reviewed in `docs/literature/`.

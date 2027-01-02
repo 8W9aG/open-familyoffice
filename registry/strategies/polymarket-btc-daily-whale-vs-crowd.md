@@ -8,7 +8,7 @@ The draw put `POLYMARKET-US-ELECTIONS` first, as the one prediction-market ticke
 
 - **Claim:** When concentrated taker dollars disagree with the majority of wallets in Polymarket's daily Bitcoin markets, following the dollars beats bills.
 - **Rule:** Each hour, buy the side with at least 70% of 3-hour net taker dollars when most wallets are on the other side, at 15c to 85c.
-- **Result:** +7.3% a year against bills' +4.0% from 2025 to 2026, Sharpe +0.27, drawdown 33.9%, DSR 0.642; rejected.
+- **Result:** +7.1% a year against bills' +4.0% from 2025 to 2027, Sharpe +0.27, drawdown 33.9%, DSR 0.456; rejected.
 
 ## The claim
 
