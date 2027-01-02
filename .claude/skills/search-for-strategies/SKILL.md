@@ -15,6 +15,7 @@ Each idea passes five gates in order and stops at the first one that it fails. T
 - **Commit the rule before its first return.** A commit with the exact rule, the bar and the cost comes before the run at gate 3. The run happens once.
 - **Don't change a rule to make it pass.** You may repair a fault in the data or the costs. Say so in the write-up. Any other change is a new idea, and it counts again.
 - **Record every idea,** with the gate where it stopped. A failure is a result.
+- **Keep the size true.** A slice of the account is about USD 5,000 to USD 20,000. An idea that sends hundreds of small orders a year fails gate 1.
 - **Use free data only.** Ask the maintainer before a purchase, before a contact address goes to a site, or when a site refuses automated access. Never work around a refusal.
 - **Don't ask the maintainer to approve the next idea.** Record the result, choose the next one and continue.
 
@@ -71,14 +72,16 @@ Build the strategy in the harness through `choose-next-experiment` from its thes
 
 ## Distance to the goal
 
-Unrelated strategies add by squares: the portfolio's ratio is at most the square root of the sum of each squared ratio. From a start of 0.9, a ratio of 2.0 needs one of these sets:
+Unrelated strategies add by squares: the portfolio's ratio is at most the square root of the sum of each squared ratio. From the estimate of 1.32 in `docs/analyses/portfolio-at-true-size.md`, a ratio of 2.0 needs one of these sets:
 
 | New strategies | Ratio of each |
 |---|---|
-| 3 | 1.03 |
-| 5 | 0.80 |
-| 13 | 0.50 |
+| 3 | 0.87 |
+| 5 | 0.67 |
+| 9 | 0.50 |
 
 Related strategies need more. So look for several sound ideas that don't move together, and not for one idea with a ratio of 2.0. A single result above 2 is more likely a fault than a find: check its costs, dates and missing companies first.
 
-**Stop the search and ask the maintainer** after three batches in which no idea passes gate 4. Say what the count at each gate shows, and whether the size of the account is the limit.
+**Report and change direction** after three batches in which no idea passes gate 4. Say what the count at each gate shows, and whether the size of the account is the limit. Then change the kind of payer or the market, and continue. The maintainer asked on 2 January 2027 that the search runs until the ratio is 2.0.
+
+**Check the members also.** Once in each batch, charge the members their true fees at their slice, and drop a member that loses money on data to 2017.
