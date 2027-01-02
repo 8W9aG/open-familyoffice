@@ -6,7 +6,7 @@ Draw `draw-1216063652`: an explore draw for a weekly strategy in the equities ma
 
 - **Claim:** S&P 100 stocks earn more in the weeks around their expected quarterly results.
 - **Rule:** Each week, hold the members 70 to 120 days after their last release or within 6 days of one, in equal shares.
-- **Result:** Sharpe +0.52 against buy-and-hold's +0.99 from 2009 to 2026, with a drawdown of 35% against 36%; candidate.
+- **Result:** Sharpe +0.49 against buy-and-hold's +1.01 from 2009 to 2026, with a drawdown of 33% against 36%; candidate.
 
 ## The claim
 
@@ -85,3 +85,19 @@ Before, a release could take the EPS change of the quarter before the one that i
 | Sharpe ratio, net | +0.619 | +0.517 |
 | Maximum drawdown | −39.3% | −34.5% |
 | Deflated Sharpe ratio | 0.995 | 0.985 |
+
+## Note, 2027-01-02: rerun with the older earnings releases (#2762)
+
+Before, `sec-edgar` held only the releases in EDGAR's list of recent filings. For many members, those start years after the test does. Now it holds each release since 2004. This run is as of the same time as the earlier record. On the old releases, the same run gives the earlier record's returns, so the older releases alone change the return on 3,843 of 4,377 shared periods. The test starts on 2009-05-12, not 2009-08-04.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Periods | 4,377 | 4,435 |
+| Return a year, net | +9.76% | +8.44% |
+| Sharpe ratio, net | +0.517 | +0.492 |
+| Sharpe ratio, buy and hold | +0.989 | +1.010 |
+| Maximum drawdown | −34.5% | −33.2% |
+| Deflated Sharpe ratio | 0.985 | 0.981 |
+
+The rule now sees the results dates of companies that it skipped before. It holds stocks on 4,386 of 4,435 periods, against 4,072 of 4,377. The Sharpe ratio falls a little, and it is still below buy-and-hold's and 1/N's (+0.841). So the thesis still fails.

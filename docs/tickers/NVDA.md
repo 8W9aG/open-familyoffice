@@ -74,7 +74,7 @@ No standalone `nvda-*` strategy suite exists yet, and no prior draw targeted `NV
 
 - **Top candidates (6):** `aapl-megacap-tech-winner-take-all` (Sharpe 0.81, CAGR 19.2%), `vgt-mega-cap-core-rotation` (Sharpe 0.80, CAGR 19.0%), and `msft-nvda-cloud-silicon-pair` (Sharpe 0.77, CAGR 14.4%). Also `gev-nvda-ai-power-vs-silicon-switch` (Sharpe 0.76, CAGR 18.0%), `asml-wafer-capex-rotation` (Sharpe 0.64, CAGR 18.5%), and `tsm-nvda-foundry-fabless-switch` (Sharpe 0.62, CAGR 10.6%).
 - **Other candidates (8):** `financial-comps-sp100` (Sharpe 0.57), `amd-semi-tech-leaders-rotation` (0.43), `asml-foundry-customer-lead` (0.42), and `amd-nvda-leader-diffusion` (0.39). Also `stx-storage-leaders-rotation` (0.38), `pwr-ai-power-stack-rotation` (0.38), `sndk-semi-vol-managed-trend` (0.35), and `tsm-silicon-stack-winner-take-all` (0.32).
-- **Rejected (5):** `narrative-dcf-sp100` (Sharpe 0.27), `pwr-hyperscaler-grid-lead` (0.26), `soxx-nvda-breadth-confirmation` (0.26), `sndk-mu-earnings-diffusion` (0.17), and `smh-megacap-breadth-filter` (0.07).
+- **Rejected (5):** `narrative-dcf-sp100` (Sharpe 0.27), `pwr-hyperscaler-grid-lead` (0.26), `soxx-nvda-breadth-confirmation` (0.26), `smh-megacap-breadth-filter` (0.07), and `sndk-mu-earnings-diffusion` (−0.35).
 
 Multi-asset rotations and two-leg switches pairing `NVDA` with cloud (`MSFT`), power (`GEV`), or foundry (`TSM`) counterparts clear project gates reliably. Breadth filters and short-window diffusion signals do not.
 
