@@ -1,6 +1,6 @@
 """Baskets: their files, the strategies that name them, and the project's own ones (#3327)."""
 
-# Reads data: units
+# Reads data: units, docs/analyses/new-listings-successors.md
 
 import re
 from datetime import date
