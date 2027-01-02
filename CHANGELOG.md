@@ -8,6 +8,49 @@ Changes waiting for the next release are files in [changelog.d/](changelog.d/REA
 
 ## [Unreleased]
 
+## [0.19.1] - 2027-01-01
+
+### Added
+
+- **Three papers on VWEHX now test their rules on a market price** ([`high_yield_market_price.py`](scripts/high_yield_market_price.py), #2747). Each rule also runs on HYG, whose price is not stale. On monthly returns since 2007, the two lending rules keep their lead over the fund held. The rule on the CPI keeps a little over half of its lead. None of the leads is beyond chance. Rates were 54% to 80% of HYG's loss in 2022, and credit was the rest.
+- **A rule can read each currency's own real effective exchange rate.** The operator `real_exchange_rate` reads the BIS broad index that a currency pair names, on its monthly values. The seven G10 pairs quoted in dollars name theirs ([own_series](open_familyoffice/grammar/own_series.py), `registry/tickers/RB*BIS.yaml`). (#5079)
+- **Offering and private purchases in the biotech insider rules** ([insider_offering_study.py](scripts/insider_offering_study.py), [insider-private-trades.md](docs/analyses/insider-private-trades.md)): insiders of 13 drug companies reported 1,225 purchases. Of these, 31 were in an offering or private. `biotech-ten-pct-owner-buyers` stays a candidate without them, but its excess over the 13 stocks in the periods held is gone. (#5101)
+- **Review Burz, Chiru & Rebedea (2026) on Polymarket copy-trading entry prices** ([review](docs/literature/polymarket-copy-trading-entry-prices.md), #5109). Our trade-based fill model avoids their archived-midpoint trap, while their order-book and UMA timing findings strengthen #4125 and motivate #5146.
+- Review Xia (2026) on earnings sentiment and propose paired rewrites for the lookahead comparison in #1973.
+- **Publish the 2027 geopolitical outlook.** The [post](posts/geopolitics-2027/README.md) compares Kalshi and Polymarket prices, deadlines and settlement rules (#5114).
+- **Publish the 2027 investment outlook.** The [interactive post](posts/outlook-2027/README.md) includes three calculators and a [forecast scorecard](posts/outlook-2027/scorecard.csv) (#5139).
+- Review Lustig and Verdelhan on stock returns after business cycle turns and compare their timing rules with the two output-gap strategies.
+- Review *Breaking Bad Trends* and compare its fitted futures positions with the bear exit in #5151.
+- **A post on one model of 25 weak signals.** It gives the rule and its results, and says why an account of USD 100,000 cannot use it ([post](posts/one-model-twenty-five-weak-signals/README.md)). (#5171)
+- Add quarterly research report for `ABT`, three medical-device literature reviews, ten `abt-*` strategies with backtests, and a deep-dive post.
+- Added the `BTC-USD` deep dive: three Bitcoin literature reviews (`bitcoin-risks-and-returns`, `crypto-trading-and-arbitrage`, `bitcoin-tether-manipulation`), the quarterly report `docs/tickers/BTC-USD.md`, ten high-Sharpe low-beta `btc-*` strategies with backtests, and the post-test deep-dive post `posts/btc-zero-equity-beta-hard-asset-engines/README.md`.
+- Onboard `CRCL` (Circle Internet Group), add three stablecoin literature reviews, publish `docs/tickers/CRCL.md`, backtest ten uncorrelated `crcl-*` strategies, and publish the deep-dive post.
+- Onboard `IBIT` (`registry/tickers/IBIT.yaml`) and upload its daily Yahoo Finance history to the Modal Volume.
+- Add three spot Bitcoin ETF literature reviews (`Hornback & Whaley 2025`, `Mohamad 2025`, and `Guliyev & Ahmadova 2025`) and the quarterly report `docs/tickers/IBIT.md`.
+- Backtest ten zero-equity `ibit-*` strategies (`1 paper trade`, `8 candidates`, `1 rejected`) and publish the post-test deep dive in `posts/ibit-three-seventy-six-sharpe-spot-futures-spread/README.md`.
+- **Give a betting rule the length of a tennis match.** [`Match.best_of`](open_familyoffice/sports/matches.py) is the most sets that a match can have, 3 or 5, from tennis-data's rows. A rule sees it before the match. A fixture of the paper trade doesn't have it yet.
+
+### Changed
+
+- **Document why the Baa spread stays at its October 2016 value until March 2017.** The [vintage check](docs/analyses/baa10y.md) explains the break in [FRED](registry/datasets/fred.yaml) and why the backtests keep the recorded dates (#5121).
+
+### Fixed
+
+- **A rule no longer reads a years-old interbank rate where ALFRED kept no vintages** ([rate_holes](open_familyoffice/store/rate_holes.py), #2764). The euro's rate for December 2013 counted as the newest one until January 2018. The Swiss rate had such a hole in 2022 and 2023. Each value in a hole of the ten OECD interbank rates now counts from its own month plus the series' usual lag. Every strategy that reads these rates or holds a currency pair is rerun, and so is every portfolio that holds one.
+- **A company's cash no longer stops when it changes its tag** ([`xbrl.py`](open_familyoffice/data/filings/xbrl.py), #2782). `sec-xbrl` read `cash` from one tag, so it stopped years early for 21 of 160 companies, such as Emerson, Berkshire Hathaway and Procter & Gamble. Six more, such as Wells Fargo, had none. Four more tags now stand in. A stand-in can include restricted cash, so it never restates a period that already has cash.
+- `nav(gap)` now undoes Yahoo's ex-rights close divisions for 13 closed-end funds whose net asset values Yahoo left unscaled (#5028). All 220 funds in `closed-end-funds` now match Alpha Vantage.
+- Start Nuverra (NES) prices at the first trade of the new shares on 2017-10-12 to remove a false 5,751% gain.
+- Supplement `sec-xbrl` company facts from newer 10-K and 10-Q XMLs when `companyfacts` falls behind `submissions`. This fixes stale 2026 fundamentals for `C`, `NEE`, `SO`, `ETR`, `AEP`, `DUK`, and `EXC` (#5089).
+- The matched Congress study uses the registered share counts for companies with several share classes.
+- **Keep good matches and omit incomplete share totals.** Limit bank searches, quote exchange names and list certifi as a dependency ([readers](open_familyoffice/data), [banks](scripts/small_banks.py), #5103).
+- **`RCS` and `PCM` have their missing payouts and false net asset values fixed, and `fund_reads` keeps persistent premiums** [`open_familyoffice/store/filed_payouts.py`, `open_familyoffice/storage/false_bars.py`, `open_familyoffice/grammar/fund_reads.py`, `tests/test_filed_payouts.py`, `tests/test_false_bars.py`, `tests/test_peer_groups.py`] (#5105). Adds ten 1994–1995 `RCS` payouts from SEC Form NSAR-B (`0.7460` in FY1995, `0.8880` in FY1996) plus `2022-12-09` for `RCS` (`$0.051`) and `PCM` (`$0.080`). Leaves out the false `2026-12-07` net asset values of `XRCSX` and `XPCMX`. Lets `fund_reads.matched` keep a net asset value outside `WIDEST` if it stays within `WIDEST` of the last true value.
+- **A company's debt, investments, capital spending and pretax income no longer stop when it changes its tag** ([`xbrl_fields.py`](open_familyoffice/data/filings/xbrl_fields.py), #5132, #2986). Of 166 companies of the S&P 100 universe, `long_term_debt` stopped early or was empty for 49, and now is for 9. `short_term_debt` goes from 59 to 19. No value that the old tags give changes. The `greenwald` and `narrative` inputs also stop reading an asset or an income of years ago as today's ([`stale_facts.py`](open_familyoffice/data/filings/stale_facts.py)). An old debt still counts. Ten strategies and `all-kinds-climbed-pool` were rerun. `greenwald-epv-sp100` goes from candidate to rejected: it had bought General Motors, whose debt was missing. No other verdict changes.
+- **A rule no longer reads a fundamental that its company stopped filing years ago.** The input `filed` gives no value once the field's newest period ends more than 456 days before the company's newest `assets`. Before, a 2014 operating income stood beside today's assets. ([stale_facts](open_familyoffice/data/filings/stale_facts.py), [own](open_familyoffice/strategies/own.py), #5136)
+- **A company's older equity is no longer restated by a wider total** ([`xbrl_fields.py`](open_familyoffice/data/filings/xbrl_fields.py), [`equity_totals.py`](open_familyoffice/data/filings/equity_totals.py), #5138). A 10-K also gives the total with noncontrolling interests for older year-ends. `sec-xbrl` read that total as a restatement of `equity` in 250 of 611 companies. One in six of these values was more than 10% away. The total now counts only where the company gives no equity of its own. `Store.records` leaves out the 6,917 false lines that the stores hold.
+- Record Polymarket UMA on-chain proposal times and stop contract replay entry fills once UMA proposes an outcome (#5146).
+- **Keep Berkshire Class A cover counts below one million shares.** The [SEC reader](open_familyoffice/data/filings/xbrl.py) and [store](open_familyoffice/storage/share_counts.py) apply the same floor to this class (#5154).
+- **The Piotroski rule uses the book-to-market that a reader had a year ago.** A company can restate a period later. The rule then dropped that period and took an older one. This happened for 3.3% of the pairs of a company and a quarter end ([reads](open_familyoffice/rules/piotroski_reads.py), [feed](open_familyoffice/rules/feed.py), #5155).
+
 ## [0.19.0] - 2026-12-31
 
 ### Added
