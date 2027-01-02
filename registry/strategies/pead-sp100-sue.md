@@ -6,7 +6,7 @@ Draw `draw-1202041143`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Stock prices drift in the direction of an earnings surprise.
 - **Rule:** Each day, hold in equal shares the top 10 S&P 100 members by positive standardised unexpected earnings.
-- **Result:** Sharpe +0.75 against buy-and-hold's +0.99 from 2011 to 2026, with a drawdown of 33% against 36%, and a DSR of 0.916; rejected.
+- **Result:** Sharpe +0.69 against buy-and-hold's +0.97 from 2010 to 2026, with a drawdown of 36% against 36%, and a DSR of 0.946; rejected.
 
 ## The claim
 
@@ -123,3 +123,19 @@ Before, a release could take the surprise of the quarter before the one that it 
 ## Note, 2026-12-31: a third trial in the family, now rejected, not a candidate (#4954)
 
 [`pead-small-banks-sue`](pead-small-banks-sue.md) tests the same signal in small US banks, so the family has three trials. The DSR of this strategy falls from 0.952 to 0.916, under the level of 0.95. Its returns, its costs and its other checks are the same. The margin was already thin.
+
+## Note, 2027-01-02: rerun with the older earnings releases (#2762)
+
+Before, `sec-edgar` held only the releases in EDGAR's list of recent filings. For many members, those start years after the test does. Now it holds each release since 2004. This run is as of the same time as the earlier record. On the old releases, the same run gives the earlier record's returns, so the older releases alone change the return on 3,125 of 3,811 shared periods. The test starts on 2010-11-01, not 2011-10-31. Both DSRs count the family's three trials.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Periods | 3,811 | 4,063 |
+| Return a year, net | +13.65% | +12.49% |
+| Sharpe ratio, net | +0.747 | +0.687 |
+| Sharpe ratio, buy and hold | +0.985 | +0.971 |
+| Maximum drawdown | −32.6% | −36.2% |
+| Deflated Sharpe ratio | 0.916 | 0.946 |
+
+The top 10 now comes from nearly every member, and not only from those whose releases were in the store. The return and the Sharpe ratio fall, and the Sharpe ratio is still below buy-and-hold's and 1/N's (+0.793). So the thesis still fails. The DSR rises, because the family's three trials are now closer together, so it asks for less. It is still just under the 0.95 that it needs.

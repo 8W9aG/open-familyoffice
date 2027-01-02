@@ -14,7 +14,7 @@ The portfolio's horizon is the finest of its members' horizons (`schedule.finest
 
 - **Claim:** A Treasury duration sleeve hedges two daily equity sleeves, so under HRP the book beats each member's Sharpe ratio over cash.
 - **Rule:** Hold `treasury-curve-carry`, `us-intl-dual-momentum-daily` and `pead-sp100-sue`, weighted by hierarchical risk parity over 63 daily bars.
-- **Result:** Sharpe +0.35 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 36% against 51%, and a DSR of 0.998; candidate.
+- **Result:** Sharpe +0.34 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 37% against 51%, and a DSR of 0.997; candidate.
 
 ## The claim
 
@@ -135,3 +135,19 @@ The member `pead-sp100-sue` read some earnings surprises from the quarter before
 | Sharpe ratio, net | +0.349 | +0.353 |
 | Maximum drawdown | −35.7% | −35.9% |
 | Deflated Sharpe ratio | 0.998 | 0.998 |
+
+## Note, 2027-01-02: rerun with the older earnings releases (#2762)
+
+The member `pead-sp100-sue` now reads each earnings release since 2004. Before, it read only those in EDGAR's list of recent filings. This run is as of the same time as the earlier record, on the same data apart from the releases. Only this sleeve's returns change, and the other members' returns are the same on every period. So the older releases change the book's return on 3,385 of 16,347 shared periods. No check changes its result.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Periods | 16,347 | 16,347 |
+| Return a year, net | +6.42% | +6.37% |
+| Sharpe ratio, net | +0.353 | +0.336 |
+| Sharpe ratio, buy and hold | +0.697 | +0.697 |
+| Maximum drawdown | −35.9% | −37.5% |
+| Deflated Sharpe ratio | 0.998 | 0.997 |
+
+The book loses a little, as its sleeve does. Its Sharpe ratio is still below that of `pead-sp100-sue` alone in the same run (+0.368). So the thesis still fails.
