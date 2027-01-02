@@ -1,0 +1,43 @@
+name: Fourteen sources of return, sized from monthly risk
+description: "A revision of fourteen-sources-serve-first (draw-0102074610), with the same fourteen strategies and the same target risks. Each size reads the volatility of returns summed over 30 days, in place of daily returns. A fund whose price lags its assets hides risk from one day's return, and a 30-day return shows it. The claim is a monthly Sharpe ratio over the bills from 2018 above the parent's, after costs. The search counts 251 trials. The benchmark is Treasury bills. It is prelive: it trades nothing until promoted."
+status: prelive
+weighting: shared_pool
+chosen_by_results: 2026-12-29
+strategies:
+  - strategy: crypto-dollar-falling
+  - strategy: kalshi-gdp-stock-quarter
+  - strategy: gross-profitability-sp100
+  - strategy: pre-fomc-drift-hourly
+  - strategy: vwehx-lending-standards
+  - strategy: futures-risk-parity-commodities-vol-target
+  - strategy: gold-real-yield-shock-exit
+  - strategy: football-odds-dispersion-22-divisions
+  - strategy: football-pinnacle-value-all-outcomes
+  - strategy: closed-end-fund-discounts-within-type
+  - strategy: catastrophe-bond-funds
+  - strategy: convertible-arbitrage-funds
+  - strategy: rights-offering-funds-short
+  - strategy: rights-offering-companies-short
+pool:
+  budget: 1
+  risks:  # a volatility of 0.75% a year; two-thirds of that for the three that overlap
+    crypto-dollar-falling: 0.0075
+    kalshi-gdp-stock-quarter: 0.0075
+    gross-profitability-sp100: 0.005
+    pre-fomc-drift-hourly: 0.0075
+    vwehx-lending-standards: 0.0075
+    futures-risk-parity-commodities-vol-target: 0.005
+    gold-real-yield-shock-exit: 0.005
+    football-odds-dispersion-22-divisions: 0.0075
+    football-pinnacle-value-all-outcomes: 0.0075
+    closed-end-fund-discounts-within-type: 0.0075
+    catastrophe-bond-funds: 0.0075
+    convertible-arbitrage-funds: 0.0075
+    rights-offering-funds-short: 0.0075
+    rights-offering-companies-short: 0.0075
+  warm_up: 365
+  risk_days: 30
+  first: [closed-end-fund-discounts-within-type]
+  search:
+    trials: 251
+    variance: 0.08467
