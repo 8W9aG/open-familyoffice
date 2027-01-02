@@ -1,0 +1,22 @@
+name: AVGO, GLD, and GOVT all-weather risk parity
+description: "Monthly all-weather trend-filtered inverse-volatility sleeve across Broadcom Inc. (AVGO), SPDR Gold Shares (GLD), and iShares U.S. Treasury Bond ETF (GOVT), grounded in Tanriverdi and Uysal (2011), Asness, Frazzini and Pedersen (2012), and docs/tickers/AVGO.md. Pairing AVGO with broad-curve Treasuries and gold targets balanced risk contribution across growth, inflation, and flight-to-quality regimes while keeping market beta low. Each month it holds qualifying tickers with positive 126-day return, weighted inversely by 63-day volatility to a 10% volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of AVGO, GLD, and GOVT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [AVGO, GLD, GOVT]
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.10
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Tanriverdi and Uysal (2011); Asness, Frazzini and Pedersen (2012)
+  sample_end: 2010
+  published: 2012
