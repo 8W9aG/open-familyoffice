@@ -52,6 +52,6 @@ Table VI finds a stronger negative relation when bank dividend yields are low.
 
 ## Use in this repo
 
-- **Different warning.** The [strategy](../../registry/strategies/option-side-nonfinancial-leverage.md) compares the Chicago Fed's US nonfinancial leverage index with its five-year mean each quarter. The paper gives a reason to watch credit but cannot validate that trigger.
-- **Different payoff.** A slow decline can produce a quarterly crash while each monthly put expires worthless. The rule buys puts above the threshold and sells calls otherwise. The calls also limit gains in rising markets.
+- **Different warning.** The [strategy](../../registry/strategies/option-side-nonfinancial-leverage.md) compares the Chicago Fed's US nonfinancial leverage index with its five-year mean each quarter. The paper gives a reason to watch credit but does not test that trigger.
+- **Different payoff.** Three monthly losses of 4% can leave each new 5% out-of-the-money put worthless. A crash years later cannot repay an expired put. The rule buys puts above the threshold and sells calls otherwise. The calls also limit gains in rising markets.
 - **Existing test.** From 1986 to 2026 the rule earned a Sharpe ratio of 0.506 against 0.507 for equal shares. From 2013, with real-time data, the daily put-minus-call return gap was 0.4 basis points lower in put quarters. The 90% interval ran from −3.6 to +2.9 basis points. Keep the verdict. A direct pricing test would need historical option quotes and payouts for the same strikes and maturities.
