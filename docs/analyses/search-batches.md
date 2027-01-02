@@ -127,3 +127,29 @@ Five forced trades reached a test, and their mean gain before costs is about zer
 
 **Direction for batch 3:** start from what stops large funds, and then look for the payer.
 
+## Batch 3, 3 January 2027: markets that large funds can't enter
+
+### Idea 1: bets on the day's close of the S&P 500 at Kalshi
+
+| Field | Answer |
+|---|---|
+| What stops large funds | Each market takes only some thousands of contracts of USD 1 |
+| Payer | People who bet on a range for the close. Buyers of cheap contracts at Kalshi lose the most (`docs/literature/kalshi-makers-takers.md`) |
+| Sign | The bid and the ask of each minute, which Kalshi gives for free from April 2022 |
+| Gap | The registry has 101 Kalshi strategies, and none on a share index |
+
+**Gate 1.** There are about 250 days a year. One contract has a spread of about 35 cents. A ratio of 0.5 needs 1.1 cents a day after fees, and the rule trades only when its model sees 3 cents or more. The fee is at most 1.75 cents a contract.
+
+**Gate 2.** The study above measures the payer: takers lose 31.5% on average after fees, over all Kalshi markets that it read.
+
+**The rule, written before any result was read.**
+
+- **Time.** Decide at 12:30 in New York. Trade at the quote of the minute that ends at 12:32. Leave out days that close early.
+- **Index now.** The last close of the index, times the change in `SPY` from its last close to 12:30.
+- **Fair chance.** Take `SPY`'s return from 12:30 to the close on each earlier day from 2005. Divide each by the VIX close of the day before it, and multiply by the latest VIX close. The fair chance of a range is the share of those returns that end in it, after a normal blur of a tenth of their spread. Only earlier days count.
+- **Trade.** Buy "yes" if the fair chance is above the ask by 3 cents and the fee. Buy "no" if it is below the bid by 3 cents and the fee. Each trade is one contract, held to the close.
+- **Limits.** The fair chance is from 2% to 98%. Both quotes exist, and they are 5 cents apart or less.
+- **Fee.** 0.07 × price × (1 − price) a contract. That is the general rate, and this market may have been cheaper.
+- **Measure.** Add up each day's gain. The t-statistic is from monthly sums.
+
+**Split.** The data starts in 2022, so gate 3 uses days to 30 June 2024, and gate 4 uses the later days, once. Gate 3 needs a t-statistic of 2.5. The bid and the ask are in the price, so the rule "twice the cost" becomes: the gain before fees is at least twice the fee.
