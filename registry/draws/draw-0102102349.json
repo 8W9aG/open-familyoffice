@@ -1,0 +1,17 @@
+{
+  "id": "draw-0102102349",
+  "drawn_at": "2027-01-02T10:23:49.743150+00:00",
+  "seed": 743150,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "options",
+  "horizon": "quarterly",
+  "unit": "covered-call-lending-standards-trend",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 0.7071067811865475,
+  "branch": "experiment/draw-0102102349"
+}
