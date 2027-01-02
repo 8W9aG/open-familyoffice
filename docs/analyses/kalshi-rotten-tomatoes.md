@@ -14,7 +14,7 @@
 - **Errors.** Each interval is a 95% bootstrap over films, because the markets of one film share one score.
 - **Grid.** 10 ranges by 5 times. A max-t bootstrap corrects for the cells that have at least 10 films, with 5 of each result.
 
-The rules were [fixed on the issue](https://github.com/8W9aG/open-familyoffice/issues/4996#issuecomment-8305206134) before any gap was computed.
+The rules were [posted on the issue](https://github.com/8W9aG/open-familyoffice/issues/4996#issuecomment-8305206134) before any gap was computed.
 
 `scripts/kalshi_rotten_tomatoes_study.py` writes `kalshi-rotten-tomatoes.jsonl`, and the tables come from that file.
 
