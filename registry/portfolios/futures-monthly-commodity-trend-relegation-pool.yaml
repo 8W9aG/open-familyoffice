@@ -2,6 +2,7 @@ name: Commodity premium, futures trend, platinum and relegation bets, in one poo
 description: "Draw draw-1220153523 (explore, futures, monthly, a shared pool). Four sources in one pool of capital with a budget of 1: commodity-futures-equal-weight-index (Gorton and Rouwenhorst's equal-weighted commodity futures, long at all times), time-series-momentum-futures-slots (long-only twelve-month trend in eight CME futures, else bills), platinum-cheap-against-gold (PL while it is cheap against gold) and football-relegation-sensitive-games (last-day bets on teams in danger of relegation). Each member is sized to a volatility of 2% a year over its own daily volatility so far, after 365 days of warm-up, and a new size takes effect only when it is more than 5% away from the one in use. A member asks for capital only while it holds a position, so idle capital stays in bills. The claim is that the commodity premium, which loses to bills alone, sits in a mix whose Sharpe ratio over bills is above +0.50. The rules were fixed before the test."
 status: prelive
 weighting: shared_pool
+chosen_by_results: 2026-12-20
 strategies:
   - strategy: commodity-futures-equal-weight-index
   - strategy: time-series-momentum-futures-slots

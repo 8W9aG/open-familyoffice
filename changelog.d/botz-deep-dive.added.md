@@ -1,0 +1,1 @@
+- Onboard `BOTZ` (Global X Robotics & AI ETF), add three robotics literature reviews, publish `docs/tickers/BOTZ.md`, backtest ten uncorrelated `botz-*` strategies, and publish the deep-dive post.
