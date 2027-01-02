@@ -8,8 +8,8 @@ summary: >-
   HPR was HighPoint Resources, an oil producer in Colorado that took the place of Bill Barrett
   Corporation in March 2018. It lost 98% by April 2021, when it went through a planned
   bankruptcy and became shares of Bonanza Creek. In its last five months it closed above the
-  value of those shares on every day. The project trades it only as a new stock sold short,
-  but it was not a new stock.
+  value of those shares on every day. The project traded it only as a new stock sold short.
+  It was not a new stock, so no strategy trades it now.
 sources:
   - https://data.sec.gov/submissions/CIK0001725526.json
   - https://data.sec.gov/api/xbrl/companyfacts/CIK0001725526.json
@@ -86,7 +86,7 @@ Nobody runs it now. This run was unattended, so it read the 10-K, the 10-K/A and
 
 Only the first two are in the ticker's registry file.
 
-> **`HPR` was not a new stock on 2018-03-19.** The last close of `BBG` and the first close of `HPR` are the same: USD 4.84, or USD 242 after the split. The basket `new-listings` still counts it as a new listing (#5221).
+> **`HPR` was not a new stock on 2018-03-19.** The last close of `BBG` and the first close of `HPR` are the same: USD 4.84, or USD 242 after the split. So it left the basket `new-listings` on 2027-01-02, with 71 other old companies (#5221).
 
 - **The split.** The vendor multiplies all bars before 2020-10-30 by 50. The high close of USD 370.50 was USD 7.41 on the day. A rule with a price floor must undo the split.
 - **Accounts on two bases.** Filings before the split count about 212 million shares in 2018, and later filings count about 4.2 million for the same year. Diluted earnings a share change in the same way. So a rule that uses share data must put the filings on one basis.
@@ -152,7 +152,7 @@ Only the first two are in the ticker's registry file.
 
 ## 6. What the project knows
 
-- **Two strategies can trade it,** both through the basket `new-listings`. `new-listings-short` and `new-listings-short-drift` sell a new stock short from day 100 to day 200, and each has the verdict candidate.
+- **No strategy trades it now.** Until 2027-01-02, `new-listings-short` and `new-listings-short-drift` could, through the basket `new-listings`. They sell a new stock short from day 100 to day 200.
 - **They probably gained from `HPR` for a wrong reason.** At day 100, 2018-06-27, it met the limits on price, value traded, volatility and fee. It then returned -32.4% to 2018-10-05, and `IWM` returned -0.1%. The claim is about new stocks, and this was not one. We did not replay the trade. One position is 5% of the capital, so the effect on the record is small (#5221).
 - **One portfolio holds the first strategy:** `fifteen-sources-new-listings`, with the verdict paper trade.
 - **No rule on insiders' trades covers it.** `insider-net-buyers` and `insider-open-market-buyers` trade the S&P 100.
@@ -168,7 +168,7 @@ There is none. `HPR` stopped trading on 2021-04-01, and the company filed a Form
 
 ### Ahead
 
-Nothing is scheduled up to 2027-06-30. The record can change only if Alpha Vantage changes its old bars, or if #5221 removes `HPR` from the basket.
+Nothing is scheduled up to 2027-06-30. The record can change only if Alpha Vantage changes its old bars.
 
 ## 8. Ideas
 
