@@ -5,14 +5,15 @@ The plan on #5258 fixed the cohorts, the outcome and the models before any score
 
 Usage::
 
+    uv run python scripts/fund_theme_study.py label
     uv run python scripts/fund_theme_study.py prepare --year 2022
     uv run python scripts/fund_theme_study.py sample
     uv run python scripts/fund_theme_study.py fit --theme ai
     uv run python scripts/fund_theme_study.py report
 
-``prepare`` joins a cohort to its firms' 10-Ks, and each year can run beside the others.
-``sample`` draws the labels to read by hand. ``fit`` runs one theme. ``report`` writes
-:data:`OUT`.
+``label`` counts the role sentences of every 10-K once. ``prepare`` joins a cohort to its
+firms' 10-Ks, and each year can run beside the others. ``sample`` draws the labels to read by
+hand. ``fit`` runs one theme. ``report`` writes :data:`OUT`.
 """
 
 from __future__ import annotations
@@ -24,8 +25,11 @@ import pickle
 import random
 import sys
 from collections.abc import Mapping, Sequence
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from datetime import date
+from itertools import repeat
+from multiprocessing import get_context
 from pathlib import Path
 from typing import Any
 
@@ -39,7 +43,7 @@ import fund_theme_rules as rules  # noqa: E402  (a script beside this one)
 from fund_theme_cohorts import Cohort, sector  # noqa: E402  (a script beside this one)
 from fund_theme_data import WORK  # noqa: E402  (a script beside this one)
 
-OUT = ROOT / "docs" / "analyses" / "fund-theme-disclosure.json"
+OUT = ROOT / "docs" / "analyses" / "fund-theme-disclosure.jsonl"
 YEARS = 2  # how long after the cohort's day a first role may come
 RARE = 20  # an industry with fewer firms in a cohort joins the rest
 COLUMNS = tuple(f"{n:02d}" for n in range(100))  # the two-digit industries, in one order
@@ -83,7 +87,7 @@ def later(day: date, years: int = YEARS) -> str:
     return date(day.year + years + 1, 1, 1).isoformat()
 
 
-def reading(work: Path, cik: int, name: str) -> list[dict[str, Any]] | None:
+def reading(work: Path, cik: int, name: str) -> list[dict[str, Any]]:
     """A company's 10-Ks with their labels, oldest first.
 
     Args:
@@ -92,19 +96,38 @@ def reading(work: Path, cik: int, name: str) -> list[dict[str, Any]] | None:
         name: Its name at the SEC.
 
     Returns:
-        Each 10-K's acceptance time, Item 1, mentions and number of role sentences. None when
-        the company wasn't read.
+        Each 10-K's acceptance time, Item 1, mentions and number of role sentences.
     """
-    file = work / "texts" / f"{cik}.json.gz"
-    if not file.is_file():
-        return None
-    found = json.loads(gzip.decompress(file.read_bytes()))
+    found = json.loads(gzip.decompress((work / "texts" / f"{cik}.json.gz").read_bytes()))
     for filing in found:
         item = filing["business"]
         if item:
-            filing["mentions"] = {t: rules.mentions(item, t) for t in rules.THEMES}
-            filing["roles"] = {t: len(rules.role_sentences(item, t, name)) for t in rules.THEMES}
+            named = {t: rules.mentions(item, t) for t in rules.THEMES}
+            filing["mentions"] = named
+            filing["roles"] = {t: len(rules.role_sentences(item, t, name)) if named[t] else 0
+                               for t in rules.THEMES}  # fmt: skip
     return sorted(found, key=lambda f: f["accepted"])
+
+
+def label(jobs: int) -> None:
+    """Label every company's 10-Ks once, so that the cohorts share them.
+
+    Args:
+        jobs: How many processes to use.
+    """
+    names: dict[int, str] = {}
+    for day in cohorts.COHORTS:  # the newest name wins
+        cohort = cohorts.build(WORK, day)
+        names |= dict(zip(cohort.ciks, cohort.names, strict=True))
+    read = [c for c in names if (WORK / "texts" / f"{c}.json.gz").is_file()]
+    bar = Progress("companies labelled", len(read))
+    out = {}
+    with ProcessPoolExecutor(jobs, mp_context=get_context("spawn")) as pool:
+        done = pool.map(reading, repeat(WORK), read, [names[c] for c in read], chunksize=20)
+        for cik, filings in zip(read, done, strict=True):
+            out[cik] = filings
+            bar.step()
+    (WORK / "labels.pkl").write_bytes(pickle.dumps(out))
 
 
 def outcome(filings: Sequence[Mapping[str, Any]], day: date, theme: str) -> str | int:
@@ -173,6 +196,7 @@ def table(cohort: Cohort, filings: Sequence[list[dict[str, Any]] | None], theme:
         text.append([np.log1p(last["mentions"][theme]), np.log(len(last["business"]))])
     where = np.array(place, dtype=int)
     industries = [sector(cohort.sic[n]) for n in place]
+    # A rare industry gets no flag of its own, because a few firms can't show its rate.
     common = [i for i in sorted(set(industries)) if industries.count(i) >= RARE]
     flags = np.array([[float(i == c) for c in COLUMNS] for i in industries])
     flags[:, [c not in common for c in COLUMNS]] = 0.0
@@ -226,11 +250,8 @@ def prepare(year: int) -> dict[str, Table]:
     """
     day = next(d for d in cohorts.COHORTS if d.year == year)
     cohort = cohorts.build(WORK, day)
-    bar = Progress(f"{year}: companies' 10-Ks", len(cohort.ciks))
-    found = []
-    for cik, name in zip(cohort.ciks, cohort.names, strict=True):
-        found.append(reading(WORK, cik, name))
-        bar.step()
+    labels = pickle.loads((WORK / "labels.pkl").read_bytes())  # noqa: S301 (our own file)
+    found = [labels.get(cik) for cik in cohort.ciks]
     start = date(year + 1, 1, 1).isoformat()
     last = [
         [f["business"] for f in fs or [] if f["business"] and f["accepted"] < start] for fs in found
@@ -294,14 +315,33 @@ def sample(number: int = 30) -> None:
     print(f"{len(lines)} labels to read in {WORK / 'sample.jsonl'}")
 
 
+def rounded(value: Any) -> Any:
+    """A result with its fractions cut to five places, so that the file stays small.
+
+    Args:
+        value: A number, or a list or a mapping of results.
+
+    Returns:
+        The same shape.
+    """
+    if isinstance(value, dict):
+        return {k: rounded(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [rounded(v) for v in value]
+    return round(value, 5) if isinstance(value, float) else value
+
+
 def main() -> None:
     """Run one step."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=("prepare", "sample", "fit", "report"))
+    parser.add_argument("step", choices=("label", "prepare", "sample", "fit", "report"))
     parser.add_argument("--year", type=int)
+    parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--theme", choices=rules.THEMES)
     args = parser.parse_args()
-    if args.step == "prepare":
+    if args.step == "label":
+        label(args.jobs)
+    elif args.step == "prepare":
         for theme, found in prepare(args.year).items():
             print(
                 f"{args.year} {theme}: {found.truth.sum()} roles of {len(found.truth)}",
@@ -319,8 +359,11 @@ def main() -> None:
         (WORK / f"fit-{args.theme}.json").write_text(json.dumps(fit.run(ready, args.theme)))
     else:
         found = [json.loads((WORK / f"fit-{t}.json").read_text()) for t in rules.THEMES]
-        OUT.write_text(json.dumps(found, indent=1) + "\n")
+        OUT.write_text("".join(json.dumps(rounded(f)) + "\n" for f in found))
 
 
 if __name__ == "__main__":
-    main()
+    # The kept tables name their class by this module, and not by "__main__".
+    import fund_theme_study
+
+    fund_theme_study.main()

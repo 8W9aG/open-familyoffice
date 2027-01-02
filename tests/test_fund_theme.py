@@ -1,5 +1,7 @@
 """The study on thematic fund holdings and later disclosures (#5258)."""
 
+# Reads data: docs/analyses
+
 from __future__ import annotations
 
 import gzip
@@ -375,17 +377,16 @@ def test_the_first_role_must_come_within_two_years(
     assert study.outcome(filings, DAY, "ai") == expected
 
 
-def test_a_reading_labels_each_10k_and_an_unread_company_is_none(tmp_path: Path) -> None:
+def test_a_reading_labels_each_10k_in_order(tmp_path: Path) -> None:
     """A 10-K with no Item 1 gets no label."""
     (tmp_path / "texts").mkdir()
     said = "We sell AI chips. Our AI software is used by banks. "
     lines = [{"accepted": "2023", "business": said}, {"accepted": "2022", "business": None}]
     (tmp_path / "texts" / "5.json.gz").write_bytes(gzip.compress(json.dumps(lines).encode()))
-    old, new = study.reading(tmp_path, 5, "Acme") or []
+    old, new = study.reading(tmp_path, 5, "Acme")
     assert "roles" not in old
     assert new["roles"] == {"ai": 2, "energy": 0}
     assert new["mentions"] == {"ai": 2, "energy": 0}
-    assert study.reading(tmp_path, 6, "Gone") is None
 
 
 def test_percentiles_share_ties() -> None:
@@ -479,9 +480,27 @@ def test_the_models_find_a_planted_signal_and_no_other(monkeypatch: pytest.Monke
     assert all(t["firms"] == 400 - 20 for t in found["unheld"])
     assert all(t["firms"] == 400 for t in found["every"])
     assert found["cohorts"][0]["held_at_risk"] == 20
+    assert found["cohorts"][0]["knows_held"] > 0.9
+    assert found["shuffled_strict"]["p"] == found["shuffled"]["p"]  # the same roles here
     json.dumps(found)
     nothing = fit.run(planted(signal=False), "ai", number=2)
     assert abs(nothing["gains"]["co-holding over text"]["gain"]) < 0.06
+
+
+def test_a_firm_in_no_fund_can_be_left_out() -> None:
+    """The smaller table keeps every column in step."""
+    cohort, tables = planted(signal=True)[2022]
+    inside = (cohort.weights > 0).any(axis=0)
+    found = fit.covered(cohort, tables["ai"])
+    assert 0 < len(found.place) == inside.sum() < 400
+    assert found.place.tolist() == np.flatnonzero(inside).tolist()
+    assert found.truth.tolist() == tables["ai"].truth[inside].tolist()
+    assert found.text.shape == (inside.sum(), 2)
+
+
+def test_the_share_of_shuffles_counts_the_real_one() -> None:
+    """The share is never zero."""
+    assert fit.beaten([0.0, 0.2], 0.1) == pytest.approx({"mean": 0.1, "high": 0.19, "p": 2 / 3})
 
 
 def test_dropping_a_company_removes_it_from_every_fund() -> None:
@@ -510,3 +529,48 @@ def test_two_identical_funds_overlap_in_full() -> None:
     assert found["overlap"] == pytest.approx(1.0)
     assert found["concentration"] == pytest.approx(0.5)
     assert found["overlap_shuffled"] <= 1.0
+
+
+def test_results_are_cut_to_five_places() -> None:
+    """Counts and words stay as they are."""
+    assert study.rounded({"a": [0.1234567, 3, "x"]}) == {"a": [0.12346, 3, "x"]}
+
+
+def test_the_page_gives_the_results_of_the_run() -> None:
+    """Each gain, test and label share on the page is the one in the results."""
+    folder = Path(__file__).resolve().parents[1] / "docs" / "analyses"
+    page = (folder / "fund-theme-disclosure.md").read_text()
+    found = [json.loads(x) for x in (folder / "fund-theme-disclosure.jsonl").open()]
+    labels = [json.loads(x) for x in (folder / "fund-theme-disclosure-labels.jsonl").open()]
+
+    def cell(result: dict, name: str) -> str:
+        """A gain as the page writes it, with no minus sign before a zero."""
+        gain = result["gains"][name]
+        low, mid, high = (
+            f"{gain[k]:.3f}".replace("-0.000", "0.000") for k in ("low", "gain", "high")
+        )
+        return f"{mid} ({low} to {high})"
+
+    for name in found[0]["gains"]:
+        assert all(cell(result, name) in page for result in found)
+    for result in found:
+        for test in result["unheld"]:
+            a, b = test[fit.TEXT], test[fit.BOTH]
+            assert (
+                f"| {test['year']} | {test['firms']:,} | {test['roles']} | {a['auc']:.3f} | "
+                f"{b['auc']:.3f} | {a['log_loss']:.3f} | {b['log_loss']:.3f} |"
+            ) in page
+        for crowd in result["crowding"]:
+            assert f"{crowd['overlap']:.2f} | {crowd['overlap_shuffled']:.2f} |" in page
+    for ai, energy in zip(found[0]["cohorts"], found[1]["cohorts"], strict=True):
+        linked = ai["market_value_linked"] / ai["market_value"]
+        assert (
+            f"| {ai['year']} | {ai['etfs']:,} | {ai['companies']:,} | {linked:.2%} | "
+            f"{ai['ai_funds']} | {ai['ai_held']} | {energy['energy_funds']} | "
+            f"{energy['energy_held']} | {ai['in_no_fund']:,} |"
+        ) in page
+    for theme, share in (("ai", 18), ("energy", 22)):
+        mine = [x for x in labels if x["theme"] == theme and x["rule"]]
+        assert len(mine) == 30
+        assert sum(x["read"] for x in mine) == share
+    assert sum(x["read"] for x in labels if not x["rule"]) == 10

@@ -9,7 +9,7 @@ The authors use language models to classify funds and filings. We found no fundi
 
 ## Status
 
-**planned**. [Issue #5258](https://github.com/8W9aG/open-familyoffice/issues/5258) will check whether public fund reports can identify economic roles before firms disclose them.
+**not applicable**. [Our test on public fund reports](../analyses/fund-theme-disclosure.md) found that co-holding adds nothing to the 10-K's own text about later disclosures ([#5258](https://github.com/8W9aG/open-familyoffice/issues/5258)).
 
 ## Read
 
@@ -74,15 +74,12 @@ Report each year's contribution and repeat across seeds. We found no seed or fin
 
 ## Use in this repo
 
-**Check publication times first.** A quarter boundary cannot guarantee public access to holdings.
-Issue #5258 must match N-PORT reports to first public timestamps, historical identifiers, fund mandates, closures and assets.
-Rebuild ranks only after release and tune on prior quarters. Record coverage losses against CRSP before comparing results.
-The manager holdings in `registry/datasets/sec-13f.yaml` cannot supply individual ETF portfolios.
+**Public reports support the test from 2020.** [The study](../analyses/fund-theme-disclosure.md) dates Form N-PORT reports, fund names, closures and identifiers.
+It links at least 99.8% of a total-market fund's value to companies. The manager holdings in `registry/datasets/sec-13f.yaml` cannot supply individual ETF portfolios.
 
-**Test disclosure separately.** `registry/datasets/sec-text.yaml` dates tone and text changes at acceptance.
-It lacks the paper's role labels. Compare text alone, direct ownership and embeddings on the same unheld firms.
-Use the latest public 10-K at the prior month end and predict first role disclosure within two years.
-As the authors note, disclosure can follow an existing activity. Freeze a second theme such as clean energy before testing transfer.
+**Co-holding did not foretell disclosure.** On firms that no theme fund held, text with industry and size gave an AUC of 0.846 for AI and 0.849 for clean energy.
+Adding co-holding gave 0.843 in both. The study uses rule-based labels and a simpler model, so it does not refute the paper's estimate.
+It did not test the return premium.
 
 **Measure crowding directly.** Compare ownership concentration against portfolios that shuffle stocks within sector and size groups.
 Follow [Lakhani and Lakhani](review-4723.md) on overlap.

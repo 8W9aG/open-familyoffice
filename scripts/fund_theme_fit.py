@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,7 @@ TRAINING = {2022: (2020,), 2023: (2020, 2021), 2024: (2020, 2021, 2022)}  # two 
 BOOTSTRAPS, SHUFFLES = 2000, 200
 STRENGTHS = (0.01, 0.1, 1.0, 10.0)  # the penalties to choose from
 FOLDS = 5
+THREADS = 4  # the shuffles run side by side. NumPy lets go of the lock in its heavy steps.
 GIANTS = (1045810, 789019, 1730168)  # Nvidia, Microsoft and Broadcom
 SEED = 5258
 BASE, TEXT = "industry and size", "industry, size and text"
@@ -270,21 +272,66 @@ def shuffles(ready: Ready, theme: str, result: Mapping[str, Any], number: int) -
     Returns:
         Each shuffle's gain. The penalty stays the real model's, so that only holdings differ.
     """
-    bar = Progress(f"{theme}: shuffles", number)
-    found = []
-    for n in range(number):
-        rng = np.random.default_rng([SEED, n])
+
+    def one(seed: int) -> float:
+        """The mean gain over the tests in one shuffle.
+
+        Args:
+            seed: The shuffle's number.
+
+        Returns:
+            The gain.
+        """
+        rng = np.random.default_rng([SEED, seed])
         scores = {y: coholding(r[0], theme, rng=rng) for y, r in ready.items()}
         rise = []
         for k, (year, before) in enumerate(TRAINING.items()):
             train = [(ready[y][1][theme], scores[y]) for y in before]
-            odds, _ = forecast(train, (ready[year][1][theme], scores[year]), BOTH, False,
-                               result["chosen"][BOTH][k])  # fmt: skip
+            test = (ready[year][1][theme], scores[year])
+            # Only the holdings change: the penalty and the text model stay the real ones.
+            odds, _ = forecast(train, test, BOTH, False, result["chosen"][BOTH][k])
             truth = result["truths"][k]
             rise.append(rules.auc(truth, odds) - rules.auc(truth, result["odds"][TEXT][k]))
-        found.append(float(np.mean(rise)))
-        bar.step()
+        return float(np.mean(rise))
+
+    bar = Progress(f"{theme}: shuffles", number)
+    found = []
+    with ThreadPoolExecutor(THREADS) as pool:
+        for rise in pool.map(one, range(number)):
+            found.append(rise)
+            bar.step()
     return found
+
+
+def beaten(found: Sequence[float], real: float) -> dict[str, float]:
+    """How the real holdings' gain compares with the shuffled ones.
+
+    Args:
+        found: Each shuffle's gain (:func:`shuffles`).
+        real: The real gain.
+
+    Returns:
+        The shuffles' mean and 95% point, and the share that reach the real gain.
+    """
+    return {"mean": float(np.mean(found)), "high": float(np.quantile(found, 0.95)),
+            "p": (1 + sum(c >= real for c in found)) / (1 + len(found))}  # fmt: skip
+
+
+def covered(cohort: Cohort, table: Table) -> Table:
+    """Only the firms that at least one fund of the vectors holds.
+
+    Args:
+        cohort: The cohort.
+        table: Its table.
+
+    Returns:
+        The smaller table.
+    """
+    use = (cohort.weights > 0).any(axis=0)[table.place]
+    return replace(
+        table, place=table.place[use], firm=table.firm[use], truth=table.truth[use],
+        strict=table.strict[use], held=table.held[use], base=table.base[use], text=table.text[use],
+    )  # fmt: skip
 
 
 def crowding(cohort: Cohort, theme: str, number: int) -> dict[str, float]:
@@ -345,12 +392,16 @@ def run(ready: Ready, theme: str, number: int = SHUFFLES) -> dict[str, Any]:
     strict = {y: (r[0], {theme: replace(r[1][theme], truth=r[1][theme].strict)})
               for y, r in ready.items()}  # fmt: skip
     stricter = compare(strict, theme, scores, (TEXT, BOTH), keep=False)
-    chance = shuffles(ready, theme, unheld, number)
+    some = {y: (r[0], {theme: covered(r[0], r[1][theme])}) for y, r in ready.items()}
+    inside = compare(some, theme, scores, (TEXT, BOTH), keep=False)
+    hard = gain(stricter, TEXT, BOTH)
     return {
         "theme": theme,
         "cohorts": [{"year": y, **r[0].audit, "firms": r[1][theme].counts,
                      "at_risk": len(r[1][theme].truth), "roles": int(r[1][theme].truth.sum()),
                      "strict_roles": int(r[1][theme].strict.sum()),
+                     "in_no_fund": int((~(r[0].weights > 0).any(axis=0)).sum()),
+                     "knows_held": rules.auc(r[0].held[theme], scores[y]),
                      "held_at_risk": int(r[1][theme].held.sum())}
                     for y, r in ready.items()],
         "unheld": unheld["tests"], "every": every["tests"],
@@ -360,11 +411,12 @@ def run(ready: Ready, theme: str, number: int = SHUFFLES) -> dict[str, Any]:
             "co-holding over industry and size": gain(unheld, BASE, HOLD),
             "co-holding over text": main,
             "co-holding over text, no giants": gain(no_giants, TEXT, BOTH),
-            "co-holding over text, strict role": gain(stricter, TEXT, BOTH),
+            "co-holding over text, strict role": hard,
+            "co-holding over text, firms in a fund": gain(inside, TEXT, BOTH),
             "membership over text, all firms": gain(every, TEXT, OWNED),
             "co-holding over text and membership, all firms": gain(every, OWNED, OWNED_BOTH),
         },
-        "shuffled": {"mean": float(np.mean(chance)), "high": float(np.quantile(chance, 0.95)),
-                     "p": (1 + sum(c >= main["gain"] for c in chance)) / (1 + number)},
+        "shuffled": beaten(shuffles(ready, theme, unheld, number), main["gain"]),
+        "shuffled_strict": beaten(shuffles(strict, theme, stricter, number), hard["gain"]),
         "crowding": [{"year": y, **crowding(r[0], theme, number)} for y, r in ready.items()],
     }  # fmt: skip

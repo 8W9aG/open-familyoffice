@@ -1,4 +1,4 @@
 credit: "He, Hsu, Tamoni & Zhang (2026)"
 section: "Asset pricing & factors"
-status: planned
-why: "Large stocks show a return premium for the broad technology rank. The Pure AI estimate lacks precision on the same observations."
+status: not applicable
+why: "Large stocks show a return premium for the broad technology rank, but the Pure AI estimate lacks precision. On public fund reports, co-holding adds nothing to 10-K text about later role disclosures (#5258)."
