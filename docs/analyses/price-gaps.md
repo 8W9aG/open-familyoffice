@@ -55,8 +55,12 @@ import requests
 
 response = requests.get(
     "https://www.alphavantage.co/query",
-    params=dict(function="TIME_SERIES_DAILY_ADJUSTED", symbol="NESCQ",
-                outputsize="full", apikey=os.environ["ALPHA_VANTAGE_API_KEY"]),
+    params=dict(
+        function="TIME_SERIES_DAILY_ADJUSTED",
+        symbol="NESCQ",
+        outputsize="full",
+        apikey=os.environ["ALPHA_VANTAGE_API_KEY"],
+    ),
     timeout=60,
 )
 bars = response.json()["Time Series (Daily)"]

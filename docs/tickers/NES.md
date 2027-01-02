@@ -110,7 +110,7 @@ Nobody runs it now. These people held the posts when the company was sold, or sh
 **Better sources:**
 
 - **CRSP** (paid, high impact): separate identifiers for the two shares, with a return for each delisting.
-- **`NESC` and `NESCQ` prices** (OTC Markets, paid, medium impact): the first share's path from the suspension to its cancellation.
+- **Old OTC prices**: [Recover the 391 daily NESC and NESCQ rows](../analyses/price-gaps.md) from Alpha Vantage. Apply the loss on 2017-08-07 and keep this holding separate from the new NES.
 
 ## 4. How it behaves
 
