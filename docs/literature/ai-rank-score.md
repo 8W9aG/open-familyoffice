@@ -48,8 +48,10 @@ Return slopes span the full rank range in percentage points per month. Table 4 u
 | Same, 15 controls, 219 stocks | 0.77 | 2.14 |
 | Table G.1, July 2018 to December 2025, 90 months, 941 large stocks on average, Tech + AI | 0.95 | 2.37 |
 | Same observations, Pure AI | 0.58 | 1.23 |
-| Table 6, 15,748 unheld firm-years, log market-to-book slope | 0.488 | 14.83 |
-| Table 6, unheld firms, new role disclosure within two years, percentage points per rank standard deviation | 1.17 | 3.60 |
+| Table 6, 15,748 unheld firm-years, log market-to-book per rank standard deviation | 0.488 | 14.83 |
+| Table 6, 14,422 unheld firm-Decembers, new role disclosure within two years, percentage points per rank standard deviation | 1.17 | 3.60 |
+
+Table 6 controls for industry by cohort in the disclosure test. The return tests lack this control.
 
 Table 7 separates economic roles, management claims and the residual using 10-K text and industry codes.
 Large-stock monthly slopes per standard deviation are 0.16, −0.01 and 0.17 percentage points respectively (t of 2.73, −0.31 and 2.85).
