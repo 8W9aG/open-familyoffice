@@ -122,6 +122,7 @@
 - strategy: football-pinnacle-value-all-outcomes
   portfolios:
     - fifteen-sources-new-listings
+    - fourteen-sources-monthly-risk
     - fourteen-sources-past-risk
     - fourteen-sources-serve-first
   opposite: 4
@@ -129,3 +130,4 @@
   reason: >-
     The three portfolios were rerun on 2027-01-01 (#5028) after the Volume updated 2026/27 match
     rows, while the standalone strategy record ran on 2026-12-29, so 9 of 6,848 days differ.
+    fourteen-sources-monthly-risk read the same match rows on 2027-01-02.

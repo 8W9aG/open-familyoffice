@@ -6,7 +6,7 @@ Draw `draw-1209040209`: a revise draw for a daily strategy in the bond market, o
 
 - **Claim:** Long Treasuries carry on with their recent trend in the week up to the US payroll release.
 - **Rule:** Hold TLT for the five days to each first Friday's close, long above its 41-day mean and short below it, else bills.
-- **Result:** Sharpe +0.17 and +2.9% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 28%; rejected.
+- **Result:** Sharpe +0.15 and +2.6% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 28%; rejected.
 
 ## The claim
 
@@ -105,3 +105,7 @@ These splits were made after the test. A rule that holds only the shorts, or tha
 
 - Ilmanen and Byrne (2003): #2336.
 - Jones, Lamont and Lumsdaine (1998), the parents' source: #1578.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +2.86% to +2.65%, and the daily Sharpe ratio over bills went from +0.172 to +0.146. The figures above, other than those in the summary, are from earlier runs.

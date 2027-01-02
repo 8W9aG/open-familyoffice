@@ -6,6 +6,7 @@
   Governing Council's calendar (:data:`ECB_CALENDAR`) gives the meetings to come. A
   decision came at 13:45 CET. From 21 July 2022 it came at 14:15 CET (:data:`ECB_LATER`),
   as the ECB said on 27 June 2022. The press conference followed at 14:30, then at 14:45.
+  A new year's list has no page before the year's first decision (:func:`ecb_listed`).
 - **Bank of England.** The MPC's voting history (:data:`BOE_VOTES`) from 6 June 1997, and
   its page of dates (:data:`BOE_DATES`). Each decision came at 12:00 London time. The
   spreadsheet gives the day of the vote. From 2013 to July 2015, six votes came before
@@ -21,7 +22,8 @@
 - **Reserve Bank of Australia.** Each year's list of decisions (:data:`RBA_YEAR`) from
   2008, and the board's schedule (:data:`RBA_SCHEDULE`). Before December 2007, the Bank
   released a statement only when the rate changed. So the meetings of earlier years are
-  not known here. Each decision came at 14:30 Sydney time.
+  not known here. Each decision came at 14:30 Sydney time. A new year's list has no page
+  before the year's first decision (:func:`rba_listed`).
 
 The unscheduled decisions are listed here (:data:`UNSCHEDULED`) for the banks whose pages
 don't mark them. Every page is the bank's own public record.
@@ -53,6 +55,7 @@ from open_familyoffice.data.markets import aqr
 ECB_YEAR = "https://www.ecb.europa.eu/press/govcdec/mopo/{year}/html/index_include.en.html"
 ECB_CALENDAR = "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
 ECB_FIRST = 1999  # the first year of the ECB's list
+ECB_OPENS = 2  # the last month that a year's first meeting can be in; the second is in March
 ECB_EARLY, ECB_LATE = time(13, 45), time(14, 15)  # the decision's time in CET
 ECB_LATER = date(2022, 7, 21)  # the first decision at ECB_LATE
 BOE_VOTES = "https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx"
@@ -171,6 +174,30 @@ def ecb_meetings(page: str) -> list[date]:
         The days of each meeting's last day, which a press conference follows.
     """
     return sorted({date(int(y), int(m), int(d)) for d, m, y in _ECB_MEETING.findall(plain(page))})
+
+
+def ecb_listed(get: Get, today: date, meetings: Iterable[date]) -> list[date]:
+    """The days of the decisions on every year's list of the ECB, from 1999.
+
+    On 2 January 2027 the new year's list answered HTTP 404. That is not an error while the
+    year's first meeting is still to come. The calendar can drop a meeting that is past. So
+    the test is that a meeting of January or February is ahead, not that none is past.
+
+    Args:
+        get: Reads one URL's bytes.
+        today: The day of the pull, which sets the last year read.
+        meetings: The days on the calendar (:func:`ecb_meetings`).
+
+    Returns:
+        The days. Once the year's first meeting is past, an absent list of this year is an
+        error. That error, and any other from ``get``, goes up to the caller.
+    """
+    early = any(today <= day <= date(today.year, ECB_OPENS, 28) for day in meetings)
+    out: list[date] = []
+    for year in range(ECB_FIRST, today.year + 1):
+        reader = feed_page if early and year == today.year else page_text
+        out += ecb_decisions(reader(get, ECB_YEAR.format(year=year)))
+    return out
 
 
 def ecb_time(day: date) -> time:
@@ -302,7 +329,7 @@ def boc_schedule(page: str) -> list[date]:
 
 
 def feed_page(get: Get, url: str) -> str:
-    """One page of an RSS feed, or no text when the page is past the feed's last.
+    """One page of an RSS feed, or no text when the bank has no such page.
 
     Args:
         get: Reads one URL's bytes.
@@ -344,6 +371,29 @@ def rba_decisions(page: str, year: int) -> list[date]:
     """
     out = {date(int(y), month(m), int(d)) for d, m, y in _RBA_ITEM.findall(page)}
     return sorted(day for day in out if day.year == year)
+
+
+def rba_listed(get: Get, today: date, scheduled: Iterable[date]) -> list[date]:
+    """The days of the decisions on every year's list of the RBA, from 2008.
+
+    The RBA adds a year's list with the year's first decision. From 1 January to that day,
+    the newest list answers HTTP 404. That is not an error while no decision is due.
+
+    Args:
+        get: Reads one URL's bytes.
+        today: The day of the pull, which sets the last year read.
+        scheduled: The days on the board's schedule (:func:`rba_schedule`).
+
+    Returns:
+        The days. Once a scheduled decision of this year is past, an absent list of this year
+        is an error. That error, and any other from ``get``, goes up to the caller.
+    """
+    due = any(day.year == today.year and day < today for day in scheduled)
+    out: list[date] = []
+    for year in range(RBA_FIRST, today.year + 1):
+        reader = page_text if due or year < today.year else feed_page
+        out += rba_decisions(reader(get, RBA_YEAR.format(year=year)), year)
+    return out
 
 
 def rba_schedule(page: str) -> list[date]:
@@ -396,17 +446,15 @@ def read(bank: str, get: Get = fetch, today: date | None = None) -> list[Decisio
         ValueError: The bank is unknown.
     """
     # The zone changes the year only around midnight on 31 December, so no test can tell.
-    year = (today or datetime.now(UTC).date()).year  # pragma: no mutate, equivalent
+    today = today or datetime.now(UTC).date()  # pragma: no mutate, equivalent
     if bank == ECB:
-        ecb = {d for y in range(ECB_FIRST, year + 1)
-               for d in ecb_decisions(page_text(get, ECB_YEAR.format(year=y)))}  # fmt: skip
-        ecb |= set(ecb_meetings(page_text(get, ECB_CALENDAR)))
-        return _fixed(ECB, sorted(ecb), ecb_time)
+        meetings = ecb_meetings(page_text(get, ECB_CALENDAR))
+        return _fixed(ECB, sorted({*ecb_listed(get, today, meetings), *meetings}), ecb_time)
     if bank == BOE:
         boe = set(boe_rates(get(BOE_VOTES))) | set(boe_dates(page_text(get, BOE_DATES)))
         return _fixed(BOE, sorted(boe), lambda _: BOE_TIME)
     if bank == BOJ:
-        return boj_pages.read(get, year, UNSCHEDULED[BOJ])
+        return boj_pages.read(get, today.year, UNSCHEDULED[BOJ])
     if bank == BOC:
         boc: set[date] = set()
         for number in range(1, BOC_PAGES + 1):
@@ -421,8 +469,7 @@ def read(bank: str, get: Get = fetch, today: date | None = None) -> list[Decisio
             boc |= set(boc_schedule(page))
         return _fixed(BOC, sorted(boc), boc_time)
     if bank == RBA:
-        rba = {d for y in range(RBA_FIRST, year + 1)
-               for d in rba_decisions(page_text(get, RBA_YEAR.format(year=y)), y)}  # fmt: skip
-        rba |= set(rba_schedule(page_text(get, RBA_SCHEDULE)))
-        return _fixed(RBA, sorted(rba), lambda _: RBA_TIME)
+        scheduled = rba_schedule(page_text(get, RBA_SCHEDULE))
+        listed = rba_listed(get, today, scheduled)
+        return _fixed(RBA, sorted({*listed, *scheduled}), lambda _: RBA_TIME)
     raise ValueError(f"no pages for the bank {bank!r}")

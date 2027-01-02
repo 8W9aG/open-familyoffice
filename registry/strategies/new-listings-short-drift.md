@@ -6,7 +6,7 @@ Issue #4865. This rule revises [`new-listings-short`](new-listings-short.md). Th
 
 - **Claim:** a new stock falls from day 100 to day 200 after its listing, and a rule that trades each position twice keeps most of the fall.
 - **Rule:** it sells such a stock short at day 100 with a hedge in IWM and QQQ, lets the position drift, and closes it at day 200.
-- **Result:** 5.1% a year against bills' 2.6% from 1992 to 2026, with a drawdown of 30.8%, and no positions before October 2009; candidate.
+- **Result:** 4.7% a year against bills' 2.1% from 1999 to 2026, with a drawdown of 28.8%, and no positions before October 2009; candidate.
 
 ## The claim
 
@@ -47,6 +47,21 @@ The verdict is **candidate**, as for the parent.
 
 - **The claim holds, by a little.** The return over the bills from 2010 is above 0 by 2.0 standard errors, and the ratio from 2018 is close to the expected +0.7.
 - **The reason for the revision was wrong.** The thesis says that two-thirds of the parent's turnover was resizing. But this rule trades almost as much as the parent: a turnover of 1.74% a day against 1.76%. The count of the first run took the trades that open and close hedges, and the trades that close shorts, as resizing. So the fitted spreads made the difference, and the drift added little.
+
+## The rerun of 2027-01-02
+
+**The claim no longer holds.** 72 of the basket's 832 stocks were not new companies, so they left it ([#5221](https://github.com/8W9aG/open-familyoffice/issues/5221)). Without them, the return over the bills is 1.8 standard errors above 0 from 2010, and the thesis asks for two. The [test for who leaves](../../docs/analyses/new-listings-successors.md) was written before the rerun. The rule didn't change. The verdict is still candidate, because the verdict has its own checks. The tables above are from the first run.
+
+| Monthly, over the bills | From 2010 | t | From 2018 | t | From July 2021 | From 2023 |
+| --- | --- | --- | --- | --- | --- | --- |
+| With the 72 old companies | +0.49 | 2.0 | +0.72 | 2.2 | +0.42 | +0.26 |
+| Without them | +0.43 | 1.8 | +0.65 | 1.95 | +0.40 | +0.22 |
+
+- **The old companies helped the result.** They gave about 0.07 of the ratio from 2018. The claim is about new stocks, so this part was not evidence for it.
+- **The deflated Sharpe ratio** went from 0.980 to 0.963, and the check needs 0.95.
+- **The largest loss is smaller:** 28.8%, from 30.9%.
+
+Both rows charge a short the whole of each dividend (#5170). The record now starts in March 1999, with the prices of `QQQ`. It started in June 1992 before, with the old prices of `LIN`, which left. The rule holds nothing in those years, so the return a year over the whole record can't be compared with the old one.
 
 ## What weakens it
 

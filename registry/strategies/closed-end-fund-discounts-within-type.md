@@ -4,7 +4,7 @@
 
 - **Claim:** a closed-end fund that is cheap for itself, next to funds of its own type, beats one that is dear for itself.
 - **Rule:** each week it buys the cheapest fifth of each type and sells short the dearest fifth, with half of the gross on each side.
-- **Result:** 5.0% a year against bills' 4.1% from 1980 to 2026, with a drawdown of 5.4%, and no positions before November 1999; paper trade.
+- **Result:** 4.6% a year against bills' 4.1% from 1980 to 2026, with a drawdown of 5.7%, and no positions before November 1999; paper trade.
 
 ## The claim
 
@@ -109,3 +109,7 @@ On 2027-01-01 the harness ran the rule again after undoing Yahoo's ex-rights clo
 ## What it means for the portfolio
 
 The study's best portfolio, P18, had a monthly Sharpe ratio of +1.82 from 2018 with its own model of this rule at USD 100,000. With the harness's record in its place, it has **+1.76**. So the portfolio is still below its goal of 2.0. The rule's own ratio from 2018 is a little higher here. But its months are less opposed to those of the other members (a correlation of -0.13, not -0.23), and its past volatility gives it a smaller size.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **paper trade**. The return a year went from +5.00% to +4.61%, and the daily Sharpe ratio over bills went from +0.503 to +0.282. The monthly ratio went from +1.198 to +0.861 from 2018, and from +0.589 to +0.174 from 2023. The figures above, other than those in the summary, are from earlier runs.

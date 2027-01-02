@@ -1,0 +1,10 @@
+# The volatility of the VIX that the prices of VIX options imply, in percent a year: a signal only.
+name: Cboe VIX of VIX Index (VVIX), at the close
+market: equities
+venue: Cboe Global Indices
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: cboe-indices
+    symbol: VVIX

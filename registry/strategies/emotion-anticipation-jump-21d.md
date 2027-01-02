@@ -6,7 +6,7 @@ Pre-registered trial of the `#966` / `#1986` market-psychology family (`emotion-
 
 - **Claim:** A 2 SD jump in a stock's GDELT anticipation score predicts a short return over 21 trading days.
 - **Rule:** Each day, sell short equal weights in stocks with a anticipation jump above 2 SD in the past 21 trading days.
-- **Result:** Sharpe −1.74 against buy-and-hold's +0.94 from 2023 to 2026, with a drawdown of 55% against 19%; rejected.
+- **Result:** Sharpe −1.81 against buy-and-hold's +0.94 from 2023 to 2026, with a drawdown of 57% against 19%; rejected.
 
 ## The claim
 
@@ -67,3 +67,7 @@ The test ran on Yahoo Finance daily prices and GDELT 15-minute emotion counts fr
 - The seven `#2007` tickers (`JNJ, PG, MCD, LOW, T, CPB, MMM`) whose historical GDELT back-fill is tracked separately.
 - Smaller, less liquid stocks where behavioural literature finds stronger attention and sentiment effects.
 - Quoted bid-ask spreads of each month. The harness uses one quoted spread from 2013 for each stock (#2302).
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from -18.64% to -19.43%, and the daily Sharpe ratio over bills went from -1.742 to -1.811. The data also changed between the two runs, so the correction is not the only cause. The figures above, other than those in the summary, are from earlier runs.

@@ -1,0 +1,22 @@
+name: Fade extreme home-away goal-difference splits updated each quarter
+description: "On the Belgian Pro League (B1), French Ligue 1 (F1), Scottish League One (SC2), Scottish League Two (SC3), and English National League (EC). On the first match date of each calendar quarter, it reads each division's completed matches over the trailing 365 days. For each team with at least 8 home and 8 away matches, it computes its excess home-minus-away goal difference beyond the division's average home-field advantage: 0.5 * (gd_home - gd_away) - hfa. Through that quarter, when both teams qualify and the sum of their excess splits is at least 0.75 goals per match, it bets one unit, 1% of the bankroll, on the away team to win; when the sum is at most -0.75, it bets one unit on the home team to win. The bet is at the best pre-match price among the individual named bookmakers in football-data's files. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [B1, F1, SC2, SC3, EC]
+benchmark: cash
+parameters:
+  window: 365
+  min_venue_matches: 8
+  min_gap: 0.75
+  unit_stake: 0.01
+source:
+  cite: Heuer and Rubner (2009)
+  sample_end: 2008
+  published: 2009
+wanted:
+  - dataset: understat-xg
+    provider: Understat
+    access: free
+    adds: Expected goals for and against by venue for top European divisions such as F1 since 2014/15
+    expected: Separates shot-quality venue effects from finishing noise when estimating each club's home-away split
+    impact: medium

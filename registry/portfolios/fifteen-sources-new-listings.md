@@ -6,7 +6,7 @@ Issue #4865. This portfolio revises [`fourteen-sources-serve-first`](fourteen-so
 
 - **Claim:** A pool that adds new listings sold short has a monthly Sharpe ratio of 2.0 or more from 2018.
 - **Rule:** Hold the parent's fourteen strategies, and add a short position in each new stock from day 100 to day 200.
-- **Result:** Sharpe +1.39 from 1980 to 2026, with a drawdown of 3.8%. From 2018 the monthly ratio is 1.85, under the 2.0 claimed; candidate.
+- **Result:** Sharpe +1.32 from 1980 to 2026, with a drawdown of 3.8%. From 2018 the monthly ratio was 1.85 in the first run and is 1.70 now, under the 2.0 claimed; candidate.
 
 ## The claim
 
@@ -73,3 +73,16 @@ On 2027-01-01 the harness ran the portfolio again after undoing Yahoo's ex-right
 On 2027-01-02 the harness ran the portfolio again after the rule input `filed` stopped reading values that a company no longer files (#5136), affecting `gross-profitability-sp100`. The verdict is the same. The monthly Sharpe ratio went from 1.819 to 1.811 from 2018, from 1.426 to 1.409 from July 2021, and from 1.671 to 1.638 from 2023.
 
 **Note, 2027-01-02 (#5044): the verdict is now "candidate".** The members were chosen with their records known. The spec now says so with `chosen_by_results: 2026-12-29`. The verdict can't be above candidate until returns after that day pass the checks on their own. No other check changed, and the returns are the same.
+
+Later on 2027-01-02 the harness ran the portfolio again with two corrections. The verdict is the same.
+
+- **The basket (#5221):** 72 old companies left `new-listings`, which `new-listings-short-drift` trades.
+- **The dividends (#5170):** a short now pays the whole of each dividend. This moves that member, `closed-end-fund-discounts-within-type` and `rights-offering-funds-short`.
+
+| Monthly returns over the bills | From 2018 | From July 2021 | From 2023 |
+| --- | --- | --- | --- |
+| Before | +1.811 | +1.409 | +1.638 |
+| With the new basket | +1.800 | +1.417 | +1.638 |
+| With the new basket and the whole dividends | +1.703 | +1.309 | +1.511 |
+
+So nearly all of the fall comes from the dividends. The fees are still those of a member with USD 100,000 of its own, so the ratios are too good until #5184 lands.

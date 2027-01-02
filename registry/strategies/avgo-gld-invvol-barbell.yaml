@@ -1,0 +1,22 @@
+name: AVGO and GLD inverse-volatility hard-asset barbell
+description: "Monthly trend-filtered inverse-volatility barbell pairing Broadcom Inc. (AVGO) and SPDR Gold Shares (GLD), grounded in Macher (2006), Baur and Lucey (2010), and docs/tickers/AVGO.md. AVGO correlates at only 0.045 with GLD while carrying 38.62% volatility and a 1.40 SPY beta, so inverse-volatility weighting with gold caps single-stock risk while preserving compounding. Each month it holds each qualifying ticker whose trailing 126-day return is positive, weighted inversely by trailing 63-day volatility and scaled to a 12% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of AVGO and GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [AVGO, GLD]
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.12
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Macher (2006); Baur and Lucey (2010)
+  sample_end: 2005
+  published: 2006
