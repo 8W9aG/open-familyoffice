@@ -1,5 +1,7 @@
 """Check the local price audit against the Nuverra gap and strict limits."""
 
+# Reads data: scripts/price_gaps.py
+
 import importlib
 import json
 import runpy
