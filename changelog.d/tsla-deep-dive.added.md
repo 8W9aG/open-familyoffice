@@ -1,0 +1,1 @@
+- Renewed `docs/tickers/TSLA.md` for `2027Q1` and added three peer-reviewed literature reviews (`superstar-ceos`, `founder-ceos-performance`, `ev-battery-pack-costs`). Backtested ten orthogonal `tsla-*` strategies (six `candidate`, led by StepM-passing `tsla-curve-steep-trend`) and published the deep-dive post.
