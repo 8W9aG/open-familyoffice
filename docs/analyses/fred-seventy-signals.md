@@ -31,6 +31,28 @@ The recession series names a recession from its first month, but the announcemen
 
 Stock baskets hold firms that we know today, so their results look too good.
 
+## The result
+
+**No rule passes.** Of these 700 rules, 39 have a chance of 5% or less alone, and luck alone gives about 35. Over all 1,000 rules it is 52, and luck gives about 50. So FRED's random series gave nothing, and we stop.
+
+- **The strongest against luck is rule 899**, grocers over SPY when the price of pork is above a year before. Its ratio is +0.58. Luck gives a best of 1,000 this strong 29% of the time. Its basket has three firms, and a buyer paid a premium for one of them in 2017.
+- **The highest ratio is +0.82.** It is rule 492, which holds SPY when yearly export growth is under its 5-year average. Its chance alone is 3%, and its best-of-1,000 chance is 100%.
+- **No rule type stands out.** SPY on good news did best against the shifts. Its mean ratio is +0.45, and SPY all the time over the same months gives +0.56.
+
+**All 1,000 rules together don't help.** The check is the same as in the earlier draws, from 2005 to November 2026.
+
+| What is held | Sharpe | Left after SPY |
+| --- | --- | --- |
+| SPY | +0.60 | |
+| All 1,000 rules | +0.49 | -0.06 |
+| The 468 rules that hold a fund, switch or wait in bills | +0.67 | +0.31 |
+| The 532 long-short rules | -0.77 | -0.74 |
+| The best 10 on past results, chosen each month | +0.46 | +0.07 |
+
+The +0.31 has a t-statistic of 1.4, so it can be luck.
+
+**A correction to the first 300 rules.** The first three tests read a rule as off while its series was too short for its own average. They had to read it as not ready. With that corrected, 24 of the 300 ratios move by more than 0.01, and the largest move is 0.18. Those with a chance of 5% or less go from 14 to 13, and still none passes. The tables of the first three pages keep the old numbers. [fred-random-signals.jsonl](fred-random-signals.jsonl) has the correct ones, with the exact condition and holdings of all 1,000 rules.
+
 ## The series and the signs
 
 `+` means that the group gains from a rise, and `-` means that it loses. Rule numbers are the ten that start at the first one.
@@ -107,3 +129,80 @@ Stock baskets hold firms that we know today, so their results look too good.
 | 971 | Personal interest payments (`B069RC1`) | bad | card firms + | pawn shops + | cyclicals - |
 | 981 | Reverse Repurchase Agreements: Total Securities Sold by the Federal Reserve in the Tempora (`RRPTTLD`) | bad | QQQ - | banks - | gold - |
 | 991 | Quits: Total Nonfarm (`JTSQUR`) | good | staffing firms + | restaurants - | small companies + |
+
+## The Sharpe ratio of each rule
+
+The columns are the ten rule types, in the order above.
+
+| Series | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IRLTLT01USM156N | +0.53 | +0.46 | +0.20 | +0.09 | +0.25 | +0.01 | -0.18 | +0.17 | +0.41 | +0.51 |
+| T1YFF | +0.31 | +0.69 | -0.06 | -0.31 | -0.03 | +0.04 | -0.06 | +0.37 | -0.21 | -0.09 |
+| HQMCB10YR | +0.60 | +0.29 | +0.17 | +0.16 | +0.02 | -0.08 | -0.11 | +0.39 | -0.16 | +0.47 |
+| RSMVPD | +0.62 | +0.21 | -0.04 | -0.17 | -0.21 | -0.23 | -0.08 | +0.30 | -0.02 | +0.52 |
+| USEPUNEWSINDXM | +0.26 | +0.53 | +0.23 | -0.42 | -0.11 | -0.59 | -0.46 | +0.52 | -0.64 | +0.46 |
+| DPROPANEMBTX | +0.49 | +0.27 | +0.17 | -0.10 | -0.10 | -0.05 | -0.06 | +0.26 | +0.05 | +0.06 |
+| RIFSPPFAAD07NB | +0.22 | +0.70 | +0.09 | -0.03 | -0.07 | -0.03 | -0.26 | +0.73 | -0.35 | +0.32 |
+| EMELASA | +0.34 | +0.27 | +0.06 | -0.02 | +0.07 | +0.03 | -0.15 | +0.22 | -0.21 | -0.03 |
+| DEMDEPSL | +0.49 | +0.63 | -0.06 | -0.36 | -0.22 | +0.06 | +0.10 | +0.22 | +0.09 | +0.48 |
+| MORTGAGE30US | +0.58 | +0.30 | +0.36 | +0.14 | +0.05 | -0.06 | -0.12 | +0.39 | +0.16 | +0.31 |
+| FRBATLWGT3MMAUMHWGO | +0.56 | +0.52 | +0.04 | +0.08 | -0.32 | -0.28 | -0.25 | +0.71 | -0.10 | +0.06 |
+| ANFCI | +0.31 | +0.48 | +0.13 | +0.08 | -0.33 | -0.20 | -0.38 | +0.44 | -0.40 | +0.37 |
+| REVOLSLAR | +0.29 | +0.56 | +0.24 | +0.20 | -0.09 | -0.09 | -0.06 | +0.48 | -0.07 | +0.26 |
+| KCFSI | +0.50 | +0.44 | -0.04 | -0.22 | -0.31 | -0.36 | -0.05 | +0.52 | -0.07 | +0.55 |
+| R4248IM163SCEN | +0.14 | +0.23 | +0.20 | +0.00 | +0.16 | -0.21 | -0.17 | +0.31 | -0.21 | +0.17 |
+| USPHCI | +0.61 | +0.18 | +0.10 | -0.12 | -0.15 | +0.07 | -0.40 | +0.43 | +0.07 | +0.40 |
+| FMPSA | +0.21 | +0.72 | +0.27 | -0.11 | -0.03 | -0.30 | -0.35 | +0.54 | -0.26 | +0.17 |
+| IURSA | +0.60 | +0.24 | +0.16 | -0.31 | +0.08 | +0.06 | -0.22 | +0.29 | +0.18 | +0.08 |
+| DEXTAUS | +0.45 | +0.33 | -0.02 | +0.04 | -0.04 | -0.03 | -0.07 | +0.34 | -0.48 | +0.48 |
+| EXPTOTUS | +0.34 | +0.82 | -0.04 | -0.06 | +0.13 | -0.28 | -0.18 | +0.73 | -0.16 | +0.22 |
+| MEDCPIM158SFRBCLE | +0.59 | +0.13 | +0.22 | +0.07 | +0.14 | +0.11 | +0.41 | +0.31 | -0.40 | +0.05 |
+| NNUSBIS | +0.60 | +0.40 | +0.18 | +0.26 | -0.15 | -0.08 | -0.14 | +0.35 | -0.24 | +0.28 |
+| BBKMLEIX | +0.38 | +0.51 | +0.25 | -0.12 | +0.09 | +0.21 | +0.03 | +0.27 | -0.11 | +0.39 |
+| STLFSI4 | +0.47 | +0.30 | +0.12 | -0.27 | -0.47 | -0.21 | +0.04 | +0.13 | -0.24 | +0.39 |
+| FEDMINNFRWG | +0.00 | +0.06 | +0.37 | -0.20 | -0.15 | -0.22 | +0.06 | +0.04 | -0.26 | +0.00 |
+| SPCS20RSA | +0.51 | +0.39 | +0.29 | +0.14 | +0.03 | +0.24 | +0.16 | +0.25 | +0.13 | +0.54 |
+| CMRMTSPL | +0.75 | +0.17 | +0.10 | -0.19 | -0.11 | -0.20 | -0.21 | +0.34 | -0.22 | +0.38 |
+| RVXCLS | +0.34 | +0.80 | +0.17 | -0.24 | -0.23 | -0.04 | -0.19 | +0.71 | -0.39 | +0.16 |
+| TRESEGUSM052N | +0.60 | +0.56 | +0.21 | +0.29 | -0.22 | -0.36 | +0.08 | +0.39 | -0.27 | +0.32 |
+| AAA | +0.54 | +0.36 | +0.29 | +0.03 | +0.05 | -0.31 | -0.40 | +0.48 | -0.32 | +0.34 |
+| USREC | +0.40 | +0.28 | -0.22 | +0.01 | -0.05 | -0.14 | -0.14 | +0.15 | -0.02 | -0.27 |
+| STLPPMDEF | +0.29 | +0.58 | +0.19 | -0.07 | -0.27 | -0.07 | -0.02 | +0.36 | -0.10 | +0.08 |
+| UMCSENT | +0.41 | +0.37 | +0.13 | -0.25 | -0.36 | -0.25 | -0.21 | +0.33 | -0.14 | +0.27 |
+| EFFR | +0.13 | +0.66 | +0.09 | -0.17 | -0.08 | -0.15 | -0.11 | +0.45 | -0.25 | +0.34 |
+| M1REAL | +0.47 | +0.42 | -0.06 | -0.04 | -0.02 | -0.13 | +0.12 | +0.04 | -0.14 | +0.37 |
+| CFNAIMA3 | +0.63 | +0.32 | +0.19 | +0.14 | -0.27 | +0.02 | -0.04 | +0.28 | +0.33 | +0.49 |
+| M2MSL | +0.51 | +0.63 | -0.18 | +0.08 | +0.08 | -0.18 | -0.22 | +0.56 | +0.07 | +0.45 |
+| SHTSAUS | +0.51 | +0.54 | +0.03 | -0.38 | +0.00 | +0.38 | -0.04 | +0.47 | -0.15 | +0.30 |
+| RECPROUSM156N | +0.67 | +0.32 | +0.24 | +0.12 | +0.03 | +0.05 | -0.24 | +0.18 | -0.22 | +0.30 |
+| SAHMREALTIME | +0.63 | +0.39 | +0.06 | +0.18 | -0.26 | +0.09 | -0.12 | +0.26 | -0.12 | -0.00 |
+| PRUR | +0.58 | +0.39 | +0.37 | -0.22 | -0.08 | +0.06 | -0.22 | +0.27 | +0.14 | +0.45 |
+| MVMTD027MNFRBDAL | -0.08 | +0.33 | +0.31 | -0.13 | -0.21 | -0.26 | -0.09 | +0.23 | +0.06 | -0.06 |
+| HPIPONM226S | +0.68 | +0.35 | +0.38 | +0.17 | -0.06 | +0.07 | +0.12 | +0.14 | -0.06 | +0.62 |
+| WTISPLC | +0.56 | +0.14 | +0.30 | -0.11 | -0.03 | -0.14 | -0.04 | +0.26 | -0.27 | -0.18 |
+| KCPRU | +0.44 | +0.11 | +0.07 | -0.38 | -0.01 | -0.29 | +0.19 | -0.12 | -0.42 | +0.24 |
+| PCETRIM12M159SFRBDAL | +0.50 | +0.29 | +0.25 | -0.03 | +0.02 | -0.20 | -0.08 | +0.46 | +0.20 | +0.11 |
+| DTP30A28 | +0.56 | +0.30 | +0.24 | +0.25 | -0.22 | -0.49 | -0.36 | +0.48 | -0.11 | +0.28 |
+| RECRISKUSP50 | +0.61 | +0.45 | +0.14 | -0.11 | -0.07 | -0.25 | -0.32 | +0.39 | +0.14 | +0.10 |
+| EXSLUS | +0.17 | +0.49 | +0.12 | +0.11 | -0.03 | -0.36 | -0.26 | +0.46 | +0.14 | -0.06 |
+| USAUCSFRCONDOSMSAMID | +0.50 | +0.37 | +0.39 | +0.07 | +0.02 | +0.22 | +0.05 | +0.30 | -0.04 | +0.48 |
+| DHHNGSP | +0.41 | +0.22 | -0.10 | +0.15 | -0.17 | +0.26 | -0.30 | +0.46 | -0.09 | +0.38 |
+| M12MTVUSM227NFWA | +0.58 | +0.33 | +0.17 | -0.00 | -0.13 | -0.03 | -0.22 | +0.52 | +0.71 | +0.41 |
+| LNS17100000 | +0.26 | +0.47 | +0.10 | -0.09 | -0.04 | +0.07 | +0.10 | +0.22 | +0.24 | +0.31 |
+| APU000074717 | +0.57 | +0.13 | +0.29 | -0.04 | +0.16 | -0.35 | -0.31 | +0.30 | +0.38 | +0.44 |
+| PCUOMFGOMFG | +0.30 | +0.20 | +0.32 | -0.13 | +0.05 | -0.28 | -0.22 | +0.62 | +0.24 | +0.26 |
+| WPU01130215 | +0.42 | +0.16 | +0.08 | -0.05 | -0.21 | -0.06 | -0.05 | +0.33 | +0.10 | +0.19 |
+| LNS11300060 | +0.38 | +0.51 | +0.35 | +0.07 | -0.08 | -0.37 | -0.44 | +0.54 | -0.36 | +0.31 |
+| LAUTOSA | +0.33 | +0.41 | +0.05 | +0.14 | -0.06 | -0.23 | -0.08 | +0.18 | -0.35 | +0.30 |
+| LNS14000001 | +0.53 | +0.23 | +0.18 | -0.30 | -0.25 | -0.22 | -0.12 | +0.36 | -0.21 | +0.00 |
+| APU0000FD4101 | +0.58 | +0.26 | +0.24 | +0.17 | -0.10 | -0.12 | -0.09 | +0.39 | +0.58 | +0.16 |
+| CPIEALL | +0.17 | +0.14 | +0.30 | +0.02 | -0.13 | -0.25 | -0.02 | +0.25 | -0.05 | +0.23 |
+| WDTGAL | +0.65 | +0.44 | +0.11 | -0.03 | -0.12 | -0.38 | +0.17 | +0.51 | -0.03 | +0.44 |
+| TOTALSA | +0.33 | +0.31 | +0.24 | -0.01 | +0.13 | +0.11 | -0.22 | +0.37 | -0.31 | +0.12 |
+| JTS6200JOL | +0.64 | +0.55 | +0.38 | -0.11 | -0.21 | +0.23 | +0.30 | +0.02 | -0.26 | +0.76 |
+| THREEFF10 | +0.43 | +0.32 | +0.17 | -0.12 | -0.36 | +0.19 | -0.03 | +0.26 | -0.04 | +0.09 |
+| TLPWRCONS | +0.75 | +0.49 | +0.28 | -0.04 | -0.51 | +0.16 | -0.47 | +0.66 | +0.27 | +0.51 |
+| ASPNHSUS | +0.48 | +0.23 | +0.21 | -0.06 | -0.11 | -0.18 | +0.30 | +0.13 | +0.02 | +0.43 |
+| B069RC1 | +0.23 | +0.43 | +0.15 | +0.01 | -0.03 | -0.26 | -0.14 | +0.43 | -0.21 | +0.31 |
+| RRPTTLD | +0.51 | +0.34 | -0.17 | -0.49 | -0.24 | +0.22 | -0.18 | +0.43 | -0.38 | +0.64 |
+| JTSQUR | +0.67 | +0.39 | -0.15 | +0.03 | +0.22 | +0.14 | +0.10 | +0.12 | -0.01 | +0.52 |
