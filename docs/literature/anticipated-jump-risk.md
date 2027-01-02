@@ -15,7 +15,7 @@ We found no public code or matched quote file.
 
 On 2027-01-02 two AI readers checked the abstract and the supplied manuscript text.
 We checked equations 7–8, sections 3 and 4, tables 1 and 6 and appendix table IA.3 directly.
-We used no summary-only numbers. We did not inspect each plotted point or verify the underlying quotes.
+We used no summary-only numbers. We did not inspect each plotted point or check the underlying quotes.
 
 ## Summary
 
