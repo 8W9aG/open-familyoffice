@@ -1,3 +1,0 @@
-- Onboard `IBIT` (`registry/tickers/IBIT.yaml`) and upload its daily Yahoo Finance history to the Modal Volume.
-- Add three spot Bitcoin ETF literature reviews (`Hornback & Whaley 2025`, `Mohamad 2025`, and `Guliyev & Ahmadova 2025`) and the quarterly report `docs/tickers/IBIT.md`.
-- Backtest ten zero-equity `ibit-*` strategies (`1 paper trade`, `8 candidates`, `1 rejected`) and publish the post-test deep dive in `posts/ibit-three-seventy-six-sharpe-spot-futures-spread/README.md`.
