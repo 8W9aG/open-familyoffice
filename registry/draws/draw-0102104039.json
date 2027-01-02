@@ -1,0 +1,15 @@
+{
+  "id": "draw-0102104039",
+  "drawn_at": "2027-01-02T10:40:39.053042+00:00",
+  "seed": 53042,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": "perennial-softs-five-year-value",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-0102104039"
+}
