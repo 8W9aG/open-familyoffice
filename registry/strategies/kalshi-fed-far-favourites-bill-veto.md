@@ -1,5 +1,7 @@
 # Buy the favourite side of Kalshi's Fed decision markets one to four months out, unless a month's bill move is against it
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 ## In brief
 
 - **Claim:** Far from expiry, Kalshi's Fed favourites beat bills once the favourites that a month's bill-yield move opposes are skipped.

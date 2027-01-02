@@ -1,5 +1,7 @@
 ## In brief
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 - **Claim:** Kalshi's GDP markets underweight the Atlanta Fed's public GDPNow nowcast, so the side that the nowcast favours is underpriced.
 - **Rule:** Within 90 days of each GDP market's close, buy the side that GDPNow favours by 1 point or more at 10c to 85c, with 3% of the bankroll, as a taker, and hold it to its payout.
 - **Result:** Sharpe +0.02 and +3.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 7.4%; rejected.

@@ -1,5 +1,7 @@
 # Follow the last week's GDPNow revision in Kalshi's GDP markets only where the nowcast is past the threshold
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1214085602`: a revise draw for a weekly strategy in the prediction markets market. It names `kalshi-gdp-final-week-revision`. This unit is a new trial in that unit's family (`family: kalshi-gdp-final-week-revision`), not a replacement: the earlier unit's result stays published. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief

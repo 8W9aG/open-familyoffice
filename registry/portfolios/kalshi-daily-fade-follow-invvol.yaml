@@ -12,5 +12,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes in each Fed, CPI, payrolls and GDP market, at each time, in place of trades alone."
-    expected: "Fills at the quoted ask for the orders that found no later taker trade on their side, so that the GDP sleeve, two thirds of the bankroll, holds what its rule asks and the portfolio passes the position check. The members' edges are of the size of the gap between a last trade and the ask, so the excess over cash could change sign either way."
+    expected: "Fills at the quoted ask up to the available size, so that the GDP sleeve, two thirds of the bankroll, holds what its rule asks and the portfolio passes the position check. The members' edges are of the size of the gap between a last trade and the ask, so the excess over cash could change sign either way."
     impact: high

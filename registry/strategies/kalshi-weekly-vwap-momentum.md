@@ -1,5 +1,7 @@
 # Follow a week's large move in Kalshi's Fed, CPI and payrolls markets, read from each week's volume-weighted price
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1204073748`: a revise draw for a monthly strategy in the prediction markets market. It revises `kalshi-momentum`, as a new trial in its family. This thesis was written before any test.
 
 ## In brief

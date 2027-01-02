@@ -17,7 +17,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each GDP market each day, in place of the later taker trades."
-    expected: "Fills on the 3,582 of 3,698 orders that found no later taker trade on their side, so that the test reads more than 116 bets."
+    expected: "Fills at the ask up to the available size, so that the test reads more than 116 bets."
     impact: high
   - dataset: 5-year breakeven inflation rate (T5YIE)
     provider: Federal Reserve Bank of St. Louis, through FRED

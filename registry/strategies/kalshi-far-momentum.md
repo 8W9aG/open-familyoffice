@@ -1,5 +1,7 @@
 # Follow a month's large price move in Kalshi's GDP and Fed markets, one to three months before the close
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1204073825`: an explore draw for a quarterly strategy in the prediction markets market. This thesis was written before any test. It tests the mechanism of `kalshi-momentum` (Ottaviani and Sørensen, 2015) on other contracts and another horizon: Kalshi's quarterly GDP markets and its Fed decision markets, from 100 to 30 days before the close, with a move read over four weeks, not one. So it is a new trial in the `kalshi-momentum` family, and its spec names that family. `kalshi-momentum` read moves in a market's last month only, where its Fed moves reversed. This unit buys only before a market's last month.
 
 ## In brief

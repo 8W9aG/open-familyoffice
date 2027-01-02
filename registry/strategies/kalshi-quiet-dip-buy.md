@@ -1,5 +1,7 @@
 # Buy a Kalshi Fed, CPI or payrolls side at its five-day low, only between releases
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1203192611`: a revise draw for an hourly strategy in the prediction markets market. It revises `kalshi-hourly-dip-buy` as a new trial in its family. This thesis was written before any test.
 
 `kalshi-hourly-dip-buy` bought a side at its five-day low in each market's last 30 days and held it to the payout. It was rejected: the sides it bought lost 9.9% of each dollar staked, and its write-up concluded that the new low was often news, not a seller's impatience. This revision keeps that rule and changes one thing: it doesn't buy in a market's last 7 days, when the news about the release arrives. The breakdown of the earlier trial by days to close was not read before this thesis was written.

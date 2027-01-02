@@ -1,5 +1,7 @@
 # Buy the favourite side of Kalshi's quarterly GDP markets in their last three weeks
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1203183316`: an explore draw for a quarterly strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first. The contract replay doesn't read Polymarket yet (#1752). Kalshi's CPI, payrolls and Fed series already have many units. So this draw registers Kalshi's GDP series, `KXGDP`, as the ticker `KALSHI-GDP`. Its markets settle once a quarter, on the BEA's advance estimate. The strategy decides once a day, but it buys each market at most once, in the market's last 21 days, and holds it to its payout.
 
 ## In brief

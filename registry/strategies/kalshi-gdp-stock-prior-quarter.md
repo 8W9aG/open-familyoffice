@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that the stock market's move in the quarter before favours
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1212113309`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series settle in a day or a month, not a quarter. So this unit trades `KALSHI-GDP`, the draw's quarterly contract series. This thesis is committed before any code is written and before any backtest is run.
 
 This unit is a new trial in the `kalshi-gdp-stock-quarter` family. That unit read the stock market's move in the same quarter that a GDP market resolves on. This unit reads the move in the quarter before it, which is fully known before the resolved quarter starts. The mechanism is close to the first unit's, so the deflated Sharpe ratio must count both trials, and the spec names the family.

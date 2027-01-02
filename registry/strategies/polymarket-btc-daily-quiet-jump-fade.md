@@ -1,5 +1,7 @@
 # Fade a jump in Polymarket's daily Bitcoin market when Bitcoin itself didn't move
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1217001645`: an explore draw for an hourly strategy in the prediction markets market. This thesis was written before any test. It is a new unit, not a revision. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, which has prices with no size or side, so the contract replay can't fill it. The Polymarket Bitcoin monthly markets name no strike in their stored data, so a touch-price rule can't be tested yet. This unit uses `POLYMARKET-BTC-DAILY`, the draw's third suggestion, with Coinbase's hourly Bitcoin bars as the signal. Before this thesis, only the summaries of these units were read: `polymarket-btc-daily-quiet-flow-fade` (Sharpe +1.00, rejected), `polymarket-btc-daily-fair-value` and its revision (both rejected), `polymarket-btc-daily-final-hours-favourites` (rejected), `kalshi-hourly-jump-fade` (rejected) and `kalshi-jump-fade-maker` (rejected). No price or payout of a daily market was read for this unit.
 
 ## In brief

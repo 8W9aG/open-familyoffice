@@ -25,5 +25,5 @@ wanted:
     provider: a third-party archive of Polymarket's order book
     access: paid
     adds: "The best bid and ask with their sizes at each decision, in place of the last trade."
-    expected: "A move read from the quotes and not from one small trade, and fills on the days with no later taker trade on the side (430 of 570 orders found none)."
+    expected: "A move read from the quotes and not from one small trade, and fills up to the size at the ask."
     impact: high

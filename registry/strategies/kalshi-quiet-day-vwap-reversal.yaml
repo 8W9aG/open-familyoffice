@@ -24,7 +24,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
-    expected: "Fills on the 49 of 134 orders that found no later taker trade on their side, and a fill that the stake can scale, which would lift the mean exposure of 0.62% over the harness's least of 1%."
+    expected: "Fills at the ask up to the available size, and a fill that the stake can scale, which would lift the mean exposure of 0.62% over the harness's least of 1%."
     impact: high
   - dataset: news events
     provider: GDELT

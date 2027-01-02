@@ -1,5 +1,7 @@
 # Fade a quiet-hour jump in Polymarket's daily Bitcoin market, and sell three hours later
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1227063549`: a revise draw for an hourly strategy in the prediction markets market. It revises `polymarket-btc-daily-quiet-jump-fade`, and it is the second trial of that family. This thesis was written before any test of it.
 
 What was known when it was written: the earlier unit's full write-up and record, and the summaries of the other Polymarket Bitcoin units. No price path after a jump was read, and no holding period was tried.

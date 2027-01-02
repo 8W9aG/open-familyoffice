@@ -1,5 +1,7 @@
 # Buy the favourite side of Kalshi's monthly CPI and payrolls markets
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1203105520`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any test. The harness had no replay for event contracts when it was drawn, so a Kalshi contract replay (part of #1496) was built in its own PR first. The strategy decides once a day, but each contract it buys is one month's CPI or payrolls release, so its trades come once a month.
 
 ## In brief

@@ -1,5 +1,7 @@
 # Buy the side of the Fed threshold in doubt that a month's move in bill yields favours, in the meeting's last week
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1216151357` (explore, prediction markets, daily). This unit is a revision of `kalshi-fed-bill-lead`, so its spec names `family: kalshi-fed-bill-lead`. The idea is from section 8 of the research report on `KALSHI-FED` (`docs/tickers/KALSHI-FED.md`, `data_through: 2026-12-14`), so it carries hindsight and counts as a trial in that family.
 
 ## In brief

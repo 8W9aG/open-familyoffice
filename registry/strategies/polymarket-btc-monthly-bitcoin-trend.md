@@ -1,5 +1,7 @@
 Draw `draw-1219074830`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any code or any test. It is a new unit, not a revision. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The second, `POLYMARKET-BTC-DAILY-WALLETS`, holds markets that last a day, which don't fit a monthly horizon. So this unit trades the third, `POLYMARKET-BTC-MONTHLY`, with Coinbase's daily closes of Bitcoin (`coinbase-exchange`, `BTC-USD`) as the signal.
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 ## In brief
 
 - **Claim:** Polymarket's monthly Bitcoin hit-price markets ignore Bitcoin's four-week trend, so the side that gains when the trend goes on is too cheap.

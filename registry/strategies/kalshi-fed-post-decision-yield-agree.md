@@ -1,5 +1,7 @@
 # Follow a Fed meeting's repricing after a statement only when the 2-year yield agrees
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1227235646`: a revise draw for an hourly strategy in the prediction markets market. It revises `kalshi-fed-post-decision-follow`, and it is a new trial in that unit's family. This thesis was written before any test of the rule. The hourly horizon fits, because Kalshi's trades give the replay a price at each hour. The draw's note on Yahoo's hourly bars doesn't apply.
 
 ## In brief

@@ -1,5 +1,7 @@
 # Bid as a maker for a day for the Kalshi Fed, CPI or payrolls side that fell 10c or more in an hour
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1208185118`: a revise draw for an hourly strategy in the prediction markets market. It revises `kalshi-hourly-jump-fade` as the second trial in its family. This thesis was written before any test.
 
 `kalshi-hourly-jump-fade` bought the side that fell 10c or more in an hour, as a taker, within the next hour. Its positions earned +1.3% on each dollar staked, but the bankroll earned only the bill rate, and the unit was rejected. Its write-up gives three failures, and this revision addresses each one:

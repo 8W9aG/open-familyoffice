@@ -1,5 +1,7 @@
 ## In brief
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 - **Claim:** Takers in Bitcoin price markets buy yes too often, so the no side of a mid-priced strike in Polymarket's monthly Bitcoin hit-price markets is too cheap.
 - **Rule:** Each day, buy no on each strike whose yes price is 30c to 70c with 2% of the bankroll, as a taker, and hold it to resolution.
 - **Result:** Sharpe -0.23 and -2.3% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 19.3%; rejected.

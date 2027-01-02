@@ -1,5 +1,7 @@
 ## In brief
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 - **Claim:** Gaps where a higher threshold costs more than a lower one in Kalshi's ladders pay more than bills and fees.
 - **Rule:** In a ladder's last 92 days, on a gap of 5c or more, buy yes on the lower threshold and no on the higher, 2% each, and hold.
 - **Result:** Sharpe -0.19 and +3.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.3%; rejected.

@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that the lagged 10-year minus 3-month Treasury yield spread favours
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1228092514`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side that the contract replay cannot fill. The Polymarket Bitcoin series settle in a day or a month rather than a quarter. The ideas from `docs/tickers/KALSHI-FED.md` already have units. This unit therefore trades `KALSHI-GDP`, the draw's quarterly contract series. Its signal is the 10-year minus 3-month US Treasury yield spread (FRED's `T10Y3M`), which no `KALSHI-GDP` unit reads yet. This thesis is committed before any code is written and before any backtest is run. No price of a GDP market was read first.
 
 ## In brief

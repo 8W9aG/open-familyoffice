@@ -28,5 +28,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each Fed market each day, in place of trades alone."
-    expected: "Fills near the full stake. Only 78 of 4,984 orders filled, and a fill spent 3% of its order's budget on average."
+    expected: "Fills near the full stake. 78 markets saw fills, and a fill spent 3% of its order's budget on average."
     impact: high

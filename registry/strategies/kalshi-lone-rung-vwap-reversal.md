@@ -1,5 +1,7 @@
 # Fade a quiet day's large move in a Kalshi Fed, CPI or payrolls threshold when its neighbours on the ladder did not share it
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1224231155`: a revise draw for a daily strategy in the prediction markets market. It revises `kalshi-daily-reversal`, as the fourth trial in that family. This thesis was written before any test.
 
 ## In brief

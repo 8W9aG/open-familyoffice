@@ -1,5 +1,7 @@
 ## In brief
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 - **Claim:** A Kalshi Fed, CPI or payrolls price that moves 10c or more in an hour goes too far.
 - **Rule:** Each hour, in a market's last 30 days, buy the side that fell 10c or more in the hour, at 15c to 85c, with 2% of the bankroll, and hold it.
 - **Result:** Sharpe +0.02 and +3.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.2%; rejected.

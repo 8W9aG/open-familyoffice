@@ -1,5 +1,7 @@
 # Follow a day's large taker trades in Kalshi's Fed, CPI and payrolls markets
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1203162624`: an explore draw for a daily strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first, but the contract replay reads only Kalshi (`open_familyoffice/betting/event_replay.py`, #1490, #1496). So this unit uses Kalshi's Fed, CPI and payrolls series. The existing Kalshi units read a price's level, its change, or the sum of a week's taker flow (`kalshi-taker-flow-fade`). This unit reads the size of each taker trade, and follows only the large ones.
 
 ## In brief

@@ -1,5 +1,7 @@
 Draw `draw-1213043454`: an explore draw for a monthly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill (`open_familyoffice/data/markets/polymarket_prices.py`). `POLYMARKET-BTC-MONTHLY` is the draw's only monthly series with fewer than ten strategies, and no strategy on it reads Bitcoin's own price yet. So this unit trades it, with Coinbase's daily closes of Bitcoin (`coinbase-exchange`, `BTC-USD`) as the signal. This thesis was committed before any code was written or any test was run. Only the specs and the summaries of the six other units on this series were read first.
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 ## In brief
 
 - **Claim:** While Bitcoin is calm, the far strikes of Polymarket's monthly Bitcoin hit-price markets are priced too high, so their no side is too cheap.

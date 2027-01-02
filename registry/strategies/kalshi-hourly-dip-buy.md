@@ -1,5 +1,7 @@
 # Buy the side of a Kalshi Fed, CPI or payrolls market that has just fallen to its five-day low
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1203144410`: an explore draw for an hourly strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first, but the contract replay can't replay Polymarket yet: its fills can revert on-chain (#1490), and its trades record a side differently (`open_familyoffice/betting/event_replay.py`). So this unit uses Kalshi's macro markets, which the replay reads. It is the first hourly unit on prediction markets. The replay decided once a day, so it first had to decide once each period of the strategy's horizon (a harness change in its own PR).
 
 The existing Kalshi units buy by a price level (the favourites units), by a week's move (`kalshi-momentum`), by taker flow (`kalshi-taker-flow-fade`) and by gaps in a ladder (the arbitrage units). This unit buys a short-run low, the dip that Dujava (2026) buys on Polymarket.

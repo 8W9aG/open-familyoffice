@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that a month's move in high-yield credit spreads favours
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1207161600`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side that `event_replay` cannot fill (`event_contracts.DATASETS` reads only `kalshi` and `polymarket`). So this unit uses `KALSHI-GDP` (`KXGDP`), the draw's quarterly contract series, paired with a daily financial-market leading indicator that no prediction-market strategy reads yet: the ICE BofA US High Yield Index Option-Adjusted Spread (FRED's `BAMLH0A0HYM2`). This thesis is committed before any code is written or any backtest is run.
 
 ## In brief

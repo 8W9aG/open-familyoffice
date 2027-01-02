@@ -1,5 +1,7 @@
 # Fade a week of one-sided taker buying in Kalshi's Fed, CPI and payrolls markets
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1203125427`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any test. The existing Kalshi units read a price's level (`kalshi-macro-favourites`, `kalshi-fed-far-favourites`) or its change (`kalshi-momentum`). This unit reads who traded: the takers' side of each trade, which Kalshi's API records. Polymarket's daily Bitcoin markets, the other suggestion, are claimed by an open draw (#1665), and the replay reads only Kalshi.
 
 ## In brief

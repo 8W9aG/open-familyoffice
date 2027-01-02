@@ -1,5 +1,7 @@
 # Buy the favourite side of Kalshi's Fed decision markets in the blackout, up to 99c
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 ## In brief
 
 - **Claim:** In the FOMC blackout, Kalshi's Fed favourites win more often than their price says, most of all from 97c to 99c.

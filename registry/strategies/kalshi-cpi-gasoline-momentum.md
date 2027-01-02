@@ -1,5 +1,7 @@
 # Follow a week's large move in Kalshi's CPI markets when retail gasoline moved the same way
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1204125924`: a revise draw for a monthly strategy in the prediction markets market, on `kalshi-momentum`. This thesis was written before any test. It is a new trial in the `kalshi-momentum` family.
 
 `kalshi-momentum` followed every 15c weekly move in Kalshi's Fed, CPI and payrolls markets. It was rejected: Sharpe +0.07, with +4.0% a year against bills' +3.7%. Its write-up found that it could not tell a move on news from a move on one trader's order, because the rule read no news. Its `wanted` list asks first for an inflation nowcast. The CPI positions earned +25.2% on each dollar staked, and the payrolls and Fed positions lost. That write-up says that a CPI-only rule must be a new trial in the family. This unit is that trial, with a news filter added before the test. So the choice of CPI comes partly from the earlier result, and the family's deflated Sharpe ratio counts that.

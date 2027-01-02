@@ -1,5 +1,7 @@
 # Follow the last week's GDPNow revision in Kalshi's GDP markets in their final week
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1210123039`: an explore draw for a weekly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series already have three weekly units, and the CPI markets have five rules that read CPI news. No weekly unit trades `KALSHI-GDP`, a suggested ticker. So this unit trades it, in the last week before each advance GDP release. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief

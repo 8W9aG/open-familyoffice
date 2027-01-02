@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that lending standards favour, when GDPNow agrees
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-0101050649`: a revise draw for a quarterly strategy in the prediction markets market, on `kalshi-gdp-lending-standards`. This unit is the third trial in that unit's family (`family: kalshi-gdp-lending-standards`). The earlier units' results stay published. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief

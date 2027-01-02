@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that jobless claims in the quarter favour
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1219090033`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series settle in a day or a month, not a quarter. The `KALSHI-FED` ideas about trading already have units (`kalshi-fed-hike-follow`, `kalshi-fed-doubt-bill-lead`, `kalshi-fed-post-decision-follow`). So this unit trades `KALSHI-GDP`, which the draw also suggests. Its signal is weekly initial claims for unemployment insurance (FRED's `ICSA`), which no Kalshi GDP unit reads yet. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief

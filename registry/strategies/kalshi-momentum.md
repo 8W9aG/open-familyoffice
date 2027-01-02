@@ -1,5 +1,7 @@
 # Follow a week's large price move in Kalshi's Fed, CPI and payrolls markets
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1203120245`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any test. The existing Kalshi units buy favourites by their price level (`kalshi-macro-favourites`, `kalshi-fed-far-favourites`). This unit reads the change in a price instead, so it tests a different claim on the same contracts.
 
 ## In brief

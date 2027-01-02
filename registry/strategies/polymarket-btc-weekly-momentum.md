@@ -1,5 +1,7 @@
 ## In brief
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 - **Claim:** A week's 15c move in a strike of Polymarket's monthly Bitcoin hit-price markets continues, because crypto returns have time-series momentum.
 - **Rule:** In each monthly market, after a 15c move in the yes price over a week, buy the side it favours at up to 85c with 2% of the bankroll, and hold it.
 - **Result:** Sharpe +0.06 and +3.3% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 29.6%; rejected.

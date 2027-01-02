@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's far Fed markets that a month's move in Treasury bill yields favours
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1204142747`: an explore draw for a quarterly strategy in the prediction markets market. This thesis was written before any test. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads the `polymarket-prices` dataset. That dataset has prices with no size and no side, so "it can mark a position but not fill one", and the contract replay reads only `kalshi` and `polymarket` (`event_contracts.DATASETS`). A fill model for it is the maintainer's decision, so this unit uses another of the draw's tickers, `KALSHI-FED`, with a signal that no prediction-market strategy reads yet: the 3-month Treasury bill yield (FRED's `DTB3`).
 
 ## In brief

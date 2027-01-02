@@ -1,5 +1,7 @@
 # Buy the favourite side of Kalshi's quarterly GDP markets 21 to 100 days before the close
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1204051446`: a revise draw for a quarterly strategy in the prediction markets market, of `kalshi-gdp-favourites`. This thesis was written before any test. This unit is a new trial in the family of `kalshi-gdp-favourites`. It does not replace that unit, or its maker revision `kalshi-gdp-favourites-maker`, whose results stay published.
 
 ## In brief

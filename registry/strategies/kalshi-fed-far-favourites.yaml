@@ -25,5 +25,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
-    expected: "Fills on the many days with no taker trade on the favourite side (6,939 of 7,162 daily orders found none), and a test as a maker, who doesn't pay the spread."
+    expected: "Measure the size at the favourite's ask and test a resting bid against the queue. The 7,162 requests include repeats after purchase."
     impact: medium

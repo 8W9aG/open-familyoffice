@@ -17,7 +17,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each GDP market each day, in place of the later taker trades."
-    expected: "Fills on the 1,773 of 1,856 orders that found no later taker trade on their side, and equal stakes, so that one large fill doesn't decide the result."
+    expected: "Fills at the ask up to the available size, and equal stakes, so that one large fill doesn't decide the result."
     impact: high
   - dataset: advance international trade in goods
     provider: US Census Bureau, through FRED

@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that the last change in banks' lending standards favours
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1209064830`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill (`polymarket_prices.py`). So this unit trades `KALSHI-GDP`, the draw's quarterly contract series. Its signal is the Federal Reserve's Senior Loan Officer Opinion Survey (FRED's `DRTSCILM`), a registered series that no prediction-market strategy reads yet. The survey comes out once a quarter, as the GDP markets do. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief

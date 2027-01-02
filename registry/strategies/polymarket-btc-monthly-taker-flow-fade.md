@@ -1,5 +1,7 @@
 # Fade a week of one-sided taker buying in Polymarket's monthly Bitcoin hit-price markets
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1204122459`: an explore draw for a monthly strategy in the prediction markets market. Its suggestions put `POLYMARKET-US-ELECTIONS` first, because no strategy trades it yet. That ticker comes from the `polymarket-prices` dataset, a price history with no size and no side. The contract replay can't fill an order on it (`open_familyoffice/data/markets/polymarket_prices.py`), and a fill at a price with no size would be a guess. So this unit takes the next suggestion with trades: `POLYMARKET-BTC-MONTHLY`, Polymarket's monthly Bitcoin hit-price markets. Its trades give each taker's side. No strategy has read that side on Polymarket yet. This thesis was written before any test.
 
 ## In brief

@@ -1,5 +1,7 @@
 # Bet on one more Fed hike after a hike, in Kalshi's Fed markets
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 ## In brief
 
 - **Claim:** After a Fed hike, Kalshi's Fed markets price one more hike too low.

@@ -1,5 +1,7 @@
 # Buy no after a week's large fall in Kalshi's CPI markets when the month's seasonally adjusted gasoline price fell
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1219035822`: a revise draw for a monthly strategy in the prediction markets market, on `kalshi-cpi-gasoline-month-momentum`. This thesis was written before any test. It is a new trial in the `kalshi-momentum` family, which has nine trials before it.
 
 `kalshi-cpi-gasoline-month-momentum` followed a week's 15c move in a Kalshi CPI market when the reference month's seasonally adjusted change in the mean retail gasoline price had the same sign. It was rejected: Sharpe +0.97 and +11.7% a year against bills' +3.7%, with a deflated Sharpe ratio of 0.924 against the level of 0.95. Its yes side earned +65.2% on each dollar staked, but one yes fill at 5c, after a last price of 37c, made almost half of the rule's profit. Without that fill, the yes side's return falls by a large amount. Its no side earned +48.9% on each dollar, with no such single position. `kalshi-cpi-gasoline-month-maker` removed the lucky fill with a maker's bid, and its yes side then earned +0.2% on each dollar.

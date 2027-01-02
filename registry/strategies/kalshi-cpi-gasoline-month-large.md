@@ -1,5 +1,7 @@
 # Follow a week's large move in Kalshi's CPI markets only when the month's gasoline change can move the printed CPI
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1223034523`: a revise draw for a monthly strategy in the prediction markets market, on `kalshi-cpi-gasoline-month-momentum`. This thesis was written before any test. It is a new trial in the `kalshi-momentum` family, which has ten trials before it.
 
 `kalshi-cpi-gasoline-month-momentum` followed a week's 15c move in a Kalshi CPI market when the reference month's seasonally adjusted change in the mean retail gasoline price had the same sign. It was rejected. Its record now gives Sharpe +1.15 and +8.5% a year against bills' +3.7%, but a deflated Sharpe ratio of 0.830 against the level of 0.95. `kalshi-cpi-gasoline-month-fall`'s write-up replayed the rule with the current harness. The filter raised the return on each dollar only from +30.4% to +32.4% on the no side, and from +2.3% to +20.1% on the yes side.

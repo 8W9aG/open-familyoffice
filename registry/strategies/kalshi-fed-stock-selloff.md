@@ -1,5 +1,7 @@
 # Buy no on the Fed threshold in doubt after a stock sell-off
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1217102521`: an explore draw for a daily strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The two Polymarket Bitcoin series name no strike in their ids, so the research report's "touch price" idea can't run yet. The three ideas in section 8 of the `KALSHI-FED` report are tested already (`kalshi-fed-hike-follow`, `kalshi-fed-doubt-bill-lead`, `kalshi-fed-post-decision-follow`). So this unit trades `KALSHI-FED`, and reads a signal that no Kalshi Fed strategy reads yet: the S&P 500's own fall, from SPY's daily closes. This thesis was committed before any code was written or any test was run. No price or payout of a Fed market was read for it. The summaries of `kalshi-fed-bill-lead` and `kalshi-fed-doubt-bill-lead` were read.
 
 ## In brief

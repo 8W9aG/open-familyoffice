@@ -1,5 +1,7 @@
 # Fade one-sided taker buying in the strikes that Polymarket adds to a monthly Bitcoin event
 
+**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+
 Draw `draw-1218213542`: an explore draw for a monthly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. Its first idea, a touch price from Bitcoin's volatility, needs each market's strike, which our copy of `POLYMARKET-BTC-MONTHLY` doesn't store. All three `KALSHI-FED` ideas already have units (`kalshi-fed-hike-follow`, `kalshi-fed-doubt-bill-lead`, `kalshi-fed-post-decision-follow`). So this unit tests the next idea of the `POLYMARKET-BTC-MONTHLY` report that no unit has tested: the strikes added during the month. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief
