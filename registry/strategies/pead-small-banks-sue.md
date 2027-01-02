@@ -101,7 +101,7 @@ A better spread or a slower trade wouldn't change the verdict, because the exces
 
 ## Note, 2027-01-02: rerun with the older earnings releases (#2762)
 
-Before, `sec-edgar` held only the releases in EDGAR's list of recent filings. For many banks, those start years after the test does. Now it holds each release since 2004. This run is as of the same time as the earlier record. On the old releases, the same run gives the earlier record's returns, so the older releases alone change the return on 2,467 of 3,554 shared periods. The test starts on 2012-05-10, not 2012-11-12. Both DSRs count the family's three trials.
+Before, `sec-edgar` held only the releases in EDGAR's list of recent filings. For many banks, those start years after the test does. Now it holds each release since 2004. This run is as of the same time as the earlier record. The older releases change the return on 2,467 of 3,554 shared periods. On the old releases, the same run gives the earlier record's returns on all but 12 days. Ten of them are in October and November 2013. The largest difference is 0.26%, and together they add 0.03%. The first run's code gives the same 12 differences, so no later change of the code made them. I didn't find their cause. They are too small to move a check. The test starts on 2012-05-10, not 2012-11-12. Both DSRs count the family's three trials.
 
 | | Before | After |
 |---|---|---|
