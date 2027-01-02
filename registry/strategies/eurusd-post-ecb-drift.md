@@ -87,6 +87,8 @@ The test: `scripts/backtest.py eurusd-post-ecb-drift`, on hourly bars from 2003-
 
 **The revision.** [`eurusd-post-ecb-drift-buffered`](eurusd-post-ecb-drift-buffered.md) adds a buffer that stops the resets, and changes nothing else. It is a second trial of this family.
 
+**Note, 2027-01-02.** [`audusd-post-rba-drift`](audusd-post-rba-drift.md) joined this family as its third trial. The returns here did not change. The deflated Sharpe ratio is now 0.032 over 3 trials, and the verdict is still `rejected`.
+
 ## What it had to do without
 
 - **The policy surprise.** The rule reads the sign from the euro's own move, which also holds US news. US jobless claims often come out in the same three hours.
