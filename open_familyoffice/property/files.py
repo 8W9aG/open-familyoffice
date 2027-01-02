@@ -29,7 +29,9 @@ from open_familyoffice.units import Source
 if TYPE_CHECKING:
     import duckdb
 
-SALES = "https://s3-eu-west-1.amazonaws.com/prod1.publicdata.landregistry.gov.uk/"
+# Land Registry's own host. It has two buckets behind it, prod1 and prod2, and only one of them has
+# the newest release. So never read a bucket by its name (#4616).
+SALES = "https://price-paid-data.publicdata.landregistry.gov.uk/"
 ONS = "https://www.ons.gov.uk/"
 _BANK = (
     "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&"
