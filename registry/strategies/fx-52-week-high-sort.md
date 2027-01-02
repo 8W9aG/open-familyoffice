@@ -2,6 +2,12 @@
 
 Draw `draw-0102123512`: strategies, explore, FX, weekly. The draw suggested CADUSD, CHFUSD, USDCHF, USDCAD and JPYUSD and the `yahoo-finance` dataset. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The currencies nearest their 52-week high keep beating those furthest below theirs.
+- **Rule:** Each week, hold the two of seven currencies nearest their 52-week high long and the two furthest from it short, at equal weights.
+- **Result:** +0.6% a year against bills' +1.9% a year from 2004 to 2026, with a Sharpe of −0.22 and a drawdown of 29%; rejected.
+
 ## The claim
 
 Among seven currencies quoted in US dollars, the two nearest their 52-week high beat the two furthest below theirs over the next weeks. So a book that is long the first two and short the last two earns more than bills.
@@ -40,3 +46,49 @@ The thesis uses no edge. Section 4 of the reports on AUDUSD, CADUSD and EURUSD s
 Expected: a Sharpe ratio over bills from 0 to +0.3, and a verdict of rejected, because the edge on liquid currencies should be small.
 
 Refuted: a mean return after costs that isn't above bills over the whole run.
+
+## The test
+
+`uv run python scripts/backtest.py fx-52-week-high-sort`, one trial in a new family. Yahoo's inverse quotes of the Canadian dollar and the Swiss franc start in September 2003, and the rule needs a year of bars. So the run is from 7 September 2004 to 30 December 2026, 5,804 daily periods.
+
+## The result
+
+**Rejected.** The numbers come from `backtests/fx-52-week-high-sort.json`. They are after costs and before UK tax.
+
+| Measure | Value |
+| --- | --- |
+| Return a year | +0.6% |
+| Bills' return a year | +1.9% |
+| Sharpe ratio over bills | −0.22 |
+| Volatility a year | 5.2% |
+| Largest drawdown | 28.5% |
+| Costs, as a share of capital, over the run | 19.3% |
+| Deflated Sharpe ratio | 0.14, against the level 0.95 |
+| Beta to the stock market | −0.10 |
+| Carhart alpha a year | −0.2%, with a standard error of 0.9% |
+
+**The thesis did not hold.** The mean return is below bills over the whole run, which is the refutation that the thesis states. The Sharpe ratio is below the expected range of 0 to +0.3.
+
+- **Costs aren't the whole cause.** They took about 0.9% of capital a year. Without them the book would have earned about 1.5% a year, still below bills. So the ranking had no edge to pay for.
+- **The loss isn't from one period.** The book's mean excess over bills was −2.1% a year to 2009, −0.6% from 2010 to 2017, and −0.9% from 2018.
+- **The worst year was 2009.** The sum of its daily excess returns over bills was +11.4% in 2008 and −17.5% in 2009. By the week-end ranks, the book was long the franc in about 90% of the weeks of 2009 and the yen in about half. It was short the pound in about 60% and the New Zealand dollar in about half. A book that is short what fell most can lose in a rebound, as momentum in stocks does.
+- **It is close to momentum.** Its daily excess returns have a correlation of 0.53 with `fx-majors-tsmom` and 0.45 with `fx-g10-momentum-1m-sort`. The Carhart loading on stock momentum is +0.06 ± 0.01. So the anchor gives much the same bet as the past return, and both failed.
+
+These splits were made after the test. They describe the result, and no rule here uses them.
+
+**After the source.** The whole run is after the source's sample end, 31 December 2001. The mean excess over bills is −0.004% a day, so the `after the source` check fails. The source ranks US stocks, so this says that its rule doesn't carry over to these currencies. It says nothing about stocks.
+
+## What it did without
+
+- **A wide cross-section.** The source ranks thousands of stocks. This book ranks seven currencies and holds two a side, so one currency's move is a quarter of the book.
+- **Minor currencies.** `docs/literature/currency-momentum.md` finds that currency momentum comes from minor currencies with high country risk. The registry has none of them.
+- **The source's holding period.** The source holds for six months. This draw is weekly, so the book is ranked again each week.
+- **Clean bars.** Yahoo's CHFUSD rose 8.2% on 6 February 2009 and fell 7.3% on the next bar, which the harness flags as a possible bad tick. The bar stays in the run. It was never the highest close of a 252-bar window, so it set no false high for the ranks after it.
+
+## Datasets that would make it better
+
+Under `wanted`: spot and forward rates for about 40 currencies, so that the sort has a wide cross-section and includes the minor currencies.
+
+## Literature issues
+
+None opened. Issue #2698 already asks for the review of George and Hwang (2004), and the other source is reviewed.
