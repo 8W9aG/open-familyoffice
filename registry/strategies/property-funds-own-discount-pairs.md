@@ -6,7 +6,7 @@ Draw `draw-1229190751`: an explore draw for a monthly strategy in real estate. T
 
 - **Claim:** Closed-end property funds own much the same shares, so one that is cheap for itself beats one that is dear for itself.
 - **Rule:** Each month, buy the two of five funds whose discount is widest against its own last year, and sell short the two whose discount is narrowest.
-- **Result:** A return of +2.5% a year against bills' +1.8% from 2004 to 2026, with a drawdown of 28%; rejected.
+- **Result:** A return of +1.8% a year against bills' +1.8% from 2004 to 2026, with a drawdown of 30%; rejected.
 
 ## The claim
 
@@ -144,3 +144,7 @@ On 2027-01-01 the harness ran the rule again after undoing Yahoo's 2025-01-23 ex
 ## Literature issues
 
 None was opened. The paper has a [page](../../docs/literature/exploiting-closed-end-fund-discounts.md). This was an unattended run with no web search.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +2.47% to +1.78%, and the daily Sharpe ratio over bills went from +0.132 to +0.033. The figures above, other than those in the summary, are from earlier runs.

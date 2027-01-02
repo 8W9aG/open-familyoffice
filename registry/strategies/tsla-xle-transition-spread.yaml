@@ -1,0 +1,23 @@
+name: TSLA versus XLE energy-transition spread
+description: "Monthly market-neutral long-short relative-momentum spread between Tesla, Inc. (TSLA) and the Energy Select Sector SPDR Fund (XLE), grounded in Nykvist and Nilsson (2015) and docs/tickers/TSLA.md. Electrification and fossil-fuel energy alternate leadership across inflation and rate cycles. Each month it ranks TSLA and XLE on trailing 63-day return, holding the leader long and the laggard short with inverse-volatility leg weights scaled to a 10% annualized volatility target. The benchmark is cash because the book is market-neutral. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [TSLA, XLE]
+parameters:
+  lookback: 63
+  vol_window: 63
+  target_vol: 0.10
+  holdings: 1
+rule:
+  score: return(price, lookback)
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long_short
+    top: holdings
+    target_volatility: target_vol
+benchmark: cash
+source:
+  cite: Nykvist and Nilsson (2015); Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

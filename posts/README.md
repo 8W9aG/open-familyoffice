@@ -70,3 +70,6 @@ Short posts for the site's Posts section. A post has the form of a paper: a titl
 - 2027-01-01: [One Model, Twenty-Five Weak Signals, and the One-Dollar Fee That Stops It](one-model-twenty-five-weak-signals/README.md)
 - 2027-01-01: [One Hundred Five Percent Volatility, Fifty-Four Percent Revenue Share, and the Eighty-Five Percent Cliff: Ten Uncorrelated Tests Around Circle (CRCL)](crcl-one-hundred-five-percent-vol-eighty-five-percent-cliff/README.md)
 - 2027-01-02: [Thirty-Two Percent Japan, 1,230 Days Underwater, and the Falling-Dollar Gate: Ten Uncorrelated Tests Around BOTZ](botz-thirty-two-percent-japan-twelve-hundred-days-underwater/README.md)
+- 2027-01-02: [Thirty-Nine Percent a Year, Six StepM Barbells, and Why Shorting Silicon Whipsaws: Ten Uncorrelated Tests Around Broadcom (AVGO)](avgo-thirty-nine-percent-a-year-six-stepm-barbells/README.md)
+- 2027-01-02: [Seventy-Seven Percent Volatility, 0.949 DSR, and Zero Gold: Ten Orthogonal Tests Around Hims & Hers (HIMS)](hims-seventy-seven-percent-vol-zero-point-nine-four-nine-dsr/README.md)
+- 2027-01-02: [Taming a Seventy-Three Percent Drawdown With a Steep Yield Curve: Sixteen Years of Tesla (TSLA) Across Ten Orthogonal Strategies](tsla-taming-seventy-three-percent-drawdown-with-a-steep-curve/README.md)

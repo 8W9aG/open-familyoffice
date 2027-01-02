@@ -49,6 +49,8 @@ def _edge(source=CPI, method="granger", lag=1, frequency="monthly"):
     ("fred/CCSA", "monthly", 2, False),
     ("fred/TREAST", "weekly", 1, False),  # out before the week ends
     ("fred/WSHOMCB", "weekly", 1, False),  # the same release as TREAST
+    ("fred/NFCINONFINLEVERAGE", "weekly", 1, True),  # the same release as NFCI
+    ("fred/NFCINONFINLEVERAGE", "weekly", 2, False),
     ("fred/IPN213111S", "monthly", 1, True),
     ("fred/IPN213111S", "monthly", 2, False),
     ("fred/DRTSCILM", "quarterly", 1, False),

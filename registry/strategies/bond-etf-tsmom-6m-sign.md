@@ -6,7 +6,7 @@ Draw `draw-1215094825`: a revise draw for a weekly strategy in the bonds market,
 
 - **Claim:** Going long-short on six-month excess total return over bills with inverse-volatility sizing should let bond trend following beat buy and hold.
 - **Rule:** Each week, go long or short AGG, IEF, HYG and TLT by six-month total return minus bills, inverse-volatility weighted at 1.0 gross.
-- **Result:** Sharpe −0.25 against buy and hold's +0.21 from 2003 to 2026, with a drawdown of 27% against 26%; rejected.
+- **Result:** Sharpe −0.29 against buy and hold's +0.21 from 2003 to 2026, with a drawdown of 28% against 26%; rejected.
 
 ## The claim
 
@@ -115,3 +115,7 @@ This confirms the warning in Huang, Li, Wang and Zhou (2020) on bond ETFs: the s
 ## Literature issues opened
 
 None. Every source cited (Moskowitz, Ooi and Pedersen 2012; Hurst, Ooi and Pedersen 2017; Huang, Li, Wang and Zhou 2020; Carver 2023) already has a review in `docs/literature/`.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +0.27% to +0.03%, and the daily Sharpe ratio over bills went from -0.246 to -0.289. The figures above, other than those in the summary, are from earlier runs.
