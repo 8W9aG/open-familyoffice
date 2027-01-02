@@ -1,5 +1,13 @@
 # TSLA credit-calm trend
 
+## In brief
+
+- **Claim:** Gating a 63-day volatility-managed `TSLA` trend rule on calm corporate credit spreads (`BAA10Y` at or below its 252-day mean) avoids financing-stress drawdowns with low market beta.
+- **Rule:** Each month, hold `TSLA` at a 12% volatility target when its 63-day return is positive and `BAA10Y` is at or below its 252-day mean, holding Treasury bills otherwise.
+- **Result:** Sharpe +0.60 and +7.1% a year, against buy and hold's +41.5% a year, from 2010 to 2026, with a drawdown of 13.9%; candidate.
+
+## Details
+
 - **Status:** prelive
 - **Result:** `candidate` — net `+7.12%/yr`, Sharpe `+0.60`, max drawdown `-13.93%`, DSR `0.993`, `Mkt-RF +0.093` (`backtests/tsla-credit-calm-trend.json`).
 - **Horizon:** monthly

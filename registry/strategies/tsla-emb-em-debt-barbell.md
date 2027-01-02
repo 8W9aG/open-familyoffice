@@ -1,5 +1,13 @@
 # TSLA and EMB emerging-debt barbell
 
+## In brief
+
+- **Claim:** Pairing `TSLA` with USD emerging-market sovereign bonds (`EMB`) under a 63-day trend gate and 10% inverse-volatility scaling adds an orthogonal credit anchor unused in prior deep dives.
+- **Rule:** Each month, hold whichever of `TSLA` and `EMB` has positive 63-day return, weighted inversely by 63-day volatility to a 10% target, holding Treasury bills otherwise.
+- **Result:** Sharpe +0.30 and +3.8% a year, against 1/N buy and hold's +21.8% a year, from 2008 to 2026, with a drawdown of 29.2%; rejected.
+
+## Details
+
 - **Status:** prelive
 - **Result:** `rejected` — net `+3.85%/yr`, Sharpe `+0.30`, max drawdown `-29.15%`, DSR `0.900`, `Mkt-RF +0.181` (`backtests/tsla-emb-em-debt-barbell.json`).
 - **Horizon:** monthly

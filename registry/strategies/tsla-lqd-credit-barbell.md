@@ -1,5 +1,13 @@
 # TSLA and LQD investment-grade credit barbell
 
+## In brief
+
+- **Claim:** Pairing `TSLA` with investment-grade corporate bonds (`LQD`) under a 63-day trend gate and 10% inverse-volatility scaling keeps equity beta low without duplicating prior gold or Treasury sleeves.
+- **Rule:** Each month, hold whichever of `TSLA` and `LQD` has positive 63-day return, weighted inversely by 63-day volatility to a 10% target, holding Treasury bills otherwise.
+- **Result:** Sharpe +0.40 and +4.8% a year, against 1/N buy and hold's +17.7% a year, from 2002 to 2026, with a drawdown of 22.9%; candidate.
+
+## Details
+
 - **Status:** prelive
 - **Result:** `candidate` — net `+4.82%/yr`, Sharpe `+0.40`, max drawdown `-22.93%`, DSR `0.975`, `Mkt-RF +0.084` (`backtests/tsla-lqd-credit-barbell.json`).
 - **Horizon:** monthly

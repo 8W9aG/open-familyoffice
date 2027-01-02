@@ -1,5 +1,13 @@
 # TSLA volatility-managed trend
 
+## In brief
+
+- **Claim:** Volatility-targeting `TSLA` to 12% with a 63-day trend gate preserves right-tail upside while slashing its 73.63% drawdown and keeping equity beta low.
+- **Rule:** Each month, hold `TSLA` when its trailing 63-day return is positive, scaled by 63-day volatility to a 12% target, holding Treasury bills otherwise.
+- **Result:** Sharpe +0.61 and +8.1% a year, against buy and hold's +41.5% a year, from 2010 to 2026, with a drawdown of 17.2%; candidate.
+
+## Details
+
 - **Status:** prelive
 - **Result:** `candidate` — net `+8.09%/yr`, Sharpe `+0.61`, max drawdown `-17.18%`, DSR `0.993`, `Mkt-RF +0.185` (`backtests/tsla-vol-managed-trend.json`).
 - **Horizon:** monthly

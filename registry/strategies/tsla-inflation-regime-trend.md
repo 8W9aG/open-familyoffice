@@ -1,5 +1,13 @@
 # TSLA inflation-discipline trend
 
+## In brief
+
+- **Claim:** Conditioning a 63-day volatility-managed `TSLA` trend rule on contained breakeven inflation (`T10YIE` at or below its 126-day mean) sidesteps inflation-shock valuation compression.
+- **Rule:** Each month, hold `TSLA` at a 12% volatility target when its 63-day return is positive and `T10YIE` is at or below its 126-day mean, holding Treasury bills otherwise.
+- **Result:** Sharpe +0.28 and +3.4% a year, against buy and hold's +41.5% a year, from 2010 to 2026, with a drawdown of 17.4%; rejected.
+
+## Details
+
 - **Status:** prelive
 - **Result:** `rejected` — net `+3.40%/yr`, Sharpe `+0.28`, max drawdown `-17.40%`, DSR `0.873`, `Mkt-RF +0.084` (`backtests/tsla-inflation-regime-trend.json`).
 - **Horizon:** monthly

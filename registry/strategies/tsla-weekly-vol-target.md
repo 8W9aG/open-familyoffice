@@ -1,5 +1,13 @@
 # TSLA weekly volatility target
 
+## In brief
+
+- **Claim:** Pure weekly 21-day inverse-volatility targeting to 15% dampens `TSLA`'s event turbulence and variance drag without requiring a directional trend filter.
+- **Rule:** Each week, hold `TSLA` scaled inversely by trailing 21-day realized volatility to a 15% annualized target, parking the rest in Treasury bills.
+- **Result:** Sharpe +0.81 and +15.5% a year, against buy and hold's +40.9% a year, from 2010 to 2026, with a drawdown of 27.0%; candidate.
+
+## Details
+
 - **Status:** prelive
 - **Result:** `candidate` — net `+15.54%/yr`, Sharpe `+0.81`, max drawdown `-26.97%`, DSR `0.999`, `Mkt-RF +0.342` (`backtests/tsla-weekly-vol-target.json`).
 - **Horizon:** weekly

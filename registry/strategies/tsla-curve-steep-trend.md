@@ -1,5 +1,13 @@
 # TSLA yield-curve trend
 
+## In brief
+
+- **Claim:** Conditioning a 126-day volatility-managed `TSLA` trend rule on a steepening yield curve (`T10Y2Y` at or above its 63-day mean) avoids monetary-tightening drawdowns and captures right-tail rallies.
+- **Rule:** Each month, hold `TSLA` at a 12% volatility target when its 126-day return is positive and `T10Y2Y` is at or above its 63-day mean, holding Treasury bills otherwise.
+- **Result:** Sharpe +0.87 and +7.9% a year, against buy and hold's +40.0% a year, from 2011 to 2026, with a drawdown of 9.8%; candidate.
+
+## Details
+
 - **Status:** prelive
 - **Result:** `candidate` (StepM PASS) — net `+7.87%/yr`, Sharpe `+0.87`, max drawdown `-9.83%`, DSR `1.000`, `Mkt-RF +0.108`, post-2015 OOS Sharpe `+1.22` (`backtests/tsla-curve-steep-trend.json`).
 - **Horizon:** monthly

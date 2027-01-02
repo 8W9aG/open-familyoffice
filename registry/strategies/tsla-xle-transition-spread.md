@@ -1,5 +1,13 @@
 # TSLA versus XLE energy-transition spread
 
+## In brief
+
+- **Claim:** A market-neutral monthly relative-momentum long-short spread between `TSLA` and `XLE` with inverse-volatility leg weights captures energy-transition leadership shifts at near-zero equity beta.
+- **Rule:** Each month, rank `TSLA` and `XLE` on 63-day return and hold the leader long and laggard short using 63-day inverse-volatility weights to a 10% target.
+- **Result:** Sharpe -0.12 and -0.4% a year, against cash's +1.6% a year, from 2010 to 2026, with a drawdown of 43.5%; rejected.
+
+## Details
+
 - **Status:** prelive
 - **Result:** `rejected` — net `-0.39%/yr`, Sharpe `-0.12`, max drawdown `-43.48%`, DSR `0.310`, `Mkt-RF +0.008` (`backtests/tsla-xle-transition-spread.json`).
 - **Horizon:** monthly

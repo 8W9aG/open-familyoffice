@@ -1,5 +1,13 @@
 # TSLA and XLE energy-transition barbell
 
+## In brief
+
+- **Claim:** Pairing `TSLA` with fossil-fuel equities (`XLE`) under a 63-day trend gate and 12% inverse-volatility scaling smooths energy-inflation regime shifts without gold or Treasury overlap.
+- **Rule:** Each month, hold whichever of `TSLA` and `XLE` has positive 63-day return, weighted inversely by 63-day volatility to a 12% target, holding Treasury bills otherwise.
+- **Result:** Sharpe +0.34 and +5.3% a year, against 1/N buy and hold's +19.0% a year, from 1999 to 2026, with a drawdown of 27.7%; candidate.
+
+## Details
+
 - **Status:** prelive
 - **Result:** `candidate` — net `+5.34%/yr`, Sharpe `+0.34`, max drawdown `-27.69%`, DSR `0.962`, `Mkt-RF +0.246` (`backtests/tsla-xle-energy-barbell.json`).
 - **Horizon:** monthly
