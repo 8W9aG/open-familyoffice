@@ -1,0 +1,1 @@
+- Added `NVO` (Novo Nordisk A/S) to the registry with three literature reviews, a 2027Q1 ticker report, ten orthogonal strategies, and a post-test deep dive.

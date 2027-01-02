@@ -1,0 +1,19 @@
+name: "Novo Nordisk A/S"
+market: equities
+venue: NYSE
+regulated: true
+currency: USD
+# Danish foreign private issuer (CIK 353278) filing IFRS Form 20-F and Form 6-K;
+# each NYSE American Depositary Receipt represents one Class B share of Novo
+# Nordisk A/S (primary listing Nasdaq Copenhagen: NOVO-B).
+sources:
+  - dataset: yahoo-finance
+    symbol: NVO
+  - dataset: sec-edgar
+    symbol: "353278"
+  - dataset: sec-xbrl
+    symbol: "353278"
+  - dataset: sec-insiders
+    symbol: "353278"
+wikipedia: "Novo Nordisk"
+aliases: ["novo nordisk", "ozempic", "wegovy"]
