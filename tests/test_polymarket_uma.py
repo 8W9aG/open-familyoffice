@@ -130,6 +130,7 @@ def test_a_rate_limit_after_the_last_wait_raises(monkeypatch):
         polymarket_uma.proposal_time(RESOLVED)
     assert caught.value.code == 429 and caught.value.url == polymarket_uma.RPC_URL
     assert "eth_getTransactionReceipt" in str(caught.value)
+    assert caught.value.headers.get("Retry-After") is None  # empty headers, which can be read
     assert slept == list(prediction_series.WAITS)
 
 
