@@ -247,6 +247,149 @@ def test_a_release_never_takes_the_quarter_before_the_one_it_reports():
         assert earnings.release_bars(chain[: k + 1], seen) == got[:k]
 
 
+def _restated(bars: list, day: str, *vintages: tuple[float, str]) -> list:
+    """The bars, and more vintages of the quarter that ended on a day: each value and its date."""
+    from open_familyoffice.store.store import KNOWN, Bar
+
+    return bars + [
+        Bar(f"{day}T00:00:00+00:00",
+            {"value": value, KNOWN: datetime.fromisoformat(f"{at}T00:00:00+00:00").timestamp()})
+        for value, at in vintages
+    ]  # fmt: skip
+
+
+def test_a_later_restatement_changes_no_older_surprise():
+    import pytest
+
+    eps = _quarter_series([1.0, 1.0, 1.0, 1.0, 1.1, 1.3, 1.6, 2.0])
+    chain = [_release(day) for day in ("2022-05-10", "2022-08-10", "2022-11-10", "2023-02-10")]
+    first = earnings.release_bars(chain, eps)
+    assert [b.time[:10] for b in first] == ["2022-05-10", "2022-08-10", "2022-11-10", "2023-02-10"]
+
+    # Q1 2022, the quarter that the first release reports, is restated a year later. Its
+    # surprise keeps its date and its value (#5189).
+    assert earnings.release_bars(chain, _restated(eps, "2022-03-31", (9.0, "2023-05-01"))) == first
+    # So does the surprise whose year-ago quarter, Q2 2021, is restated after it.
+    assert earnings.release_bars(chain, _restated(eps, "2021-06-30", (9.0, "2022-08-11"))) == first
+
+    # A restatement known by the release is used: the year-ago value is 0.8, then 0.5. The
+    # vintages are read by when they were known, in any order.
+    both = _restated(eps, "2021-06-30", (0.5, "2022-08-10"), (0.8, "2022-08-01"))
+    for bars in (both, both[::-1]):
+        got = earnings.release_bars(chain, bars)
+        assert [b.time for b in got] == [b.time for b in first]
+        assert [b.values["change"] for b in got] == pytest.approx([0.1, 0.8, 0.6, 1.0])
+
+    # Of two vintages known at one time, the later in the list wins.
+    tied = _restated(eps, "2021-06-30", (0.5, "2022-08-01"), (0.7, "2022-08-01"))
+    assert earnings.release_bars(chain, tied)[1].values["change"] == pytest.approx(0.6)
+
+
+def test_a_release_before_its_quarter_s_first_filing_waits_for_that_one():
+    # The 8-K comes before the 10-Q, which a later filing restates. The surprise is dated by
+    # the 10-Q, with its value, and not by the restatement.
+    eps = _quarter_series([1.0, 1.0, 1.0, 1.0, 1.5])
+    (bar,) = earnings.release_bars(
+        [_release("2022-04-20")], _restated(eps, "2022-03-31", (7.0, "2022-06-15"))
+    )
+    assert (bar.time[:10], bar.values) == ("2022-05-01", {"change": 0.5})
+
+
+def test_a_quarter_filed_again_under_a_near_period_end_stays_one_quarter():
+    import pytest
+
+    eps = _quarter_series([1.0, 1.0, 1.0, 1.0, 1.1, 1.3, 1.6, 2.0])
+    chain = [_release(day) for day in ("2022-05-10", "2022-08-10", "2022-11-10", "2023-02-10")]
+    first = earnings.release_bars(chain, eps)
+    # Each quarter's end is 14 days or fewer from the first one: it's the same quarter (#5189).
+    for day in ("2022-03-30", "2022-04-01", "2022-04-14", "2022-03-17"):
+        again = _restated(eps, day, (9.0, "2023-05-01"))
+        assert earnings.release_bars(chain, again) == first
+    # A restatement under another end still counts from when it is public.
+    early = _restated(eps, "2021-07-01", (0.8, "2022-08-01"))
+    assert earnings.release_bars(chain, early)[1].values["change"] == pytest.approx(0.5)
+    # An end 15 days away is another quarter, which a release can take.
+    other = _restated(eps, "2022-04-15", (9.0, "2022-05-09"))
+    assert earnings.release_bars(chain[:1], other)[0].values["change"] == pytest.approx(8.0)
+
+
+def test_a_period_end_between_two_quarters_goes_to_the_nearest():
+    eps = _restated([], "2022-03-01", (1.0, "2022-04-01"))
+    eps = _restated(eps, "2022-03-21", (2.0, "2022-04-02"))
+    eps = _restated(eps, "2022-03-12", (3.0, "2022-04-03"))
+    got = earnings._quarters(eps)
+    assert [(d.isoformat(), [b.values["value"] for _, b in v]) for d, v in got.items()] == [
+        ("2022-03-01", [1.0]), ("2022-03-21", [2.0, 3.0]),
+    ]  # fmt: skip
+    assert {b.time for v in got.values() for _, b in v} == {"2022-03-01", "2022-03-21"}
+
+
+def test_a_quarter_with_no_known_time_counts_as_always_known():
+    from datetime import date
+
+    from open_familyoffice.store.store import Bar
+
+    plain = Bar("2022-03-31T00:00:00+00:00", {"value": 1.0})
+    empty = Bar("2022-06-30T00:00:00+00:00", {"other": 1.0})
+    got = earnings._quarters([empty, plain])  # a bar with no value is no quarter
+    assert got == {date(2022, 3, 31): [(0.0, Bar("2022-03-31", {"value": 1.0}))]}
+
+
+def _lazy_company(ciks: dict[str, list], releases: list):
+    """A registry with one ticker on each CIK's EPS, and a reader of its data at a time."""
+    from open_familyoffice import strategies
+    from open_familyoffice.data.markets.fetchers import BACKFILL
+    from open_familyoffice.rules import feed
+    from open_familyoffice.units import Registry, Source, Ticker
+
+    def lines(bars: list) -> list[dict]:
+        return [{"time": b.time, "values": b.values, "seen_at": "2026-01-01T00:00:00+00:00"}
+                for b in bars]  # fmt: skip
+
+    sources = (Source("prices", "HI"), Source("sec-edgar", "1"),
+               *(Source("sec-xbrl", cik) for cik in ciks))  # fmt: skip
+    reg = Registry({}, {"HI": Ticker("HI", "HI", "equities", "X", True, "USD", sources)}, {}, {})
+    stored = {Source("sec-xbrl", f"{cik}.eps_diluted_q"): lines(bars) for cik, bars in ciks.items()}
+    stored[Source("sec-edgar", "1")] = lines(releases)
+    read, cache = feed.incremental(), {}
+
+    def at(day: str):
+        now = datetime.fromisoformat(f"{day}T23:00:00+00:00")
+        return strategies.Data(reg, feed.Lazy(stored, now, read, BACKFILL), _earnings=cache)
+
+    return at
+
+
+def test_data_earnings_gives_each_surprise_as_it_was_first_read():
+    import pytest
+
+    eps = _quarter_series([1.0, 1.0, 1.0, 1.0, 1.1, 1.3, 1.6, 2.0])
+    eps = _restated(eps, "2021-06-30", (0.8, "2022-08-01"), (9.0, "2022-11-01"))
+    eps = _restated(eps, "2022-03-31", (5.0, "2023-02-01"))
+    days = ("2022-05-10", "2022-08-10", "2022-11-10", "2023-02-10")
+    at = _lazy_company({"1": eps}, [_release(day) for day in days])
+    read = [at(day).earnings("HI", "change") for day in days]
+    assert [b.values["value"] for b in read[-1]] == pytest.approx([0.1, 0.5, 0.6, 1.0])
+    for k, bars in enumerate(read):  # one run, with one cache: each read starts with the last one
+        assert bars == read[-1][: k + 1]
+    # The next read sees no vintage before it is public: Q1 2022 shows 1.1 until 2023-02-01.
+    assert at("2023-02-11").earnings("HI", "change") == read[-1]
+
+
+def test_data_earnings_joins_the_vintages_of_a_ticker_with_two_ciks():
+    import pytest
+
+    eps = _quarter_series([1.0, 1.0, 1.0, 1.0, 1.1, 1.3])
+    old = _restated(eps[:4], "2021-06-30", (9.0, "2022-12-01"))
+    at = _lazy_company(
+        {"1@..2021-12-31": old, "2@2022-01-01..": eps[4:]},
+        [_release("2022-05-10"), _release("2022-08-10")],
+    )
+    got = at("2023-01-10").earnings("HI", "change")
+    assert [b.time[:10] for b in got] == ["2022-05-10", "2022-08-10"]
+    assert [b.values["value"] for b in got] == pytest.approx([0.1, 0.3])
+
+
 def test_a_release_takes_the_latest_quarter_within_90_days():
     eps = _quarter_series([1.0, 1.0, 1.0, 1.0, 1.1])  # Q1 2022 ends on 2022-03-31
     assert len(earnings.release_bars([_release("2022-06-29")], eps)) == 1  # 90 days after it

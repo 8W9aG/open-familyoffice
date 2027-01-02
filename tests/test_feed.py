@@ -202,6 +202,39 @@ def test_lazy_before_reads_each_time_as_it_was_known_then_and_never_ahead():
         now.before(T0 + timedelta(days=26))
 
 
+def test_lazy_vintages_gives_every_public_line_in_the_order_it_became_public():
+    from open_familyoffice.rules.feed import Lazy
+    from open_familyoffice.units import Source
+
+    def line(day: int, value: float, known: int | None, seen: int = 0) -> dict:
+        stamp = {} if known is None else {"known": (T0 + timedelta(days=known)).timestamp()}
+        return {"time": (T0 + timedelta(days=day)).isoformat(), "values": {"value": value, **stamp},
+                "seen_at": (T0 + timedelta(days=seen)).isoformat()}  # fmt: skip
+
+    src, plain = Source("sec-xbrl", "1.equity"), Source("prices", "A")
+    lines = {
+        src: [line(0, 3.0, 20), line(0, 1.0, 1), line(0, 2.0, 10), line(5, 4.0, 10),
+              line(0, 9.0, 26), line(24, 8.0, 2), line(25, 7.0, 3)],
+        plain: [line(1, 1.0, None, 30), line(1, 2.0, None, 40)],
+    }  # fmt: skip
+
+    def shown(src: Source, day: int) -> list[tuple[float, float]]:
+        lazy = Lazy(lines, T0 + timedelta(days=day), incremental(), {"prices": timedelta(days=2)})
+        bars = lazy.vintages(src)
+        return [(b.values["value"], (b.values["known"] - T0.timestamp()) / 86400) for b in bars]
+
+    # No line from after the read, by when it became public or by its own time. Two lines that
+    # became public together keep the order in which they were stored.
+    assert shown(src, 24) == [(1.0, 1), (8.0, 2), (2.0, 10), (4.0, 10), (3.0, 20)]
+    assert shown(src, 10) == [(1.0, 1), (2.0, 10), (4.0, 10)]
+    # A line with no time of its own release takes the dataset's delay, or when it was seen.
+    assert shown(plain, 2) == []
+    assert shown(plain, 3) == [(1.0, 3)]
+    assert shown(plain, 40) == [(1.0, 3), (2.0, 40)]
+    assert shown(Source("prices", "B"), 40) == []  # no such series
+    assert "known" not in lines[plain][0]["values"]  # the stored lines stay as they are
+
+
 def test_oracle_skips_checked_prefix_and_falls_back_on_rewrites(monkeypatch):
     from open_familyoffice.evaluation import oracle as oracle_mod
     from open_familyoffice.evaluation.oracle import Oracle

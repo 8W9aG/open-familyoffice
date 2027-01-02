@@ -25,7 +25,7 @@ from open_familyoffice.grammar import own_series
 from open_familyoffice.overnight import reads as nights
 from open_familyoffice.rules import cup_reads, dcf_reads, emotion_reads, greenwald, pair_reads
 from open_familyoffice.rules.bartime import acting, currency_pair, hours, month_days, weekend
-from open_familyoffice.rules.feed import Readings as Feed
+from open_familyoffice.rules.readings import Readings as Feed
 from open_familyoffice.rules.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, PERIODS, Parameters
 from open_familyoffice.rules.tracks import _extend_track as _extend_track
 from open_familyoffice.rules.tracks import _Track as _Track

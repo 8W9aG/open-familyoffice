@@ -64,7 +64,7 @@ from open_familyoffice.strategies.own import _parts as _parts
 from open_familyoffice.strategies.own import _series_of as _series_of
 from open_familyoffice.strategies.own import _text_parts as _text_parts
 from open_familyoffice.strategies.own import _ticker_delays as _ticker_delays
-from open_familyoffice.strategies.own import _xbrl_symbols
+from open_familyoffice.strategies.own import _vintages_of, _xbrl_symbols
 from open_familyoffice.strategies.own import filed as filed
 from open_familyoffice.units import Registry, Source, Strategy
 
@@ -218,17 +218,18 @@ class Data:
             field: One of ``earnings.FIELDS`` (``change`` or ``sue``).
 
         Returns:
-            The release bars, each with ``value``, in time order, or none.
+            The release bars, each with ``value`` as known at its own time (#5189), in time order.
         """
         releases = _series_of(self.series, EDGAR, _parts(self.registry, ticker, EDGAR))
-        eps = _series_of(self.series, XBRL, _xbrl_symbols(self.registry, ticker, pead.EPS_FIELD))
+        symbols = _xbrl_symbols(self.registry, ticker, pead.EPS_FIELD)
+        eps = _series_of(self.series, XBRL, symbols)
         if not releases or not eps:
             return []
         # Basis.at reuses one list across days and rebuilds it on revisions, so check identity+len.
         cached = self._earnings.get(ticker)
         if (cached is None or cached[0] is not releases or cached[1] != len(releases)
                 or cached[2] is not eps or cached[3] != len(eps)):  # fmt: skip
-            bars = pead.release_bars(releases, eps)
+            bars = pead.release_bars(releases, _vintages_of(self.series, XBRL, symbols))
             by_field = {
                 name: [Bar(b.time, {"value": b.values[name]}) for b in bars if name in b.values]
                 for name in pead.FIELDS

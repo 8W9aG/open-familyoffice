@@ -101,3 +101,19 @@ Before, `sec-edgar` held only the releases in EDGAR's list of recent filings. Fo
 | Deflated Sharpe ratio | 0.985 | 0.981 |
 
 The rule now sees the results dates of companies that it skipped before. It holds stocks on 4,386 of 4,435 periods, against 4,072 of 4,377. The Sharpe ratio falls a little, and it is still below buy-and-hold's and 1/N's (+0.841). So the thesis still fails.
+
+## Note, 2027-01-03: rerun with each surprise as it was first known (#5189)
+
+Before, a later restatement of a quarter's EPS moved an older earnings surprise to another date, or changed its value. Now each surprise uses each quarter's EPS as it was known then. This run is as of the same time as the earlier record, on the same data. With the old code, the same run gives the earlier record's returns. So the fix alone changes the return on 229 of 4,435 days by more than 0.001%.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Periods | 4,435 | 4,435 |
+| Return a year, net | +8.44% | +8.39% |
+| Sharpe ratio, net | +0.492 | +0.489 |
+| Sharpe ratio, buy and hold | +1.010 | +1.010 |
+| Maximum drawdown | −33.2% | −33.2% |
+| Deflated Sharpe ratio | 0.981 | 0.980 |
+
+The release that a rule counts its days from moves for a few companies, so the book changes little. No check changes its result. The Sharpe ratio is still below 1/N's (+0.841). So the thesis still fails.

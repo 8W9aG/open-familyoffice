@@ -114,3 +114,19 @@ Before, `sec-edgar` held only the releases in EDGAR's list of recent filings. Fo
 | Deflated Sharpe ratio | 0.090 | 0.119 |
 
 The older releases change little here. The Sharpe ratio after costs is still about zero, and far below 1/N's (+0.499). So the thesis still fails.
+
+## Note, 2027-01-03: rerun with each surprise as it was first known (#5189)
+
+Before, a later restatement of a quarter's EPS moved an older earnings surprise to another date, or changed its value. Now each surprise uses each quarter's EPS as it was known then. This run is as of the same time as the earlier record, on the same data. With the old code, the same run gives the earlier record's returns. So the fix alone changes the return on 325 of 3,681 days by more than 0.001%. Both DSRs count the family's three trials.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Periods | 3,681 | 3,681 |
+| Return a year, net | −0.40% | −0.34% |
+| Sharpe ratio, net | +0.031 | +0.034 |
+| Sharpe ratio, buy and hold | +0.636 | +0.636 |
+| Maximum drawdown | −60.4% | −60.3% |
+| Deflated Sharpe ratio | 0.119 | 0.121 |
+
+The book changes little, and no check changes its result. The Sharpe ratio after costs is still about zero, and far below 1/N's (+0.499). So the thesis still fails.

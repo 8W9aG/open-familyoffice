@@ -201,3 +201,19 @@ The member `pead-sp100-sue` now reads each earnings release since 2004. Before, 
 | Deflated Sharpe ratio | 0.991 | 0.993 |
 
 The book gains a little. Its Sharpe ratio is still below those of `fomc-cycle-even-weeks` (+0.365) and `pead-sp100-sue` (+0.360) alone in the same run. So the thesis still fails.
+
+## Note, 2027-01-03: rerun with each surprise as it was first known (#5189)
+
+The member `pead-sp100-sue` now uses each quarter's EPS as it was known at each earnings surprise. Before, a later restatement could move or change an older surprise. This run is as of the same time as the earlier record, on the same data. Only this sleeve's returns change, and the other members' returns are the same on every period. So the fix changes the book's return on 135 of 16,347 days by more than 0.001%. No check changes its result.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Periods | 16,347 | 16,347 |
+| Return a year, net | +7.52% | +7.54% |
+| Sharpe ratio, net | +0.303 | +0.305 |
+| Sharpe ratio, buy and hold | +0.693 | +0.693 |
+| Maximum drawdown | −41.6% | −41.6% |
+| Deflated Sharpe ratio | 0.993 | 0.993 |
+
+The book gains almost nothing. Its Sharpe ratio is still far below buy-and-hold's (+0.693). So the thesis still fails.

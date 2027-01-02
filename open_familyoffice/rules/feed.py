@@ -15,7 +15,7 @@ import bisect
 import math
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from datetime import datetime, timedelta
-from typing import Any, Protocol
+from typing import Any
 
 from open_familyoffice.data.markets import cups
 from open_familyoffice.data.markets.actions import SPLIT, Known, basis, scaled
@@ -365,6 +365,26 @@ class Lazy(Mapping[Any, list[Bar]]):
         lines = self._records
         return Lazy(lines, t, lambda *a: [*self._read(*a)], self._delays, events=self._events)
 
+    def vintages(self, src: Any) -> list[Bar]:
+        """Every vintage of ``src`` that is public at ``now``, not only the newest (#5189).
+
+        A reader that dates an event in the past needs each value as it was known then, and
+        ``self[src]`` has only the newest one.
+
+        Args:
+            src: The source key.
+
+        Returns:
+            One bar for each stored line, in the order that the lines became public. Its
+            :data:`KNOWN` is when its line became public. None when ``src`` isn't available.
+        """
+        lines = known_times(list(self._records.get(src, ())), self._delays.get(src.dataset))
+        cutoff = self._now.timestamp()
+        seen = [(at, line) for at, line in lines
+                if at <= cutoff and datetime.fromisoformat(line["time"]) <= self._now]  # fmt: skip
+        seen.sort(key=lambda item: item[0])  # a stable sort: of two at one time, the later wins
+        return [Bar(line["time"], {**line["values"], KNOWN: at}) for at, line in seen]
+
     def __iter__(self) -> Iterator[Any]:
         """Yield each available source without reading its lines.
 
@@ -380,120 +400,3 @@ class Lazy(Mapping[Any, list[Bar]]):
             The number of sources.
         """
         return len(self._records)
-
-
-class Readings(Protocol):
-    """What a strategy may read: ``strategies.Data``."""
-
-    registry: Any  # the registry, whose currency pairs name their rates for ``carry`` (#1415)
-    series: Mapping[Any, list[Any]]
-    splits: Any  # gives the splits that a price series carries, or None (storage.split_basis)
-
-    def ticker(self, ticker: str) -> list[Any]:
-        """The bars of a ticker's first source.
-
-        Args:
-            ticker: The ticker's id.
-
-        Returns:
-            The bars, in time order.
-        """
-
-    def filed(self, ticker: str, field: str) -> list[Any]:
-        """The bars of one field of a ticker's filings in ``sec-xbrl`` (#828).
-
-        Args:
-            ticker: The ticker's id.
-            field: The field, one of ``xbrl.NAMES``.
-
-        Returns:
-            The bars, in time order, or none.
-        """
-
-    def text(self, ticker: str, field: str) -> list[Any]:
-        """The bars of one measure of a ticker's 10-K and 10-Q text in ``sec-text`` (#1255).
-
-        Args:
-            ticker: The ticker's id.
-            field: The measure, one of ``filings.FIELDS``.
-
-        Returns:
-            The bars, each with ``value``, in time order, or none.
-        """
-
-    def emotion(self, ticker: str, name: str) -> list[Any]:
-        """The jumps in one emotion in the news about a ticker, from ``gdelt`` (#1986).
-
-        Args:
-            ticker: The ticker's id.
-            name: The emotion, one of ``emotions.EMOTIONS``.
-
-        Returns:
-            The jumps, each with ``value`` and its ``store.KNOWN``, in time order, or none.
-        """
-
-    def insider(self, ticker: str, field: str) -> list[Any]:
-        """The bars of one field of a ticker's Form 4 filings in ``sec-insiders`` (#908).
-
-        Args:
-            ticker: The ticker's id.
-            field: The field, one of ``insiders.FIELDS``.
-
-        Returns:
-            The bars, each with ``value``, in time order, or none.
-        """
-
-    def article(self, ticker: str) -> str | None:
-        """The title of a ticker's English Wikipedia article, whose views ``views`` reads (#1334).
-
-        Args:
-            ticker: The ticker's id.
-
-        Returns:
-            The title, or None when the ticker names no article.
-        """
-
-    def earnings(self, ticker: str, field: str) -> list[Any]:
-        """The bars of one post-earnings surprise field at each Item 2.02 release (#915).
-
-        Args:
-            ticker: The ticker's id.
-            field: The field, one of ``earnings.FIELDS`` (``change`` or ``sue``).
-
-        Returns:
-            The bars, each with ``value``, in time order, or none.
-        """
-
-    def member(self, ticker: str, index: str) -> list[Any]:
-        """The bars of a ticker's membership of an index (#865).
-
-        Args:
-            ticker: The ticker's id.
-            index: The index, such as ``sp100``.
-
-        Returns:
-            The bars, in time order, or none.
-        """
-
-    def since(self, ticker: str, event: str) -> list[Any]:
-        """Calendar days from a ticker's spin-off event date to each of its price bars (#829).
-
-        Args:
-            ticker: The ticker's id.
-            event: The event, one of ``spec.EVENTS``.
-
-        Returns:
-            The bars, each with ``days``, in time order, or none.
-        """
-
-    def released(self, dataset: str, symbol: str) -> Mapping[float, float]:
-        """When each bar of a series first became visible (:func:`vintages.released`, #1074).
-
-        Args:
-            dataset: The series' dataset.
-            symbol: Its symbol there.
-
-        Returns:
-            Each bar's time and its first visibility, in seconds since 1970, or an empty map
-            when the reader doesn't know.
-        """

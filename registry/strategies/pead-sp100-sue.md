@@ -6,7 +6,7 @@ Draw `draw-1202041143`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Stock prices drift in the direction of an earnings surprise.
 - **Rule:** Each day, hold in equal shares the top 10 S&P 100 members by positive standardised unexpected earnings.
-- **Result:** Sharpe +0.69 against buy-and-hold's +0.97 from 2010 to 2026, with a drawdown of 36% against 36%, and a DSR of 0.946; rejected.
+- **Result:** Sharpe +0.71 against buy-and-hold's +0.97 from 2010 to 2026, with a drawdown of 36% against 36%, and a DSR of 0.951; candidate.
 
 ## The claim
 
@@ -139,3 +139,19 @@ Before, `sec-edgar` held only the releases in EDGAR's list of recent filings. Fo
 | Deflated Sharpe ratio | 0.916 | 0.946 |
 
 The top 10 now comes from nearly every member, and not only from those whose releases were in the store. The return and the Sharpe ratio fall, and the Sharpe ratio is still below buy-and-hold's and 1/N's (+0.793). So the thesis still fails. The DSR rises, because the family's three trials are now closer together, so it asks for less. It is still just under the 0.95 that it needs.
+
+## Note, 2027-01-03: rerun with each surprise as it was first known, now a candidate (#5189)
+
+Before, a later restatement of a quarter's EPS moved an older earnings surprise to another date, or changed its value. Now each surprise uses each quarter's EPS as it was known then. This run is as of the same time as the earlier record, on the same data. With the old code, the same run gives the earlier record's returns. So the fix alone changes the return on 137 of 4,063 days by more than 0.001%. Those days are from 2011 to 2015. Both DSRs count the family's three trials.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | candidate |
+| Periods | 4,063 | 4,063 |
+| Return a year, net | +12.49% | +12.93% |
+| Sharpe ratio, net | +0.687 | +0.706 |
+| Sharpe ratio, buy and hold | +0.971 | +0.971 |
+| Maximum drawdown | −36.2% | −36.2% |
+| Deflated Sharpe ratio | 0.946 | 0.951 |
+
+The DSR passes the level of 0.95 by 0.001, and that changes the verdict to `candidate`. The evidence is nearly the same as before, so a small change in the data can turn the verdict back. The Sharpe ratio is still below buy-and-hold's and 1/N's (+0.793). The check of the excess after costs and tax still fails. So the thesis still fails.

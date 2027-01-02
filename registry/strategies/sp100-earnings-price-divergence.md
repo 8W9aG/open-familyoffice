@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to test whether requiring positive post-earnings 
 
 - **Claim:** Requiring positive 21-day price confirmation on doubling-EPS S&P 100 firms avoids peak-cycle sell-the-news traps.
 - **Rule:** Monthly, hold S&P 100 members within 60 days of an earnings 8-K whose annual diluted EPS doubled and whose 21-day return is positive, inverse-63-day-volatility weighted (20% cap). Idle cash earns bills.
-- **Result:** Net Sharpe +0.40 vs. +0.81 for 1/N (2009–2026), +5.2%/yr, DD −27.6%, DSR 0.952; candidate.
+- **Result:** Net Sharpe +0.39 vs. +0.81 for 1/N (2009–2026), +5.1%/yr, DD −27.6%, DSR 0.947; rejected.
 
 ## The claim and mechanism
 
@@ -51,3 +51,21 @@ Before, `sec-edgar` held only the releases in EDGAR's list of recent filings. Fo
 | Deflated Sharpe ratio | 0.895 | 0.952 |
 
 The rule now finds doubled earnings at companies whose releases were missing. It is in the market on 3,253 of 4,335 periods, against 2,000 of 4,233. The DSR passes 0.95 by a very small margin, and that changes the verdict to `candidate`. The Sharpe ratio is still half of 1/N's (+0.809), and the check of the excess after costs and tax still fails. So the filter still doesn't pay, and a small change in the data can turn the verdict back.
+
+## Note, 2027-01-03: rerun with each surprise as it was first known, now rejected (#5189)
+
+Before, a later restatement of a quarter's EPS moved an older earnings surprise to another date, or changed its value. Now each surprise uses each quarter's EPS as it was known then. This run is as of the same time as the earlier record, on the same data. With the old code, the same run gives the earlier record's returns. So the fix alone changes the return on 43 of 4,335 days by more than 0.001%. All of them are from 2 March to 2 May 2017.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | rejected |
+| Periods | 4,335 | 4,335 |
+| Return a year, net | +5.20% | +5.06% |
+| Sharpe ratio, net | +0.402 | +0.389 |
+| Sharpe ratio, buy and hold | +0.984 | +0.984 |
+| Maximum drawdown | −27.6% | −27.6% |
+| Deflated Sharpe ratio | 0.952 | 0.947 |
+
+The DSR falls just under the level of 0.95, and that changes the verdict to `rejected`. The note above said that a small change in the data can turn the verdict back, and this is one. The Sharpe ratio is still half of 1/N's (+0.809). So the filter still doesn't pay.
+
+The rule also reads each company's total assets, to see whether its EPS is out of date (#5136). The store of the earlier run had no such series. This run has them, and they change no return.

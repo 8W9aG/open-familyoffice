@@ -29,6 +29,7 @@ from open_familyoffice.data.markets.options import listing_fees
 from open_familyoffice.evaluation import conditions
 from open_familyoffice.grammar import fund_reads, listings, own_series
 from open_familyoffice.rules import dcf, greenwald, piotroski
+from open_familyoffice.rules.feed import Lazy
 from open_familyoffice.rules.spec import (
     EARNINGS,
     earnings_fields,
@@ -118,6 +119,23 @@ def _series_of(series: Mapping[Source, list[Bar]], dataset: str, symbols: list[s
     return symbol_windows.joined(
         [bars for s in symbols if (bars := series.get(Source(dataset, s)))]
     )
+
+
+def _vintages_of(series: Mapping[Source, list[Bar]], dataset: str, symbols: list[str]) -> list[Bar]:
+    """Every vintage of all the symbols' series in a dataset, for a reader of the past (#5189).
+
+    Args:
+        series: The series that a run has read.
+        dataset: The dataset, such as ``sec-xbrl``.
+        symbols: The symbols, the earliest window first (:func:`_parts`).
+
+    Returns:
+        The vintages (``feed.Lazy.vintages``), one symbol after the other. A map of plain
+        lists, as a study builds, holds one vintage of each bar, so it gives its bars.
+    """
+    if isinstance(series, Lazy):
+        return [b for s in symbols for b in series.vintages(Source(dataset, s))]
+    return _series_of(series, dataset, symbols)
 
 
 def _narrative_sources(strategy: Strategy, ciks: list[str]) -> list[Source]:
