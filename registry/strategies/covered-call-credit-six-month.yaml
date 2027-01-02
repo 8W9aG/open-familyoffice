@@ -1,0 +1,28 @@
+name: A six-month warning for covered calls when banks tighten
+description: "Each quarter hold CBOE-BXMD unless banks tighten business credit on net and the index fails to gain over 126 trading days. Hold bills during those quarters."
+horizon: quarterly
+status: prelive
+family: covered-call-lending-standards
+tickers: [CBOE-BXMD]
+datasets:
+  - {dataset: fred, symbol: DRTSCILM}
+parameters:
+  zero: 0
+  window: 126
+rule:
+  score: price
+  when: series(fred.DRTSCILM) <= $zero or return(price(all, reinvested), window) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2011-12-11
+wanted:
+  - dataset: sloos-release-dates
+    provider: "Board of Governors of the Federal Reserve System"
+    access: free
+    adds: "The day each Senior Loan Officer Opinion Survey was published since 1990, from the Fed's survey archive, where ALFRED's vintages of DRTSCILM start only in 2010."
+    expected: "Reads each survey before 2010 from its real release, not an estimate, so the test from 1990 is point-in-time by record."
+    impact: medium
