@@ -349,7 +349,7 @@ def test_replay_ties_up_money_until_the_settlement_then_pays_out():
     # Bought at 0.5 on day 1; closes on day 3; a disputed payout of 1 lands on day 8.
     c = _contract(closes=3, settled=8, trades=_book(1, 0.5))
     rep = event_replay.replay([c], _buy_all(stake=0.1), {}, NOW, capital=1000.0, fee=_free)
-    assert rep.filled == 1 and rep.orders == 2  # one miss, then a fill
+    assert rep.filled == 1 and rep.orders == 1
     assert rep.staked == pytest.approx(100.0)
     wealth = 1000.0
     for r in rep.returns:
@@ -371,7 +371,7 @@ def test_replay_fraction_payout_fees_and_ignored_orders():
                 Order("M1", NO, 0.1), Order("M1", YES, 0.1)], state  # fmt: skip
 
     rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_flat)
-    assert rep.orders == 3  # both sides miss on day zero, then NO fills
+    assert rep.orders == 1  # only the first valid buy reaches the book
     assert rep.filled == 1  # the no order fills; the repeat on the same market doesn't
     assert rep.fees == pytest.approx(2.0)  # 200 contracts at a cent
     assert rep.position_returns == (pytest.approx(100.0 / 102.0 - 1.0),)
