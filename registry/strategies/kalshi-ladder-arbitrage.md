@@ -1,6 +1,6 @@
-## In brief
-
 **Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
+## In brief
 
 - **Claim:** Gaps where a higher threshold costs more than a lower one in Kalshi's ladders pay more than bills and fees.
 - **Rule:** In a ladder's last 92 days, on a gap of 5c or more, buy yes on the lower threshold and no on the higher, 2% each, and hold.

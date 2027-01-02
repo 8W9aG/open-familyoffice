@@ -1,6 +1,6 @@
-## In brief
-
 **Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
+## In brief
 
 - **Claim:** A week's 15c move in a strike of Polymarket's monthly Bitcoin hit-price markets continues, because crypto returns have time-series momentum.
 - **Rule:** In each monthly market, after a 15c move in the yes price over a week, buy the side it favours at up to 85c with 2% of the bankroll, and hold it.

@@ -1,6 +1,6 @@
-## In brief
-
 **Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
+## In brief
 
 - **Claim:** Takers buy yes too often in Polymarket's monthly Bitcoin markets, so a maker who bids for no on a mid-priced strike earns their optimism without a fee.
 - **Rule:** Each day, bid for no at its last price on each strike whose yes price is 30c to 70c with 2% of the bankroll, as a maker, and hold it to resolution.

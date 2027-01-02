@@ -1,6 +1,6 @@
-## In brief
-
 **Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
+## In brief
 
 - **Claim:** Kalshi's GDP markets underweight the Atlanta Fed's public GDPNow nowcast, so the side that the nowcast favours is underpriced.
 - **Rule:** Within 90 days of each GDP market's close, buy the side that GDPNow favours by 1 point or more at 10c to 85c, with 3% of the bankroll, as a taker, and hold it to its payout.
