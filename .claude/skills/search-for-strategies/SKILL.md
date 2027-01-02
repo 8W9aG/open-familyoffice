@@ -16,7 +16,7 @@ Each idea passes five gates in order and stops at the first one that it fails. T
 - **Don't change a rule to make it pass.** You may repair a fault in the data or the costs. Say so in the write-up. Any other change is a new idea, and it counts again.
 - **Record every idea,** with the gate where it stopped. A failure is a result.
 - **Keep the size true.** A slice of the account is about USD 5,000 to USD 20,000. An idea that sends hundreds of small orders a year fails gate 1.
-- **Use free data only.** Ask the maintainer before a purchase, before a contact address goes to a site, or when a site refuses automated access. Never work around a refusal.
+- **Use free data only.** Ask the maintainer before a purchase, before a contact address goes to a site, or when a site refuses automated access. Never work around a refusal. Some sites answer a script with a block page and the code 200. So check the content of the first 20 files, and make the script stop at the first file that isn't data.
 - **Don't ask the maintainer to approve the next idea.** Record the result, choose the next one and continue.
 
 ## Step 1: Write a batch of ten ideas

@@ -10,7 +10,7 @@ The skill `search-for-strategies` holds the steps and the bars. Each table here 
 |---|---|---|---|---|---|---|
 | 1 | Funds that buy a company's new convertible notes sell its shares short | It hedges the notes | about 80, in 38 weeks | 0.8% | 1.4% (a) | Gate 3 |
 | 2 | Merger traders sell the buyer's shares short in a share-for-share deal | It locks in the gap | about 50 (b) | 0.7% | 1.25% (c) | Gate 3 |
-| 3 | Brokers must buy shares that were sold and not delivered | SEC Rule 203(b)(3) | not counted | – | studies disagree | Open |
+| 3 | Brokers must buy shares that were sold and not delivered | SEC Rule 203(b)(3) | not counted | – | studies disagree | Entry |
 | 4 | Funds and brokers that can't keep a share under USD 5 | House rules and loan rules | 66 | 0.6% | no estimate | Gate 2 |
 | 5 | Holders of last year's losers sell for tax in December | The tax year ends | 1 date | 5% | under 5% | Gate 1 |
 | 6 | Index funds trade on the day when the Russell indexes change | The index changes | 1 date | 5% | under 5% | Gate 1 |
@@ -27,6 +27,8 @@ The skill `search-for-strategies` holds the steps and the bars. Each table here 
 **Idea 4, gate 2.** If USD 5 forces sales, volume must rise more there than at other round prices. In the ten days after the first close under USD 5, log volume rises by 0.334. It rises by 0.341 under USD 6, and by 0.346 under USD 7. So nothing special happens at USD 5.
 
 **Ideas 8 and 10** have no public sign on the day. A fast buyback's end is known only from the next quarterly report. A last block is known only after the firm's later filings.
+
+**Idea 3** has no free history that we may read. Nasdaq's site blocks scripts after a few files, and 71 of 5,735 days came through. We don't work around a block. Our script didn't notice the block, and sent about 5,660 requests too many. The SEC publishes the same failures about two weeks later, which is after the forced purchase.
 
 ## Idea 1: the rule, written before any return was read
 
@@ -116,11 +118,10 @@ The bar is a gain of 0.56% and a t-statistic of 2.5. Idea 3 has the gain, but 54
 
 | Stopped at | Batch 1 | Batch 2 |
 |---|---|---|
-| Entry | 2 | 2 |
+| Entry | 3 | 2 |
 | Gate 1 | 4 | 5 |
 | Gate 2 | 1 | 0 |
 | Gate 3 | 2 | 3 |
-| Open | 1 | 0 |
 
 Five forced trades reached a test, and their mean gain before costs is about zero (+0.04% a trade). So a forced trade in a liquid share isn't enough: others already stand ready for it. The members of the portfolio that earn have one more thing in common. Large funds can't take the other side. Bookmakers limit the winners, new and small shares are hard to borrow, and the disaster-bond and rights-offer markets are small.
 
