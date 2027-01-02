@@ -37,6 +37,8 @@ The members are the parent's, so the test is of the weights and the trading only
 
 I have not computed any return of the new mix from data.
 
+The spec does not set `chosen_by_results` (#5044). The three members are the parent's unchanged: two were drawn, and the third is a rejected bond rule chosen by its rule. Only the weights and trading buffer changed, which is a second trial in the family (#1554), not a choice of members by their results.
+
 ## The claim
 
 Each point is judged from 2007-02-06, the first day that the put rule holds `CBOE-PUT`. The Sharpe ratios are over bills and net of costs.
