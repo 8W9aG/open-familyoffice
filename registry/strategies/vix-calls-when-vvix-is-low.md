@@ -2,6 +2,12 @@
 
 Draw `draw-0102042104`: an explore draw for a monthly strategy in the options market. I commit this thesis before any test.
 
+## In brief
+
+- **Claim:** VIX calls on stocks are worth their price only while the VVIX, which measures that price, is low.
+- **Rule:** Each month, hold `CBOE-VXTH` while the VVIX is at or below its one-year median, else `SPY`.
+- **Result:** Sharpe +0.49 against SPY's +0.60 from 2008 to 2026, with a drawdown of 49% against 52%; candidate.
+
 ## The claim
 
 Always hold the S&P 500, and add VIX calls only while they are cheap for their recent past. At the start of each month, read Cboe's VVIX, the volatility of the VIX that the prices of VIX options imply. While it is at or below its own one-year median, hold `CBOE-VXTH`: the S&P 500 with 0% to 1% of its value spent each month on VIX calls. Otherwise hold `SPY`, with no calls. This earns a higher net Sharpe ratio than `SPY`, and than `CBOE-VXTH` held all the time.
@@ -60,3 +66,89 @@ Refuted if any of these is true:
 - The mean daily return of `CBOE-VXTH` less that of `SPY` is no higher on the days that the rule holds the calls than on the other days.
 
 I will also report the last gap without March 2020 and without autumn 2008. Park's claim could hold in ordinary months while one crash hides it. That would be a finding, but it would not rescue the thesis.
+
+## The test
+
+`uv run python scripts/backtest.py vix-calls-when-vvix-is-low`, on 2027-01-02 UTC. It ran on daily values from 2008-02-04 to 2026-12-31 (4,758 periods), with trading costs and the monthly option rolls. It is one trial, in a family of its own. I changed nothing in the rule after the thesis.
+
+A run before this one was void. The spec didn't name the field `Close` of the VVIX, so the rule saw no signal and never held a position. That run said nothing about the thesis. I named the field and ran it again.
+
+## The result
+
+**Verdict: `candidate`, and the thesis is refuted.** The label rests on the deflated Sharpe ratio, 0.983 against the level 0.95 over one trial. That check compares the rule with bills, and the rule always holds stocks. The checks on what the rule adds fail:
+
+- **Excess after costs and tax:** the rule's monthly Sharpe ratio over the bills is 0.098 below that of `SPY` (one-sided p above 0.99).
+- **StepM** does not reject zero alpha at a family-wise error rate of 10%.
+- **Shared pool:** it does not qualify. The null test gives p 0.80.
+- **Maximum drawdown** passes by little: 49.4%, under the cap of 50%.
+
+The table below is my own computation, over the 4,755 days on which both holdings have a close. The first and third columns use the record's net returns. The second charges the registry's roll cost, and the last resets equal shares each month with no cost of the reset. All are before UK tax.
+
+| February 2008 to 2026 | The rule | `CBOE-VXTH` alone | `SPY` | Equal shares |
+| --- | --- | --- | --- | --- |
+| Total | +345% | +475% | +586% | +584% |
+| Return a year | +8.2% | +9.7% | +10.7% | +10.7% |
+| Volatility | 18.9% | 16.7% | 19.7% | 17.1% |
+| Max drawdown | −49.4% | −35.4% | −51.6% | −43.4% |
+| Sharpe ratio over the bills | +0.44 | +0.55 | +0.54 | +0.60 |
+
+The rule earned less than either of its two holdings. The record's own figures, +0.49 and +0.60, come from another formula.
+
+**The three tests fixed in the thesis:**
+
+| Test | Result |
+| --- | --- |
+| Sharpe ratio above that of `SPY` | **No**, by my formula a gap of −0.11 (95% interval −0.20 to −0.01) |
+| Sharpe ratio above that of `CBOE-VXTH` alone | **No**, a gap of −0.12 (−0.54 to +0.25) |
+| `CBOE-VXTH` less `SPY` is higher on the days that the rule held the calls | **No**, it is lower by 2.5 bp a day (−9.7 to +2.9) |
+
+The intervals come from a circular block bootstrap of the paired daily returns, in blocks of 63 days, with 4,000 draws. They are not adjusted for the number of comparisons. Only the first excludes 0.
+
+**Random timing does better about five times in six.** I moved the rule's own sequence of monthly choices to each of the 226 other starting months, before the cost of the switches. The rule's Sharpe ratio is at percentile 17 of these.
+
+**The splits that the thesis promised.** This table gives the mean daily return of `CBOE-VXTH` less that of `SPY`, in basis points. I rebuilt the days from the monthly signal. They match the record's returns to within 5 bp on 99.3% of days.
+
+| Days | Calls held | Other days | Gap (95% interval) |
+| --- | --- | --- | --- |
+| All | −1.8 | +0.6 | −2.5 (−9.7 to +2.9) |
+| Without March 2020 | −1.8 | −1.9 | 0.0 (−3.4 to +3.4) |
+| Without September to November 2008 | −2.2 | −0.4 | −1.8 (−9.2 to +3.3) |
+| Without both | −2.2 | −3.0 | +0.8 (−2.1 to +3.7) |
+| To the source's sample end, 2012-01-31 | −1.0 | +4.8 | −5.8 (−16.3 to +2.6) |
+| After it | −2.1 | −0.7 | −1.4 (−10.5 to +4.8) |
+| After it, without March 2020 | −2.1 | −4.0 | +2.0 (−0.9 to +5.1) |
+
+- **March 2020 decides the sign,** as I expected. Without that month, the calls cost the same whether the VVIX was low or high.
+- **Without both crashes the gap has the sign that Park's finding gives,** but it is small and its interval holds 0. The calls still cost money in both states. So the rule trails `SPY` there too, with a Sharpe ratio of +0.63 against +0.76.
+- **Inside Park's own sample the gap has the wrong sign.** The likely reason is that `CBOE-VXTH` holds calls with no delta hedge. Its return is then mostly the direction of the VIX, which the paper removes. This draw can't test that reason.
+
+**The rule had no calls when they paid.** I chose the spans below after the test, from the known falls of the sample.
+
+| Span | The rule | `CBOE-VXTH` | `SPY` | Days with calls |
+| --- | --- | --- | --- | --- |
+| 10 October 2007 to 9 March 2009, from the test's start | −49.4% | −35.4% | −50.2% | 61% |
+| 2 September to 20 November 2008 | −36.5% | −18.8% | −41.1% | 38% |
+| 25 July to 3 October 2011 | −17.6% | −10.1% | −17.9% | 12% |
+| 20 February to 23 March 2020 | −33.8% | +27.6% | −33.8% | 0% |
+| 4 January to 12 October 2022 | −24.6% | −29.3% | −24.6% | 68% |
+| 20 February to 8 April 2025 | −18.8% | −9.5% | −18.8% | 0% |
+
+- **A high VVIX came before the crashes.** The rule held no calls on any day from 20 February 2020, so it had sold them before the fall began, and not only after the first jump. The same is true of 2025. Dear insurance was dear for a reason.
+- **The implied signal does no better than the realized one.** `vix-calls-when-vix-is-steady` trailed `SPY` by 0.09 in its record from 2006, and this rule by 0.11 from 2008. The spans and the horizons differ, so this is no exact comparison. But the price of the calls was not the missing piece.
+
+**After the source.** The harness splits at 2012-01-31. Before it, the Sharpe ratio was +0.13 against `SPY`'s +0.17. After it, the figures are +0.82 and +0.96, with a mean excess of −1.1 bp a day. So the `after the source` check fails. These split figures do not subtract the bill rate.
+
+**What I expected and what came.** The rule held the calls in 122 of 227 months (54%) and switched 79 times, about four times a year. Both are inside what I expected. The Sharpe ratio came in below my range, which ended at 0.08 below `SPY`.
+
+**What this means for the pair.** Four timing rules have now been tried on `CBOE-VXTH` and `SPY`, and none beat `SPY`'s Sharpe ratio by a margin that passes the excess check. Equal shares of the two, with no signal, did better here than this rule. A fifth signal on the same pair is unlikely to be worth a draw.
+
+## What it did without
+
+- **Option prices.** The repo holds no VIX option chain, so the test can't hedge the calls as Park does (`vix-option-quotes` under `wanted`).
+- **Measured costs of the VIX calls.** The roll cost and the spread of `CBOE-VXTH` are estimates.
+- **Live history before 2011.** Cboe launched the index in 2011, and back-tested its earlier values. That includes 2008.
+- **A usable VVIX for 2006.** The test starts in February 2008, so it misses the start of the fall in late 2007.
+
+## Literature issues opened
+
+#5247, a review of Park (2013, 2015). Huang, Schlag, Shaliastovich and Thimme (2019) has its review in `docs/literature/`.
