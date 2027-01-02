@@ -196,3 +196,9 @@ uv run pytest tests/test_kalshi_pool_measures.py tests/test_kalshi_pool_study.py
 ```
 
 The study leaves out each line that was stored after 03:00 UTC on 10 December 2026, which gives the data that the earlier record read. Commit `ceed8f837` holds that record. Issue #4045 later updated `backtests/portfolios/kalshi-daily-fade-maker-yield-pool.json` to complete data, while `results.jsonl` and the tables above stay as published. It keeps each member's replay in a cache, prints the number of days that differ from the record, and uses seed 0 for the bootstrap. In `results.jsonl`, the `release` rows hold each release's points by member, and the `capital`, `overlap`, `fills`, `trials` and `present` rows hold the tests of the sections above. Claude models (Anthropic) wrote the study and this paper. An agent of the repository wrote the portfolio's thesis and ran its backtest. No person reviewed the text before it was merged.
+
+## Addenda
+
+### 2026-12-31
+
+**The verdict is now *candidate* (#5044).** The evaluator caps a portfolio whose members were chosen by their records until later returns pass the checks (#4253). All three members were chosen after reading their records, but the specification did not set the date. It now sets `chosen_by_results: 2026-12-24`. No period of the record ends after that date, so `member selection` fails. The returns, the DSR, every other check, and the findings above are unchanged.

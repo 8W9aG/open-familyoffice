@@ -244,3 +244,9 @@ The study reads only the recorded backtests, and the French library's factors fr
 | 2026 | +2.0% | −0.4% | +1.5% | +5.0% |
 
 The years before 2010 are mostly the bill rate, because each curve's lower edge was too wide to bet often. The large years of single sleeves, such as England's −22.5% in 2010 and +18.6% in 2013, are damped in the mix to −1.2% and +7.7%.
+
+## Addenda
+
+### 2026-12-31
+
+**The verdict is now *candidate* (#5044).** The evaluator caps a portfolio whose members were chosen by their records until later returns earn the verdict on their own (#4253). This portfolio's members were chosen that way, but its specification did not set the date. It now sets `chosen_by_results: 2026-12-11`. No period of the record ends after that date, so `member selection` fails. The returns, the DSR, every other test, and the findings above are unchanged.

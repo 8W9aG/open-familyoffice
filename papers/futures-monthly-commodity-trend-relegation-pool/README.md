@@ -228,3 +228,9 @@ uv run pytest tests/test_relegation_pool.py tests/test_papers.py tests/test_unit
 ```
 
 The study writes `papers/futures-monthly-commodity-trend-relegation-pool/results.jsonl`, with seed 0 for each bootstrap. The pools are in `scripts/relegation_pool.py`. The rows with `kind` set to `gap`, `versus`, `overlap` and `fall` hold the split, Table 2, Table 3 and Table 4. The `evidence` rows hold the probabilities, and the `path` rows the monthly series of Figures 1 and 4. Claude (Anthropic) wrote the portfolio's thesis, ran its backtest, and wrote this paper and its study.
+
+## Addenda
+
+### 2026-12-31
+
+**The verdict is now *candidate* (#5044).** The evaluator caps a portfolio whose members were chosen by their records until later returns pass the checks (#4253). Two members were chosen because their records passed the pool test, but the specification did not set the date. It now sets `chosen_by_results: 2026-12-20`. No period of the record ends after that date, so `member selection` fails. The returns, the DSR, every other check, and the findings above are unchanged.

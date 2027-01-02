@@ -1,0 +1,16 @@
+name: "Global X Robotics & Artificial Intelligence ETF"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+# US-listed Global X thematic ETF (ISIN US37954Y7159; inception 2016-09-12;
+# ER 0.68%; tracks Indxx Global Robotics & Artificial Intelligence Thematic Index;
+# UK HMRC Reporting Fund G0080-0011 from 2019-12-01).
+sources:
+  - dataset: yahoo-finance
+    symbol: BOTZ
+spread:
+  bps: 3.0
+  since: 2016-09-12
+  source: https://www.globalxetfs.com/funds/botz/
+  checked: 2027-01-01
