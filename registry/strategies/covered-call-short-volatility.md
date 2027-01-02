@@ -6,7 +6,7 @@ Draw `draw-1224161012`: an explore draw for a monthly strategy in the options ma
 
 - **Claim:** A covered call with its stock beta sold keeps the premium that option buyers pay, and earns more than bills.
 - **Rule:** Each month, hold `CBOE-BXM` at 100% of capital and sell `SPY` short at 62%.
-- **Result:** Return of +0.7% a year against bills' +1.8% from 2002 to 2026, with a drawdown of 25%; rejected.
+- **Result:** Return of +0.6% a year against bills' +1.8% from 2002 to 2026, with a drawdown of 27%; rejected.
 
 ## The claim
 
@@ -115,3 +115,7 @@ This test does not show that the variance premium is gone. It shows that a month
 ## Literature
 
 Both sources have their reviews in `docs/literature/`, so this draw opens no literature issue.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +0.74% to +0.57%, and the daily Sharpe ratio over bills went from -0.178 to -0.212. The figures above, other than those in the summary, are from earlier runs.

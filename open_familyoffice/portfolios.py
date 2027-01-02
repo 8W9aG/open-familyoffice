@@ -26,7 +26,6 @@ from open_familyoffice import portfolio_weights
 from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
 from open_familyoffice.costs import a_shares, cash, futures, fxcarry, offer_fees
 from open_familyoffice.costs import capital as use
-from open_familyoffice.costs.dividend_tax import net_dividends
 from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.evaluation import betas, factors, in_market, survivorship
 from open_familyoffice.evaluation.benchmarks import Policy
@@ -41,7 +40,7 @@ from open_familyoffice.evaluation.harness import (
 )
 from open_familyoffice.evaluation.harness_checks import _excess, _versus
 from open_familyoffice.evaluation.harness_checks import with_checks as _report
-from open_familyoffice.evaluation.market_setup import Market
+from open_familyoffice.evaluation.market_setup import Market, withheld
 from open_familyoffice.evaluation.oracle import Oracle
 from open_familyoffice.evaluation.stats import fragility
 from open_familyoffice.evaluation.stats.stress import excess_runs, report
@@ -334,8 +333,7 @@ def portfolio_market(registry: Registry, records: Records, portfolio: Portfolio,
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     sources = {t: source_of(registry.tickers[t]) for t in tickers}
     m = replace(
-        m,
-        dividends=net_dividends(m.dividends, sources, settings.regime),
+        withheld(m, sources, settings.regime),
         cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
     )
     # A future's fill is charged in contracts, and it pays its rolls, as in the harness (#391).

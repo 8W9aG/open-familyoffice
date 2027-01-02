@@ -1,0 +1,33 @@
+name: Follow large-dollar wallets against the crowd in Polymarket's far Fed markets
+description: "Long-dated Federal Reserve markets on Polymarket mix a crowd of small retail takers with larger wallets. Each day at 00:00 UTC, for each open Fed market closing 30 to 120 days later, the rule reads taker trades from the last seven days with a wallet address and sums each wallet's net dollars spent. When at least 10 directional wallets spent at least USD 1,000, and at least 70% of directional dollars are on the opposite side of most wallets, it buys the dollar-majority side at 15c to 85c with 2% of the bankroll, as a taker who pays Polymarket's fee. It holds each contract to settlement. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [POLYMARKET-FED]
+benchmark: cash
+family: polymarket-btc-daily-whale-vs-crowd
+parameters:
+  min_days_to_close: 30
+  days_to_close: 120
+  window: 7
+  min_wallets: 10
+  min_dollars: 1000
+  dollar_share: 0.70
+  low: 0.15
+  high: 0.85
+  stake: 0.02
+source:
+  cite: Mitts and Ofir (2026)
+  published: 2026-03-25
+wanted:
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes on each Fed market at each day's decision, in place of a last trade and fills at later taker trades."
+    expected: "A check of whether large-dollar wallets leave any edge after the quoted spread and whether unfilled orders change the result."
+    impact: high
+  - dataset: wallet-level entity clustering on Polygon
+    provider: an on-chain analytics provider
+    access: paid
+    adds: "A mapping from Polygon addresses to common owners, so one trader using many addresses does not count as many wallets."
+    expected: "A cleaner split between concentrated whales and a dispersed retail crowd."
+    impact: medium

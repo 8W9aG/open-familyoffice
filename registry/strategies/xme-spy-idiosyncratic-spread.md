@@ -4,7 +4,7 @@
 
 - **Claim:** Equal-dollar relative momentum between `XME` and `SPY` tests whether cyclical mining divergence generates positive market-neutral alpha.
 - **Rule:** Monthly rank `XME` and `SPY` by 126-day return, holding the leader long and laggard short in equal weights.
-- **Result:** 2007-01-04 to 2026-12-30: +5.75%/yr, 13.99% vol, Sharpe +0.35, max drawdown -37.56%; rejected.
+- **Result:** 2007-01-04 to 2026-12-30: +5.63%/yr, 13.99% vol, Sharpe +0.34, max drawdown -37.77%; rejected.
 
 ## Thesis
 
@@ -17,3 +17,7 @@ Over 5,029 bars (`2007-01-04` to `2026-12-30`), the spread returned `+5.75%/yr` 
 ## Next
 
 Keep `xme-spy-idiosyncratic-spread` rejected as a borderline near-miss showing that dollar-neutral relative momentum removes market beta but lacks sufficient net Sharpe after costs.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +5.75% to +5.63%, and the daily Sharpe ratio over bills went from +0.352 to +0.344. The figures above, other than those in the summary, are from earlier runs.
