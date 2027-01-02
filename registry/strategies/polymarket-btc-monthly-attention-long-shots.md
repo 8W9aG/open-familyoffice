@@ -1,5 +1,7 @@
 # Buy the long shots of Polymarket's monthly Bitcoin markets while attention to Bitcoin runs high
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1211121643`: an explore draw for a monthly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill (`event_contracts.DATASETS` reads only `kalshi` and `polymarket`). So this unit trades the draw's monthly contract series, `POLYMARKET-BTC-MONTHLY`. No prediction-market strategy has read an attention series yet. This unit reads one that is registered: the daily views of English Wikipedia's Bitcoin article (`BTC-WIKI-VIEWS`, dataset `wikipedia-pageviews`). This thesis is committed before any code is written and before any backtest is run. Before it, I read the verdicts of the earlier units on this series, but no price, payout or page-view count.
 
 ## In brief

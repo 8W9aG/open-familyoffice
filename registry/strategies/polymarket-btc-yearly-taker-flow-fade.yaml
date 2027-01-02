@@ -28,5 +28,5 @@ wanted:
     provider: a third-party archive of Polymarket's order book
     access: paid
     adds: "The best bid and ask with their sizes at each decision, so an order fills at the quoted price and not only at a later taker's trade."
-    expected: "Fills on more of the 306 orders, of which 42 filled, and so more positions from the same three events."
+    expected: "Fills at the ask up to the available size, and so more positions from the same three events."
     impact: medium

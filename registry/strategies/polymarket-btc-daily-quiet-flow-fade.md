@@ -1,5 +1,7 @@
 # Fade one-sided taker buying in Polymarket's daily Bitcoin markets, in hours when Bitcoin didn't move
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1209224351`: an explore draw for an hourly strategy in the prediction markets market. This thesis was written before any test. It is a new unit, not a revision.
 
 ## In brief
@@ -86,7 +88,7 @@ StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess ov
 
 ## What it did without
 
-- **No order book.** A side is bought at later taker trades within the hour, and 74 of 182 orders found none. Those are the orders that went against the flow, which takers weren't buying.
+- **No order book.** A side is bought at later taker trades within the hour. The replay recorded 108 fills from 182 requests. The other 74 requests could include skipped repeats. Those are the orders that went against the flow, which takers weren't buying.
 - **Coinbase, not the resolution source.** The quiet filter reads Coinbase's BTC-USD, and the markets resolve on Binance's BTC/USDT. In an hour their moves are nearly the same.
 - **A short sample.** The daily series starts in March 2025, so the test has 630 days and no crisis window.
 

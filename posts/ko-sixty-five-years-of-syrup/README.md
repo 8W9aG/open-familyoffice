@@ -68,6 +68,8 @@ All ten strategies were pre-registered in `registry/strategies/ko-*.yaml` before
 | 9 | `ko-bond-proxy-rate-regime` | rejected | 1962–2026 (16,223) | 33.8% | +3.91% | 10.6% | −0.009 | −33.1% | +12.51% / +0.427 / −68.4% | +0.559 | 0.471 |
 | 10 | `ko-pep-cola-pairs-reversion` | rejected | 1972–2026 (13,732) | 31.5% | +3.62% | 10.6% | −0.031 | −31.1% | +10.70% / +0.355 / −68.4% | +0.156 | 0.408 |
 
+**Note, 2026-12-31 (#2762):** `ko-earnings-surprise-drift` now reads every earnings release since 2004, and its test starts in July 2012, not April 2019. Its Sharpe ratio is +0.454 against +0.488 for `KO` held, and its DSR is 0.958. So its verdict is now `candidate`, and four of the ten rules are candidates. It still doesn't beat `KO` held. The table and the text show the earlier run.
+
 ## 5. Autopsy of the Results: Five Empirical Lessons
 
 ### Lesson 1: Why Three Rules Passed DSR—Yet Still Lost to Buy-and-Hold

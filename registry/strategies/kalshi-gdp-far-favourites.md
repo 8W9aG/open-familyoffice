@@ -1,5 +1,7 @@
 # Buy the favourite side of Kalshi's quarterly GDP markets 21 to 100 days before the close
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1204051446`: a revise draw for a quarterly strategy in the prediction markets market, of `kalshi-gdp-favourites`. This thesis was written before any test. This unit is a new trial in the family of `kalshi-gdp-favourites`. It does not replace that unit, or its maker revision `kalshi-gdp-favourites-maker`, whose results stay published.
 
 ## In brief
@@ -70,7 +72,7 @@ The rule gave 4,988 orders, and 152 of them filled at later taker trades. A mark
 
 ## What it had to do without
 
-- **No order book.** An order fills only at later trades in which a taker bought the same side. 4,836 of 4,988 orders found no such trade. A quoted ask would fill more often, at a price that may be worse.
+- **No order book.** An order fills only at later trades in which a taker bought the same side. The replay recorded 152 fills from 4,988 requests. The other 4,836 requests could include skipped repeats. A quoted ask would fill more often, at a price that may be worse.
 - **No independent nowcast.** The rule reads the favourite from Kalshi's own price. Far from the close, a nowcast such as GDPNow, kept as each was published, would show which thresholds the data had settled and which were still open.
 - **A short sample.** About 22 quarters, with about ten thresholds each.
 

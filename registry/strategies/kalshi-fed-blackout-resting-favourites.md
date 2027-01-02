@@ -1,5 +1,7 @@
 # Buy the favourite side of Kalshi's Fed decision markets in the blackout, and keep each order until the close
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1211220210`: a revise draw for a weekly strategy in the prediction markets market, of `kalshi-fed-blackout-favourites`. This thesis was written before any test. This unit is the fifth trial of the family `kalshi-fed-final-week-favourites`, after the parent `kalshi-fed-final-week-favourites`, `kalshi-fed-final-week-maker`, `kalshi-fed-blackout-favourites` and `kalshi-fed-blackout-deep-favourites`.
 
 ## In brief

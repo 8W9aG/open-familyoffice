@@ -16,7 +16,7 @@ When the S&P 500 rose 5% or more in a quarter, that quarter's real GDP growth is
 
 ## The mechanism
 
-- **A deep market leads a thin one.** Wolfers and Zitzewitz (2004) find that a prediction market "responded to news about Iraq with a slight lag relative to deeper financial markets" (`docs/literature/prediction-markets-survey.md`). The stock market is the deepest market that prices the US economy each day. Kalshi's GDP markets are thin: `kalshi-gdp-nowcast` found no later taker trade for 3,020 of 3,138 orders.
+- **A deep market leads a thin one.** Wolfers and Zitzewitz (2004) find that a prediction market "responded to news about Iraq with a slight lag relative to deeper financial markets" (`docs/literature/prediction-markets-survey.md`). The stock market is the deepest market that prices the US economy each day. The earlier `kalshi-gdp-nowcast` run counted repeat requests, so its totals cannot measure market depth.
 - **Stock prices move with output.** Share prices discount firms' profits, and profits move with spending and output. So a quarter in which the index rose far is more likely to be a quarter of strong growth.
 - **Who loses:** Kalshi GDP traders who price a quarter from the last print and from surveys, and who are slow to take in what the stock market says in the same quarter.
 
@@ -59,7 +59,7 @@ The first run read `SP500`. Its pull failed, and the contract path ran the repla
 - **Verdict:** `rejected`. A return of +6.0% a year against bills' +3.7% a year, a Sharpe ratio of +1.09, and a drawdown of 1.4% (`backtests/kalshi-gdp-stock-quarter.json`).
 - **The check that failed:** only the position check. The mean gross exposure was 0.81%, under the least of 1%. So most of the return is the bill rate on idle cash.
 - **The checks that passed:** the deflated Sharpe ratio (1.000 against the level 0.95, over 1 trial), StepM, and the excess after costs (+0.006% a day). The in-market Sharpe ratio was 0.06 a day, with a PSR of 0.993 over 1,275 days in the market.
-- **Fills:** 105 of 3,340 orders filled at a later taker trade. The fees were 0.66% of the starting capital. A market with no fill on a day was ordered again the next day, so the orders count market-days, not markets.
+- **Fills:** The rule made 3,340 requests and bought 105 markets. The fees were 0.66% of the starting capital. The count includes requests for markets already bought. Only retries after a miss could lead to a new purchase.
 
 The breakdown below comes from the same rule and the same fills, read again with each fill recorded (my own script, not a harness check). The replay's returns matched the record on each day. It is not a second trial.
 
@@ -73,7 +73,7 @@ The breakdown below comes from the same rule and the same fills, read again with
 
 ## What the unit had to do without
 
-- **Fills.** Kalshi's GDP markets trade little, and the replay fills an order only at a later taker trade on its side. 3,235 of 3,340 orders found none. The historical order book, in `wanted`, would fill at the quotes.
+- **Fills.** A purchase needs a later taker trade on the same side. The 3,235 requests without a purchase include skipped repeats. To assess live exposure, compare the number of markets bought and the dollars paid per market with the ask and size at each decision.
 - **The index itself.** FRED's `SP500` can't be pulled yet (#2527), so the rule read `SPY`'s close. Its close is not adjusted for dividends, which take about 0.3% from each quarter's move. That is small against the 5% level.
 - **A long sample.** Kalshi's GDP markets start in 2021, so the sample holds 19 quarters with a fill.
 - **A paper on stock returns and output.** No page in `docs/literature/` reviews one, and this unattended run doesn't read the web. The thesis rests on Wolfers and Zitzewitz's lag of thin markets, and the link from stock returns to output is the thesis's own step.

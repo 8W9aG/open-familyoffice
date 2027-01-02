@@ -76,6 +76,8 @@ All ten strategies were pre-registered in `registry/strategies/xom-*.yaml` with 
 | 9 | `xom-inflation-rate-regime` | 1962–2026 (16,223) | +1.93% | 10.6% | −0.185 | −54.3% | +0.409 | 0.069 | +0.001 (1991) | 32.5% | **rejected** |
 | 10 | `xom-refining-crack-margin-regime` | 2000–2026 (6,546) | −1.70% | 9.9% | −0.309 | −59.1% | +0.381 | 0.058 | +0.139 (2013) | 28.4% | **rejected** |
 
+**Note, 2026-12-31 (#2762):** `xom-earnings-surprise-drift` now reads every earnings release since 2004, and its test starts in May 2012, not May 2020. Its Sharpe ratio falls to +0.175, its drawdown is −24.5%, and its DSR is 0.748. So `xom-integrated-energy-rotation` now has the highest Sharpe ratio of the ten rules. The verdict stays `rejected`. The table and the text show the earlier run.
+
 Not a single rule passed DSR (`0.950`), StepM, or excess return after costs and tax. Every strategy surrendered between 0.14 and 0.69 Sharpe points relative to passive ownership over its own test window.
 
 ---

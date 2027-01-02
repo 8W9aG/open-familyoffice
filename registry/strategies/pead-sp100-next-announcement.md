@@ -6,7 +6,7 @@ Draw `draw-1209075517`: a revise draw for a daily strategy in the equities marke
 
 - **Claim:** A positive earnings surprise predicts a gain in the days through the next quarterly release.
 - **Rule:** Hold the top 10 S&P 100 members by positive SUE from 80 to 100 days after their last release, else bills.
-- **Result:** Sharpe -0.11 against buy-and-hold's +0.99 from 2011 to 2026, with a drawdown of 63% against 36%; rejected.
+- **Result:** Sharpe +0.26 against buy-and-hold's +0.97 from 2010 to 2026, with a drawdown of 52% against 36%; rejected.
 
 ## The claim
 
@@ -100,3 +100,19 @@ Before, a release could take the surprise of the quarter before the one that it 
 | Sharpe ratio, net | +0.074 | −0.115 |
 | Maximum drawdown | −48.9% | −62.9% |
 | Deflated Sharpe ratio | 0.283 | 0.046 |
+
+## Note, 2027-01-02: rerun with the older earnings releases (#2762)
+
+Before, `sec-edgar` held only the releases in EDGAR's list of recent filings. For many members, those start years after the test does. Now it holds each release since 2004. This run is as of the same time as the earlier record. On the old releases, the same run gives the earlier record's returns, so the older releases alone change the return on 3,060 of 3,811 shared periods. The test starts on 2010-11-01, not 2011-10-31. Both DSRs count the family's three trials.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Periods | 3,811 | 4,063 |
+| Return a year, net | −3.27% | +4.66% |
+| Sharpe ratio, net | −0.115 | +0.255 |
+| Sharpe ratio, buy and hold | +0.985 | +0.971 |
+| Maximum drawdown | −62.9% | −52.3% |
+| Deflated Sharpe ratio | 0.024 | 0.457 |
+
+Part of the earlier loss came from the missing releases. The rule can hold a member only from 80 to 100 days after a release, and it is in the market on 3,332 of 4,063 periods now, against 2,533 of 3,811. It now gains a little after costs, and the check on the maximum drawdown passes. But the Sharpe ratio is still far below 1/N's (+0.793), and the DSR is below one half. So the thesis still fails.

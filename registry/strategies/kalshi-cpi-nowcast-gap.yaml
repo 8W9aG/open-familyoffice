@@ -31,5 +31,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
-    expected: "Fills on more of the 287 orders, of which 82 filled, so that the exposure passes the harness's least of 1%."
+    expected: "Test whether the size at the ask allows 1% exposure."
     impact: medium

@@ -23,7 +23,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each CPI market at each decision, in place of fills at later taker trades."
-    expected: "Fills at the decision's own price. Here 2,546 of 2,770 orders found no later taker trade, and the position that made 64% of the profit filled at 10.7c, in a dislocation 13 hours after a decision at a last price of 38c."
+    expected: "Fills at the decision's own price. The position that made 64% of the profit filled at 10.7c, in a dislocation 13 hours after a decision at a last price of 38c."
     impact: high
   - dataset: Cleveland Fed nowcast's error against the first-published CPI change, by days to the release
     provider: Federal Reserve Bank of Cleveland, from its nowcast vintages and the BLS's releases

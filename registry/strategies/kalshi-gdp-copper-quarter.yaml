@@ -20,7 +20,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each GDP market each day, in place of the later taker trades."
-    expected: "Fills on the 3,544 of 3,653 orders that found no later taker trade on their side, so that the test reads more than 109 fills."
+    expected: "Fills at the ask up to the available size, so that the test reads more than 109 fills."
     impact: high
   - dataset: LME copper official cash price
     provider: London Metal Exchange

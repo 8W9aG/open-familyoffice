@@ -99,11 +99,11 @@ Five economic channels govern `KO`'s risk and return profile:
 
 `KO` appears inside 68 broad S&P 100 cross-sectional strategies (26 candidates, 42 rejected). Leading candidates include `accruals-sp100` (Sharpe 1.014), `sp100-buyback-capex-discipline` (0.878), `sp100-gross-profitability-capex` (0.847), `share-count-shrink-sp100` (0.803), `quality-profit-safety-sp100` (0.787), `gross-profitability-sp100` (0.781), and `pead-sp100-sue` (0.672). No earlier research draw targeted `KO` directly.
 
-Ten dedicated `KO` strategies were pre-registered and backtested in this deep dive, yielding **three candidates and seven rejections**:
+Ten dedicated `KO` strategies were pre-registered and backtested in this deep dive, yielding **four candidates and six rejections**:
 
 | Strategy | Verdict | Span | In Market | Net Annual | Vol | Net Sharpe | Max DD | Benchmark Sharpe | DSR |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `ko-earnings-surprise-drift` | rejected | 2019–2026 | 73.6% | +9.57% | 14.7% | +0.522 | −26.8% | +0.545 | 0.926 |
+| `ko-earnings-surprise-drift` | candidate | 2012–2026 | 61.6% | +6.85% | 12.9% | +0.454 | −26.8% | +0.488 | 0.958 |
 | `ko-vix-trend-vol-target` | candidate | 1990–2026 | 66.1% | +6.50% | 13.7% | +0.330 | −39.9% | +0.447 | 0.978 |
 | `ko-staples-momentum-rotation` | candidate | 1962–2026 | 92.7% | +9.07% | 16.9% | +0.320 | −58.4% | +0.594 | 0.995 |
 | `ko-staples-low-vol-rotation` | candidate | 1962–2026 | 94.9% | +8.83% | 17.1% | +0.316 | −57.2% | +0.603 | 0.994 |
@@ -114,7 +114,7 @@ Ten dedicated `KO` strategies were pre-registered and backtested in this deep di
 | `ko-bond-proxy-rate-regime` | rejected | 1962–2026 | 33.8% | +3.91% | 10.6% | −0.009 | −33.1% | +0.427 | 0.471 |
 | `ko-pep-cola-pairs-reversion` | rejected | 1972–2026 | 31.5% | +3.62% | 10.6% | −0.031 | −31.1% | +0.355 | 0.408 |
 
-Three strategies (`ko-vix-trend-vol-target`, `ko-staples-momentum-rotation`, and `ko-staples-low-vol-rotation`) cleared the 0.95 Deflated Sharpe Ratio gate and earned `candidate` verdicts. None of the ten beat its passive benchmark (`buy and hold` or `1/N`) on net Sharpe or StepM.
+Four strategies (`ko-earnings-surprise-drift`, `ko-vix-trend-vol-target`, `ko-staples-momentum-rotation`, and `ko-staples-low-vol-rotation`) cleared the 0.95 Deflated Sharpe Ratio gate and earned `candidate` verdicts. None of the ten beat its passive benchmark (`buy and hold` or `1/N`) on net Sharpe or StepM.
 
 ## 7. This quarter
 

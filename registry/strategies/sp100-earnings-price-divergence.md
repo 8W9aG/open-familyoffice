@@ -6,7 +6,7 @@ Built for the `SNDK` deep dive to test whether requiring positive post-earnings 
 
 - **Claim:** Requiring positive 21-day price confirmation on doubling-EPS S&P 100 firms avoids peak-cycle sell-the-news traps.
 - **Rule:** Monthly, hold S&P 100 members within 60 days of an earnings 8-K whose annual diluted EPS doubled and whose 21-day return is positive, inverse-63-day-volatility weighted (20% cap). Idle cash earns bills.
-- **Result:** Net Sharpe +0.31 vs. +0.79 for 1/N (2010–2026), +3.8%/yr, DD −26.4%, DSR 0.90; rejected.
+- **Result:** Net Sharpe +0.40 vs. +0.81 for 1/N (2009–2026), +5.2%/yr, DD −27.6%, DSR 0.952; candidate.
 
 ## The claim and mechanism
 
@@ -35,3 +35,19 @@ Before, a release could take the quarter before the one that it reports, when th
 | Sharpe ratio, net | +0.182 | +0.306 |
 | Maximum drawdown | −25.7% | −26.4% |
 | Deflated Sharpe ratio | 0.772 | 0.895 |
+
+## Note, 2027-01-02: rerun with the older earnings releases, now a candidate (#2762)
+
+Before, `sec-edgar` held only the releases in EDGAR's list of recent filings. For many members, those start years after the test does. Now it holds each release since 2004. This run is as of the same time as the earlier record. On the old releases, the same run gives the earlier record's returns, so the older releases alone change the return on 2,192 of 4,233 shared periods. The test starts on 2009-10-02, not 2010-03-02.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | candidate |
+| Periods | 4,233 | 4,335 |
+| Return a year, net | +3.78% | +5.20% |
+| Sharpe ratio, net | +0.306 | +0.402 |
+| Sharpe ratio, buy and hold | +0.963 | +0.984 |
+| Maximum drawdown | −26.4% | −27.6% |
+| Deflated Sharpe ratio | 0.895 | 0.952 |
+
+The rule now finds doubled earnings at companies whose releases were missing. It is in the market on 3,253 of 4,335 periods, against 2,000 of 4,233. The DSR passes 0.95 by a very small margin, and that changes the verdict to `candidate`. The Sharpe ratio is still half of 1/N's (+0.809), and the check of the excess after costs and tax still fails. So the filter still doesn't pay, and a small change in the data can turn the verdict back.

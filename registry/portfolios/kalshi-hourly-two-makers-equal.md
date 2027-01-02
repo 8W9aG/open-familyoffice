@@ -1,5 +1,7 @@
 # Kalshi's two hourly maker rules, with equal weights
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1208212942`: a revise draw for `kalshi-hourly-three-rules-hrp`, an hourly portfolio in prediction markets. This thesis was written before any test of the portfolio.
 
 ## In brief
