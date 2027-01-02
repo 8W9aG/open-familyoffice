@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's far Fed markets that a month's move in Treasury bill yields favours
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1204142747`: an explore draw for a quarterly strategy in the prediction markets market. This thesis was written before any test. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads the `polymarket-prices` dataset. That dataset has prices with no size and no side, so "it can mark a position but not fill one", and the contract replay reads only `kalshi` and `polymarket` (`event_contracts.DATASETS`). A fill model for it is the maintainer's decision, so this unit uses another of the draw's tickers, `KALSHI-FED`, with a signal that no prediction-market strategy reads yet: the 3-month Treasury bill yield (FRED's `DTB3`).
 
 ## In brief
@@ -15,7 +17,7 @@ When the 3-month Treasury bill yield moves 15 basis points or more over four wee
 ## The mechanism
 
 - **The bill market prices the policy path first.** A 3-month bill yield is close to the mean policy rate expected over the next three months. Dealers, money funds and banks trade bills in billions each day, and they reprice them within minutes of each data release and Fed speech.
-- **A far Kalshi Fed market trades little.** Its traders are mostly retail, and few will tie up money for months (Page and Clemen, 2013). `kalshi-fed-far-favourites` found 6,939 of 7,162 daily orders with no later taker trade on the favourite side. So a far market's last trade can be days old, and it may not show the news that moved bills.
+- **A far Kalshi Fed market trades little.** Its traders are mostly retail, and few will tie up money for months (Page and Clemen, 2013). The 7,162 requests from `kalshi-fed-far-favourites` include repeats after purchase, so they cannot establish trade frequency. A far market's last trade can be days old, and it may not show the news that moved bills.
 - **Who loses:** the Kalshi traders who post or keep a quote at a price set before the news, and the takers who trade at it.
 
 `kalshi-far-momentum` made +33.5% a dollar on its Fed positions when it followed Kalshi's own four-week moves. This unit asks whether a move that starts in the bill market, not in Kalshi, also continues in Kalshi.
@@ -53,7 +55,7 @@ The thesis did not hold, and the test can say little for or against it. Of 1,292
 
 ## What it had to do without
 
-- **No order book.** An order fills only at later taker trades on its side, and far Fed markets trade little, so 1,227 of 1,292 orders found no fill. Kalshi's historical order book is already `wanted` by `kalshi-fed-far-favourites` and `kalshi-far-momentum`.
+- **No order book.** An order fills only at later taker trades on its side, and far Fed markets trade little. The replay recorded 65 fills from 1,292 requests. The other 1,227 requests could include skipped repeats. Kalshi's historical order book is already `wanted` by `kalshi-fed-far-favourites` and `kalshi-far-momentum`.
 - **Bills as a proxy for the policy path.** A 3-month bill yield is the mean expected rate over three months, with a term premium and the bills' supply in it. It doesn't price one meeting. 30-day fed funds futures, already `wanted` by `kalshi-fed-far-favourites`, price each meeting.
 - **No US election data the replay can fill.** The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, has prices with no size or side.
 

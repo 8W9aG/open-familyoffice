@@ -27,5 +27,5 @@ wanted:
     provider: Kalshi
     access: free
     adds: "The ask of each target market at each decision, in place of a later trade."
-    expected: "Fills at the quote on the days with no later trade. Here 134 of 141 orders found no fill, and the 7 positions staked only $3,306."
+    expected: "Fills at the quote on the days with no later trade. The 7 positions staked only $3,306."
     impact: medium

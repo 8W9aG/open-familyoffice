@@ -1,5 +1,7 @@
 # Fade a quiet day's large move in a Kalshi Fed, CPI or payrolls threshold when its neighbours on the ladder did not share it
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1224231155`: a revise draw for a daily strategy in the prediction markets market. It revises `kalshi-daily-reversal`, as the fourth trial in that family. This thesis was written before any test.
 
 ## In brief
@@ -104,7 +106,7 @@ The gain is also narrow. The 70 orders sit on 41 ladders. The five best position
 
 ## What it had to do without
 
-- No historical order book. The fill is read from trades, and 25 of 70 orders found no later taker trade on their side within the day.
+- No historical order book. The fill is read from trades. The replay recorded 45 fills from 70 requests. The other 25 requests could include skipped repeats.
 - A neighbour's price is also read from trades. A neighbour that traded only early in the day looks as if it did not move, so some "lone" moves may be news that the neighbour's trades had not shown yet.
 - A small sample: 45 positions, no crisis, and only 7 payrolls positions.
 - The source studied a betting exchange, not Kalshi. The page that could be read states neither its sample period nor the horizon of the overreaction.

@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that industrial production in the quarter favours
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1217111052`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series settle in a day or a month, not a quarter. So this unit trades `KALSHI-GDP`, the draw's quarterly contract series. Its signal is the Federal Reserve's index of industrial production (FRED's `INDPRO`), which no Kalshi strategy here reads yet. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief
@@ -15,7 +17,7 @@ When US industrial production rose 1% or more in a quarter, as far as its monthl
 ## The mechanism
 
 - **Hard data on output in the quarter.** The Federal Reserve publishes industrial production about two weeks after each month. Manufacturing, mining and utilities are a small share of GDP, but they are its most cyclical part. So the index's change in the quarter, from one to three months of it, tells something about the quarter's output before the BEA's advance estimate.
-- **A thin market can lag a public release.** Wolfers and Zitzewitz (2004) find that a prediction market responded to news with a lag relative to deeper markets (`docs/literature/prediction-markets-survey.md`). Kalshi's GDP markets are thin: `kalshi-gdp-stock-quarter` found no later taker trade for 3,235 of its 3,340 orders.
+- **A thin market can lag a public release.** Wolfers and Zitzewitz (2004) find that a prediction market responded to news with a lag relative to deeper markets (`docs/literature/prediction-markets-survey.md`). The 3,340 requests from `kalshi-gdp-stock-quarter` include repeats, so they cannot establish market depth.
 - **Who loses:** Kalshi GDP traders who price a quarter from the last print, from surveys or from a headline nowcast, and who don't take in the monthly data on output.
 
 What is new here, against the other Kalshi GDP units: `kalshi-gdp-nowcast` read the Atlanta Fed's model, `kalshi-gdp-stock-quarter` the stock market, `kalshi-gdp-credit-spread` credit spreads, `kalshi-gdp-financial-conditions-downside` the NFCI and `kalshi-gdp-lending-standards` a survey of banks. This unit reads one hard monthly measure of output, over the quarter that each market resolves on. It is the same shape of rule as `kalshi-gdp-stock-quarter`, the one Kalshi GDP unit with a `paper trade` verdict, with output in place of share prices. It is a new idea, not a revision of that unit, so it names no `family`.
@@ -68,7 +70,7 @@ The breakdown below comes from the same rule and the same fills, read again with
 
 ## What the unit had to do without
 
-- **Fills at the quotes.** The replay fills an order only at a later taker trade on its side. 689 of 738 orders found none.
+- **Fills at the quotes.** The replay fills an order only at a later taker trade on its side. The replay recorded 49 fills from 738 requests. The other 689 requests could include skipped repeats.
 - **The other parts of GDP.** Industrial production is a small share of GDP. The quarters that lost were quarters of large moves in net exports and inventories, which the rule doesn't read.
 - **Few quarters.** Kalshi's GDP markets start in 2021, so the test has 12 events. Only one gave the no side.
 

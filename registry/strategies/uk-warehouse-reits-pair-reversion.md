@@ -123,3 +123,7 @@ I opened no literature issue, because both sources are already in `docs/literatu
 ## The rerun of 2027-01-02
 
 On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from -2.07% to -2.45%, and the daily Sharpe ratio over bills went from -0.559 to -0.614. The figures above, other than those in the summary, are from earlier runs.
+
+## The second trial of 2027-01-02
+
+[`uk-warehouse-reits-pair-fixed-mean`](uk-warehouse-reits-pair-fixed-mean.md) keeps the mean fixed for each half year, as the papers do. It was also **rejected**, with the same Sharpe ratio over bills of -0.61. So the moving mean was not the cause of the losses here: the ratio moved for good. With two trials in the family, this rule's deflated Sharpe ratio went from 0.017 to 0.016, and its verdict is the same.

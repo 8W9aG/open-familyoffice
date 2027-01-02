@@ -2,6 +2,8 @@
 
 Short posts for the site's Posts section. A post has the form of a paper: a title, a first paragraph that stands alone, and sections.
 
+- 2027-01-02: [Forty-Five Years of Compounding, a Seventy-Five Percent Cliff, and Why Volatility-Managed Trend Beat Macro Curves on Novo Nordisk (NVO)](nvo-forty-five-years-of-insulin-and-a-seventy-five-percent-cliff/README.md)
+
 - 2026-12-22: [Binary Trials, Specialist Conviction, and the Anatomy of Biotech Risk in Kodiak Sciences (KOD)](kod-biotech-alpha/README.md)
 - 2026-12-22: [Twenty-Two Months of Pure NAND Volatility: Trading the Sandisk (SNDK) Spin-Off Cycle](sndk-memory-cycle/README.md)
 - 2026-12-22: [Surviving the Memory Supercycle: Forty-Two Years of Boom, Bust, and HBM in Micron (MU)](mu-memory-supercycle/README.md)

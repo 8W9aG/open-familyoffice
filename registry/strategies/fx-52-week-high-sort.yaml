@@ -1,0 +1,31 @@
+name: The currencies nearest their 52-week high over those furthest from it, weekly
+description: "George and Hwang's 52-week-high rule (2004), made for US stocks, on seven currencies quoted in US dollars. Traders use the 52-week high as an anchor, so a price near it may take in good news too slowly, and a price far below it bad news. At the start of each ISO week it ranks EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD and CHFUSD on the last close over the highest close of the last 252 weekday bars. It holds the two nearest their high long and the two furthest from it short, at equal weights and unit gross. A weight within 10% of its target isn't traded. Each pair earns or pays its short-rate gap as carry (#1081), and idle cash earns three-month bills. The source holds for six months. The benchmark is bills, because the book is long-short. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+benchmark: cash
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD, CHFUSD]
+parameters:
+  lookback: 252
+  holdings: 2
+  buffer: 0.10
+rule:
+  score:
+    ratio:
+      a: {price: {days: weekdays}}
+      b: {max: {of: {price: {days: weekdays}}, window: lookback}}
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+    buffer: buffer
+source:
+  cite: George and Hwang (2004)
+  sample_end: 2001-12-31
+  published: 2004
+wanted:
+  - dataset: spot and one-month forward rates for about 40 currencies
+    provider: WM/Reuters through Refinitiv Datastream
+    access: paid
+    adds: "Developed and emerging currencies against the dollar, so that the top and bottom 30% on nearness to the 52-week high hold about 12 currencies each in place of two."
+    expected: "A test of the anchor in minor currencies, where currency momentum is strongest. The seven major currencies showed no edge before costs, so a gain is uncertain."
+    impact: low

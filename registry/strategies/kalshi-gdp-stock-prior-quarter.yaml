@@ -21,5 +21,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each GDP market each day, in place of the later taker trades."
-    expected: "Fills on the 4,516 of 4,611 orders that found no later taker trade on their side, so that the exposure passes the harness's least of 1% and the test has power."
+    expected: "Test whether the size at the ask allows 1% exposure. Check the power of the test."
     impact: high

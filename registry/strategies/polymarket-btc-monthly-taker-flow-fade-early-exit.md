@@ -1,5 +1,7 @@
 # Fade a week of one-sided taker buying in Polymarket's monthly Bitcoin markets, and sell a week later
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1230081350`: a revise draw for a monthly strategy in the prediction markets market, on `polymarket-btc-monthly-taker-flow-fade`. This thesis was written before any code and before any test of it. It is a new trial in the family `kalshi-taker-flow-fade`, the eighth.
 
 What was known when it was written: the earlier unit's write-up, record and paper, and the write-ups of the family's other units. The paper lists each position's cost and payout. No price path after a purchase was read, and no holding period was tried.
@@ -113,7 +115,7 @@ No `source` is set, so there is no after-the-source check.
 
 ## What it had to do without
 
-- **An order book.** Purchases and sales fill only at later taker trades on the right side. 8 of 40 orders found none. The cost of the sale is measured against the last trade, not against a mid price.
+- **An order book.** Purchases and sales fill only at later taker trades on the right side. The replay recorded 32 fills from 40 requests. The other 8 requests could include skipped repeats. The cost of the sale is measured against the last trade, not against a mid price.
 - **A long sample.** It has 26 months and no crisis window. One position was still open at the end.
 - **Strikes.** The stored markets have no question text, so the result isn't split into strikes above and below Bitcoin's price.
 

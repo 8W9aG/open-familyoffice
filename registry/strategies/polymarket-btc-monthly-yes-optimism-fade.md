@@ -1,3 +1,5 @@
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 ## In brief
 
 - **Claim:** Takers in Bitcoin price markets buy yes too often, so the no side of a mid-priced strike in Polymarket's monthly Bitcoin hit-price markets is too cheap.
@@ -58,7 +60,7 @@ After the source's sample end, the no side earned about its cost and fee, and no
 
 ## What the unit did without
 
-- **An order book.** The replay fills only at later trades in which a taker bought no. So 1,066 of 1,290 orders found no fill. A taker who paid the ask at the decision would have filled more often, at a price that the trades don't show.
+- **An order book.** The replay fills only at later trades in which a taker bought no. The replay recorded 224 fills from 1,290 requests. The other 1,066 requests could include skipped repeats. A taker who paid the ask at the decision would have filled more often, at a price that the trades don't show.
 - **The strike's direction.** The stored markets keep no question text, so the breakdown can't split the upside strikes from the downside ones, where `polymarket-btc-monthly-favourites` found a difference.
 - **A short sample.** The series starts in October 2024, so the test spans 26 months of one Bitcoin cycle.
 

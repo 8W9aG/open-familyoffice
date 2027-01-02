@@ -211,3 +211,9 @@ The study stops if its replay differs from the recorded backtest by more than $1
 ### 2026-12-27
 
 **The third quarter of 2025 was not paid on its own print, and the results hold (#4436).** That quarter made the largest profit, \$5,008 (Table 2). The BEA cancelled its advance estimate on 24 November 2025, after the government shutdown, and Kalshi paid the markets that day at 3.8%. The contract's [terms](https://assets.kalshi.com/contract_terms/GDP.pdf) then use the previous quarter's most recent estimate, and the second quarter's was 3.8%. The BEA's [first estimate](https://www.bea.gov/news/2025/gross-domestic-product-3rd-quarter-2025-initial-estimate-and-corporate-profits) for the third quarter was 4.3%, on 23 December. It would have paid all 7 yes positions, not 6. The payouts are Kalshi's final ones, so no figure in this paper changes. But this quarter doesn't show that the fund's move told the print to the holders, because the print didn't decide what they got.
+
+### 2027-01-02
+
+**Correction to the live fill comparison (#5007).** We withdraw the benchmark of one fill in 30 orders. The replay recorded 3,364 daily buy requests and bought 105 markets. The rule could ask for the same market again after purchase. The replay counted that request but skipped it before looking for a trade. The difference between the two counts cannot tell us how often a later taker trade was missing.
+
+For the live comparison, count distinct markets requested and bought over the same dates and compare dollars spent per purchase. An estimate of the fill rate per attempt needs a replay that excludes skipped requests. This correction leaves the purchases, returns and verdict unchanged.

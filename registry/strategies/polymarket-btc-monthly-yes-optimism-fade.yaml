@@ -18,7 +18,7 @@ wanted:
     provider: a third-party archive of Polymarket's order book
     access: paid
     adds: "The best bid and ask with their sizes at each decision, in place of the last trade, so a no order fills at the quoted ask."
-    expected: "Fills on the days with no later taker trade on the no side (1,066 of 1,290 orders found none), and a no price read from the quote, not from a stale trade."
+    expected: "Fills up to the size at the ask, and a no price read from the quote, not from a stale trade."
     impact: high
   - dataset: each market's question text and strike
     provider: Polymarket's Gamma API

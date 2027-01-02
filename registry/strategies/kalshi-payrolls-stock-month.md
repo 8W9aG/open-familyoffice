@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's payrolls markets that a month's move in the S&P 500 favours
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1223030427`: an explore draw for a weekly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The suggested Polymarket Bitcoin series have many strategies already. This unit trades `KALSHI-PAYROLLS`, in the last week before each report. It tests whether the one signal that earned a live paper trade on Kalshi's GDP markets, the S&P 500's own move (`kalshi-gdp-stock-quarter`), also works on the payrolls markets. No payrolls strategy reads it yet. This thesis was committed before any code was written or any test was run. The write-ups of the earlier Kalshi payrolls and GDP rules were read first, with their results. No price, payout or fund return was read for this test.
 
 ## In brief

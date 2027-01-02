@@ -1,5 +1,7 @@
 # Follow the last week's GDPNow revision in Kalshi's GDP markets only where the nowcast is past the threshold
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1214085602`: a revise draw for a weekly strategy in the prediction markets market. It names `kalshi-gdp-final-week-revision`. This unit is a new trial in that unit's family (`family: kalshi-gdp-final-week-revision`), not a replacement: the earlier unit's result stays published. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief
@@ -13,7 +15,7 @@ Draw `draw-1214085602`: a revise draw for a weekly strategy in the prediction ma
 `kalshi-gdp-final-week-revision` bought the side of each GDP market that the past week's GDPNow revision favoured, in the market's last 7 days. The harness rejected it, with Sharpe +0.36, a deflated Sharpe ratio of 0.863 and a mean gross exposure of 0.03%. Its write-up found two faults:
 
 - **The largest losses were on the far side of the print.** A revision moves every threshold the same way, so the rule bought yes after a rise even where the nowcast was still below the threshold. In the second quarter of 2025 it bought yes at 3.0% at 28c and lost $6,476. In the fourth quarter of 2024 it bought no at 2.0% and lost $4,144 when the print was 2.3%. The eight quarters other than the first quarters of 2022 and 2025 lost $5,442 together.
-- **Most orders did not fill.** 83 of its 113 orders found no later taker trade on their side within a day. An unfilled order was made again the next day only while the revision still held.
+- **Order counts.** The replay recorded 30 fills from 113 requests. The other 83 requests could include skipped repeats. An unfilled order was made again the next day only while the revision still held.
 
 ## The claim
 
@@ -94,7 +96,7 @@ Fees were 1.30% of the starting capital. The whole span is after the source's pu
 
 ## What it had to do without
 
-- **The order book.** The replay fills only at later taker trades on the same side, so 31 of the 47 orders found no fill. With quotes, more orders would fill, and the exposure might pass the harness's least. At 5% a market for a week a quarter, the exposure would still be near the least of 1% even if every order filled.
+- **The order book.** The replay fills only at later taker trades on the same side. The replay recorded 16 fills from 47 requests. The other 31 requests could include skipped repeats. With quotes, more orders would fill, and the exposure might pass the harness's least. At 5% a market for a week a quarter, the exposure would still be near the least of 1% even if every order filled.
 - **GDPNow's own daily path.** The rule reads the nowcast from ALFRED's vintages, each known from the day after its release.
 - **More quarters.** Kalshi's GDP markets start in 2021, so the run has only about 20 releases, of which 7 gave a trade.
 
