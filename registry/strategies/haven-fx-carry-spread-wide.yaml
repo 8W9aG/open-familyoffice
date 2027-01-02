@@ -1,0 +1,31 @@
+name: Carry between the franc and the yen only when the rate gap is wide
+description: "A revision of haven-fx-carry-spread, which stayed invested even during the zero-lower-bound years when the Swiss-Japanese rate gap was only a few tenths of a point. At the start of each month, while the absolute gap between Switzerland's and Japan's 3-month interbank rates (FRED's IR3TIB01CHM156N and IR3TIB01JPM156N, read as known at the bar) is at least 1.0 percentage point, it holds the higher-carry one of CHFUSD and JPYUSD long and the other short in equal halves. Otherwise it holds three-month Treasury bills. Each pair earns or pays its own carry and pays its quoted spread and IBKR's FX commission. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+benchmark: cash
+family: haven-fx-carry-spread
+tickers: [CHFUSD, JPYUSD]
+datasets:
+  - {dataset: fred, symbol: IR3TIB01CHM156N}
+  - {dataset: fred, symbol: IR3TIB01JPM156N}
+parameters:
+  top: 1
+  min_spread: 1.0
+rule:
+  score: carry
+  when: difference(series(fred.IR3TIB01CHM156N), series(fred.IR3TIB01JPM156N)) >= $min_spread or difference(series(fred.IR3TIB01JPM156N), series(fred.IR3TIB01CHM156N)) >= $min_spread
+  sizing:
+    weights: equal
+    side: long_short
+    top: top
+source:
+  cite: Koijen, Moskowitz, Pedersen and Vrugt (2018)
+  sample_end: 2012-09-30
+  published: 2018
+wanted:
+  - dataset: Swiss National Bank policy rate and SARON, daily
+    provider: Swiss National Bank data portal
+    access: free
+    adds: "The Swiss short rate on the day it changes, in place of the OECD's monthly series, which had a publication hole on FRED from February 2022 to January 2024."
+    expected: "Exact gate opening and closing dates around the 2022 Swiss hiking cycle without relying on estimated lag fills."
+    impact: medium
