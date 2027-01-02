@@ -21,7 +21,8 @@
 - **Reserve Bank of Australia.** Each year's list of decisions (:data:`RBA_YEAR`) from
   2008, and the board's schedule (:data:`RBA_SCHEDULE`). Before December 2007, the Bank
   released a statement only when the rate changed. So the meetings of earlier years are
-  not known here. Each decision came at 14:30 Sydney time.
+  not known here. Each decision came at 14:30 Sydney time. A new year's list has no page
+  before the year's first decision (:func:`rba_listed`).
 
 The unscheduled decisions are listed here (:data:`UNSCHEDULED`) for the banks whose pages
 don't mark them. Every page is the bank's own public record.
@@ -302,7 +303,7 @@ def boc_schedule(page: str) -> list[date]:
 
 
 def feed_page(get: Get, url: str) -> str:
-    """One page of an RSS feed, or no text when the page is past the feed's last.
+    """One page of an RSS feed, or no text when the bank has no such page.
 
     Args:
         get: Reads one URL's bytes.
@@ -344,6 +345,32 @@ def rba_decisions(page: str, year: int) -> list[date]:
     """
     out = {date(int(y), month(m), int(d)) for d, m, y in _RBA_ITEM.findall(page)}
     return sorted(day for day in out if day.year == year)
+
+
+def rba_listed(get: Get, today: date, scheduled: Iterable[date]) -> list[date]:
+    """The days of the decisions on every year's list of the RBA, from 2008.
+
+    The RBA adds a year's list with the year's first decision, so from 1 January to that day
+    the newest list answers HTTP 404. That is not an error while no decision is due.
+
+    Args:
+        get: Reads one URL's bytes.
+        today: The day of the pull, which sets the last year read.
+        scheduled: The days on the board's schedule (:func:`rba_schedule`).
+
+    Returns:
+        The days.
+
+    Raises:
+        urllib.error.HTTPError: A page can't be read. An absent list of this year raises too,
+            once a scheduled decision of this year is past.
+    """
+    due = any(day.year == today.year and day < today for day in scheduled)
+    out: list[date] = []
+    for year in range(RBA_FIRST, today.year + 1):
+        reader = page_text if due or year < today.year else feed_page
+        out += rba_decisions(reader(get, RBA_YEAR.format(year=year)), year)
+    return out
 
 
 def rba_schedule(page: str) -> list[date]:
@@ -396,7 +423,8 @@ def read(bank: str, get: Get = fetch, today: date | None = None) -> list[Decisio
         ValueError: The bank is unknown.
     """
     # The zone changes the year only around midnight on 31 December, so no test can tell.
-    year = (today or datetime.now(UTC).date()).year  # pragma: no mutate, equivalent
+    today = today or datetime.now(UTC).date()  # pragma: no mutate, equivalent
+    year = today.year
     if bank == ECB:
         ecb = {d for y in range(ECB_FIRST, year + 1)
                for d in ecb_decisions(page_text(get, ECB_YEAR.format(year=y)))}  # fmt: skip
@@ -421,8 +449,7 @@ def read(bank: str, get: Get = fetch, today: date | None = None) -> list[Decisio
             boc |= set(boc_schedule(page))
         return _fixed(BOC, sorted(boc), boc_time)
     if bank == RBA:
-        rba = {d for y in range(RBA_FIRST, year + 1)
-               for d in rba_decisions(page_text(get, RBA_YEAR.format(year=y)), y)}  # fmt: skip
-        rba |= set(rba_schedule(page_text(get, RBA_SCHEDULE)))
-        return _fixed(RBA, sorted(rba), lambda _: RBA_TIME)
+        scheduled = rba_schedule(page_text(get, RBA_SCHEDULE))
+        listed = rba_listed(get, today, scheduled)
+        return _fixed(RBA, sorted({*listed, *scheduled}), lambda _: RBA_TIME)
     raise ValueError(f"no pages for the bank {bank!r}")

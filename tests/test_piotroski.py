@@ -618,3 +618,11 @@ def test_a_ticker_with_a_cik_for_each_window_screens_as_if_it_had_one(tmp_path):
     assert [r.ticker for r in rows] == ["CHEAP", "TWO"]
     # The size tercile ranks the two equal companies apart, so it is left out.
     assert replace(rows[1], ticker="CHEAP", size_tercile=rows[0].size_tercile) == rows[0]
+
+
+def test_score_expires_after_456_days_since_the_last_complete_year():
+    fields = _perfect_fields()
+    fields["assets"].append(_bar("2026-04-01", 1250.0))
+    assert piotroski.evaluate(fields, ticker="WIN", price=10.0) is not None
+    fields["assets"].append(_bar("2026-04-02", 1300.0))
+    assert piotroski.evaluate(fields, ticker="WIN", price=10.0) is None
