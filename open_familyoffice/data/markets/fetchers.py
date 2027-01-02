@@ -7,7 +7,6 @@ catch revisions. :data:`FETCHERS` maps dataset IDs to fetchers. Missing fetchers
 from __future__ import annotations
 
 import functools
-import json
 import math
 import os
 import urllib.request
