@@ -1,0 +1,38 @@
+name: REITs at half risk, and at full risk for a week after a fall that bonds don't share, hourly
+description: "A revision of vnq-late-selloff-rebound-hourly that asks two bond markets whether a fall was news, and holds REITs at half risk when there is no signal. At 15:30 New York time it reads the return since the previous 16:00 close of VNQ (US real estate investment trusts), HYG (high-yield corporate bonds) and TLT (long-term Treasuries), each over the standard deviation of its last 147 hourly returns (a month). When VNQ is down by more than one standard deviation, and neither HYG nor TLT is, it goes to full risk at the 16:00 close for 35 hourly bars (five sessions), and a new signal starts the count again. Full risk is the share of VNQ that gives a 12% volatility a year on its last 35 bars, never above 1, kept while the target is within 25% of it. At other times it holds half of that share, and three-month Treasury bills with the rest. The idea is that a fall with no news about credit or rates is price pressure from forced sellers, and it comes back. The parameters are round numbers and those of vnq-vol-target-hourly, not tuned. The hourly bars come from Alpha Vantage. The benchmark is VNQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: etf-rod-intraday-momentum
+tickers: [VNQ]
+reads: [HYG, TLT]
+benchmark: VNQ
+parameters:
+  rod_bars: 6
+  month: 147
+  fall: -2.45
+  entry_start: 15.5
+  entry_end: 16
+  hold: 35
+  minus_half: -0.5
+  window: 35
+  target: 0.12
+  buffer: 0.25
+rule:
+  score: price
+  sizing:
+    weights: equal
+    side: long
+    window: window
+    target_volatility: target
+    buffer: buffer
+  scale: difference(sum(ratio(return(price(all, reinvested), rod_bars), volatility(price(all, reinvested), month)) < $fall and ratio(return(ticker(HYG), rod_bars), volatility(ticker(HYG), month)) >= $fall and ratio(return(ticker(TLT), rod_bars), volatility(ticker(TLT), month)) >= $fall and clock(America/New_York) >= $entry_start and clock(America/New_York) < $entry_end, hold), $minus_half)
+source:
+  cite: The records of the family and of vnq-vol-target-hourly, after Campbell, Grossman and Wang (1993)
+  sample_end: 2026-12-30
+wanted:
+  - dataset: DRN and DRV daily shares outstanding and net assets
+    provider: Direxion
+    access: free
+    adds: "The assets of the leveraged real estate funds each day, which give the size of the trade that they must do at the close after a move."
+    expected: "A direct measure of forced selling in REITs, in place of the absence of a fall in bonds, which can't show news about property alone."
+    impact: medium
