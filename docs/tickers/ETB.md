@@ -22,7 +22,7 @@ sources:
 `ETB` is the Eaton Vance Tax-Managed Buy-Write Income Fund, a US closed-end fund that trades on the NYSE in US dollars. A closed-end fund has a fixed number of shares. Nobody can swap a share for its part of the holdings each day, as an ETF's dealers can. So the price can stay above or below the net asset value (NAV), which is the value of the holdings for each share.
 
 - **Plan:** a buy-write fund holds shares and sells call options on them. It collects the options' price, and gives up part of each large rise. "Tax-managed" in the name says that the fund tries to limit its holders' tax.
-- **What the NAV shows:** its weekly returns have a correlation of 0.95 with `SPY` and 0.95 with `CBOE-BXM`, the index that holds the S&P 500 and sells a one-month call each month. Its beta is 0.72 to `SPY` and 1.03 to `CBOE-BXM`. So the fund acts like its name.
+- **What the NAV shows:** its weekly returns have a correlation of 0.95 with `SPY` and 0.95 with `CBOE-BXM`. That index holds the S&P 500 and sells a one-month call each month. Its beta is 0.72 to `SPY` and 1.03 to `CBOE-BXM`. So the fund acts like its name.
 - **Payout:** about $0.12 a share each month since November 2026, and $0.106 before. At that rate, a year's payouts are 10.0% of the last price and 8.8% of the NAV.
 - **Liquidity:** in the 252 sessions to 2026-12-31, the median volume was 49,700 shares a day, or about $0.76 million.
 - **Spread:** 26.3 basis points, from Cboe's Rule 605 statistics (`registry/tickers/ETB.yaml`).
