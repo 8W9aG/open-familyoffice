@@ -14,7 +14,7 @@ wanted:
     provider: a third-party archive of Polymarket's order book
     access: paid
     adds: "The best bid and ask with their sizes at each decision, in place of the last trade, so the rule reads the price it can buy at and fills at the quoted ask."
-    expected: "No decision on a stale first print, as on 1 February 2025, when one 5-contract trade at 94c made a 15c market look like a favourite. Also fills on the days with no later taker trade (2,479 of 2,849 orders found none)."
+    expected: "No decision on a stale first print, as on 1 February 2025, when one 5-contract trade at 94c made a 15c market look like a favourite. Also fills on the days with no later taker trade."
     impact: high
   - dataset: Bitcoin's minute bars from Binance, the markets' resolution source
     provider: Binance

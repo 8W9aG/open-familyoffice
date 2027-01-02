@@ -1,5 +1,7 @@
 # Fade the 20 least skilled wallets in Polymarket's daily Bitcoin markets
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1218024825`: an explore draw for an hourly strategy in the prediction markets market. This thesis was written before any test. It is a new unit, not a revision.
 
 The draw put `POLYMARKET-US-ELECTIONS` first, as the one prediction-market ticker that no strategy uses. It was not taken. Its only source, `polymarket-prices`, holds one price at each step, with no size and no side, so the contract replay can't fill an order from it. The report ideas for `KALSHI-FED` each have a unit already (`kalshi-fed-hike-follow`, `kalshi-fed-doubt-bill-lead`, `kalshi-fed-post-decision-follow`), or need quotes that the `kalshi` fetcher doesn't store. The report idea for `POLYMARKET-BTC-MONTHLY`, a touch price from Bitcoin's volatility, needs each market's strike, which the `polymarket` fetcher doesn't store. So this unit takes the next suggested ticker that the data can trade, `POLYMARKET-BTC-DAILY-WALLETS`.

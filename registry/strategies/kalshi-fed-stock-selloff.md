@@ -1,5 +1,7 @@
 # Buy no on the Fed threshold in doubt after a stock sell-off
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1217102521`: an explore draw for a daily strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The two Polymarket Bitcoin series name no strike in their ids, so the research report's "touch price" idea can't run yet. The three ideas in section 8 of the `KALSHI-FED` report are tested already (`kalshi-fed-hike-follow`, `kalshi-fed-doubt-bill-lead`, `kalshi-fed-post-decision-follow`). So this unit trades `KALSHI-FED`, and reads a signal that no Kalshi Fed strategy reads yet: the S&P 500's own fall, from SPY's daily closes. This thesis was committed before any code was written or any test was run. No price or payout of a Fed market was read for it. The summaries of `kalshi-fed-bill-lead` and `kalshi-fed-doubt-bill-lead` were read.
 
 ## In brief
@@ -76,7 +78,7 @@ On 17 December 2026 the rule gave one order, for no on "above 4.25%" at the Janu
 ## What it had to do without
 
 - **The cause of the fall.** The rule can't tell a fall on inflation news from a fall on growth fears. A filter on the 2-year yield's move in the same days might tell them apart, but it would be a new trial in this family.
-- **No order book.** An order fills only at later taker trades on its side, so 74 of the 84 orders found no fill.
+- **No order book.** An order fills only at later taker trades on its side. The replay recorded 10 fills from 84 requests. The other 74 requests could include skipped repeats.
 - **Fed funds futures.** Their probability for each meeting would show whether Kalshi's price lagged the futures after a fall, which is the mechanism. The bill yield and SPY test it only through the outcome.
 - **Few sell-offs.** A fall of 5% in 14 days came in about 8 meetings' windows in five years, so the test has little power.
 

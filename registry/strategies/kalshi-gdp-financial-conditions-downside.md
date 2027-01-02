@@ -1,5 +1,7 @@
 # Buy no in Kalshi's GDP markets after a month's tightening of US financial conditions
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1214020600`: an explore draw for a weekly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill (`polymarket_prices.py`). The Polymarket Bitcoin series have no strike in a contract, so a barrier model can't price them (`event_contracts.Contract`). So this unit trades `KALSHI-GDP`, one of the draw's suggested tickers, whose thresholds are in the market ids. Its signal is the Chicago Fed's National Financial Conditions Index (FRED `NFCI`), a registered weekly series that no prediction-market strategy reads yet. The index comes out once a week, which suits the weekly horizon. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief

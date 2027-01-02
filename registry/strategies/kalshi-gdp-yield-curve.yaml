@@ -23,7 +23,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each GDP market each day, in place of later taker trades."
-    expected: "Fills on the 5,330 of 5,440 orders that found no later taker trade on their side, raising mean gross exposure above 0.5%."
+    expected: "Fills at the ask up to the available size, raising mean gross exposure above 0.5%."
     impact: high
   - dataset: Survey of Professional Forecasters
     provider: Federal Reserve Bank of Philadelphia

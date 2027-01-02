@@ -1,5 +1,7 @@
 # Follow a week's large move in Kalshi's CPI markets when the Cleveland Fed's nowcast moved the same way
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1208223629`: a revise draw for a monthly strategy in the prediction markets market, on `kalshi-cpi-gasoline-momentum`. This thesis was written before any test. It is a new trial in the `kalshi-momentum` family.
 
 `kalshi-cpi-gasoline-momentum` followed a 15c weekly move in Kalshi's CPI markets when the newest weekly change of retail gasoline had the same sign. It was rejected. Its Sharpe ratio was +1.10, but its deflated Sharpe ratio was 0.935 against the level of 0.95, over four trials. Its filter was weak. It kept 119 of the 153 CPI positions, and the return on each dollar rose only from +24.9% to +27.4%. The write-up's `wanted` list asks first for the Cleveland Fed's inflation nowcast. Gasoline is one of the nowcast's inputs. This unit adds that dataset and puts the nowcast in place of gasoline. Nothing else in the rule changes.

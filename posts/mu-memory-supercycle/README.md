@@ -80,6 +80,8 @@ We wrote every thesis before testing and ran all ten strategies once through `sc
 | 9 | `mu-options-put-call-spread` | Weekly, 2021–2026 (1,494d) | +1.0% | +0.07 | +0.94 | −44.8% (−57.7%) | 0.564 | **rejected** |
 | 10 | `mu-post-earnings-drift` | Daily, 1984–2026 (10,718d) | +3.1% | +0.02 | +0.48 | −40.5% (−98.2%) | 0.563 | **rejected** |
 
+**Note, 2027-01-02 (#2762):** `mu-post-earnings-drift` now reads every earnings release since 2004, where it read those since December 2017. Its Sharpe ratio falls to −0.193, its drawdown is −89.8%, and its DSR is 0.104. The verdict stays `rejected`. The table and the text show the earlier run.
+
 ## 5. What worked, what failed, and what it means for 2027
 
 **What worked:**

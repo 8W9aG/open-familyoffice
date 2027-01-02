@@ -21,7 +21,7 @@ wanted:
     provider: a third-party archive of Polymarket's order book
     access: paid
     adds: "The best bid and ask with their sizes at each hour, in place of a last trade up to an hour old and fills at later trades on the side bought."
-    expected: "A jump read from the quotes, not from one trade, and fills for the 461 of 863 orders that found no later taker trade on their side."
+    expected: "A jump read from the quotes, not from one trade, and fills at the ask up to the available size."
     impact: high
   - dataset: Bitcoin's minute bars from Binance, the markets' resolution source
     provider: Binance

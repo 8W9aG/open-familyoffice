@@ -25,5 +25,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
-    expected: "Fills on more of the 375 of 483 orders that found no later taker trade on their side within a day or before the next release."
+    expected: "Fills at the ask up to the available size."
     impact: medium

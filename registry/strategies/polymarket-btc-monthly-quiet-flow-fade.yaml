@@ -22,7 +22,7 @@ wanted:
     provider: a third-party archive of Polymarket's order book
     access: paid
     adds: "The best bid and ask with their sizes at each hour, in place of later taker trades on the side bought as the only fills."
-    expected: "Fills for the 6,512 of 6,793 orders that found no later taker trade on their side, which is the side the flow was not buying, and a test as a maker who pays no taker's fee."
+    expected: "Fills up to the quoted size on the side takers avoided, and a test as a maker who pays no taker's fee."
     impact: high
   - dataset: each market's question text, with its strike and direction
     provider: Polymarket (Gamma API)

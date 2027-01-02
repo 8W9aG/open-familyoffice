@@ -1,5 +1,7 @@
 # Bid at the last price after a week's large move in Kalshi's CPI markets when the month's adjusted gasoline price agreed
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1216014128`: a revise draw for a monthly strategy in the prediction markets market, on `kalshi-cpi-gasoline-month-momentum`. This thesis was written before any test. It is a new trial in the `kalshi-momentum` family.
 
 `kalshi-cpi-gasoline-month-momentum` followed a week's 15c move in a Kalshi CPI market when the reference month's seasonally adjusted change in the mean retail gasoline price had the move's sign. It bought as a taker. It was rejected: at protocol 12 its record gives Sharpe +1.15 and +8.5% a year against bills' +3.7%, but a deflated Sharpe ratio of 0.858 against the level of 0.95. Its write-up names two weaknesses, and both are about the fill:

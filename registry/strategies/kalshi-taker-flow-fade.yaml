@@ -17,7 +17,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
-    expected: "Fills for the side that takers were not buying, which this rule buys and which rarely trades as a taker's side (2,109 of 2,490 orders found no fill), and a test as a maker, who doesn't pay the taker's fee."
+    expected: "Fills for the side that takers were not buying, which this rule buys and which rarely trades as a taker's side, and a test as a maker, who doesn't pay the taker's fee."
     impact: high
   - dataset: economic consensus forecasts
     provider: a survey such as Bloomberg's or Trading Economics'

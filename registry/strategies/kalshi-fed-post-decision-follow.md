@@ -1,5 +1,7 @@
 # Follow the next Fed meeting's repricing in the day after a statement
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1215195852`: an explore draw for an hourly strategy in the prediction markets market. This thesis was written before any test. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads the `polymarket-prices` dataset, which has prices with no size and no side, so the contract replay can't fill it (`event_contracts.DATASETS`). The draw's ideas all come from the research report on `KALSHI-FED`, so this unit tests the third of them, "A move after the decision", on Kalshi's Fed markets. The hourly horizon fits: the rule acts only in the 24 hours after each statement, hour by hour, and Kalshi's trades give the replay a price at each hour, not Yahoo's bars.
 
 ## In brief

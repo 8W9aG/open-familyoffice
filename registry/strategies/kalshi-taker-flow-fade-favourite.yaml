@@ -19,5 +19,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best ask and its size for each side at each decision, in place of later trades alone."
-    expected: "Fills at the decision for the 743 of 953 orders that found no later taker trade on the favourite's side, and a mean exposure that could pass the position check's least of 1%."
+    expected: "Fills at the decision up to the available size on the favourite's side, and a mean exposure that could pass the position check's least of 1%."
     impact: high

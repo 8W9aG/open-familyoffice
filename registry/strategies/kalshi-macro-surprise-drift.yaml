@@ -24,7 +24,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each CPI and payrolls market each day, in place of trades alone."
-    expected: "Fills at the stake on the day of the signal. Here 314 of 6,542 orders filled, at later trades, so the size held followed the trades and not the rule."
+    expected: "Fills at the stake on the day of the signal. Here 314 markets saw fills, at later trades, so the size held followed the trades and not the rule."
     impact: medium
   - dataset: economic consensus forecasts
     provider: a survey such as Bloomberg's or Trading Economics'
