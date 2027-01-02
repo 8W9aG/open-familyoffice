@@ -2,6 +2,7 @@
 
 import importlib
 import json
+import runpy
 import sys
 from pathlib import Path
 
@@ -40,5 +41,5 @@ def test_revisions(tmp_path, monkeypatch, capsys):
     assert gaps.scan(path) == []
     path.write_text(rows + bar(1, 0.2584, 1))
     monkeypatch.setattr(sys, "argv", ["price_gaps.py", str(tmp_path)])
-    gaps.main()
+    runpy.run_path(gaps.__file__, run_name="__main__")
     assert capsys.readouterr().out == "NES 2017-10-12 10 0.2584 15.12\n"
