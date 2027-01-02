@@ -112,7 +112,7 @@ def _ends(bars):
 
 def test_a_new_release_is_kept_and_adds_one_month_of_prices(root, web):
     before = Store(root).bars(files.HOMES)
-    (bar,) = releases.homes(root, web)
+    (bar,) = releases.homes(root, NOW, web)
     folder = root / "property/releases/land-registry/2016-02-26"
     assert (folder / "changes.csv").read_bytes() == web.changes.encode()
     text = (folder / "note.json").read_text()
@@ -130,16 +130,16 @@ def test_a_new_release_is_kept_and_adds_one_month_of_prices(root, web):
 
 
 def test_a_release_that_is_kept_is_not_pulled_again(root, web):
-    Store(root).record(files.HOMES, releases.homes(root, web), NOW)
+    Store(root).record(files.HOMES, releases.homes(root, NOW, web), NOW)
     web.asked.clear()
-    assert releases.homes(root, web) == []
+    assert releases.homes(root, NOW, web) == []
     assert web.asked == [releases.CHANGES]  # only its date was read
 
 
 def test_a_pull_cut_off_after_the_file_makes_the_bar_the_next_time(root, web):
-    (bar,) = releases.homes(root, web)  # nothing recorded it
+    (bar,) = releases.homes(root, NOW, web)  # nothing recorded it
     web.asked.clear()
-    assert releases.homes(root, web) == [bar]
+    assert releases.homes(root, NOW, web) == [bar]
     assert web.asked == [releases.CHANGES]
 
 
@@ -147,7 +147,7 @@ def test_a_file_with_no_note_is_pulled_again(root, web):
     folder = root / "property/releases/land-registry/2016-02-26"
     folder.mkdir(parents=True)
     (folder / "changes.csv").write_text("half")
-    assert len(releases.homes(root, web)) == 1
+    assert len(releases.homes(root, NOW, web)) == 1
     assert (folder / "changes.csv").read_bytes() == web.changes.encode()
 
 
@@ -161,14 +161,14 @@ def test_a_reader_stops_before_the_month_that_it_is_given():
 
 def test_a_later_release_leaves_the_bars_that_are_known(root, web):
     store = Store(root)
-    store.record(files.HOMES, releases.homes(root, web), NOW)
+    store.record(files.HOMES, releases.homes(root, NOW, web), NOW)
     before = store.bars(files.HOMES)
     # The next release doubles the price of many sales in the months that are known.
     revised = [made.sale(cell, n, f"7/{n % 7}", price=2 * made.price(cell, n), status="C")
                for cell in range(40) for n in range(200, 249)]  # fmt: skip
     web.changed = "Wed, 30 Mar 2016 06:00:00 GMT"
     web.register(BASE + 1, *revised)
-    new, changed = store.record(files.HOMES, releases.homes(root, web), NOW)
+    new, changed = store.record(files.HOMES, releases.homes(root, NOW, web), NOW)
     assert (new, changed) == (1, 0)
     after = store.bars(files.HOMES)
     assert after[:-1] == before and after[-1].time[:10] == "2015-11-30"
@@ -199,11 +199,11 @@ def test_the_newest_release_decides_what_a_sale_is(root, web):
     web.register(BASE, made.sale(0, 10, "7/3", price=1, status="C"),
                  made.sale(0, 11, "7/4", price=2, status="C"),
                  made.sale(0, 12, "7/5", status="D"))  # fmt: skip
-    releases.homes(root, web)
+    releases.homes(root, NOW, web)
     web.changed = "Wed, 30 Mar 2016 06:00:00 GMT"
     web.register(BASE + 1, made.sale(0, 11, "7/4", price=3, status="C"),
                  made.sale(0, 12, "7/5", price=4), made.sale(0, 10, "7/3", status="D"))  # fmt: skip
-    releases.homes(root, web)
+    releases.homes(root, NOW, web)
     found = _sales(root)
     assert first not in found and found[second] == ("3", "C") and found[third] == ("4", "A")
     assert len(found) == 80 * (BASE + 2) - 1
@@ -214,7 +214,7 @@ def test_the_newest_release_decides_what_a_sale_is(root, web):
 def test_a_release_that_the_first_history_has_is_kept_but_not_applied(root, web):
     web.changed = "Fri, 29 Jan 2016 06:00:00 GMT"
     web.register(BASE - 1, made.sale(0, 10, "7/3", price=1, status="C"))
-    assert releases.homes(root, web) == []
+    assert releases.homes(root, datetime(2016, 2, 1, tzinfo=UTC), web) == []
     assert list(releases.kept(root, "land-registry")) == [date(2016, 1, 29)]
     assert _sales(root)["{0-10-7/3}"] == (str(made.price(0, 10)), "A")
 
@@ -237,42 +237,64 @@ def test_a_release_that_the_first_history_has_is_kept_but_not_applied(root, web)
 def test_one_wrong_row_changes_nothing_in_a_release(root, web, wrong):
     web.register(BASE, made.sale(0, 100, "9/1"))
     folder = root / "property/releases/land-registry/2016-02-26"
-    want = releases.homes(root, web)
+    want = releases.homes(root, NOW, web)
     shutil.rmtree(folder)
     web.register(BASE, made.sale(0, 100, "9/1"), made.sale(0, 110, "9/1", **wrong))
-    assert releases.homes(root, web) == want
+    assert releases.homes(root, NOW, web) == want
     assert json.loads((folder / "note.json").read_text())["last"] == "2016-02-01"
 
 
 def test_a_release_with_no_usable_sale_is_not_kept(root, web):
     good, web.changes = web.changes, web.changes.replace("2016-", "2062-")
     with pytest.raises(ValueError, match="^the register's release of 2016-02-26 has no usable"):
-        releases.homes(root, web)
+        releases.homes(root, NOW, web)
     assert releases.kept(root, "land-registry") == {}
     web.changes = good
-    assert len(releases.homes(root, web)) == 1
+    assert len(releases.homes(root, NOW, web)) == 1
 
 
 def test_a_missed_release_stops_the_pull(root, web):
     web.changed = "Wed, 30 Mar 2016 06:00:00 GMT"
     web.register(BASE + 1)
     with pytest.raises(ValueError, match="no release of February 2016 was kept"):
-        releases.homes(root, web)
+        releases.homes(root, NOW, web)
     with pytest.raises(ValueError, match="no release of February 2016 was kept"):
-        releases.homes(root, web)  # the file is kept, and the gap stays an error
+        releases.homes(root, NOW, web)  # the file is kept, and the gap stays an error
+
+
+def test_an_overdue_release_is_an_error(root, web):  # #4616
+    last = datetime(2016, 4, 11, 23, tzinfo=UTC)  # 45 days after the newest release
+    assert len(releases.homes(root, last, web)) == 1
+    why = (r"^the register's newest release is of 2016-02-26, more than 45 days ago: "
+           f"check that {releases.CHANGES} is still the current file$")  # fmt: skip
+    with pytest.raises(ValueError, match=why):
+        releases.homes(root, datetime(2016, 4, 12, tzinfo=UTC), web)
+
+
+def test_an_overdue_release_shows_in_the_daily_pull(root, web):  # #4616
+    statuses, holes = releases.pull(root, datetime(2016, 4, 12, 10, tzinfo=UTC), web)
+    assert "more than 45 days ago" in statuses["land-registry-prices/UK-HOMES"]
+    assert holes == ["land-registry-prices/UK-HOMES"]
+    assert releases.kept(root, "land-registry") == {}
+
+
+def test_the_register_is_read_at_its_own_host():  # #4616
+    assert releases.CHANGES == (
+        "https://price-paid-data.publicdata.landregistry.gov.uk/pp-monthly-update-new-version.csv"
+    )  # a bucket's own name can hold an old copy
 
 
 def test_a_release_with_no_new_month_for_the_index_fits_nothing(root, web, monkeypatch):
-    Store(root).record(files.HOMES, releases.homes(root, web), NOW)
+    Store(root).record(files.HOMES, releases.homes(root, NOW, web), NOW)
     monkeypatch.setattr(releases, "_fit", lambda *_: pytest.fail("it fitted the index"))
     web.changed = "Sat, 27 Feb 2016 06:00:00 GMT"  # the same month, published again
-    assert releases.homes(root, web) == []
+    assert releases.homes(root, NOW, web) == []
     assert len(releases.kept(root, "land-registry")) == 2
 
 
 def test_a_series_with_no_history_says_what_to_run(tmp_path, web):
     with pytest.raises(ValueError, match=r"UK-HOMES has no first history: run scripts/prop"):
-        releases.homes(tmp_path, web)
+        releases.homes(tmp_path, NOW, web)
 
 
 def test_each_edition_of_the_rents_adds_its_month(root, web):

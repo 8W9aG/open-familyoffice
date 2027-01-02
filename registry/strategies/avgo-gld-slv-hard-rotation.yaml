@@ -1,0 +1,22 @@
+name: AVGO, GLD, and SLV hard-asset rotation
+description: "Monthly trend-filtered inverse-volatility hard-asset rotation pairing Broadcom Inc. (AVGO) with SPDR Gold Shares (GLD) and iShares Silver Trust (SLV), grounded in Macher (2006), Baur and Lucey (2010), and docs/tickers/AVGO.md. Pairing high-growth custom silicon with monetary and industrial precious metals captures reflationary cycles while keeping equity beta low. Each month it holds qualifying tickers with positive 126-day return, weighted inversely by 63-day volatility to a 12% volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of AVGO, GLD, and SLV bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [AVGO, GLD, SLV]
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.12
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Macher (2006); Baur and Lucey (2010)
+  sample_end: 2005
+  published: 2006

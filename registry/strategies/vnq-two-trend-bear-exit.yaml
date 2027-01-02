@@ -1,0 +1,30 @@
+name: REITs, sold only when the 12-month and 2-month trends both fall
+description: "Revision of vnq-vol-managed-long-trend. At the start of each month it holds VNQ (US real estate investment trusts) in full unless its 252- and 42-day total returns are both negative, the bear state of Goulding, Harvey and Mazzoleni (2023), and holds three-month Treasury bills then. When the two returns disagree, it stays in VNQ. The revised unit's single 200-day gate read the price without dividends and missed recoveries, and its volatility target cut the mean exposure to 48%. The parameters are those of time-series-momentum-futures-bear-exit, not tuned. The benchmark is VNQ bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: vnq-vol-managed-long-trend
+tickers: [VNQ]
+benchmark: VNQ
+parameters:
+  slow: 252
+  fast: 42
+  zero: 0
+rule:
+  score:
+    return: {of: {price: {dividends: reinvested}}, window: slow}
+  when:
+    or:
+      of:
+        - ge:
+            a: {return: {of: {price: {dividends: reinvested}}, window: slow}}
+            b: {value: {name: zero}}
+        - ge:
+            a: {return: {of: {price: {dividends: reinvested}}, window: fast}}
+            b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Goulding, Harvey and Mazzoleni (2023)
+  sample_end: 2022
+  published: 2023-11-20

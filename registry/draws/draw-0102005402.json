@@ -1,0 +1,17 @@
+{
+  "id": "draw-0102005402",
+  "drawn_at": "2027-01-02T00:54:02.544533+00:00",
+  "seed": 544533,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "real estate",
+  "horizon": "monthly",
+  "unit": "vnq-vol-managed-long-trend",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 0.4082482904638631,
+  "branch": "experiment/draw-0102005402"
+}
