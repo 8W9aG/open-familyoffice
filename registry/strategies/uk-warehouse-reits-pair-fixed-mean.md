@@ -2,6 +2,12 @@
 
 Draw `draw-0102110425`: a revise draw for a weekly strategy in real estate. It revises [`uk-warehouse-reits-pair-reversion`](uk-warehouse-reits-pair-reversion.md), and it is the second trial of that family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The price ratio of the UK's two large warehouse companies comes back within a half year to the mean that it had before the half year.
+- **Rule:** Each week, buy the cheap one of `SGRO.L` and `BBOX.L` and sell the dear one short when their spread is two fixed standard deviations out, else hold bills.
+- **Result:** A return of -1.9% a year against bills' +2.2% from 2015 to 2026, with a drawdown of 31%; rejected.
+
 ## The claim
 
 When the price ratio of Segro (`SGRO.L`) and Tritax Big Box (`BBOX.L`) moves far from the mean that it had in the year before a half year starts, it comes back to that same mean within the half year, often enough to pay for the times that it doesn't. So a rule that buys the cheap company and sells the dear one short, and that keeps the mean fixed, earns more than Treasury bills after costs.
@@ -65,3 +71,64 @@ The thesis is refuted if one of these is true:
 
 - The net Sharpe ratio over bills is at or below 0.
 - The round trips that close at the fixed mean gain less, in total and after costs, than the other round trips lose.
+
+## The result
+
+The harness says **rejected**. It ran on 2015-01-13 to 2026-12-31, 3,025 daily periods, as the second trial of its family. The figures are in US dollars, net of costs and before UK tax. The tax rules here don't cover short positions.
+
+| Metric | Strategy, net | Treasury bills |
+| --- | --- | --- |
+| Total | -20.6% | +29.6% |
+| A year | -1.9% | +2.2% |
+| Volatility | 6.4% | 0.2% |
+| Sharpe ratio over bills | -0.61 | none |
+| Max drawdown | -31.3% | 0.0% |
+
+Three deciding checks failed:
+
+- **Deflated Sharpe ratio:** 0.016, against the level of 0.95, over two trials.
+- **StepM:** it does not reject zero alpha at a family-wise error of 10%.
+- **Excess after costs:** the monthly Sharpe ratio over bills is -0.15, with a one-sided p of 0.78.
+
+The first trial's Sharpe ratio over bills is also -0.61, from December 2014 to December 2026. So the fixed mean made the rule no better.
+
+### The false closes went, and the losses stayed
+
+A scratch script added up the record's daily returns over each trade, with the cost of its close. A second script worked out the rule again from the stored prices, without the harness. It found the same 17 trades.
+
+| How it ended | Trades | Gained, net | Lost, net | Sum of returns |
+| --- | --- | --- | --- | --- |
+| The spread was back at the fixed mean | 4 | 4 | 0 | +2.9% |
+| The half year ended | 12 | 1 | 11 | -29.5% |
+| Still open on 2026-12-31 | 1 | 0 | 1 | -7.7% |
+
+- **A close at a fixed mean was a gain each time,** as the mechanism says. But it was a small gain, between 0.4% and 1.0% after costs. All four were between January and July 2023, after a year when the ratio had moved little.
+- **The prices mostly didn't come back.** In 13 of 17 trades the spread didn't reach the fixed mean while the trade was open. Do and Faff (2010) name this as the main cause of the decline in pairs trading. They give a share of 39% for 1989 to 2002, and here it is 76%.
+- **The rule took the same losing side again and again.** From January 2017 to July 2020 it sold Segro short in six trades in a row, and each one lost. They lost 21.3% in sum. Segro's price went from 3.2 times Tritax's to 6.3 times. Each new half year measured a new mean, and the ratio left that mean in the same direction.
+- **The last trade lost 7.7%.** It sold Segro short on 30 June 2026, after Segro's rise of 17% on 24 June. Without this trade the result is still a loss: the total before it is -14.0%.
+- **Costs are a large part, but not all of it.** They sum to 20.4% of the starting capital. Without them the book would have about kept its capital, while bills earned 29.6%.
+
+### Whether the thesis held
+
+**The thesis is refuted,** by both of its conditions:
+
+- **The Sharpe ratio over bills** is below 0.
+- **The trades that closed at the fixed mean** gained 2.9% in sum, and the others lost 37.2%.
+
+I expected one to two round trips a year, and there were 1.4. I expected a position in a third to a half of the weeks, and it was 52% of the days. I expected a Sharpe ratio between -0.3 and +0.2, and it was worse.
+
+All of the test is after the source's data end in June 2009. The harness's check after the source fails, with a mean excess over bills of -0.015% a day.
+
+### What it means for the family
+
+The first trial blamed the moving mean for its losses. That was the wrong cause. The moving mean only hid that the ratio had moved for good. These two companies are not close substitutes: the ratio followed a trend for three and a half years. A third trial on the same pair, with another window or threshold, would fit the rule to these 12 years. I don't suggest one. A fair test needs many pairs, with the companies that were bought or closed.
+
+## What it had to do without
+
+- **More pairs.** One pair can't show whether the rule works in general. The papers hold 20 or more.
+- **Cohorts that start each month.** The rule has one start each half year, so its result depends on January and July as the dates.
+- **Dividends in the spread.** The grammar's `ticker` reads prices only. The harness does pay and charge the dividends.
+- **The true borrow fee.** The short leg pays a default of 0.20% a year.
+- **The news.** The rule can't tell a move by one seller from a move with news behind it.
+
+I opened no literature issue, because both sources are already in `docs/literature/`.
