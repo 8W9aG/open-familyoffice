@@ -83,6 +83,7 @@ FUNDS: dict[str, Fund] = {
     "AGG": Fund(((date(2021, 3, 1), None),), "US4642872265"),
     "ANGL": Fund(((date(2012, 4, 11), date(2019, 4, 30)),), "US92189F4375"),
     "BKLN": Fund(((date(2022, 9, 1), None),), "US46138G5080"),
+    "BOTZ": Fund(((date(2019, 12, 1), None),), "US37954Y7159"),
     "DIV": Fund(((date(2013, 11, 1), None),), "US37950E2919"),
     "EEM": Fund(((date(2024, 9, 1), None),), "US4642872349"),
     "EWG": Fund(((date(2026, 9, 1), None),), "US4642868065"),
