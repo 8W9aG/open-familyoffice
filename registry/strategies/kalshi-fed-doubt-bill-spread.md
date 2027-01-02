@@ -1,5 +1,7 @@
 # Buy the side of the Fed threshold in doubt that the bill-to-fed-funds spread favours
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1222032625` (revise, prediction markets, daily, revising `kalshi-fed-doubt-bill-lead`). This unit is a new trial in the `kalshi-fed-bill-lead` family, so its spec names `family: kalshi-fed-bill-lead`. Because `kalshi-fed-doubt-bill-lead` took its idea from section 8 of the research report on `KALSHI-FED` (`docs/tickers/KALSHI-FED.md`, `data_through: 2026-12-14`), this revision also carries hindsight and counts as a trial in that family. This thesis was committed before any code was written or any backtest was run.
 
 ## In brief

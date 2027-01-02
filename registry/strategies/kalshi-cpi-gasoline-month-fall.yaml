@@ -24,5 +24,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
-    expected: "Fills on more of the 199 of 254 orders for no that found no later taker trade on their side within a day or before the next release, so more than 51 settled positions and a smaller share of the profit from the largest one."
+    expected: "Fills at the ask up to the available size, so more than 51 settled positions and a smaller share of the profit from the largest one."
     impact: medium

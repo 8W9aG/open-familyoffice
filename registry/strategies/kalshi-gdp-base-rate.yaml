@@ -23,7 +23,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each GDP market each day, in place of the later taker trades."
-    expected: "Equal stakes in each quarter. Only 131 of 3,163 orders filled, and two quarters took 64% of the money paid, so they decide the result."
+    expected: "Equal stakes in each quarter. 131 markets saw fills, and two quarters took 64% of the money paid, so they decide the result."
     impact: high
   - dataset: Survey of Professional Forecasters
     provider: Federal Reserve Bank of Philadelphia

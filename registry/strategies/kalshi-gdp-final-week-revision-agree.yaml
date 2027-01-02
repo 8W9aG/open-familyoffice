@@ -23,7 +23,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each GDP market in its last week, in place of the later taker trades."
-    expected: "Fills on more of the 47 orders, of which 31 found no later taker trade on their side, so that the exposure may come near the harness's least of 1%."
+    expected: "Fills at the ask up to the available size, so that the exposure may come near the harness's least of 1%."
     impact: high
   - dataset: Census Bureau's advance economic indicators report (goods trade and inventories), with its release dates
     provider: US Census Bureau

@@ -1,5 +1,7 @@
 # Follow a week's volume-weighted move in a Kalshi Fed, CPI or payrolls market when the rest of its ladder moved the same way
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1216233811`: a revise draw for a monthly strategy in the prediction markets market. It revises `kalshi-weekly-vwap-momentum`, as a new trial in the `kalshi-momentum` family. This thesis was written before any test.
 
 ## In brief
@@ -74,7 +76,7 @@ These figures differ a little from the earlier write-up's table, because this ru
 
 ## What it had to do without
 
-- Trades alone, not the order book. 712 of 877 orders found no later taker trade on their side within a day.
+- Trades alone, not the order book. The replay recorded 165 fills from 877 requests. The other 712 requests could include skipped repeats.
 - No news. The ladder is a test of news from the market's own prices, not from an outside source such as a CPI nowcast or an FOMC speech.
 - A short sample with no crisis, and only 17 Fed positions.
 

@@ -1,5 +1,7 @@
 # Bid as a maker for a favourite Kalshi Fed, CPI or payrolls side at its five-day low, between releases
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1208034031`: a revise draw for an hourly strategy in the prediction markets market. It revises `kalshi-quiet-dip-buy` as a new trial (the fourth) in the `kalshi-hourly-dip-buy` family. This thesis was written before any test.
 
 `kalshi-quiet-dip-buy` removed the final week before each release (`min_days` = 7) from `kalshi-hourly-dip-buy`. That moved in the direction its mechanism predicted: the loss per dollar staked narrowed from 9.9% to 3.2%, and settled positions won 53.6% of the time against a mean cost of 56.5c with the taker fee. Still, the unit was rejected. Three concrete failures drove that rejection:

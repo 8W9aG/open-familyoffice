@@ -21,7 +21,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each payrolls market each day, in place of trades alone."
-    expected: "Fills at the stake on the day of the signal. Here 144 of 3,272 orders filled, at later trades, so the money in each report followed the trades and not the stake."
+    expected: "Fills at the stake on the day of the signal. Here 144 markets saw fills, at later trades, so the money in each report followed the trades and not the stake."
     impact: high
   - dataset: flows from employment into unemployment (the CPS labour force status flows)
     provider: BLS

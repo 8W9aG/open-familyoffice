@@ -1,5 +1,7 @@
 # Buy the favourite side of Kalshi's quarterly GDP markets in their last three weeks
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1203183316`: an explore draw for a quarterly strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first. The contract replay doesn't read Polymarket yet (#1752). Kalshi's CPI, payrolls and Fed series already have many units. So this draw registers Kalshi's GDP series, `KXGDP`, as the ticker `KALSHI-GDP`. Its markets settle once a quarter, on the BEA's advance estimate. The strategy decides once a day, but it buys each market at most once, in the market's last 21 days, and holds it to its payout.
 
 ## In brief
@@ -66,7 +68,7 @@ The rule gave 1,742 orders, and 117 of them filled at later taker trades. A mark
 
 ## What it had to do without
 
-- **No order book.** An order fills only at later trades in which a taker bought the same side. 1,625 of 1,742 orders found no such trade. A quoted ask would fill more often, at a price that may be worse.
+- **No order book.** An order fills only at later trades in which a taker bought the same side. The replay recorded 117 fills from 1,742 requests. The other 1,625 requests could include skipped repeats. A quoted ask would fill more often, at a price that may be worse.
 - **Taker fills only.** The paper's makers earned more than its takers. A maker version needs the order book to know when its limit would fill.
 - **No independent nowcast.** The rule reads the favourite from Kalshi's own price. The Atlanta Fed's GDPNow nowcasts, kept as each was published, would let the rule buy only where the nowcast is far from the threshold and Kalshi's price is below the nowcast's probability.
 - **A short sample.** About 22 quarters, with about ten thresholds each.

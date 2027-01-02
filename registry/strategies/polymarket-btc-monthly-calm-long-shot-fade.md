@@ -1,5 +1,7 @@
 Draw `draw-1213043454`: an explore draw for a monthly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill (`open_familyoffice/data/markets/polymarket_prices.py`). `POLYMARKET-BTC-MONTHLY` is the draw's only monthly series with fewer than ten strategies, and no strategy on it reads Bitcoin's own price yet. So this unit trades it, with Coinbase's daily closes of Bitcoin (`coinbase-exchange`, `BTC-USD`) as the signal. This thesis was committed before any code was written or any test was run. Only the specs and the summaries of the six other units on this series were read first.
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 ## In brief
 
 - **Claim:** While Bitcoin is calm, the far strikes of Polymarket's monthly Bitcoin hit-price markets are priced too high, so their no side is too cheap.
@@ -66,7 +68,7 @@ In the first year, the no side earned about its cost and fee. After it, calm mon
 ## What the unit did without
 
 - **Each market's strike.** The contracts name no strike, so the rule can't compare a strike's distance from Bitcoin's price with the volatility. It uses a band of the yes price in place of a touch chance from a model.
-- **An order book.** The replay fills an order only at later taker trades on the no side. 995 of 1,131 orders found none.
+- **An order book.** The replay fills an order only at later taker trades on the no side. The replay recorded 136 fills from 1,131 requests. The other 995 requests could include skipped repeats.
 - **Implied volatility.** Bitcoin's option prices would give the volatility that the market expects for the rest of the month, in place of the last 30 days'.
 - **A short sample.** 136 positions in about two years, from 16 months with the signal on, and the months' outcomes are correlated across strikes.
 

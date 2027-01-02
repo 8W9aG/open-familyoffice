@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that copper's move in the quarter favours
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1219103610`: an explore draw for a daily strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin ideas in `docs/tickers/POLYMARKET-BTC-MONTHLY.md` need each market's strike, which the store doesn't keep, or were tested already. `KALSHI-GDP` is among the draw's suggested tickers. Its signal is copper, the COMEX front-month future (`yahoo-finance`'s `HG=F`), which no prediction-market strategy reads yet. The draw's suggested signal `norgate-futures` is a paid dataset that the project doesn't hold, so the rule reads Yahoo's front month in its place. The rule decides each day and holds each contract to its payout, as `kalshi-payrolls-two-year-yield` does at the daily horizon. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief
@@ -14,7 +16,7 @@ When copper rose 7.5% or more in a quarter, that quarter's US real GDP growth is
 
 ## The mechanism
 
-- **A deep market leads a thin one.** Wolfers and Zitzewitz (2004) find that a prediction market "responded to news about Iraq with a slight lag relative to deeper financial markets" (`docs/literature/prediction-markets-survey.md`). COMEX copper trades about 24 hours a day and prices industrial demand each day. Kalshi's GDP markets are thin: `kalshi-gdp-nowcast` found no later taker trade for 3,020 of 3,138 orders.
+- **A deep market leads a thin one.** Wolfers and Zitzewitz (2004) find that a prediction market "responded to news about Iraq with a slight lag relative to deeper financial markets" (`docs/literature/prediction-markets-survey.md`). COMEX copper trades about 24 hours a day and prices industrial demand each day. The 3,138 requests from `kalshi-gdp-nowcast` include repeats, so they cannot establish market depth.
 - **Copper moves with output.** Copper goes into building, wiring, machines and cars. Buyers of copper buy more when factories and builders are busy, so its price rises with the demand for goods. Traders call it "Dr. Copper" for this reason. Copper also moves with China's demand and with the dollar, so it is a noisy reading of US output.
 - **Who loses:** Kalshi GDP traders who price a quarter from the last print and from surveys, and who are slow to take in what the commodity market says in the same quarter.
 
@@ -70,7 +72,7 @@ The breakdown below comes from the same rule and the same fills. A scratch scrip
 ## What the unit had to do without
 
 - **A world copper price.** The rule reads Yahoo's COMEX front month (`HG=F`). Its roll is not adjusted in the signal, but the roll gaps are small against a 7.5% move. COMEX is a US market. The London Metal Exchange's price is the world benchmark, and it is less affected by US tariffs.
-- **The order book.** As for the other Kalshi GDP units, 3,544 of 3,653 orders found no later taker trade on their side. So the test reads 109 fills, not the market's full book.
+- **The order book.** The replay recorded 109 fills from 3,653 requests. The other 3,544 requests could include skipped repeats. So the test reads 109 fills, not the market's full book.
 - **A paid futures history.** The draw suggested `norgate-futures`, which the project doesn't hold.
 
 ## Literature

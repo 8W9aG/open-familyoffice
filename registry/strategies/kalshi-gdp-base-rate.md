@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that ten years of GDP growth favour, before the quarter ends
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1227191255`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series settle in a day or a month, not a quarter. The ideas from `docs/tickers/KALSHI-FED.md` already have units. So this unit trades `KALSHI-GDP`, the draw's quarterly contract series. Its signal is the past of real GDP growth itself (FRED's `GDPC1`), which no unit reads yet. This thesis is committed before any code is written and before any backtest is run. No price of a GDP market was read first.
 
 ## In brief
