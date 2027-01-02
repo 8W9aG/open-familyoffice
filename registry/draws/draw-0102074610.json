@@ -1,0 +1,17 @@
+{
+  "id": "draw-0102074610",
+  "drawn_at": "2027-01-02T07:46:10.993009+00:00",
+  "seed": 993009,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": "fourteen-sources-serve-first",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": null,
+  "branch": "experiment/draw-0102074610"
+}
