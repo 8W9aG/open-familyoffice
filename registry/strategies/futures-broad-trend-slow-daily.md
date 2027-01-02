@@ -74,3 +74,7 @@ All three cited sources already have full reviews in `docs/literature/`:
 - Moskowitz, Ooi, and Pedersen (2012): `docs/literature/time-series-momentum.md`
 
 We opened no new literature issues.
+
+## Note of 2027-01-02: a second trial
+
+`futures-broad-trend-few-rolls-daily` revises this unit, as trial 2 of its family (`draw-0102075826`). It leaves out the five contracts that roll most often, and it starts only when the universe is listed. It is rejected too. This unit's deflated Sharpe ratio now counts two trials, and its verdict stays rejected.

@@ -1,0 +1,17 @@
+{
+  "id": "draw-0102075826",
+  "drawn_at": "2027-01-02T07:58:26.853268+00:00",
+  "seed": 853268,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "daily",
+  "unit": "futures-broad-trend-slow-daily",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 1.0,
+  "branch": "experiment/draw-0102075826"
+}
