@@ -12,5 +12,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes in each Fed, CPI and payrolls market, at each time, in place of trades alone."
-    expected: "Lows and jumps read from the quotes, not from one small trade, and fills at the ask for the orders that found no later taker trade on their side. Most of each member's orders didn't fill, so the sleeves' exposures, and the weights that HRP reads from them, could change a lot."
+    expected: "Lows and jumps read from the quotes, not from one small trade, and fills at the ask up to the available size. With quoted sizes the sleeves' exposures, and the weights that HRP reads from them, could change a lot."
     impact: high

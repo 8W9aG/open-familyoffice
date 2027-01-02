@@ -19,5 +19,5 @@ wanted:
     provider: a third-party archive of Polymarket's order book
     access: paid
     adds: "The best bid and ask with their sizes at each decision and at each sale, in place of fills at later taker trades."
-    expected: "The cost of the second crossing, which a sale after a week pays and a payout doesn't, and fills for the orders that found no later taker trade on their side."
+    expected: "The cost of the second crossing, which a sale after a week pays and a payout doesn't, and fills up to the available size."
     impact: high

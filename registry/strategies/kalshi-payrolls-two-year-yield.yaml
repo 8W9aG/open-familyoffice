@@ -21,7 +21,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each payrolls market each day, in place of trades alone."
-    expected: "Fills at the stake on the day of the signal. Here 226 of 909 orders filled, at later trades, so the mean gross exposure was 0.38% and the harness rejected the rule on that alone."
+    expected: "Fills at the stake on the day of the signal. Here 226 markets saw fills, at later trades, so the mean gross exposure was 0.38% and the harness rejected the rule on that alone."
     impact: high
   - dataset: economic consensus forecasts
     provider: a survey such as Bloomberg's or Trading Economics'

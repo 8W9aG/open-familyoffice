@@ -22,7 +22,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each payrolls market each day, in place of later taker trades alone."
-    expected: "Fills at the quoted ask on the day of the signal on the 201 of 298 orders that found no later same-day taker trade."
+    expected: "Fills at the quoted ask on the day of the signal up to the available size."
     impact: high
   - dataset: Gilchrist-Zakrajšek excess bond premium (monthly EBP)
     provider: Federal Reserve Board

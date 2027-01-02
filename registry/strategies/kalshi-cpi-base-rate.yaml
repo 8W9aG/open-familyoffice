@@ -22,5 +22,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each CPI market at each decision, in place of fills at later taker trades."
-    expected: "Fills at the decision's own price. Here 2,643 of 2,847 orders found no later taker trade on their side, so the money in a release depended on who traded after the decision."
+    expected: "Fills at the decision's own price. The money in a release depended on who traded after the decision."
     impact: medium

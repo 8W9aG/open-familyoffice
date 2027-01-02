@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that the stock market's move in the quarter before favours
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1212113309`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series settle in a day or a month, not a quarter. So this unit trades `KALSHI-GDP`, the draw's quarterly contract series. This thesis is committed before any code is written and before any backtest is run.
 
 This unit is a new trial in the `kalshi-gdp-stock-quarter` family. That unit read the stock market's move in the same quarter that a GDP market resolves on. This unit reads the move in the quarter before it, which is fully known before the resolved quarter starts. The mechanism is close to the first unit's, so the deflated Sharpe ratio must count both trials, and the spec names the family.
@@ -64,7 +66,7 @@ Each day at the replay's decision time, read `yahoo-finance`'s `SPY` daily bars 
 
 ## What the unit had to do without
 
-- **Fills.** Kalshi's GDP markets trade little, and the replay fills an order only at a later taker trade on its side. 4,516 of 4,611 orders found none. The historical order book, in `wanted`, would fill at the quotes.
+- **Fills.** Kalshi's GDP markets trade little, and the replay fills an order only at a later taker trade on its side. The replay recorded 95 fills from 4,611 requests. The other 4,516 requests could include skipped repeats. The historical order book, in `wanted`, would fill at the quotes.
 - **A long sample.** Kalshi's GDP markets start in 2021, so the sample holds about 20 quarters, and 4 falls of the signal, 3 of them in one year.
 - **The index itself.** The rule reads `SPY`'s close, which isn't adjusted for dividends (#2527). That takes about 0.3% from each quarter's move, small against the 5% level.
 - **A review of Fama (1990).** The lead of stock returns over output is the thesis's own step, as no page in `docs/literature/` reviews the paper yet.

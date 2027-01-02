@@ -1,5 +1,7 @@
 # Fade a day's large price move in Kalshi's Fed, CPI and payrolls markets
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 ## In brief
 
 - **Claim:** A day's 10c move in a Kalshi Fed, CPI or payrolls market goes too far, so the side against it is too cheap.

@@ -20,7 +20,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each GDP market each day, in place of the later taker trades."
-    expected: "Fills on the 3,235 of 3,340 orders that found no later taker trade on their side, so that the exposure passes the harness's least of 1% and the test has power."
+    expected: "Measure the dollars available at the ask on each eligible GDP market and compare exposure with the replay. The 3,340 requests include repeats after purchase."
     impact: high
   - dataset: S&P 500 index (SP500) with no vintages
     provider: S&P Dow Jones Indices, through FRED

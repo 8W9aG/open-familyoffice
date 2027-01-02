@@ -18,7 +18,7 @@ wanted:
     provider: a third-party archive of Polymarket's order book
     access: paid
     adds: "The best bid and ask with their sizes at each decision, in place of the last trade, so an order fills at the quoted ask and not only at a later taker's trade."
-    expected: "Fills on the 8 of 37 orders that found no later taker trade on their side, which is the side that takers were not buying, and a test as a maker who doesn't pay the taker's fee."
+    expected: "Fills up to the quoted size on the side takers avoided, and a test as a maker who doesn't pay the taker's fee."
     impact: high
   - dataset: Bitcoin's minute bars from Coinbase or Binance
     provider: Coinbase

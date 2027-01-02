@@ -28,5 +28,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each Fed market's life, in place of trades alone."
-    expected: "Fills on the 1,227 of 1,292 orders that found no later taker trade on their side, so that the exposure passes the harness's least of 1%."
+    expected: "Test whether the size at the ask allows 1% exposure."
     impact: high

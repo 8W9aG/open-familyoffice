@@ -1,5 +1,7 @@
 # Follow a week's large move in Kalshi's CPI markets when the month's seasonally adjusted gasoline price moved the same way
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1211192507`: a revise draw for a monthly strategy in the prediction markets market, on `kalshi-cpi-gasoline-momentum`. This thesis was written before any test. It is a new trial in the `kalshi-momentum` family.
 
 `kalshi-cpi-gasoline-momentum` followed a week's 15c move in a Kalshi CPI market when the newest weekly change of the retail gasoline price had the same sign. It was rejected: Sharpe +1.10 and +8.2% a year against bills' +3.7%, but a deflated Sharpe ratio of 0.935 against the level of 0.95. Its filter raised the return on each dollar staked only from +24.9% to +27.4%. Two later trials replaced gasoline with the Cleveland Fed's nowcast (`kalshi-cpi-nowcast-momentum`, `kalshi-cpi-nowcast-gap`), and both earned less on each dollar than no filter.
@@ -81,7 +83,7 @@ For the first time in this family, the yes side earned more than the no side. Wi
 ## What it had to do without
 
 - An official seasonal factor for gasoline. The rule takes the mean change of the same calendar month in the 10 years before. The BLS's own factors for motor fuel would be closer to the number that the CPI reports.
-- The order book. Only trades are stored, so an order can fill only up to the size of later trades, at their prices. 432 of 558 orders found no later taker trade on their side within a day. One fill at 5c, on a day of very low prices, makes almost half of the profit.
+- The order book. Only trades are stored, so an order can fill only up to the size of later trades, at their prices. The replay recorded 126 fills from 558 requests. The other 432 requests could include skipped repeats. One fill at 5c, on a day of very low prices, makes almost half of the profit.
 - A long sample. It has no crisis, and 122 positions in 49 months.
 
 ## Literature

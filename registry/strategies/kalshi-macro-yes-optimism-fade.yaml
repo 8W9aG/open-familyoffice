@@ -18,7 +18,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each market's last 30 days, in place of trades alone."
-    expected: "A fill for the 6,606 of 7,037 orders that found no later taker trade on the no side, so that the exposure grows past 2.27% and the edge is measured on every mid-priced market, not only on the liquid ones."
+    expected: "A fill at the ask up to the available size, so that the exposure grows past 2.27% and the edge is measured on every mid-priced market, not only on the liquid ones."
     impact: high
   - dataset: single-name event markets
     provider: Kalshi

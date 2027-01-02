@@ -1,3 +1,5 @@
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 ## In brief
 
 - **Claim:** The family's taker-flow fade earns money on Polymarket's yearly Bitcoin markets, on days far from the close that no member traded.
