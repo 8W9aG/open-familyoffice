@@ -44,7 +44,7 @@ For an individual, the project's `open_familyoffice/costs/tax.py` matches UK sal
 The 28 February 2017 Form 10-K identifies the last public leadership team.
 
 - Michael R. Davin joined as CEO, president and director in September 2003 and became chair in October 2004. His 11 August 2005 S-1 biography describes cofounding Cutera and leading worldwide sales and strategic development there from 1998 to 2003. He resumed the presidency as Timothy Baker announced his retirement plans on 25 May 2016.
-- The 13 September 2016 Item 5.02 filing records the board's 6 September selection of Stephen J. Webber as executive vice president starting in October, with succession to Baker as CFO, treasurer and accounting chief planned for November. Webber had spent 19 years at EMC, rising to senior vice president of finance and operations for global enterprise services, then served as Virtustream CFO from August 2015 to September 2016.
+- The 13 September 2016 Item 5.02 filing records the board's 6 September selection of Stephen J. Webber as executive vice president starting in October. The board planned for him to succeed Baker as CFO, treasurer and accounting chief in November. Webber had spent 19 years at EMC, rising to senior vice president of finance and operations for global enterprise services. He then served as Virtustream CFO from August 2015 to September 2016.
 
 The February 10-K describes the Rosenfeld suit against all directors, including Davin, over valuation and tender disclosures. These were allegations. The 22 March closing filing says the directors resigned and officers continued. The records reviewed do not establish individual enforcement findings, restatements or performance attributable to either man at earlier employers. Our `sec-insiders` copy has no Form 4 for either under CIK 885306 through 23 March 2017. Their purchases and sales are unknown.
 
@@ -54,7 +54,7 @@ The February 10-K describes the Rosenfeld suit against all directors, including 
 
 **Hindsight.** The 12 April 2016 `alpha-vantage-listing-fees` observation uses the first stored day as the listing date. That puts its estimated annual borrow cost of 4.06% near day 100 of the file, over ten years after flotation. The estimate uses option quotes, can include expected dividends and becomes available a day later. It cannot confirm a locate.
 
-The closing 8-K records a suspension request. Volume drops to 214 shares on 22 March and zero on 23 March. Keep those rows for reconciling the profile and exclude them from assumed regular fills. A high priority paid source would be CRSP's US Stock Database for permanent identifiers, earlier history and delisting returns. Check the first date against the prospectus and reconcile cash proceeds before testing.
+The closing 8-K records a suspension request. Volume drops to 214 shares on 22 March and zero on 23 March. Keep those rows for reconciling the profile and exclude them from assumed regular fills. A high priority paid source would be CRSP's US Stock Database for permanent identifiers, earlier history and delisting returns. Confirm the first date against the prospectus and reconcile cash proceeds before testing.
 
 ## 4. How it behaves
 
@@ -62,7 +62,7 @@ Across 270 returns the annualised return was 45.16% with 46.99% volatility and a
 
 Skew was 2.51 and kurtosis 25.85. Hill estimates of 2.47 ± 0.66 below and 2.56 ± 0.68 above offer little precision about tail differences. Raw correlations at lags 1, 5 and 21 were −0.056, 0.001 and −0.019 against a standard error of 0.061. Absolute returns showed more persistence at one day (0.111).
 
-Monday averaged +0.471% and Friday −0.230%. February averaged +0.998% and October −0.869%, with no November observations. The offer alone makes a recurring February effect hard to assess. The VIX and Treasury slope model assigned 87% of returns to condition 1 (mean +0.311%), 34 to condition 2 (−0.318%) and only one to condition 4 (−4.382%). There is too little stress history to infer protection.
+Monday averaged +0.471% and Friday −0.230%. February averaged +0.998% and October −0.869%, with no November observations. The offer alone makes a recurring February effect hard to assess. The VIX and Treasury slope model assigned 87% of returns to condition 1 (mean +0.311%). It assigned 34 to condition 2 (−0.318%) and only one to condition 4 (−4.382%). There is too little stress history to infer protection.
 
 Correlation and beta were 0.334 and 1.36 for `SPY`, −0.059 and −0.97 for `AGG`, −0.092 and −0.31 for `GLD`, and 0.063 and 0.07 for `BTC-USD`. The latest graph has no usable edge.
 
@@ -104,4 +104,4 @@ By the final row the cash acquisition was complete. Through June 2017 the remain
 ## 8. Ideas
 
 - Use the 2005 Form 10-K discrepancy to test `new-listings-short-drift` on subsequent listings with independently confirmed first trades. Keep the original hedges and costs. Reject the claim that the short earns excess returns if the verified cohort fails to beat bills after costs. data_through: 2017-03-23
-- Following [Mitchell and Pulvino](../literature/merger-arbitrage-risk.md), buy later cash tender targets at the close of the session after announcement and hold to payment or the session after cancellation. Include failed bids and settlement delays. Reject the premium if net returns fail to beat bills after accounting for downside market exposure. data_through: 2017-03-23
+- Following [Mitchell and Pulvino](../literature/merger-arbitrage-risk.md), buy later cash tender targets at the close of the session after announcement. Hold to payment or the session after cancellation. Include failed bids and settlement delays. Reject the premium if net returns fail to beat bills after accounting for downside market exposure. data_through: 2017-03-23
