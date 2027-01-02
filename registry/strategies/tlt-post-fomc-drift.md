@@ -6,7 +6,7 @@ Draw `draw-1224131119`: an explore draw for an hourly strategy in the bonds mark
 
 - **Claim:** Long-term Treasuries go on moving in the direction of their own reaction to each FOMC statement.
 - **Rule:** Hold TLT for ten sessions after each scheduled statement, long after a two-hour rise and short after a fall, else bills.
-- **Result:** Sharpe +0.04 and +1.8% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 35%; rejected.
+- **Result:** Sharpe +0.02 and +1.7% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 35%; rejected.
 
 ## The claim
 
@@ -108,3 +108,7 @@ The test's power is low. Ten sessions of `TLT` spread widely, so one standard er
 ## Literature
 
 No new issue was opened. #1139 already asks for the review of Brooks, Katz and Lustig (2018), and for whether a signed rule can be tested. This unit is one answer to that question.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from +1.79% to +1.67%, and the daily Sharpe ratio over bills went from +0.037 to +0.022. The data also changed between the two runs, so the correction is not the only cause. The figures above, other than those in the summary, are from earlier runs.

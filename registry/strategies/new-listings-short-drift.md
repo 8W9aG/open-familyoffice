@@ -6,7 +6,7 @@ Issue #4865. This rule revises [`new-listings-short`](new-listings-short.md). Th
 
 - **Claim:** a new stock falls from day 100 to day 200 after its listing, and a rule that trades each position twice keeps most of the fall.
 - **Rule:** it sells such a stock short at day 100 with a hedge in IWM and QQQ, lets the position drift, and closes it at day 200.
-- **Result:** 5.1% a year against bills' 2.6% from 1992 to 2026, with a drawdown of 30.8%, and no positions before October 2009; candidate.
+- **Result:** 5.1% a year against bills' 2.6% from 1992 to 2026, with a drawdown of 30.9%, and no positions before October 2009; candidate.
 
 ## The claim
 
