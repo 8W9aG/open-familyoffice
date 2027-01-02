@@ -2,6 +2,12 @@
 
 Draw `draw-0102021628`: an explore draw for a quarterly strategy in the options market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Debt of households and firms builds up before a crisis while puts are cheap, so buy puts then and sell calls otherwise.
+- **Rule:** Each quarter, hold `CBOE-PPUT` while the nonfinancial leverage subindex is above its five-year mean, and `CBOE-BXMD` otherwise.
+- **Result:** Sharpe +0.51 against +0.51 for the two in equal shares from 1986 to 2026, with a drawdown of 42% against 46%; candidate.
+
 ## The claim
 
 Let the debt of US households and firms choose the side of an option trade on the S&P 500. At the start of each quarter, read the Chicago Fed's nonfinancial leverage subindex. While its newest value is above its mean of the last 260 weekly values, hold `CBOE-PPUT`, the S&P 500 with a one-month 95% put bought each month. Otherwise hold `CBOE-BXMD`, the S&P 500 with a one-month 30-delta call sold each month. This earns a higher net Sharpe ratio than the two held in equal shares.
@@ -56,3 +62,52 @@ The thesis is refuted if any of these is true:
 - The net Sharpe ratio is not above that of the two in equal shares.
 - `CBOE-PPUT` does not earn more against `CBOE-BXMD` in the quarters when the rule holds it than in the other quarters.
 - That gap is not above zero from 2013 on, where the signal is real-time. Then the result rests on revised values.
+
+## The test
+
+`scripts/backtest.py option-side-nonfinancial-leverage`, on daily bars from 1986-07-02 to 2026-12-31 (10,198 periods). It is one trial, and nothing was tuned. The harness read `NFCINONFINLEVERAGE` with every vintage that ALFRED, FRED's archive, keeps. The first is of 2012-11-28. Each earlier value counts from an estimated release date. The book held both indices in equal shares until its first quarterly decision, in October 1986.
+
+| | The rule | Equal shares, bought and held |
+| --- | --- | --- |
+| Return a year | +9.37% | +9.31% |
+| Sharpe ratio over bills | +0.506 | +0.507 |
+| Maximum drawdown | 42.1% | 45.5% |
+
+The label `candidate` says only that the rule earned more than bills, because it always holds stocks. The rule fails the check on its excess over the benchmark (one-sided p 0.91), and it does not qualify for the shared pool.
+
+## Did the thesis hold?
+
+**No.** Two of its three tests fail.
+
+| The thesis needs | Did it hold? |
+| --- | --- |
+| A Sharpe ratio above that of equal shares | No: +0.506 against +0.507 |
+| `CBOE-PPUT` earns more against `CBOE-BXMD` in the rule's put quarters than in its call quarters | Barely: by 0.9 bp a day (90% interval −0.7 to +2.4) |
+| That gap is above zero from 2013 on, with real-time data | No: −0.4 bp a day (90% interval −3.6 to +2.9) |
+
+The gaps come from the two indices before the registry's costs, from October 1986. Each interval resamples whole quarters.
+
+The rule made nine switches, the first of them from equal shares:
+
+| Quarters | The rule held | `CBOE-PPUT` | `CBOE-BXMD` |
+| --- | --- | --- | --- |
+| 1986 Q4 to 1988 Q3 | puts | +24% | +28% |
+| 1988 Q4 to 1994 Q2 | calls | +56% | +114% |
+| 1994 Q3 to 2001 Q4 | puts | +118% | +205% |
+| 2002 Q1 to 2004 Q4 | calls | +4% | +21% |
+| 2005 Q1 to 2009 Q1 | puts | −22% | −16% |
+| 2009 Q2 to 2013 Q3 | calls | +79% | +105% |
+| 2013 Q4 to 2020 Q4 | puts | +131% | +87% |
+| 2021 Q1 to 2022 Q3 | calls | −6% | −4% |
+| 2022 Q4 to 2026 Q4 | puts | +71% | +93% |
+
+- **The warning came on time, and the puts still lost.** The rule held puts from 2005 through the crisis of 2008. `CBOE-PPUT` lost more than `CBOE-BXMD` over that span. It also lost more against it in the spans with the falls of 1987 and of 2000 to 2001.
+- **Only one put span paid.** From late 2013 to 2020, bought puts beat sold calls. Stocks rose for most of those years, and the sold call gave up part of the rise. That is a gain from the direction of stocks, and not from cheap puts.
+- **After the source's date, the rule only matches its benchmark.** From 2013 on, its Sharpe ratio of returns is +0.90 against +0.88. It held puts for 82% of those days, so the span says little about the signal.
+
+## What the unit had to do without
+
+- **Vintages before November 2012.** The first 26 years rest on values that were computed later.
+- **Independent cycles.** Nine switches in 40 years can't separate a small edge from luck.
+- **Option prices.** The repo holds no long history of S&P 500 option quotes. So the test can't say whether puts were cheap in the build-up. It sees only what the two indices earned.
+- **Live history of the indices.** Cboe computed part of both indices' history after the fact.
