@@ -10,16 +10,20 @@ proposal timestamp is ``expirationTime - liveness``.
 from __future__ import annotations
 
 import json
+import urllib.error
 import urllib.request
 from collections.abc import Callable
 from datetime import UTC, datetime
+from email.message import Message
 from typing import Any
 
+from open_familyoffice.betting.prediction_series import TOO_MANY, patient
 from open_familyoffice.data.markets import web
 
 PROPOSED = "proposed"  # the bar field recording an on-chain UMA outcome proposal
 RPC_URL = "https://polygon.drpc.org"  # keyless Polygon JSON-RPC endpoint
 RPC_TIMEOUT = 30  # seconds to wait for one RPC response
+LIMIT_EXCEEDED = -32005  # the JSON-RPC error code of a rate limit (EIP-1474)
 # Topic0 of UMA's RequestPrice(address,bytes32,uint256,bytes,address,uint256,uint256) event.
 REQUEST_PRICE_TOPIC = "0xf1679315ff325c257a944e0ca1bfe7b26616039e9511f9610d4ba3eca851027b"
 # First 4 bytes of keccak256("getRequest(address,bytes32,uint256,bytes)").
@@ -34,8 +38,11 @@ _EXPIRATION_WORD = 13  # Request.expirationTime slot in the returned struct
 Rpc = Callable[[str, list[Any]], Any]  # calls one Polygon JSON-RPC method
 
 
-def rpc(method: str, params: list[Any], url: str = RPC_URL) -> Any:
-    """Call one Polygon JSON-RPC method and return its ``result`` field.
+def _once(method: str, params: list[Any], url: str) -> Any:
+    """Call one Polygon JSON-RPC method once and return its ``result`` field.
+
+    A provider can report an error in a reply with HTTP status 200. Such a reply has no
+    ``result``, so it must not read as a null one, which means "no such record" (#5220).
 
     Args:
         method: The JSON-RPC method name, such as ``eth_call``.
@@ -43,7 +50,12 @@ def rpc(method: str, params: list[Any], url: str = RPC_URL) -> Any:
         url: The Polygon RPC endpoint URL.
 
     Returns:
-        The decoded ``result`` value, or None when absent.
+        The decoded ``result`` value, or None when it is null.
+
+    Raises:
+        urllib.error.HTTPError: The HTTP status is an error, or the reply's error is a rate
+            limit (:data:`LIMIT_EXCEEDED`), which is raised as a 429.
+        RuntimeError: The reply has any other error, or has no ``result``.
     """
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     # urllib normalises header names, so their case is equivalent.
@@ -54,7 +66,30 @@ def rpc(method: str, params: list[Any], url: str = RPC_URL) -> Any:
     request = urllib.request.Request(url, data=body, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=RPC_TIMEOUT) as response:  # noqa: S310 (a fixed https URL)
         raw = web.read(response, url)
-    return json.loads(raw).get("result")
+    reply = json.loads(raw)
+    error = reply.get("error")
+    if error is None and "result" in reply:
+        return reply["result"]
+    what = f"{url} {method}: {web.note(reply)}"
+    if isinstance(error, dict) and error.get("code") == LIMIT_EXCEEDED:
+        raise urllib.error.HTTPError(url, TOO_MANY, what, Message(), None)
+    raise RuntimeError(f"no result from {what}")
+
+
+def rpc(method: str, params: list[Any], url: str = RPC_URL) -> Any:
+    """Call one Polygon JSON-RPC method, and try again after each wait on a rate limit.
+
+    Args:
+        method: The JSON-RPC method name, such as ``eth_call``.
+        params: The positional JSON-RPC parameters.
+        url: The Polygon RPC endpoint URL.
+
+    Returns:
+        The decoded ``result`` value, or None when it is null. Any error of :func:`_once`,
+        or a rate limit after the last wait, is raised. So a market whose lookup fails is not
+        recorded, and the next pull asks again.
+    """
+    return patient(lambda at: _once(method, params, at))(url)
 
 
 def _request_calldata(log: dict[str, Any]) -> tuple[str, str]:
@@ -86,7 +121,8 @@ def _decode_proposal(raw: str | None) -> datetime | None:
         raw: Hex-encoded return data from ``eth_call``, or None.
 
     Returns:
-        The UTC proposal time, or None when unproposed or malformed.
+        The UTC proposal time, or None when unproposed or malformed, such as an expiration
+        out of the range of a timestamp.
     """
     if not raw or len(raw) < 2 + _REQUEST_WORDS * _WORD * 2:
         return None
@@ -95,7 +131,10 @@ def _decode_proposal(raw: str | None) -> datetime | None:
     expiration = int.from_bytes(out[_EXPIRATION_WORD * _WORD : (_EXPIRATION_WORD + 1) * _WORD])
     if not expiration:
         return None
-    return datetime.fromtimestamp(expiration - (custom_liveness or DEFAULT_LIVENESS), UTC)
+    try:
+        return datetime.fromtimestamp(expiration - (custom_liveness or DEFAULT_LIVENESS), UTC)
+    except (OverflowError, ValueError, OSError):  # which one depends on the size and platform
+        return None
 
 
 def proposal_time(resolution: dict[str, Any] | None, call: Rpc = rpc) -> datetime | None:
