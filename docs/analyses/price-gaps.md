@@ -16,7 +16,7 @@ A quote change alone cannot prove that a holder could trade or that the share su
 ## Filing checks
 
 Each symbol links to the filing or exchange notice. Keep the registry unchanged in this audit.
-The strongest candidates for date limits are AMPG and TRAW. Check their consumers before altering the windows.
+The strongest candidates for date limits are AMPG and TRAW. Check their consumers before changing the windows.
 
 | Symbol | Flags | Evidence and limits |
 | --- | ---: | --- |
@@ -29,7 +29,7 @@ The strongest candidates for date limits are AMPG and TRAW. Check their consumer
 | [OPXA](https://www.sec.gov/Archives/edgar/data/1069308/000115752305007283/a4948943.txt) | 1 | The ninefold drop on 2004-05-11 falls in the month of the PharmaFrontiers reverse acquisition. The exchange ratio needs separate proof. |
 | [PVCT](https://www.sec.gov/Archives/edgar/data/315545/000107878202000085/ppi8kex99.htm) | 8 | The 2000–01 flags predate the 2002 reorganization agreement. Treat these as possible predecessor quotes. |
 | [SONN](https://www.sec.gov/Archives/edgar/data/1106838/000149315220005741/ex3-3.htm) | 2 | The 2006 and 2009 flags fall in the Chanticleer period. A name change alone gives no reason to split the series. |
-| [TNLX](https://www.sec.gov/Archives/edgar/data/99106/000110465926015115/R1.htm) | 6 | Trans-Lux still reported common shares in 2026. The filing cannot validate the six individual prices in 2022–26. |
+| [TNLX](https://www.sec.gov/Archives/edgar/data/99106/000110465926015115/R1.htm) | 6 | Trans-Lux still reported common shares in 2026. The filing cannot check the six individual prices in 2022–26. |
 | [TRAW](https://www.sec.gov/Archives/edgar/data/1130598/000104746914002718/R25.htm) | 2 | ONTX began trading on 2013-07-25 after 2,222 empty bars. Reject the 2002 quote and the return into the IPO. |
 | [WCRS](https://www.sec.gov/Archives/edgar/data/1363958/000114420414042255/v383601_8k.htm) | 2 | A June 2014 one-for-20 reverse split roughly explains $0.16 to $3.50 in July. It cannot explain July 2012. |
 | [WLMSQ](https://www.sec.gov/Archives/edgar/data/1143313/000114331323000048/ruleprovisionnotice.htm) | 3 | NYSE American removed the stock in 2023. The three late 2024 moves between tiny prices do not prove cancellation. |
