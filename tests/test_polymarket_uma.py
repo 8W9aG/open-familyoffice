@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import io
 import json
+import urllib.error
 from datetime import UTC, datetime
 
 import pytest
 
+from open_familyoffice.betting import prediction_series
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.prediction import uma as polymarket_uma
 
@@ -70,6 +72,71 @@ def test_rpc_posts_json_rpc_payload_and_returns_result(monkeypatch):
     monkeypatch.setattr(web, "MAX_BYTES", 5)
     with pytest.raises(ValueError, match=polymarket_uma.RPC_URL):
         polymarket_uma.rpc("eth_call", [])
+
+
+LIMITED = {"error": {"code": -32005, "message": "rate limit exceeded"}}
+RESOLVED = {"status": "resolved", "transaction_hash": TX_HASH}
+
+
+def _answers(monkeypatch, *replies):
+    """Give each reply in turn to the RPC's requests. Returns the pauses between them."""
+    left, slept = list(replies), []
+
+    def urlopen(_request, timeout):
+        reply = left.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return io.BytesIO(json.dumps({"jsonrpc": "2.0", "id": 1} | reply).encode())
+
+    monkeypatch.setattr(polymarket_uma.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(prediction_series.time, "sleep", slept.append)
+    return slept
+
+
+def test_a_null_result_is_no_receipt(monkeypatch):
+    slept = _answers(monkeypatch, {"result": None}, {"result": None, "error": None})
+    assert polymarket_uma.rpc("eth_call", []) is None
+    assert polymarket_uma.proposal_time(RESOLVED) is None
+    assert slept == []
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        {"error": {"code": 3, "message": "execution reverted"}},
+        {"error": {"message": "execution reverted"}, "result": None},
+        {"error": "execution reverted"},
+        {"note": "execution reverted"},  # neither an error nor a result
+    ],
+)
+def test_a_reply_with_an_error_or_no_result_raises_at_once(monkeypatch, reply):
+    slept = _answers(monkeypatch, reply)
+    where = f"^no result from {polymarket_uma.RPC_URL} eth_getTransactionReceipt: "
+    with pytest.raises(RuntimeError, match=where + ".*execution reverted"):
+        polymarket_uma.proposal_time(RESOLVED)
+    assert slept == []
+
+
+def test_a_rate_limit_is_tried_again_in_either_form(monkeypatch):
+    busy = urllib.error.HTTPError("https://x", 429, "no", None, None)  # type: ignore[arg-type]
+    slept = _answers(monkeypatch, LIMITED, busy, {"result": "0x1"})
+    assert polymarket_uma.rpc("eth_call", []) == "0x1"
+    assert slept == list(prediction_series.WAITS[:2])
+
+
+def test_a_rate_limit_after_the_last_wait_raises(monkeypatch):
+    slept = _answers(monkeypatch, *[LIMITED] * (len(prediction_series.WAITS) + 1))
+    with pytest.raises(urllib.error.HTTPError, match="rate limit exceeded") as caught:
+        polymarket_uma.proposal_time(RESOLVED)
+    assert caught.value.code == 429 and caught.value.url == polymarket_uma.RPC_URL
+    assert "eth_getTransactionReceipt" in str(caught.value)
+    assert slept == list(prediction_series.WAITS)
+
+
+# Each size fails in its own way: a year after 9999, and a number too large for the platform.
+@pytest.mark.parametrize("expiration", [10**12, 2**62, 2**256 - 1])
+def test_an_expiration_out_of_range_gives_none(expiration):
+    assert polymarket_uma._decode_proposal(_request_reply(expiration)) is None
 
 
 def test_request_calldata_encodes_selector_and_ancillary_bytes():
