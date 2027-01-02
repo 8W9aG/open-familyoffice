@@ -77,6 +77,8 @@ The test: `scripts/backtest.py eurusd-post-ecb-drift-buffered --family`, on hour
 | To 2008-10-29 | 66 | +3.1 | +0.20 | 47% |
 | After it | 170 | +19.0 | +2.05 | 57% |
 
+**Note, 2027-01-02.** [`audusd-post-rba-drift`](audusd-post-rba-drift.md) put the same rule on the Australian dollar after RBA decisions, and it joined this family. The returns here did not change. Over 3 trials the deflated Sharpe ratio is 0.707, and the StepM check no longer passes. The verdict is still `rejected`. The Australian dollar showed no drift, so the second central bank does not support this claim.
+
 ## Did the thesis hold?
 
 **It was not refuted, and it was not shown.** The Sharpe ratio over bills is above 0 and the rule beat most random entries, so neither refuting result came. But the verdict is rejected, and the t-statistic of the mean position is +1.83.
