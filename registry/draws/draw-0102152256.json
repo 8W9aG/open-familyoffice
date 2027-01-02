@@ -1,0 +1,17 @@
+{
+  "id": "draw-0102152256",
+  "drawn_at": "2027-01-02T15:22:56.388898+00:00",
+  "seed": 388898,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "real estate",
+  "horizon": "hourly",
+  "unit": "vnq-late-selloff-rebound-hourly",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 0.4082482904638631,
+  "branch": "experiment/draw-0102152256"
+}
