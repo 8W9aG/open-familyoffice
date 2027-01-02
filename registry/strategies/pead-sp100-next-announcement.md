@@ -116,3 +116,19 @@ Before, `sec-edgar` held only the releases in EDGAR's list of recent filings. Fo
 | Deflated Sharpe ratio | 0.024 | 0.457 |
 
 Part of the earlier loss came from the missing releases. The rule can hold a member only from 80 to 100 days after a release, and it is in the market on 3,332 of 4,063 periods now, against 2,533 of 3,811. It now gains a little after costs, and the check on the maximum drawdown passes. But the Sharpe ratio is still far below 1/N's (+0.793), and the DSR is below one half. So the thesis still fails.
+
+## Note, 2027-01-03: rerun with each surprise as it was first known (#5189)
+
+Before, a later restatement of a quarter's EPS moved an older earnings surprise to another date, or changed its value. Now each surprise uses each quarter's EPS as it was known then. This run is as of the same time as the earlier record, on the same data. With the old code, the same run gives the earlier record's returns. So the fix alone changes the return on 59 of 4,063 days by more than 0.001%. Both DSRs count the family's three trials.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Periods | 4,063 | 4,063 |
+| Return a year, net | +4.66% | +4.81% |
+| Sharpe ratio, net | +0.255 | +0.262 |
+| Sharpe ratio, buy and hold | +0.971 | +0.971 |
+| Maximum drawdown | −52.3% | −51.9% |
+| Deflated Sharpe ratio | 0.457 | 0.455 |
+
+The book changes little, and no check changes its result. The Sharpe ratio is still far below 1/N's (+0.793). So the thesis still fails.
