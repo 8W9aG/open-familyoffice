@@ -122,6 +122,15 @@ No. The Sharpe ratio is below that of `VNQ`, and the exposure null doesn't rejec
 - **The problem is the trend exit itself.** In this family, the hourly unit without a trend gate is the only one whose Sharpe ratio is above that of `VNQ`. A further revision should not add another trend gate on `VNQ`.
 - **One asset and 18 sales are a small sample.** The result says nothing on the source's futures, where the same states were tested across many markets.
 
+## The family
+
+Both members were rerun at the time of their own records, with 3 trials. Their returns are the same.
+
+| Member | Deflated Sharpe ratio before | After | Verdict |
+| --- | ---: | ---: | --- |
+| `vnq-vol-managed-long-trend` | 0.643 | 0.572 | rejected, as before |
+| `vnq-vol-target-hourly` | 0.960 | 0.936 | candidate, now rejected |
+
 ## What the unit had to do without
 
 - **A longer history.** `VNQ` starts in 2004, so the sample holds one long fall in property. The rule's best case, a slow bear market, appears once. No dataset is listed under `wanted`, because a longer index of REIT returns would test the thesis but couldn't be traded.
