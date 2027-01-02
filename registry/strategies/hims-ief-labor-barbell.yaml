@@ -1,0 +1,26 @@
+name: HIMS and IEF labor-market barbell
+description: "Monthly labor-market-gated inverse-volatility barbell across Hims & Hers Health, Inc. (HIMS) and iShares 7-10 Year Treasury Bond ETF (IEF), conditioned on 21-day average initial jobless claims (FRED ICSA) at or below their 126-day average, grounded in Ashwood et al. (2017) and docs/tickers/HIMS.md. Because HIMS sells discretionary cash-pay telehealth subscriptions, deteriorating labor markets threaten subscriber acquisition and retention. Each month it holds qualifying sleeves with positive 126-day return when short-term ICSA is at or below its 126-day mean, weighted inversely by 63-day volatility to a 10% target. The benchmark is 1/N of HIMS and IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [HIMS, IEF]
+datasets:
+  - {dataset: fred, symbol: ICSA}
+parameters:
+  trend_window: 126
+  claims_short: 21
+  claims_long: 126
+  vol_window: 63
+  target_vol: 0.10
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero and mean(series(fred.ICSA), claims_short) <= mean(series(fred.ICSA), claims_long)
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Ashwood et al. (2017)
+  sample_end: 2013
+  published: 2017
