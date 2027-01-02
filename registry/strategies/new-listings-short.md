@@ -4,7 +4,7 @@
 
 - **Claim:** the price of a new stock falls from about day 100 to day 200 after its listing.
 - **Rule:** it sells such a stock short at day 100 and buys it back at day 200, with a long hedge in IWM and QQQ.
-- **Result:** 4.9% a year against bills' 2.6% from 1992 to 2026, with a drawdown of 33.4%, and no positions before October 2009; candidate.
+- **Result:** 4.9% a year against bills' 2.6% from 1992 to 2026, with a drawdown of 33.5%, and no positions before October 2009; candidate.
 
 ## The claim
 
