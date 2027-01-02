@@ -30,5 +30,5 @@ wanted:
     provider: a third-party archive of Polymarket's order book
     access: paid
     adds: "The best bid and ask with their sizes at each decision, in place of the last trade, so an order fills at the quoted ask."
-    expected: "Fills on the 789 of 956 orders that found no later taker trade on their side."
+    expected: "Fills at the ask up to the available size."
     impact: medium

@@ -1,6 +1,6 @@
 """Pull the filings that mark an event of an S&P 100 company, from SEC EDGAR (#3729).
 
-The store's ``sec-edgar`` series holds four 8-K items from each company's recent filings. The
+The store's ``sec-edgar`` series holds only four of each company's 8-K items. The
 event catalogue (``scripts/event_catalogue.py``) needs every item since 2008. So this script
 reads every page of EDGAR's submissions index for each company. It keeps the 8-Ks, the late
 filings (Form NT), the Schedules 13D and the 424B prospectuses. Two forms need their text:

@@ -1,5 +1,7 @@
 # Fade one-sided taker buying in Polymarket's monthly Bitcoin markets, in hours when Bitcoin didn't move
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1217123354`: an explore draw for an hourly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill (`event_contracts.DATASETS`). The draw's idea for `POLYMARKET-BTC-MONTHLY`, a touch price from Bitcoin's volatility, needs each market's strike, and the stored series has only condition ids, with no question text (`open_familyoffice/data/markets/polymarket.py`). So this unit trades `POLYMARKET-BTC-MONTHLY`, the draw's suggested series with no hourly strategy yet, with a rule that needs no strike. This thesis was written before any code or any test of this rule.
 
 It is a new trial in the family `kalshi-taker-flow-fade` (`family: kalshi-taker-flow-fade`): its rule fades one-sided taker flow, as that unit and `polymarket-btc-monthly-taker-flow-fade` do. It was chosen knowing the results of those units and of `polymarket-btc-daily-quiet-flow-fade` (Sharpe +1.00, rejected on its deflated Sharpe ratio and its exposure). So its idea is not free of those results, and the family's DSR counts it.
@@ -90,7 +92,7 @@ The family's rerun changed no member's verdict: all six are rejected.
 
 ## What it did without
 
-- **No order book.** A side is bought only at later taker trades on that side within the hour, and 6,512 of 6,793 orders found none. Those are the orders against the flow, which takers weren't buying.
+- **No order book.** A side is bought only at later taker trades on that side within the hour. The replay recorded 281 fills from 6,793 requests. The other 6,512 requests could include skipped repeats. Those are the orders against the flow, which takers weren't buying.
 - **No strike.** The stored markets have no question text, so the rule can't tell a strike above Bitcoin's price from one below it, or weigh the time value that a quiet hour takes from yes.
 - **Coinbase, not the resolution source.** The quiet filter reads Coinbase's BTC-USD, and the markets resolve on Binance's price. In an hour their moves are nearly the same.
 - **A short sample.** The series starts in October 2024, so the test has 806 days and no crisis window.

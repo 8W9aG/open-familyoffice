@@ -1,0 +1,34 @@
+name: Sell calls on stocks, but buy puts while banks tighten more and more
+description: "At the start of each quarter, holds CBOE-PPUT (the S&P 500 with a one-month 95% put bought each month) while the net share of US banks tightening standards on commercial and industrial loans to large and middle-market firms (the Federal Reserve's Senior Loan Officer Opinion Survey, FRED DRTSCILM, read as public then) is above zero and no lower than in the survey before. Otherwise holds CBOE-BXMD (the S&P 500 with a one-month 30-delta call sold each month). It revises covered-call-lending-standards-trend, which left for bills too late and missed each rebound. So it drops the price trend, and its exit stays in stocks with a put. Both tickers are Cboe indices copied with listed options, and the harness charges their rolls. The benchmark is CBOE-BXMD bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: covered-call-lending-standards
+tickers: [CBOE-BXMD, CBOE-PPUT]
+benchmark: CBOE-BXMD
+datasets:
+  - {dataset: fred, symbol: DRTSCILM}
+parameters:
+  zero: 0
+  surveys: 1
+  one: 1
+rule:
+  score: price
+  # ratio(price, ticker(X)) is 1 on X's own bars, so each clause picks one ticker.
+  when: >-
+    (ratio(price, ticker(CBOE-PPUT)) >= $one and ratio(price, ticker(CBOE-PPUT)) <= $one
+    and series(fred.DRTSCILM) > $zero and series(fred.DRTSCILM) >= lag(series(fred.DRTSCILM), surveys))
+    or (ratio(price, ticker(CBOE-BXMD)) >= $one and ratio(price, ticker(CBOE-BXMD)) <= $one
+    and (series(fred.DRTSCILM) <= $zero or series(fred.DRTSCILM) < lag(series(fred.DRTSCILM), surveys)))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lown and Morgan (2006)
+  published: 2006
+wanted:
+  - dataset: sloos-release-dates
+    provider: "Board of Governors of the Federal Reserve System"
+    access: free
+    adds: "The day each Senior Loan Officer Opinion Survey was published since 1990, from the Fed's survey archive, where ALFRED's vintages of DRTSCILM start only in 2010."
+    expected: "Reads each survey before 2010 from its real release, not an estimate, so the test from 1990 is point-in-time by record."
+    impact: medium

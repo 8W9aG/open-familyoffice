@@ -20,7 +20,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each GDP market each day, in place of the later taker trades."
-    expected: "Fills on the 2,420 of 2,485 orders that found no later taker trade on their side, so that the exposure passes the harness's least of 1% and the test has power."
+    expected: "Test whether the size at the ask allows 1% exposure. Check the power of the test."
     impact: high
   - dataset: the loan officer survey's demand for business loans (DRSDCILM)
     provider: Federal Reserve Board, through FRED

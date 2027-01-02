@@ -58,6 +58,7 @@ from open_familyoffice.betting import betting, contract_paper, event_replay
 from open_familyoffice.betting.event_contracts import events_of
 from open_familyoffice.costs.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import atp, caches, odds_api
+from open_familyoffice.data.filings import corporate_events
 from open_familyoffice.data.macro import wikipedia
 from open_familyoffice.data.markets import afl, football, kalshi
 from open_familyoffice.data.markets.calendars import alpha_vantage as calendars
@@ -301,7 +302,8 @@ def _pull_one(store: Store, fetchers: Mapping[str, Fetcher], source: Source, bar
         known = store.bars(source, bars)
         rooted = {"root": store.root} if source.dataset in ROOTED else {}
         try:
-            fetched = fetch(source.symbol, bars, known[-1].time if known else None, **rooted)
+            last = corporate_events.start(store, source, known[-1].time if known else None)
+            fetched = fetch(source.symbol, bars, last, **rooted)
         except FetchSkipped as skipped:  # it can hold what it read before it stopped (#3846)
             fetched, status = skipped.bars, redact(str(skipped))
         if not fetched and not known and status == "ok":
@@ -316,6 +318,7 @@ def _pull_one(store: Store, fetchers: Mapping[str, Fetcher], source: Source, bar
     store.log_pull(source, now, status, new, revised, bars)
     if status == "ok":
         store.pulled(source, now, bars)
+        corporate_events.noted(store, source, now)
     return status
 
 

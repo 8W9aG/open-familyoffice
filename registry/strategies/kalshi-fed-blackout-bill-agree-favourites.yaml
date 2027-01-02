@@ -26,5 +26,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each Fed market's blackout, in place of trades alone."
-    expected: "Fills at the quoted ask for the orders that found no later taker trade on their side."
+    expected: "Fills at the quoted ask up to the available size."
     impact: high

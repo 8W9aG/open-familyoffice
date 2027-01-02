@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that the last change in banks' lending standards favours
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1209064830`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill (`polymarket_prices.py`). So this unit trades `KALSHI-GDP`, the draw's quarterly contract series. Its signal is the Federal Reserve's Senior Loan Officer Opinion Survey (FRED's `DRTSCILM`), a registered series that no prediction-market strategy reads yet. The survey comes out once a quarter, as the GDP markets do. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief
@@ -60,7 +62,7 @@ The survey changed by 10 points or more eight times in the sample, as known on t
 
 ## What the unit had to do without
 
-- **Fills.** Kalshi's GDP markets trade little, and the replay fills an order only at a later taker trade on its side. 2,420 of 2,485 orders found none. The historical order book, in `wanted`, would fill at the quotes.
+- **Fills.** Kalshi's GDP markets trade little, and the replay fills an order only at a later taker trade on its side. The replay recorded 65 fills from 2,485 requests. The other 2,420 requests could include skipped repeats. The historical order book, in `wanted`, would fill at the quotes.
 - **The paper's full text.** It is behind a paywall, so only its abstract was read, and its sample end is not known. The paper is about output over quarters in a VAR, not about a threshold on one advance estimate. The step from the paper to the GDP markets is this thesis's own.
 - **A long sample.** Kalshi's GDP markets start in 2021, so the sample holds one tightening cycle (2022 to 2023) and eight signals.
 

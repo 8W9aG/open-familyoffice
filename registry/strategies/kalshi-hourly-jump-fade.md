@@ -1,3 +1,5 @@
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 ## In brief
 
 - **Claim:** A Kalshi Fed, CPI or payrolls price that moves 10c or more in an hour goes too far.

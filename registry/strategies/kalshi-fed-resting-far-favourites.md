@@ -1,5 +1,7 @@
 # Buy the favourite side of Kalshi's Fed decision markets one to four months out, and keep each order on the book while the market is in the window
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 ## In brief
 
 - **Claim:** Far from expiry, Kalshi's Fed markets underprice the favourite, and a resting taker order buys enough of it to beat bills.

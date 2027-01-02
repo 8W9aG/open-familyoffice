@@ -1,5 +1,7 @@
 # Buy the side of the Fed threshold in doubt that a month's move in bill yields favours, in the meeting's last week
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1216151357` (explore, prediction markets, daily). This unit is a revision of `kalshi-fed-bill-lead`, so its spec names `family: kalshi-fed-bill-lead`. The idea is from section 8 of the research report on `KALSHI-FED` (`docs/tickers/KALSHI-FED.md`, `data_through: 2026-12-14`), so it carries hindsight and counts as a trial in that family.
 
 ## In brief
@@ -73,7 +75,7 @@ The net is +$4,431, and the one 50-basis-point cut of September 2024 gives all o
 ## What it had to do without
 
 - **Few meetings with a bill move.** The 0.15-point move in 28 days happens mostly in fast hiking or cutting cycles. The rule is out of the market at almost every meeting, so five years of data give 4 positions.
-- **No order book.** An order fills only at later taker trades on its side, so 8 of the 12 orders found no fill. The fills came at prices up to a day old.
+- **No order book.** An order fills only at later taker trades on its side. The replay recorded 4 fills from 12 requests. The other 8 requests could include skipped repeats. The fills came at prices up to a day old.
 - **Bills as a proxy for the policy path.** A 3-month bill yield prices the mean rate over three months, not one meeting. Fed funds futures, already `wanted` by `kalshi-fed-bill-lead`, price each meeting.
 
 ## Literature

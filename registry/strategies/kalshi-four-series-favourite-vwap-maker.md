@@ -1,5 +1,7 @@
 # Bid as a maker for a favourite in four Kalshi macro series after a quiet day's 10c fall
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1230220625`: a revise draw for a daily strategy in the prediction markets market. It revises `kalshi-daily-vwap-reversal` as the sixth trial in the `kalshi-daily-reversal` family. I wrote this thesis before any code or test of this unit. I did not count or price the new series' moves first.
 
 ## In brief

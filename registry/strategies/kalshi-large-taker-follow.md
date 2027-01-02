@@ -1,5 +1,7 @@
 # Follow a day's large taker trades in Kalshi's Fed, CPI and payrolls markets
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1203162624`: an explore draw for a daily strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first, but the contract replay reads only Kalshi (`open_familyoffice/betting/event_replay.py`, #1490, #1496). So this unit uses Kalshi's Fed, CPI and payrolls series. The existing Kalshi units read a price's level, its change, or the sum of a week's taker flow (`kalshi-taker-flow-fade`). This unit reads the size of each taker trade, and follows only the large ones.
 
 ## In brief
@@ -65,7 +67,7 @@ The side that large takers bought did win more often than a coin, but not more o
 
 ## What the unit did without
 
-- **No order book.** Kalshi has no historical order book (`registry/datasets/kalshi.yaml`). So the replay fills only at later taker trades on the same side, and 878 of the 1,149 orders found none within a day. A fill at the quoted ask might have come sooner and at a better price.
+- **No order book.** Kalshi has no historical order book (`registry/datasets/kalshi.yaml`). So the replay fills only at later taker trades on the same side. The replay recorded 271 fills from 1,149 requests. The other 878 requests could include skipped repeats. A fill at the quoted ask might have come sooner and at a better price.
 - **No trader identity.** Kalshi's API names no account. So a large trade can't be told from many small orders that one taker sent at once, nor a hedger from an informed trader. One large print could also be a sweep of several makers' offers.
 - **A short sample.** Five years of three series, with 265 settled positions.
 

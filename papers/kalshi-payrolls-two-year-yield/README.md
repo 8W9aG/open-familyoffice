@@ -278,3 +278,9 @@ We ran the backtest again to the same end, with the same rule and code, on data 
 The unit needs no paper trade now, so the section on the length of one does not apply. The strategy stays `prelive`. A backtest now stops when its local contracts end more than 3 days before the run does.
 
 To reproduce these numbers, refresh the local copy of Kalshi's data and run `uv run python scripts/payrolls_two_year_study.py`. Its results on complete data are in `rerun.jsonl`. The tables and figures above, and `results.jsonl`, stay as published.
+
+### 2027-01-02
+
+**Correction to the live fill comparison (#5007).** We withdraw the benchmark of one fill in four orders. The replay recorded 909 daily buy requests and bought 226 markets. The rule could ask for the same market again after purchase. The replay counted that request but skipped it before looking for a trade. The difference between the two counts cannot tell us how often a later taker trade was missing.
+
+For the live comparison, count distinct markets requested and bought over the same dates and compare dollars spent per purchase. An estimate of the fill rate per attempt needs a replay that excludes skipped requests. This correction leaves the purchases, returns and verdict unchanged.

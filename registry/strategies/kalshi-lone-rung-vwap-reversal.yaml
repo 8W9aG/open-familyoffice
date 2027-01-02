@@ -25,5 +25,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
-    expected: "Each neighbour's move read from its quotes at the same time as the market's own, not from trades hours apart, and fills on the 25 of 70 orders that found no later taker trade on their side."
+    expected: "Each neighbour's move read from its quotes at the same time as the market's own, not from trades hours apart, and fills at the ask up to the available size."
     impact: high

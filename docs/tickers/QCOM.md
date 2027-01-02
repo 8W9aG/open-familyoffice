@@ -78,7 +78,7 @@ Four existing strategies in `registry/strategies/` include `QCOM` as part of a m
 - `amd-semi-tech-leaders-rotation`: `candidate` (net Sharpe 0.428), ranking seven technology-linked semiconductor peers (`AMD`, `NVDA`, `AVGO`, `INTC`, `MU`, `QCOM`, `LRCX`) weekly by 63-day return.
 - `financial-comps-sp100`: `candidate` (net Sharpe 0.569), selecting S&P 100 peers by accounting ratios where `QCOM` enters under SIC `3663`.
 - `sndk-semi-vol-managed-trend`: `candidate` (net Sharpe 0.351), weekly volatility-managed trend across ten semiconductor equities including `QCOM`.
-- `sndk-mu-earnings-diffusion`: `rejected` (net Sharpe 0.174), testing post-`MU` earnings diffusion across nine semiconductor peers including `QCOM`.
+- `sndk-mu-earnings-diffusion`: `rejected` (net Sharpe −0.348), testing post-`MU` earnings diffusion across nine semiconductor peers including `QCOM`.
 
 No prior single-name strategy or dedicated research draw focused solely on `QCOM`.
 

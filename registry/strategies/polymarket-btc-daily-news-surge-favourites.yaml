@@ -26,5 +26,5 @@ wanted:
     provider: a third-party archive of Polymarket's order book
     access: paid
     adds: "The best bid and ask with their sizes at each hour of a surge, in place of fills only at the trades of the next hour."
-    expected: "Fills for the 18 of 49 orders that found no later taker trade, and a price that can be traded at the decision."
+    expected: "Fills at the ask up to the available size, and a price that can be traded at the decision."
     impact: high

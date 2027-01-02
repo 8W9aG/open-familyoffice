@@ -1,5 +1,7 @@
 # Follow large-dollar wallets against the crowd in Polymarket's far Fed markets
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-0102041514`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggested ticker, `POLYMARKET-US-ELECTIONS`, holds only price snapshots with no size or side (`open_familyoffice/data/markets/polymarket_prices.py`), so the contract replay cannot fill orders on it. This unit takes the draw's second suggested ticker, `POLYMARKET-FED` (which only two units have used), and the suggested dataset `polymarket-wallets`, which records the taker's wallet on each trade.
 
 This thesis was committed before any code was written or any backtest was run. No prices, payouts, or signal counts on `POLYMARKET-FED` were inspected for this rule. Every threshold is carried directly from `polymarket-btc-daily-whale-vs-crowd` and `polymarket-fed-far-favourites`, with a seven-day lookback for the quarterly horizon.

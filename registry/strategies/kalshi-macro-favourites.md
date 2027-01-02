@@ -1,5 +1,7 @@
 # Buy the favourite side of Kalshi's monthly CPI and payrolls markets
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1203105520`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any test. The harness had no replay for event contracts when it was drawn, so a Kalshi contract replay (part of #1496) was built in its own PR first. The strategy decides once a day, but each contract it buys is one month's CPI or payrolls release, so its trades come once a month.
 
 ## In brief

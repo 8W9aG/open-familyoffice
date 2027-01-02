@@ -78,6 +78,8 @@ We pre-registered every thesis before testing and ran all ten strategies once th
 | 9 | `amd-hyperscaler-capex-diffusion` | Weekly, 2012–2026 (3,605d) | +8.70% | +0.426 | +0.847 | **−35.3%** (−65.4%) | 0.947 | **rejected** |
 | 10 | `amd-post-earnings-drift` | Daily, 1980–2026 (11,783d) | +4.52% | +0.095 | +0.413 | −50.5% (−96.6%) | 0.743 | **rejected** |
 
+**Note, 2027-01-02 (#2762):** `amd-post-earnings-drift` now reads every earnings release since 2004, where it read those since February 2018. Its Sharpe ratio falls to −0.137, its drawdown is −94.4%, and its DSR is 0.175. The verdict stays `rejected`. The table and the text show the earlier run.
+
 ## 5. What worked, what failed, and what it means for 2027
 
 **What worked:**

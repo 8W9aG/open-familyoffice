@@ -14,7 +14,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each GDP market's last three weeks, in place of trades alone."
-    expected: "Fills on the 1,625 of 1,742 orders that found no later taker trade on their side, so that the exposure passes the harness's least of 1%, and a test of a maker version."
+    expected: "Test whether the size at the ask allows 1% exposure. Test a maker version too."
     impact: high
   - dataset: GDPNow nowcasts as published
     provider: Federal Reserve Bank of Atlanta

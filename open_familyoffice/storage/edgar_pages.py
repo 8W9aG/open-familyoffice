@@ -92,7 +92,21 @@ def pages(cik: int, earliest: str, get: Get) -> list[dict[str, Any]]:
             raise
         return []
     filings = payload["filings"]
-    pages = [filings["recent"]]
+    return [filings["recent"], *older(filings, earliest, get)]
+
+
+def older(filings: dict[str, Any], earliest: str, get: Get) -> list[dict[str, Any]]:
+    """The archive pages that a submissions document names, back to ``earliest`` (#2762).
+
+    Args:
+        filings: The document's ``filings``.
+        earliest: The earliest filing date needed (YYYY-MM-DD), or "" for every page.
+        get: Reads one URL of the SEC's.
+
+    Returns:
+        The pages, the newest first.
+    """
+    pages = []
     for extra in filings.get("files", []):
         if extra["filingTo"] >= earliest:
             name = spinoffs.check_name(extra["name"], spinoffs.SUBMISSION, "submissions")

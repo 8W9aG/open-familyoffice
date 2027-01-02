@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that lending standards favour, when GDPNow agrees
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-0101050649`: a revise draw for a quarterly strategy in the prediction markets market, on `kalshi-gdp-lending-standards`. This unit is the third trial in that unit's family (`family: kalshi-gdp-lending-standards`). The earlier units' results stay published. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief
@@ -89,7 +91,7 @@ The family now has three trials on about eight large changes in the survey. Anot
 
 ## What the unit had to do without
 
-- **Fills at the quotes.** 912 of 950 orders found no later taker trade on their side. The parent's `wanted` entry for Kalshi's historical order book covers this.
+- **Fills at the quotes.** The replay recorded 38 fills from 950 requests. The other 912 requests could include skipped repeats. The parent's `wanted` entry for Kalshi's historical order book covers this.
 - **A measure of credit supply alone.** The survey mixes banks' outlook with their supply of credit. The parent's `wanted` entry for loan demand (`DRSDCILM`) would help to separate the two. It is not registered here.
 - **The paper's full text,** as for the parent: only its abstract was read.
 - **A long sample.** Kalshi's GDP markets start in 2021.

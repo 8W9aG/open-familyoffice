@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's CPI markets that the Cleveland Fed's nowcast says is too cheap
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1212150450`: an explore draw for a monthly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, has prices with no size or side, so the contract replay can't fill it (`open_familyoffice/data/markets/polymarket_prices.py`). The two Polymarket Bitcoin series name no strike in their contracts, so a rule can't compare their prices with a model of Bitcoin. This unit uses the draw's last suggestion, `KALSHI-CPI`, whose market ids hold their thresholds. This thesis was committed before any code was written or any test was run. Only the specs and the summaries of the other CPI units were read first: `kalshi-cpi-nowcast-gap`, `kalshi-cpi-nowcast-momentum` and `kalshi-cpi-gasoline-momentum`, all of which follow a week's move, and `kalshi-gdp-nowcast` and `kalshi-payrolls-base-rate`, which are value rules on other releases.
 
 ## In brief

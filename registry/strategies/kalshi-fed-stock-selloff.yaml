@@ -24,5 +24,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each Fed market, in place of trades alone."
-    expected: "Fills on the day of the signal. Here 74 of 84 orders found no later taker trade on their side."
+    expected: "Fills on the day of the signal."
     impact: medium

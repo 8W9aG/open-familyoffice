@@ -14,7 +14,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each market's life, in place of trades alone, so an order can fill at the quoted ask and a maker order at its own limit."
-    expected: "Fills on the many days with no taker trade on the favourite side (2,043 of 2,456 daily orders found none), and a test of the paper's maker side, which earned 1.9% after fees where takers lost."
+    expected: "Fills up to the size at the ask, and a test of the paper's maker side, which earned 1.9% after fees where takers lost."
     impact: high
   - dataset: economic consensus forecasts
     provider: a survey such as Bloomberg's or Trading Economics'

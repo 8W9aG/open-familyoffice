@@ -70,7 +70,7 @@ The rule beat bills on the record, by a margin that one standard error covers tw
 | No fee | 11.9% | 0.86 | 5.9% | 222 | +48.4% | 0 | — |
 | Bills | 3.7% | — | 0.0% | — | — | — | — |
 
-The exposure was small. The rule gave 2,770 orders, and only 224 bought a contract, because most orders found no later taker trade on their side within the day. The fills spent 17.7% of the money that the orders could spend. The mean gross exposure was 1.77% of the bankroll, just above the harness's least of 1%. So the rule's return is that of a small book of bets beside a large holding of bills.
+The exposure was small. The rule made 2,770 requests and bought 224 markets. The count includes requests after purchase, so it cannot tell us how often a trade was missing. The fills spent 17.7% of the money that the orders could spend. The mean gross exposure was 1.77% of the bankroll, just above the harness's least of 1%. So the rule's return is that of a small book of bets beside a large holding of bills.
 
 ![The bankroll grew 80%, but only 40% when each order stops at the CPI release. Bills grew 22%, and one fill at the release made most of the gap.](media/wealth.svg)
 
@@ -156,7 +156,7 @@ The finding about fills applies beyond this rule. Any daily contract strategy th
 
 ## Limitations
 
-- **A fill model from trades.** The repository has no order book for Kalshi. Orders fill only at later taker trades within a day, so 2,546 of 2,770 orders bought nothing, and the fills at and after the release decided the result. The fill prices, the capacity and the share filled are all estimates of this model.
+- **A fill model from trades.** The repository has no order book for Kalshi. Orders fill only at later taker trades within a day. The fills at and after the release decided the result. The fill prices, the capacity and the share filled are all estimates of this model.
 - **One error for every day.** The rule uses the nowcast's error at the release for every day of the month. The test does not measure the error by days to the release or by period. Knotek and Zaman (2014) show it about twice as large at the start of the month that the release reports, and Knotek and Zaman (2023) show it larger since the pandemic.
 - **No consensus forecast.** The repository has no record of the economists' median forecast of each release, so the test does not compare the rule with it.
 - **No tax.** The replay's returns are before tax. The treatment of these gains under the UK's regime is not tested.

@@ -30,5 +30,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes on each payrolls market in the two days before the report."
-    expected: "Fills for more of the orders, and an exposure above the harness's least of 1%. Here only 130 of 267 orders filled at later trades."
+    expected: "Fills for more of the orders, and an exposure above the harness's least of 1%. Here 130 markets saw fills at later trades."
     impact: medium
