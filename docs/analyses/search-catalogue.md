@@ -128,6 +128,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Drop the closed-end fund rule, which loses money at its true size | About 1.3; an estimate, for the harness to confirm | `portfolio-at-true-size.md` |
 | The broker's Tiered fee plan | Lifts the portfolio of 14 members from 1.32 to 1.35; an estimate | `search-batches.md` |
 | One share of each company that rounds up after a reverse split | Not tested: the broker doesn't support it | `search-batches.md` |
+| Foreign companies that end their US listing; exchange offers for odd lots; moves from the over-the-counter market | Not tested: too few cases | `search-batches.md` |
 | Five property funds, added on 30 December | +0.25 on paper; chosen from 472 after the fact, so not added | `closed-end-fund-discounts.md` |
 | One basket of 37 ideas that failed alone, weighted on past returns | +0.16; lowers the portfolio | `basket-of-tried-ideas.md` |
 

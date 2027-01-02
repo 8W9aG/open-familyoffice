@@ -230,3 +230,29 @@ The run was on 2027-01-03, once. It has 142 banks with prices and room for 132 o
 - **The interest was.** TH2 held shares and didn't pay for the cash. That is 1.9% a year from 2018, close to half of its gain.
 - **The hedge is still small.** The mean beta is 0.26. With a beta of 1 for each bank, the ratio is −0.24 from 2018. So part of the gain is pay for the risk of banks in general.
 - **Other tests of this study can have the same fault.** A test by hand that holds shares and doesn't charge the bills shows too high a ratio. Those rules failed already, so no decision changes.
+
+### Ideas 5 to 10
+
+| Idea | Stopped at | Why |
+|---|---|---|
+| 5. Foreign companies that end their US listing | Gate 1 | The search names 233 companies. Only 3 stop trading here within 270 days of a filing |
+| 6. Exchange offers in which a holder of 99 shares or fewer is served in full | Gate 1 | At most 20 filings in each year checked, and a deal has several. O2 in `who-pays-us.md` covers the same right for cash offers |
+| 7. Companies that move from the over-the-counter market to an exchange | Gate 1 | At most 15 filings in each year checked. We also have no prices from before the move |
+| 8. Warrants left from SPAC mergers against listed options | Entry | We have no prices of warrants |
+| 9. Rights that trade on an exchange | Entry | We have no prices of rights |
+| 10. US savings bonds, which each person can buy for USD 10,000 a year | Entry | Only US residents and citizens can buy them, and the harness can't hold them |
+
+### Count of batch 3
+
+| Stopped at | Ideas |
+|---|---|
+| Entry | 4 |
+| Gate 1 | 4 |
+| Gate 2 | 0 |
+| Gate 3 | 1 |
+| Gate 4 | 1 |
+| Passed | 0 |
+
+**What three batches say.** Thirty ideas gave seven tests and no pass. Events that are closed to large funds are also rare: most give under ten trades a year. Each trade moves by 10% or more, so a few trades can't show a good ratio.
+
+**Change of direction.** The members that keep their ratio at the true size hold one fund for months, and pay almost no fees. So the next batch looks for other sources of return that one fund can hold. It doesn't look for events.
