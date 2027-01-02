@@ -2,6 +2,12 @@
 
 Draw `draw-0102160304`: an explore draw for a daily strategy in the sports betting market. This thesis was written before any test on prices or results. The rule's clock is the day: on each match date it reads how long ago each team last played.
 
+## In brief
+
+- **Claim:** Bettors overrate the rest that a bye gives an AFL team, so its opponent is priced too long at the open.
+- **Rule:** Back a team with at most 10 days since its last match against one with at least 11.
+- **Result:** Sharpe +0.03 and +1.9% a year, against bills' +1.8% a year, from 2013 to 2026, with a drawdown of 11.6%; rejected.
+
 ## The claim
 
 Bettors overrate the rest that a bye gives an AFL team. So its opponent, which played in a normal week, is priced too long at the open. A bet on that opponent returns more than 0 per unit staked.
@@ -50,3 +56,61 @@ Expected: about 243 bets, or 17 a season, and a return per unit staked above 0. 
 The claim is refuted if the return per unit staked is at or below 0, or if the deflated Sharpe ratio is below the harness's level.
 
 **One check fixed now.** The bets are split once outside the harness, by the opponent's break: at most 6 days, and 7 to 10 days. An opponent on a short break is tired, and the gap in rest is what bettors see. If they overrate that gap, the first group must return more than the second. If the first group returns less, tiredness is the better account.
+
+## The result
+
+Rejected. Run on 2013-03-22 to 2026-09-26, 1,293 match dates, with 243 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +1.2%, standard error 8.2 points | Price-matched random bets: -5.2%, p = 0.20; the favourite: -4.4% |
+| Mean bookmaker margin | 4.3% | — |
+| Mean closing line value | -7.6% | Every opening price, both sides: -5.8% (`afl-conversion-luck`) |
+| Bets that beat the closing price | 25.9% | — |
+| Bankroll Sharpe ratio | +0.03 | — |
+| Return a year | +1.9% | Bills: +1.8% |
+| Max drawdown | -11.6% | Cap: 50% |
+| Deflated Sharpe ratio | 0.55 | Level 0.95, over 1 trial |
+
+The return a year, the Sharpe ratio and the drawdown are net of the bookmaker's margin and before UK tax.
+
+- **The claim is refuted by the rule set before the test.** The return is above 0, but the deflated Sharpe ratio is 0.55, below 0.95. The return is about a seventh of one standard error above 0. So the data can't rule out a real edge or a real loss of several percent.
+- **The opening price was close to right.** The backed teams won 51.9% of the matches, with a dead heat as half a win. The opening prices, scaled to sum to 1, gave them 49.2%. The gap is 2.6 points, with a standard error of 2.9.
+- **Later money went against the bets.** The closing line value is 1.8 points below that of every opening price. So the backed team's price tended to get longer after the open. If bettors overrated the bye, the close holds more of that error, not less. The simpler account is that the bets hold no information.
+- **A few bets make the profit.** Without the five largest wins, at odds of 4.6 to 9.1, the return is -9.9%.
+- **The last three seasons lost.** The return per unit was -13.9% in 2024, -32.3% in 2025 and -24.0% in 2026. Seven of the 14 seasons were above 0.
+
+**The check fixed before the test.** The bets were split outside the harness, at the same opening prices.
+
+| The opponent's break | Bets | Return per unit staked | Its chance at the opening price | Its share of wins |
+| --- | --- | --- | --- | --- |
+| At most 6 days | 71 | -5.1% ± 15.3 | 49.2% | 47.9% |
+| 7 to 10 days | 172 | +3.8% ± 9.8 | 49.3% | 53.5% |
+
+The mechanism needs the first group to return more, and it returned less. So the check goes against the thesis. The gap is 8.9 points, with a standard error of about 18, so it doesn't show that tiredness is the cause either.
+
+**Splits read after the test.** No rule was changed for them, and each is a hint at most.
+
+| Bets | Number | Return per unit staked |
+| --- | --- | --- |
+| Regular season | 211 | +1.8% ± 9.0 |
+| Finals | 32 | -3.0% ± 20.3 |
+| The backed team is at home | 130 | +6.7% ± 10.4 |
+| The backed team is away | 113 | -5.2% ± 13.1 |
+| Opening odds below 2 | 118 | +10.2% ± 6.1 |
+| Opening odds of 2 or more | 125 | -7.3% ± 14.9 |
+
+The thesis did not hold.
+
+## What it did without
+
+- **A large sample.** The league gives about 17 such matches a season. At this standard error, only a true return of about 16% per unit would stand out at two standard errors.
+- **Line-ups.** Players often come back from injury after a bye. The match rows have no team lists, so the rule can't separate a rested team from a stronger one.
+- **The kind of break.** The rule reads dates only. It can't tell a planned bye from a moved match, or from the week off that a team wins in the finals.
+- **The time of the opening price.** The sheet gives none. The fixture was public, so the bye was known whenever the price opened.
+- **More than one bookmaker.** Each match has one bookmaker's opening price, so the rule can't take the best of several.
+- **A live test.** The terms of aussportsbetting's file say that no wagering decision may rest on it. The unit stays prelive.
+
+## Literature
+
+No new issue was opened. The pages in `docs/literature/` that this thesis cites are already reviewed, and the unattended run made no search.

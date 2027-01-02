@@ -8,3 +8,10 @@ parameters:
   bye_min: 11
   played_max: 10
   unit_stake: 0.01
+wanted:
+  - dataset: afl-team-line-ups
+    provider: AFL Tables (the players of each match)
+    access: free
+    adds: The players that each AFL team fielded in each match
+    expected: Separates the rest that a bye gives from the injured players who come back after it, so a rule on breaks can be tested against teams of the same strength
+    impact: low
