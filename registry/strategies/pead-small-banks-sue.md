@@ -6,7 +6,7 @@ Issue #4954 asked for this test. The idea comes from section 8 of [the report on
 
 - **Claim:** A small bank's price goes on rising for about 60 sessions after a positive earnings surprise.
 - **Rule:** Each day, hold in equal shares the small US banks that had a positive surprise in the last 87 calendar days.
-- **Result:** Sharpe +0.05 against buy-and-hold's +0.62 from 2012 to 2026, with a drawdown of 60% against 42%; rejected.
+- **Result:** Sharpe +0.03 against buy-and-hold's +0.64 from 2012 to 2026, with a drawdown of 60% against 42%; rejected.
 
 ## The claim
 
@@ -98,3 +98,19 @@ The rule held a bank 3,279 times, for a median of 59 sessions. Before costs, a p
 The result disagrees with Bernard and Thomas's drift in small firms, for this kind of firm and these years. It agrees with [our study of larger stocks](../../docs/analyses/event-surprise-wide.md), which found no drift that held after 2023. It also agrees with the paper's own warning, that the costs of small firms are as large as the drift.
 
 A better spread or a slower trade wouldn't change the verdict, because the excess before costs is about zero. A measure of surprise that fits banks might. For example, it could leave out provisions and sales of a business. That would be a new trial, with its own thesis.
+
+## Note, 2027-01-02: rerun with the older earnings releases (#2762)
+
+Before, `sec-edgar` held only the releases in EDGAR's list of recent filings. For many banks, those start years after the test does. Now it holds each release since 2004. This run is as of the same time as the earlier record. On the old releases, the same run gives the earlier record's returns, so the older releases alone change the return on 2,467 of 3,554 shared periods. The test starts on 2012-05-10, not 2012-11-12. Both DSRs count the family's three trials.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Periods | 3,554 | 3,681 |
+| Return a year, net | +0.03% | −0.40% |
+| Sharpe ratio, net | +0.053 | +0.031 |
+| Sharpe ratio, buy and hold | +0.624 | +0.636 |
+| Maximum drawdown | −59.8% | −60.4% |
+| Deflated Sharpe ratio | 0.090 | 0.119 |
+
+The older releases change little here. The Sharpe ratio after costs is still about zero, and far below 1/N's (+0.499). So the thesis still fails.

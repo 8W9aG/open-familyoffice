@@ -15,7 +15,7 @@ As in `equities-hourly-clock-hrp`, the `pre-fomc-drift` member is the family's l
 
 - **Claim:** Four daily equity rules give one book a higher Sharpe ratio over cash than its best member.
 - **Rule:** Hold `equity-turn-of-month`, `fomc-cycle-even-weeks`, `pead-sp100-sue` and `vnq-real-yield`, weighted by hierarchical risk parity over 63 daily bars.
-- **Result:** Sharpe +0.30 against buy-and-hold's +0.69 from 1962 to 2026, with a drawdown of 42% against 52%, and a DSR of 0.991; candidate.
+- **Result:** Sharpe +0.30 against buy-and-hold's +0.69 from 1962 to 2026, with a drawdown of 42% against 52%, and a DSR of 0.993; candidate.
 
 ## The claim
 
@@ -185,3 +185,19 @@ This portfolio holds a strategy that trades `VNQ`, which had no registered sprea
 | Costs, of capital | 4761.3% | 4698.0% |
 
 The verdict changes from `rejected` to `candidate`.
+
+## Note, 2027-01-02: rerun with the older earnings releases (#2762)
+
+The member `pead-sp100-sue` now reads each earnings release since 2004. Before, it read only those in EDGAR's list of recent filings. This run is as of the same time as the earlier record, on the same data apart from the releases. Only this sleeve's returns change, and the other members' returns are the same on every period. So the older releases change the book's return on 3,520 of 16,347 shared periods. No check changes its result.
+
+| | Before | After |
+|---|---|---|
+| Verdict | candidate | candidate |
+| Periods | 16,347 | 16,347 |
+| Return a year, net | +7.41% | +7.52% |
+| Sharpe ratio, net | +0.296 | +0.303 |
+| Sharpe ratio, buy and hold | +0.693 | +0.693 |
+| Maximum drawdown | −41.6% | −41.6% |
+| Deflated Sharpe ratio | 0.991 | 0.993 |
+
+The book gains a little. Its Sharpe ratio is still below those of `fomc-cycle-even-weeks` (+0.365) and `pead-sp100-sue` (+0.360) alone in the same run. So the thesis still fails.
