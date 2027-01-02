@@ -153,3 +153,17 @@ Five forced trades reached a test, and their mean gain before costs is about zer
 - **Measure.** Add up each day's gain. The t-statistic is from monthly sums.
 
 **Split.** The data starts in 2022, so gate 3 uses days to 30 June 2024, and gate 4 uses the later days, once. Gate 3 needs a t-statistic of 2.5. The bid and the ask are in the price, so the rule "twice the cost" becomes: the gain before fees is at least twice the fee.
+
+### Result: idea 1 of batch 3 fails gate 3
+
+The run was on 2027-01-03, once, on 543 days to June 2024. There were 1,467 quotes inside the limits, and 484 trades on 299 days. A minute without a quote in Kalshi's file gives no trade.
+
+| Measure | Result | Bar |
+|---|---|---|
+| Gain before fees, a contract | 1.89 cents | 2.64 cents (twice the fee) |
+| Gain after fees, a contract | 0.57 cents | above 0 |
+| t-statistic | +0.32 | +2.5 |
+| Yearly ratio | +0.21 | – |
+
+Kalshi's middle price was a better forecast than our model. Its mean squared error was 0.1590, against 0.1607 for the model. Cheap ranges weren't too dear here: those at 5 cents or less cost 3.4 cents on average, and 5.1% of them won. So the loss of takers in the study doesn't show in this market. The days from July 2024 were not read.
+
