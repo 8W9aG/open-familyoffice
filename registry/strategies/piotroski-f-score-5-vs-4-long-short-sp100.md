@@ -6,7 +6,7 @@ A revision of `piotroski-f-score-long-short-sp100`, for draw `draw-1209152201`, 
 
 - **Claim:** Among cheap S&P 100 stocks, those with an F-score of 5–9 beat those with 0–4.
 - **Rule:** Each quarter, hold +50% long in cheap S&P 100 members with F-score 5–9 and −50% short in 0–4, else Treasury bills.
-- **Result:** Sharpe −0.19 and −4.4% a year, against bills' +1.6% a year, from 2010 to 2026, with a drawdown of 75%; rejected.
+- **Result:** Sharpe −0.11 and −3.1% a year, against bills' +1.6% a year, from 2010 to 2026, with a drawdown of 69%; rejected.
 
 ## Thesis
 
@@ -109,3 +109,7 @@ The source is reviewed in `docs/literature/piotroski-f-score.md`, so no literatu
 **Note, 2027-01-01 (#5138): rerun with each company's own equity, still rejected.** Last year's cutoff of book-to-market now uses the right balance more often (see `piotroski-f-score-sp100`). The return goes from −2.9% to −2.4% a year, and the Sharpe ratio from −0.13 to −0.11.
 
 **Note, 2027-01-01 (#5155): rerun with last year's values as a reader had them then, still rejected.** The cutoff of last year's book-to-market no longer drops a period that was restated since (see `piotroski-f-score-sp100`). One quarter changes: from January to March 2024 both legs now have a member, so the book trades, and it loses about 3%. The return goes from −2.4% to −2.7% a year, and the Sharpe ratio from −0.11 to −0.12.
+
+## The rerun of 2027-01-02
+
+On 2027-01-02 the harness ran the rule again after a correction to short positions (#5170). A short now pays the whole of each payout. Before, it paid only what is left after the tax withheld from a holder, which is 85% of a US dividend. The verdict is still **rejected**. The return a year went from -4.38% to -3.05%, and the daily Sharpe ratio over bills went from -0.186 to -0.110. The data also changed between the two runs, so the correction is not the only cause. The figures above, other than those in the summary, are from earlier runs.
