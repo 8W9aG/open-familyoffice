@@ -1,0 +1,17 @@
+{
+  "id": "draw-0102110425",
+  "drawn_at": "2027-01-02T11:04:25.107312+00:00",
+  "seed": 107312,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "real estate",
+  "horizon": "weekly",
+  "unit": "uk-warehouse-reits-pair-reversion",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "need": 0.4082482904638631,
+  "branch": "experiment/draw-0102110425"
+}
