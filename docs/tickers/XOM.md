@@ -192,8 +192,8 @@ Ten dedicated `XOM` strategies (`xom-*`) test oil-shock regimes, refining margin
 
 | Strategy | Span | Net return a year | Net Sharpe | Max DD | DSR | Verdict |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| `xom-earnings-surprise-drift` | 2020–2026 | +8.29% | +0.419 | −13.1% | 0.859 | **rejected** |
 | `xom-integrated-energy-rotation` | 1962–2026 | +6.56% | +0.187 | −50.4% | 0.933 | **rejected** |
+| `xom-earnings-surprise-drift` | 2012–2026 | +3.29% | +0.175 | −24.5% | 0.748 | **rejected** |
 | `xom-vix-trend-vol-target` | 1990–2026 | +3.78% | +0.141 | −43.7% | 0.804 | **rejected** |
 | `xom-cvx-pairs-reversion` | 1962–2026 | +5.08% | +0.093 | −44.3% | 0.773 | **rejected** |
 | `xom-oil-equity-lead-lag` | 1986–2026 | +2.93% | +0.038 | −38.2% | 0.596 | **rejected** |
@@ -202,8 +202,6 @@ Ten dedicated `XOM` strategies (`xom-*`) test oil-shock regimes, refining margin
 | `xom-cvx-supermajor-momentum` | 1962–2026 | +3.31% | −0.056 | −43.0% | 0.327 | **rejected** |
 | `xom-inflation-rate-regime` | 1962–2026 | +1.93% | −0.185 | −54.3% | 0.069 | **rejected** |
 | `xom-refining-crack-margin-regime` | 2000–2026 | −1.70% | −0.309 | −59.1% | 0.058 | **rejected** |
-
-**Note, 2026-12-31 (#2762):** `xom-earnings-surprise-drift` now reads every earnings release since 2004, and its test starts in May 2012, not May 2020. Its Sharpe ratio falls to +0.175, its drawdown is −24.5%, and its DSR is 0.748. So `xom-integrated-energy-rotation` now has the highest Sharpe ratio of the ten rules. The verdict stays `rejected`. The table and the text show the earlier run.
 
 In addition, `XOM` sits in `lng-energy-infrastructure-rotation` (`candidate`, 1962–2026, Sharpe +0.321, DSR 0.995) and in 61 S&P 100 strategies. Because `index-history` records `XOM` as an S&P 100 member continuously since 2008-12-02, every S&P 100 strategy can hold `XOM` throughout its test window. No S&P 100 verdict below isolates `XOM` itself. Across those 61 S&P 100 strategies (`backtests/`), 23 are `candidate` and 38 are `rejected`. The table lists the representative non-redundant families and top strategies:
 
