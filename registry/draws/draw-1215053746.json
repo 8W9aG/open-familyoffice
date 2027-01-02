@@ -1,0 +1,20 @@
+{
+  "id": "draw-1215053746",
+  "drawn_at": "2026-12-15T05:37:46.561681+00:00",
+  "seed": 561681,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "hourly",
+  "unit": "softs-hogs-intraday-momentum",
+  "notes": [
+    "horizon hourly: no ticker in futures has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1215053746",
+  "driver": "agy/gemini-4-neon-high"
+}
