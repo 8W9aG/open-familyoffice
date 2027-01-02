@@ -20,5 +20,5 @@ wanted:
     provider: Kalshi
     access: free
     adds: "The best bid and ask of each Fed market at each statement and in the hours after it, in place of last trades that can be weeks old."
-    expected: "A threshold in doubt chosen from the quotes at the statement, and fills at the quote, not only at later taker trades. Here 125 of 140 hourly orders found no fill, and the 15 positions lost $3,529 on $10,325 staked."
+    expected: "A threshold in doubt chosen from the quotes at the statement, and fills at the quote, not only at later taker trades. The 15 positions lost $3,529 on $10,325 staked."
     impact: low

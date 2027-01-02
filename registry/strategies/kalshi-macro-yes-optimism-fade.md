@@ -1,5 +1,7 @@
 # Buy no in Kalshi's mid-priced Fed, CPI, payrolls and GDP markets, against the takers' YES optimism
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1203191842`: an explore draw for a daily strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first, but the contract replay reads only Kalshi (`open_familyoffice/betting/event_replay.py`, #1490, #1496). So this unit uses Kalshi's Fed, CPI, payrolls and GDP series. The existing Kalshi units buy favourites by price, fade or follow a price move, or read taker flow. None of them buys one side, no, at every mid price. This unit tests only that.
 
 ## In brief

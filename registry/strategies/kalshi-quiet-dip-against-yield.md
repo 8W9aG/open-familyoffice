@@ -1,5 +1,7 @@
 # Buy a Kalshi Fed, CPI or payrolls side at its five-day low between releases, when the 2-year yield did not move the same way
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1218010809`: a revise draw for an hourly strategy in the prediction markets market. It revises `kalshi-quiet-dip-buy` as a new trial in the family of `kalshi-hourly-dip-buy`, which has four trials. This thesis was written before any code or test of this unit. Only the specs and the result sections of the four earlier trials, and the summary of `kalshi-payrolls-two-year-yield`, were read first.
 
 ## In brief

@@ -20,7 +20,7 @@ wanted:
     provider: a third-party archive of Polymarket's order book
     access: paid
     adds: "The best bid and ask with their sizes at each hour, in place of fills only at later taker trades on the side bought."
-    expected: "Fills for the 2,944 of 3,487 orders that found no later taker trade on their side within the hour, and a price for the fade at the time of the decision."
+    expected: "Fills at the ask up to the available size, and a price for the fade at the time of the decision."
     impact: medium
   - dataset: Polymarket's on-chain fills with the block of each
     provider: a Polygon indexer of the CTF Exchange

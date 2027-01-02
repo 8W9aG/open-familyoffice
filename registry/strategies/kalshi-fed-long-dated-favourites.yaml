@@ -19,7 +19,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each Fed market's life, in place of trades alone, so an order can fill at the quoted ask or as a maker at its own limit."
-    expected: "Fills on most of the days with no taker trade on the favourite side (11,325 of 11,592 daily orders found none), which would raise the exposure and may lift the deflated Sharpe ratio over its level."
+    expected: "Fills up to the size at the ask, which would raise the exposure and may lift the deflated Sharpe ratio over its level."
     impact: high
   - dataset: interest paid on open positions
     provider: Kalshi

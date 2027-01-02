@@ -14,7 +14,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each Fed market's last week, in place of trades alone."
-    expected: "Fills on the 377 of 420 orders that found no later taker trade on their side, so that the exposure passes the harness's least of 1%, and a test of a maker version."
+    expected: "Test whether the size at the ask allows 1% exposure. Test a maker version too."
     impact: high
   - dataset: 30-day Fed funds futures
     provider: CME, through Databento

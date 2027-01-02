@@ -33,5 +33,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
-    expected: "Fills on the many days with no taker trade on the side (2,467 of 2,643 orders found none), and a move read from the quotes, not from one small trade."
+    expected: "Fills up to the size at the ask, and a move read from the quotes, not from one small trade."
     impact: medium

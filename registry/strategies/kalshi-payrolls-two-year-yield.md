@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's payrolls markets that a month's move in the 2-year Treasury yield favours
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1212154958`: an explore draw for a daily strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series have fourteen strategies already. This unit uses `KALSHI-PAYROLLS`, one of the draw's suggestions, and it decides each day. It reads a signal that no payrolls strategy reads yet: the 2-year Treasury yield (FRED's `DGS2`), which is registered already. This thesis was committed before any code was written or any test was run. Only the write-ups of `kalshi-payrolls-claims`, `kalshi-payrolls-adp-bridge`, `kalshi-payrolls-base-rate` and `kalshi-fed-bill-lead` were read first, never a price, a payout or a yield of this test.
 
 ## In brief

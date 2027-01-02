@@ -116,7 +116,7 @@ class Replay:
         exposures: Time-weighted gross exposure over each daily period, relative to start-of-day
             bankroll (#3125).
         fees: The fees paid, in currency.
-        orders: The orders that the strategy gave.
+        orders: Buy orders the replay tried to fill, including each resting order once.
         filled: The orders that bought at least one contract.
         staked: The money paid for contracts, with fees.
         position_returns: Each settled position's return on its cost, and each sale's return
@@ -317,11 +317,11 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                     if order.market in held:
                         held[order.market].exit = when
                     continue
-                orders += 1
                 contract = by_id.get(order.market)
                 if (contract is None or order.market in bought or order.market in pending
                         or order.side not in (YES, NO)):  # fmt: skip
                     continue
+                orders += 1
                 budget = min(order.stake * equity, money)
                 if order.until is not None:
                     # A taker's order also leaves the book at the next event (#2852).

@@ -51,7 +51,7 @@ The claim is refuted if the mean excess return over bills is at or below 0, or i
 
 **Rejected.** The bankroll earned +3.7% a year, the same as bills' +3.7% a year, with a Sharpe ratio of +0.01 and a drawdown of 3.3% (`backtests/kalshi-fed-far-favourites.json`). The deflated Sharpe ratio is 0.51 against the level of 0.95, and StepM doesn't reject. The mean excess over bills is above 0, but only by 0.0001% a day. Fees were 0.94% of the starting capital. The mean gross exposure was 5.0%, so the return is almost all the bill rate on idle cash.
 
-Only 223 of 7,162 daily orders filled, because the replay fills only at later taker trades on the same side, and most days had none. A market that doesn't fill is ordered again the next day. A fill can be at a price outside the band, because the band applies to the last trade before the decision and the fill takes the trades after it.
+The rule made 7,162 daily requests and bought 223 markets. The old count included requests after the first purchase. A retry after a miss could fill, but a request after a purchase could never fill. A fill can be at a price outside the band, because the band applies to the last trade before the decision and the fill takes the trades after it.
 
 207 positions settled, and 16 are still open. The favourite sides won 92.8% of the time, at a mean cost of 91.2c a contract with the fee, held for 84 days on average. So the mean position returned +2.0% on its cost, about 8.5% a year over its wait. That is above bills over the same wait, but by little, and the years differ:
 
@@ -71,7 +71,7 @@ In 2022 the Fed raised rates faster than the markets priced a month or more out.
 
 ## What the unit did without
 
-- **An order book.** Kalshi's history gives trades, not quotes, so an order fills only at a later taker trade on its side. 97% of the daily orders found none.
+- **An order book.** Kalshi's history gives trades, not quotes, so an order fills only at a later taker trade on its side. The totals cannot tell us how often a trade was missing. The size of each trade also limits exposure.
 - **Interest on positions.** The replay pays the bill rate on idle cash and nothing on open positions, which is the cost that the thesis says the favourite's buyer is paid for. If the venue pays interest on positions, a live rule would earn more than this test.
 - **A second view of the same event.** Fed funds futures price each meeting too. The rule can't tell a cheap favourite from one that the futures say is right.
 - **A short sample.** 53 meetings in five years, with one rate cycle.

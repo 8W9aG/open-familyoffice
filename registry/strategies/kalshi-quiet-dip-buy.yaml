@@ -28,5 +28,5 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
-    expected: "Fills on the 6,834 of 7,179 orders that found no later taker trade on their side within the hour, which would lift the mean exposure of 0.75% over the harness's least of 1%."
+    expected: "Fills at the ask up to the available size, which would lift the mean exposure of 0.75% over the harness's least of 1%."
     impact: high

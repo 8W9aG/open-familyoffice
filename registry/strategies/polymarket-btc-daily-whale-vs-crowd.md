@@ -1,5 +1,7 @@
 # Follow large-dollar wallets against the wallet-count crowd in Polymarket's daily Bitcoin markets
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1221061101`: an explore draw for an hourly strategy in the prediction markets market. This thesis was written before any code or any test. It is a new unit, not a revision.
 
 The draw put `POLYMARKET-US-ELECTIONS` first, as the one prediction-market ticker that no strategy uses. It was not taken. Its only source, `polymarket-prices`, holds one price at each step with no size and no side, so the contract replay can't fill an order from it (`open_familyoffice/data/markets/polymarket_prices.py`). This unit takes the draw's next suggested ticker, `POLYMARKET-BTC-DAILY-WALLETS`, and its first suggested dataset, `polymarket-wallets`.

@@ -1,5 +1,7 @@
 # Buy the favourite of Polymarket's daily Bitcoin market in hours of a surge in the world's news
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1214031032`: an explore draw for an hourly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill (`event_contracts.DATASETS` reads only `kalshi` and `polymarket`). Its markets also last months, not hours. So this unit trades `POLYMARKET-BTC-DAILY`, whose markets last a day and have trades. It reads a signal that the draw suggests and that no strategy reads yet: GDELT's count of the world's news articles in each batch of 15 minutes (`gdelt`, series `_all`). The rule buys the favourite side, so it is a new trial in the family `polymarket-btc-daily-favourites` (`family: polymarket-btc-daily-favourites`). This thesis was written before any test of this rule.
 
 What I read before it, and so what this thesis may have seen:

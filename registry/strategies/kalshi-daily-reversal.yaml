@@ -19,7 +19,7 @@ wanted:
     provider: Kalshi
     access: paid
     adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
-    expected: "A day's move read from the quotes, not from one small trade, and fills on the 433 of 707 orders that found no later taker trade on their side."
+    expected: "A day's move read from the quotes, not from one small trade, and fills at the ask up to the available size."
     impact: high
   - dataset: news events
     provider: GDELT

@@ -1,5 +1,7 @@
 # Buy the side of Kalshi's GDP markets that jobless claims in the quarter favour
 
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
+
 Draw `draw-1219090033`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series settle in a day or a month, not a quarter. The `KALSHI-FED` ideas about trading already have units (`kalshi-fed-hike-follow`, `kalshi-fed-doubt-bill-lead`, `kalshi-fed-post-decision-follow`). So this unit trades `KALSHI-GDP`, which the draw also suggests. Its signal is weekly initial claims for unemployment insurance (FRED's `ICSA`), which no Kalshi GDP unit reads yet. This thesis is committed before any code is written and before any backtest is run.
 
 ## In brief
@@ -16,7 +18,7 @@ When initial claims in a quarter run 3% or more below the 13 weeks before it, th
 
 - **Lay-offs move with output.** Firms lay off workers when sales fall. So a quarter with more new claims is more likely to be a quarter of weak growth.
 - **Claims are early.** The Department of Labor publishes each week's claims on the Thursday after it. All 13 weeks of a quarter are public about three weeks before the advance estimate of its GDP.
-- **A thin market can be slow.** Wolfers and Zitzewitz (2004) find that a prediction market responded to news with a lag relative to deeper markets (`docs/literature/prediction-markets-survey.md`). Kalshi's GDP markets are thin: `kalshi-gdp-two-year-yield` found no later taker trade for 3,582 of its 3,698 orders.
+- **A thin market can be slow.** Wolfers and Zitzewitz (2004) find that a prediction market responded to news with a lag relative to deeper markets (`docs/literature/prediction-markets-survey.md`). The 3,698 requests from `kalshi-gdp-two-year-yield` include repeats, so they cannot establish market depth.
 - **Who loses:** Kalshi GDP traders who price a quarter from the last print or a headline forecast, and who give a weekly count of lay-offs too little weight.
 
 **Known risks, stated before the test.**
@@ -82,7 +84,7 @@ The breakdown below comes from the same rule and the same fills, read again with
 
 ## What the unit had to do without
 
-- **Fills at the quotes.** The replay fills an order only at a later taker trade on its side. 5,075 of 5,201 orders found none.
+- **Fills at the quotes.** The replay fills an order only at a later taker trade on its side. The replay recorded 126 fills from 5,201 requests. The other 5,075 requests could include skipped repeats.
 - **The parts of GDP that claims don't see.** Trade and inventories move the advance estimate, and no series in the registry gives them before the release.
 - **Few quarters.** Kalshi's GDP markets start in 2021, and each quarter's positions mostly win or lose together.
 - **The source's text.** Only the abstract of Gavin and Kliesen (2002) was read, so the windows and the 3% level are not theirs.
