@@ -199,3 +199,6 @@ This page lists each idea of the search from 27 December 2026, with its result a
 - **Dropped before a test, on 2 January 2027:** [companies in the office suite of a company in trouble](search-process.md). 95 cases in 16 years are too few.
 - **From 2 January 2027:** each idea goes through [five gates](search-process.md), and the cheap ones come first.
 - **Stopped at gate 2, on 2 January 2027:** [deleted bad news on a company's Wikipedia page](wikipedia-scrubbing.md). No more trouble follows in the company's filings than in its other years.
+- **Failed at gate 3, on 2 January 2027:** [shares bought after the company sells convertible notes](search-batches.md). -0.28% a trade before costs to 2017.
+- **Failed at gate 3, on 2 January 2027:** [buyers in share-for-share mergers](search-batches.md). +0.61% a trade before costs to 2017, with a t of 0.36.
+- **Stopped at gate 2, on 2 January 2027:** [shares that first close under USD 5](search-batches.md). Volume rises no more there than at USD 6 or USD 7.

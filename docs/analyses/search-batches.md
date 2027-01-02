@@ -9,7 +9,7 @@ The skill `search-for-strategies` holds the steps and the bars. Each table here 
 | # | Who must trade | Why | N | Needed | Expected | Stopped at |
 |---|---|---|---|---|---|---|
 | 1 | Funds that buy a company's new convertible notes sell its shares short | It hedges the notes | about 80, in 38 weeks | 0.8% | 1.4% (a) | Gate 3 |
-| 2 | Merger traders sell the buyer's shares short in a share-for-share deal | It locks in the gap | about 50 (b) | 0.7% | 1.25% (c) | Open |
+| 2 | Merger traders sell the buyer's shares short in a share-for-share deal | It locks in the gap | about 50 (b) | 0.7% | 1.25% (c) | Gate 3 |
 | 3 | Brokers must buy shares that were sold and not delivered | SEC Rule 203(b)(3) | not counted | – | studies disagree | Open |
 | 4 | Funds and brokers that can't keep a share under USD 5 | House rules and loan rules | 66 | 0.6% | no estimate | Gate 2 |
 | 5 | Holders of last year's losers sell for tax in December | The tax year ends | 1 date | 5% | under 5% | Gate 1 |
@@ -58,4 +58,19 @@ The shares don't come back in the month after the sale. The years from 2018 were
 **Events.** The first 425 filing that names the company in 365 days. The company filed it, and the filing's subject is another company. So it is the buyer. The text gives a number of shares for each target share, or an exchange ratio. Blank-cheque companies are out. The share closes at USD 5 or more the day before, and trades USD 2 million a day or more.
 
 **Trade, costs, measure and bars** are those of idea 1: buy at the close of the first trading day after the filing, hold 21 trading days, and sell `IWM` short. Gate 3 uses events to November 2017.
+
+### Result: idea 2 fails gate 3
+
+The run was on 2027-01-02, once. It has 192 trades to November 2017, which is 17 a year. Gate 1 expected about 50, because we didn't know how many filings come from a buyer who pays in shares.
+
+| Measure | Result | Bar |
+|---|---|---|
+| Mean gain before costs | +0.61% | +0.56% |
+| t-statistic after costs | +0.36 | +2.5 |
+| Yearly ratio after costs | +0.11 | – |
+| Trades that gained | 47.9% | – |
+
+The mean gain is above its bar, but the middle trade lost 0.30%. The gain in 2009 was 4.9%, the largest of any year. This agrees with the later paper, which finds no pressure from short sales in newer years. The years from 2018 were not read.
+
+**Lesson for gate 1.** Both counts were about three times too high. From now on, read a sample of the filings before the count goes into the table.
 

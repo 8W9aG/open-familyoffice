@@ -34,7 +34,7 @@ An idea that rests only on knowing more than the market is allowed, but no more 
 
 ## Step 2: Gate 1, arithmetic
 
-Write down four numbers, each with its source: trades a year (`N`), hold time, net gain for each trade (`g`) and its spread (`s`). A count comes from the data. A gain comes from a study, and you cut it by half, because published gains shrink. If no study gives a gain, write "no estimate".
+Write down four numbers, each with its source: trades a year (`N`), hold time, net gain for each trade (`g`) and its spread (`s`). A count comes from the data, after you read about 20 of the events and drop the kinds that don't fit. A gain comes from a study, and you cut it by half, because published gains shrink. If no study gives a gain, write "no estimate".
 
 - The expected yearly ratio is `g / s * sqrt(N)`. Trades that share a date or a cause count as one.
 - With no better figure, take `s` as 10% for a hold of one month and 20% for three months, after the market's move.
