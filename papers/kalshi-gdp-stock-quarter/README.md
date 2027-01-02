@@ -6,7 +6,7 @@ Kalshi lists contracts that pay one dollar if the first estimate of a quarter's 
 
 ## Introduction
 
-A thin market can lag a deep one. Wolfers and Zitzewitz (2004) report that a prediction market on the fall of Saddam Hussein "responded to news about Iraq with a slight lag relative to deeper financial markets". The stock market is one of the deepest markets that price the US economy each day. The replay bought 105 markets from 3,364 daily requests. The rule could request the same market after purchase, so those counts cannot measure liquidity. Each quarter's ladder of thresholds settles on one number that the Bureau of Economic Analysis (BEA) publishes about a month after the quarter ends. If those markets are slow to take in what share prices say about the same quarter, a rule that reads the stock market should buy the side that later wins more often than its price implies.
+A thin market can lag a deep one. Wolfers and Zitzewitz (2004) report that a prediction market on the fall of Saddam Hussein "responded to news about Iraq with a slight lag relative to deeper financial markets". The stock market is one of the deepest markets that price the US economy each day. Kalshi's markets on GDP are thin: in this test, only 105 of 3,364 daily orders found a later taker trade on their side. Each quarter's ladder of thresholds settles on one number that the Bureau of Economic Analysis (BEA) publishes about a month after the quarter ends. If those markets are slow to take in what share prices say about the same quarter, a rule that reads the stock market should buy the side that later wins more often than its price implies.
 
 Two facts make the test hard to read. First, the stock market moves for reasons other than output, such as interest rates and risk appetite. So a large move does not always forecast growth, and a rule that trusts it can lose for a whole quarter. Second, all of a quarter's markets settle on one print. A rule that buys seven thresholds of one quarter makes one bet seven times, so a count of positions overstates the evidence. The harness rejected each of the repository's nine other rules on these markets. They read the Atlanta Fed's nowcast, credit spreads, a survey of banks, financial conditions or the revisions of the last week, and three bought the favourite side.
 
@@ -62,7 +62,7 @@ The rule earned more than bills, with a small drawdown, but on a small exposure.
 
 **Figure 1.** Wealth from 1 at 2 July 2021, after Kalshi's fee and before tax, for the recorded run, the same orders on the opposite side, and three-month bills. The recorded bankroll ends at 1.39, bills at 1.22, and the opposite side at 1.15.
 
-The rule is mostly cash. Its mean gross exposure was 0.82% of the bankroll, so most of its return is the bill rate on idle money, and the excess over bills is about 2.5% a year. Its capital efficiency, the yearly excess return for each unit of exposure, is 2.90. Of 3,364 requests, which count each market on each day that it qualified, 105 filled at a later taker trade, and 102 had settled by the run. The fills spent 7.4% of what the orders could spend. The fees were 0.71% of the starting capital.
+The rule is mostly cash. Its mean gross exposure was 0.82% of the bankroll, so most of its return is the bill rate on idle money, and the excess over bills is about 2.5% a year. Its capital efficiency, the yearly excess return for each unit of exposure, is 2.90. Of 3,364 orders, which count each market on each day that it qualified, 105 filled at a later taker trade, and 102 had settled by the run. The fills spent 7.4% of what the orders could spend. The fees were 0.71% of the starting capital.
 
 ## Did the side that the stock market chose win more often than its price?
 
@@ -131,7 +131,7 @@ The record also raises two warnings that do not change the verdict. The sample h
 
 A paper trade must show the edge on new quarters, and it will take years. The rule filled about 18.7 positions a year. At the measured mean return of 0.40 on each position's cost, with a standard deviation of 1.58, a one-sided test at 5% with 80% power needs 94 positions, or 5.1 years. At half that mean, it needs 378 positions, or 20 years. But the positions are not independent. By quarter, the mean return was 0.28 with a standard deviation of 0.81, and the same test needs 53 quarters. At 3.3 quarters with a fill a year, that is 16 years. The rule of the [paper-trading-length paper](../paper-trading-length/README.md), $T = 6.18/S^2$ years for a live Sharpe ratio $S$, gives 4.8 years at the recorded 1.14, and 19 years at half of it.
 
-So the paper trade cannot show the edge in the usual six months, or in two years. What it can do in a year or two is check three things. First, how many distinct markets the live rule buys and how much it spends per purchase compared with the replay. Second, that the side bought keeps winning more often than its price in most quarters, with no quarter like the first of 2024 in each year. Third, that the no side, which made most of the profit, still wins after a fall. A result that would refute the claim is a run of quarters in which the side bought wins no more often than its price, or a live Sharpe ratio over bills at or below zero after four quarters with fills.
+So the paper trade cannot show the edge in the usual six months, or in two years. What it can do in a year or two is check three things. First, that the live fills look like the replay's: about one fill in 30 orders, at prices that the decision saw. Second, that the side bought keeps winning more often than its price in most quarters, with no quarter like the first of 2024 in each year. Third, that the no side, which made most of the profit, still wins after a fall. A result that would refute the claim is a run of quarters in which the side bought wins no more often than its price, or a live Sharpe ratio over bills at or below zero after four quarters with fills.
 
 ## Discussion
 
@@ -144,7 +144,7 @@ The rule's capacity limits what an edge could be worth. It staked about \$5,000 
 ## Limitations
 
 - **Few independent events.** The result rests on 18 quarters, and the sign test of the quarters is just below 5%. The p-values by position assume independence, which the shared print breaks. Bixhili (2026) shows the same fault in out-of-sample tests on Kalshi's events, and Kolari and Pynnönen (2010) in tests of events that share a date.
-- **Fills from trades, not quotes.** The replay fills only at later taker trades on the rule's side. The original count includes requests the replay skipped. Historical quotes would let us test the price and size available at each decision.
+- **Fills from trades, not quotes.** The replay fills only at later taker trades on the rule's side, so 3,259 of 3,364 orders found none. The historical order book would fill at the quotes.
 - **A short sample with no crisis.** Kalshi's GDP markets start in 2021, and the sample holds no crisis window that the harness checks.
 - **The fund for the index.** The rule reads `SPY`'s close, not adjusted for dividends, in place of the index.
 - **The record is the best of its grid.** The parameters were fixed before the test, but they give the highest Sharpe ratio of 12 nearby rules.
@@ -211,3 +211,9 @@ The study stops if its replay differs from the recorded backtest by more than $1
 ### 2026-12-27
 
 **The third quarter of 2025 was not paid on its own print, and the results hold (#4436).** That quarter made the largest profit, \$5,008 (Table 2). The BEA cancelled its advance estimate on 24 November 2025, after the government shutdown, and Kalshi paid the markets that day at 3.8%. The contract's [terms](https://assets.kalshi.com/contract_terms/GDP.pdf) then use the previous quarter's most recent estimate, and the second quarter's was 3.8%. The BEA's [first estimate](https://www.bea.gov/news/2025/gross-domestic-product-3rd-quarter-2025-initial-estimate-and-corporate-profits) for the third quarter was 4.3%, on 23 December. It would have paid all 7 yes positions, not 6. The payouts are Kalshi's final ones, so no figure in this paper changes. But this quarter doesn't show that the fund's move told the print to the holders, because the print didn't decide what they got.
+
+### 2027-01-02
+
+**Correction to the live fill comparison (#5007).** We withdraw the benchmark of one fill in 30 orders. The replay recorded 3,364 daily buy requests and bought 105 markets. The rule could ask for the same market again after purchase. The replay counted that request but skipped it before looking for a trade. The difference between the two counts cannot tell us how often a later taker trade was missing.
+
+For the live comparison, count distinct markets requested and bought over the same dates and compare dollars spent per purchase. An estimate of the fill rate per attempt needs a replay that excludes skipped requests. This correction leaves the purchases, returns and verdict unchanged.
