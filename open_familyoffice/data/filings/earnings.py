@@ -6,7 +6,7 @@ weekend, moves the next weekday's close. The rule doesn't know exchange holidays
 release before a holiday points at the holiday's date.
 
 At each release, :func:`release_bars` pairs the release with the company's ``eps_diluted_q``
-filings from ``sec-xbrl`` as known then (#565), before any later restatement (#5189). The
+filings from ``sec-xbrl`` as known then (#565). A later restatement doesn't count (#5189). The
 seasonal random-walk change is this quarter minus the same quarter a year before. Dividing by
 the standard deviation of the prior :data:`SUE_WINDOW` seasonal changes gives SUE (Bernard &
 Thomas, 1989).

@@ -324,6 +324,17 @@ def test_a_period_end_between_two_quarters_goes_to_the_nearest():
     assert {b.time for v in got.values() for _, b in v} == {"2022-03-01", "2022-03-21"}
 
 
+def test_a_quarter_with_no_known_time_counts_as_always_known():
+    from datetime import date
+
+    from open_familyoffice.store.store import Bar
+
+    plain = Bar("2022-03-31T00:00:00+00:00", {"value": 1.0})
+    empty = Bar("2022-06-30T00:00:00+00:00", {"other": 1.0})
+    got = earnings._quarters([empty, plain])  # a bar with no value is no quarter
+    assert got == {date(2022, 3, 31): [(0.0, Bar("2022-03-31", {"value": 1.0}))]}
+
+
 def _lazy_company(ciks: dict[str, list], releases: list):
     """A registry with one ticker on each CIK's EPS, and a reader of its data at a time."""
     from open_familyoffice import strategies

@@ -34,7 +34,6 @@ from open_familyoffice.regimes import reads as regime_reads
 from open_familyoffice.regimes.scale import scaled
 from open_familyoffice.rules.bartime import per_year, per_year_stamps
 from open_familyoffice.rules.change_moments import OPS, moment
-from open_familyoffice.rules.feed import Readings as Feed
 from open_familyoffice.rules.interpreter_context import (
     CLOSE,
     INPUTS,
@@ -47,6 +46,7 @@ from open_familyoffice.rules.interpreter_context import (
     _Track,
     clock_of,
 )
+from open_familyoffice.rules.readings import Readings as Feed
 from open_familyoffice.rules.spec import EVENT_WINDOWS, PAIRS, PERIODS, WINDOWED, Parameters
 from open_familyoffice.sizing import band
 from open_familyoffice.sizing.sprt import MIN_OBS, SPRTTracker

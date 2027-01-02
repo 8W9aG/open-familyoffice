@@ -42,7 +42,6 @@ from open_familyoffice.evaluation.benchmarks import benchmark_tickers
 from open_familyoffice.evaluation.betas import MARKET
 from open_familyoffice.overnight import split
 from open_familyoffice.rules import spec
-from open_familyoffice.rules.feed import Lazy
 from open_familyoffice.rules.interpreter import interpret
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.sizing.passive import Hold
@@ -65,7 +64,7 @@ from open_familyoffice.strategies.own import _parts as _parts
 from open_familyoffice.strategies.own import _series_of as _series_of
 from open_familyoffice.strategies.own import _text_parts as _text_parts
 from open_familyoffice.strategies.own import _ticker_delays as _ticker_delays
-from open_familyoffice.strategies.own import _xbrl_symbols
+from open_familyoffice.strategies.own import _vintages_of, _xbrl_symbols
 from open_familyoffice.strategies.own import filed as filed
 from open_familyoffice.units import Registry, Source, Strategy
 
@@ -214,14 +213,12 @@ class Data:
     def earnings(self, ticker: str, field: str) -> list[Bar]:
         """Seasonal EPS change or SUE at each Item 2.02 earnings release (#915).
 
-        Each one is as known at its own time, so a later restatement doesn't change it (#5189).
-
         Args:
             ticker: The ticker's id.
             field: One of ``earnings.FIELDS`` (``change`` or ``sue``).
 
         Returns:
-            The release bars, each with ``value``, in time order, or none.
+            The release bars, each with ``value`` as known at its own time (#5189), in time order.
         """
         releases = _series_of(self.series, EDGAR, _parts(self.registry, ticker, EDGAR))
         symbols = _xbrl_symbols(self.registry, ticker, pead.EPS_FIELD)
@@ -232,13 +229,7 @@ class Data:
         cached = self._earnings.get(ticker)
         if (cached is None or cached[0] is not releases or cached[1] != len(releases)
                 or cached[2] is not eps or cached[3] != len(eps)):  # fmt: skip
-            # A map of plain lists, as a study builds, has one vintage of each quarter.
-            vintages = (
-                [b for s in symbols for b in self.series.vintages(Source(XBRL, s))]
-                if isinstance(self.series, Lazy)
-                else eps
-            )
-            bars = pead.release_bars(releases, vintages)
+            bars = pead.release_bars(releases, _vintages_of(self.series, XBRL, symbols))
             by_field = {
                 name: [Bar(b.time, {"value": b.values[name]}) for b in bars if name in b.values]
                 for name in pead.FIELDS
