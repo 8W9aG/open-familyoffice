@@ -2,6 +2,12 @@
 
 Draw `draw-0102021152`: an explore draw for a quarterly strategy in sports betting, using the draw's five suggested football divisions (`B1`, `F1`, `SC2`, `SC3`, `EC`). I commit this thesis before any test.
 
+## In brief
+
+- **Claim:** Fading extreme quarterly home-away goal-difference splits in five European leagues beats cash with positive ROI and closing line value.
+- **Rule:** Each quarter, compute each team's trailing 365-day excess home-away goal difference and bet 1% on the unfavoured side when both teams' sum reaches 0.75.
+- **Result:** +1.8% a year against bills' +1.8% from 2005 to 2026 (Sharpe +0.05, drawdown 40%, ROI +1.2%, CLV −2.9%); rejected.
+
 ## The claim
 
 In European league football (`B1`, `F1`, `SC2`, `SC3`, `EC`), a club's trailing home-versus-away goal-difference split beyond the division's average home-field advantage is mostly sampling noise rather than a persistent venue skill. Updating team splits once per calendar quarter from the trailing 365 days and backing the side whose venue split is unfavoured by at least `0.75` goals per match combined (`excess(Home) + excess(Away)` of at least `+0.75` for Away, or at most `-0.75` for Home) earns positive return on investment, positive closing line value, and a positive net Sharpe ratio over cash at the best named-bookmaker pre-match price.
@@ -57,3 +63,50 @@ I have not looked at any backtest return, ROI, or CLV of this signal on `B1`, `F
 - Net ROI across all bets is `0%` or below, or fails to beat the price-matched random-bet null (`betting benchmarks` fails).
 - Mean closing line value against Pinnacle's closing prices is `0%` or below (`closing line value` fails).
 - The deflated Sharpe ratio fails to reach `0.95`, or the post-2008 `after the source` window (`sample_end: 2008`) has non-positive excess return.
+
+## The test
+
+`uv run python scripts/backtest.py football-venue-split-reversion`, on 2027-01-02 UTC. It ran once across `B1`, `F1`, `SC2`, `SC3`, and `EC` from `2005-07-29` to `2026-12-28` (`3,611` match dates, `712` in-market dates, `966` bets), using the best individual named-bookmaker pre-match price (`BOOKS`) and three-month Treasury bills (`DTB3`) on idle cash. Nothing in the rule or parameters changed after the thesis.
+
+## The result
+
+**Verdict: `rejected`, and the thesis is refuted.** Although raw betting ROI was slightly positive (`+1.19%`) and beat the price-matched random-bet null (`-9.33%`, `p = 0.011`), mean closing line value was strongly negative (`-2.91%`), and the strategy failed the deflated Sharpe ratio (`0.595` vs `0.95`), `excess after costs and tax`, `StepM`, and `pool candidate` checks.
+
+| Metric (`2005-07-29` to `2026-12-28`) | `football-venue-split-reversion` | Cash (`DTB3`) |
+| --- | --- | --- |
+| Total return | +47.8% | +47.0% |
+| Return a year | +1.8% | +1.8% |
+| Volatility | 10.2% | 0.5% |
+| Sharpe ratio | +0.05 | — |
+| Sortino ratio | +0.09 | — |
+| Max drawdown | −39.6% | 0.0% |
+| Bets / in-market dates | 966 / 712 (19.7% time in market) | — |
+| Betting ROI (vs random null / favourite) | +1.19% (−9.33%, `p = 0.011` / −4.97%) | — |
+| Mean CLV (beat rate, `n = 631`) | −2.91% (34.7%) | — |
+| Shin bookmaker margin paid | 79.87% of starting capital (mean margin 7.83%) | — |
+
+| Refutation test fixed in the thesis | Result |
+| --- | --- |
+| Positive ROI beating price-matched random null | Passed (`+1.19%` vs `-9.33%`, `p = 0.011`) |
+| Positive mean closing line value (`closing line value`) | **Refuted** (`-2.91%` across 631 bets, 34.7% beat rate) |
+| Deflated Sharpe ratio ≥ 0.95 | **Refuted** (`0.595` over 1 trial) |
+| Post-2008 `after the source` window positive excess | Passed (`+0.009%`/period, Sharpe `+0.30` over 3,016 periods) |
+
+**Why the edge fails to clear bookmaker pricing.** Two diagnostics explain the gap between mildly positive ROI (`+1.19%`) and negative CLV (`-2.91%`):
+
+1. **No market-price edge at the close.** Only `34.7%` of the `631` Pinnacle-closing-priced bets beat the closing line, and mean CLV was `-2.91%`. Bookmakers in these divisions already price team strength largely without over-extrapolating trailing home-away goal-difference splits, so blindly taking the best individual bookmaker quote still gives up almost 3% to the closing market.
+2. **Longshot variance in ROI.** Qualifying bets spanned decimal odds from `1.14` to `46.02` with a `7.83%` mean bookmaker overround (`79.87%` cumulative Shin margin paid). With high-odds bets and `-2.91%` CLV, a `+1.19%` realised ROI over 966 bets produces only `+0.05` Sharpe (`DSR = 0.595`, `excess after costs and tax` monthly Sharpe gap `+0.0155`, `p = 0.4040`) and a `-39.6%` maximum drawdown.
+
+**Forecast scoring.** The pre-match mean-odds consensus forecast trailed Pinnacle's closing odds on both log score (`1.0065` vs `1.0032`, `DM z = +5.30`, `p = 0.000`, `n = 20,364`) and Brier score (`0.6019` vs `0.5997`, `DM z = +5.12`, `p = 0.000`).
+
+**After the source (`Heuer and Rubner, 2009`, `sample_end: 2008`).** The `after the source` check passed: across `3,016` periods after `2008-12-31`, mean excess was `+0.009%` a period (Sharpe `+0.30`), compared with `-0.026%` a period (Sharpe `-0.08`) over the `595` pre-2009 periods.
+
+## What it did without
+
+- **Expected goals (xG) by venue.** Goal difference includes finishing variance; expected goals would better separate true home/away shot-quality differences from luck. Recorded under `wanted` (`understat-xg`).
+- **Opening-line timestamps and price-value gating.** The rule bet every qualifying venue-split mismatch regardless of whether the available pre-match price offered value over the market consensus.
+- **Pitch-surface metadata.** Artificial turf pitches in Scottish lower leagues (`SC2`, `SC3`) and parts of Belgium (`B1`) can create genuine home advantages that should not be faded.
+
+## Literature issues opened
+
+None. Heuer and Rubner (2009) is already tracked in literature issue `#1596`, and Walsh and Joshi (2024) is reviewed in `docs/literature/calibration-sports-betting.md`.
