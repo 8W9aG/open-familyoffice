@@ -29,7 +29,7 @@ AUC gains for first disclosures within two years, averaged over the cohorts of 2
 
 - **Shuffled holdings do as well.** The shuffle swaps each fund's stocks within one industry and a similar size, 200 times. Real holdings beat almost none of the shuffles: p is 1.00 for AI and 1.00 for clean energy.
 - **One gain is above zero.** With five role sentences, co-holding adds 0.016 for AI. Shuffled holdings add 0.012 on average, so most of it is industry and size. The rest is small (p = 0.005), and it is one of many comparisons. Its first training cohort has 6 such firms. Clean energy doesn't repeat it.
-- **Two rows came later.** The row for firms in a fund, and the shuffles of the five-sentence outcome, were added after the first scores.
+- **Two checks came later.** I added the row for firms in a fund, and the shuffles of the five-sentence outcome, after the first scores.
 
 Each test alone, for firms that no theme fund holds:
 
@@ -45,9 +45,9 @@ Each test alone, for firms that no theme fund holds:
 ## What is public, and when
 
 - **Delay.** A report comes out a median of 58 days after its date, and 4% take over 60. In 25 EDGAR headers, no acceptance time was later than the filing date. So a cut at the filing date reads nothing early.
-- **Start.** The data sets begin in late 2019, with 618 exchange-traded funds (ETFs) in the first quarter and 1,900 in the next. The paper starts in 2012 and 2018.
+- **Start.** The data sets start in late 2019, with 618 exchange-traded funds (ETFs) in the first quarter and 1,900 in the next. The paper starts in 2012 and 2018.
 - **Names.** 1,331 of 6,532 ETFs changed their reported name at least once. Each report holds the name of its own time, so the theme rule reads that one.
-- **Closures.** 1,096 ETFs had filed nothing since January 2026. Only 217 of them marked a report as their last. Their old reports stay in the files, so a closed fund isn't lost.
+- **Closures.** 1,096 ETFs filed nothing after January 2026. Only 217 of them marked a report as their last. Their old reports stay in the files, so a closed fund isn't lost.
 - **Assets.** Each report has the fund's net assets.
 - **Identifiers.** The SEC's fails-to-deliver files give a CUSIP's ticker by date. The ticker in a filing's XBRL file name gives the company. CRSP isn't available here, so the yardstick is Vanguard's total-market fund.
 
@@ -73,13 +73,13 @@ Overlap is the mean share of weight that two funds of a theme have in common. Th
 | 2023 | 0.19 | 0.05 | 0.27 | 0.04 |
 | 2024 | 0.25 | 0.06 | 0.25 | 0.04 |
 
-Two AI funds share about four times as much weight as industry and size explain. Two clean energy funds share six to eight times as much. AI funds have grown more alike since 2021, while their number rose from 7 to 19. This measures common ownership within the funds only, and not their share of a company.
+Two AI funds share about four times as much weight as industry and size explain. Two clean energy funds share six to eight times as much. AI funds grew more alike from 2021 to 2024, while their number rose from 7 to 19. This measures common ownership within the funds only, and not their share of a company.
 
 ## The method
 
 The plan on #5258 fixed the rules before any score. `scripts/fund_theme_rules.py` holds them.
 
-- **Cohorts.** 31 December of 2020 to 2024. Each reads only what was filed by that day.
+- **Cohorts.** 31 December of 2020 to 2024. Each reads only filings up to that day.
 - **Theme funds** are ETFs whose own name states the theme. Leveraged, income and bond funds are out, and so are funds that a model runs.
 - **The outcome** is a first 10-K within two years whose Item 1 has two sentences that say the firm supplies the theme. A firm with such a 10-K before the cohort is out.
 - **Co-holding.** Each stock gets 32 numbers from a singular value decomposition of the active weights in 355 to 526 focused ETFs. The score is its likeness to the theme's funds, weighted by assets.
@@ -88,7 +88,7 @@ The plan on #5258 fixed the rules before any score. `scripts/fund_theme_rules.py
 
 ## Limits
 
-- **The labels are noisy.** The rule also catches firms that only use AI, and it once took an autoinjector ("AI") for artificial intelligence. Among 60 firms with no role by the rule, 10 had one on reading. One agent read the labels, and knew what the rule said. Noise like this hides small gains. The [labels](fund-theme-disclosure-labels.jsonl) are kept.
+- **The labels are noisy.** The rule also catches firms that only use AI, and it once took an autoinjector ("AI") for artificial intelligence. Among 60 firms with no role by the rule, 10 had one on reading. One agent read the labels, and knew what the rule said. Noise like this hides small gains. See the [labels](fund-theme-disclosure-labels.jsonl).
 - **This isn't the paper's model.** The paper uses a neural model, more funds, more inputs, a longer history and language-model labels. It controls for industry, and not for the text of the last 10-K. So this study doesn't refute its estimate of 1.17 percentage points.
 - **The tests overlap.** The three windows share years, and all sit in the AI boom. Clean energy has only 25 to 43 first roles a test.
 
