@@ -147,7 +147,7 @@ The gap between the two kinds of fall is 0.22 points. A bootstrap over months gi
 
 **After the source.** The spec sets the source's end at 2026-12-30, so only 7 bars come after it. That is too few to judge.
 
-**For the family.** Six trials now read the day's fall in REITs, with its size, its volume, the fall of stocks and the fall of bonds. The signal here had the sign that its thesis gave, but no member has shown an effect larger than chance. A seventh split of the same falls can't show a gap of this size. The next trial needs the assets of the leveraged funds, or the same rule, unchanged, on other sector funds, where the falls are new.
+**For the family.** The other five members were rerun with 6 trials, and each is still `rejected`. Six trials now read the day's fall in REITs, with its size, its volume, the fall of stocks and the fall of bonds. The signal here had the sign that its thesis gave, but no member has shown an effect larger than chance. A seventh split of the same falls can't show a gap of this size. The next trial needs the assets of the leveraged funds, or the same rule, unchanged, on other sector funds, where the falls are new.
 
 ## What it did without
 
