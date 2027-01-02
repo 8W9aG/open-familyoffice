@@ -35,7 +35,7 @@ Stock baskets hold firms that we know today, so their results look too good.
 
 ## The exact rules
 
-[fred-twenty-signals.jsonl](fred-twenty-signals.jsonl) has one line for each of the 200 rules. It gives the condition, the FRED series, the holdings and the results. In a condition, each value is the latest one published by the month's end:
+[fred-random-signals.jsonl](fred-random-signals.jsonl) has one line for each of these 200 rules and the 100 of [the third draw](fred-ten-signals-3.md). It gives the condition, the FRED series, the holdings and the results. In a condition, each value is the latest one published by the month's end:
 
 - `g(x, k)` is the growth over `k` months, and `d(x, k)` is the change.
 - `gs(x, k)` is the growth of a `k`-month sum over the same months a year before.
