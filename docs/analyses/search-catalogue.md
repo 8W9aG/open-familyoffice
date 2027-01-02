@@ -204,3 +204,4 @@ This page lists each idea of the search from 27 December 2026, with its result a
 - **Failed at gate 3, on 2 January 2027:** [shares bought after the company sells convertible notes](search-batches.md). -0.28% a trade before costs to 2017.
 - **Failed at gate 3, on 2 January 2027:** [buyers in share-for-share mergers](search-batches.md). +0.61% a trade before costs to 2017, with a t of 0.36.
 - **Stopped at gate 2, on 2 January 2027:** [shares that first close under USD 5](search-batches.md). Volume rises no more there than at USD 6 or USD 7.
+- **Failed at gate 3, on 2 January 2027:** three rules of [batch 2](search-batches.md). Shares bought after a large cash payout had -0.72% a trade before costs to 2017. New listings sold short after one year had -0.83%. Buyers bought after a share deal closes had +1.42%, in 54 trades with a t of 0.84.

@@ -81,9 +81,9 @@ Most known payments for risk are in the registry already, such as the overnight 
 
 | # | Who must trade, or pays | Why | N | Needed | Stopped at |
 |---|---|---|---|---|---|
-| 1 | Foreign and taxed holders sell before a large cash payout | Tax on the payout | about 40 | 0.8% | Open |
-| 2 | Early buyers of a new listing that rose sell after one year | A lower US tax rate starts | about 28 | 1.3% | Open |
-| 3 | Holders of a target get the buyer's shares and sell them | They didn't choose the share | about 10 | 1.6% | Open |
+| 1 | Foreign and taxed holders sell before a large cash payout | Tax on the payout | about 40 | 0.8% | Gate 3 |
+| 2 | Early buyers of a new listing that rose sell after one year | A lower US tax rate starts | about 28 | 1.3% | Gate 3 |
+| 3 | Holders of a target get the buyer's shares and sell them | They didn't choose the share | about 10 | 1.6% | Gate 3 |
 | 4 | Holders sell insurers after a hurricane | Fear of the loss | 2 (guess) | 3.5% | Gate 1 |
 | 5 | Holders leave before a report, in the cheapest shares | They don't want the risk | many | – | Entry: a near copy of rule Q2 in `liquid-stock-news.md`, whose years from 2018 were read |
 | 6 | A fund that fails must sell its holdings | Its lenders ask for cash | 1 (guess) | 5% | Gate 1 |
@@ -99,3 +99,30 @@ Most known payments for risk are in the registry already, such as the overnight 
 - **Idea 1.** The cash payout is from 5% to 25% of the price. A step that matches a share split is left out. Buy at the close of the day when the share first trades without the payout.
 - **Idea 2.** The share gained 30% or more from its first close to ten days before its first year ends. Sell it short at the first close after the year. The borrow fee is 3% a year, which is an assumption.
 - **Idea 3.** The buyer is from batch 1, idea 2. Buy it at the first close after the target's last trading day.
+
+### Result: the three ideas fail gate 3
+
+Each ran once, on 2027-01-02, to November 2017. The first try of idea 1 stopped on a fault in the code before it read a return. The rule didn't change.
+
+| Idea | Trades | Gain before costs | t after costs | Yearly ratio | Trades that gained |
+|---|---|---|---|---|---|
+| 1. Buy after a large cash payout | 586 | −0.72% | −2.13 | −0.51 | 43.5% |
+| 2. Sell new listings short after one year | 463 | −0.83% | −1.53 | −0.37 | 46.7% |
+| 3. Buy the buyer after a share deal closes | 54 | +1.42% | +0.84 | +0.32 | 53.7% |
+
+The bar is a gain of 0.56% and a t-statistic of 2.5. Idea 3 has the gain, but 54 trades can't prove it. Ideas 1 and 2 lose. The opposite trade of idea 1 would be a new idea that this test suggested, so these years can't prove it. The years from 2018 were not read.
+
+## What two batches say
+
+| Stopped at | Batch 1 | Batch 2 |
+|---|---|---|
+| Entry | 2 | 2 |
+| Gate 1 | 4 | 5 |
+| Gate 2 | 1 | 0 |
+| Gate 3 | 2 | 3 |
+| Open | 1 | 0 |
+
+Five forced trades reached a test, and their mean gain before costs is about zero (+0.04% a trade). So a forced trade in a liquid share isn't enough: others already stand ready for it. The members of the portfolio that earn have one more thing in common. Large funds can't take the other side. Bookmakers limit the winners, new and small shares are hard to borrow, and the disaster-bond and rights-offer markets are small.
+
+**Direction for batch 3:** start from what stops large funds, and then look for the payer.
+
