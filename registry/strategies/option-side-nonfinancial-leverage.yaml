@@ -1,0 +1,31 @@
+name: Buy puts while households and firms build up debt, sell calls otherwise
+description: "Lets the debt of US households and firms choose the side of an option trade on the S&P 500. At the start of each quarter, reads the Chicago Fed's nonfinancial leverage subindex (FRED NFCINONFINLEVERAGE, as known then). While its newest value is above the mean of its last 260 weekly values, it holds CBOE-PPUT, the S&P 500 with a one-month 95% put bought each month. Otherwise it holds CBOE-BXMD, the S&P 500 with a one-month 30-delta call sold each month. Brave and Butters (2012) find that above-average values of the subindex come before most US financial crises and recessions; the step to options is this unit's own. Both tickers are Cboe indices copied with listed options, and the harness charges their rolls. The benchmark is the two held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [CBOE-PPUT, CBOE-BXMD]
+datasets:
+  - {dataset: fred, symbol: NFCINONFINLEVERAGE}
+parameters:
+  weeks: 260
+  one: 1
+rule:
+  score: price
+  # ratio(price, ticker(X)) is 1 on X's own bars, so each clause picks one ticker.
+  when: >-
+    (ratio(price, ticker(CBOE-PPUT)) >= $one and ratio(price, ticker(CBOE-PPUT)) <= $one
+    and series(fred.NFCINONFINLEVERAGE) > mean(series(fred.NFCINONFINLEVERAGE), weeks))
+    or (ratio(price, ticker(CBOE-BXMD)) >= $one and ratio(price, ticker(CBOE-BXMD)) <= $one
+    and series(fred.NFCINONFINLEVERAGE) <= mean(series(fred.NFCINONFINLEVERAGE), weeks))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Brave and Butters (2012)
+  published: 2012
+wanted:
+  - dataset: nfci-vintages-before-2012
+    provider: Federal Reserve Bank of Chicago
+    access: free
+    adds: "The nonfinancial leverage subindex as it would have been estimated at each date before November 2012, from the data known then."
+    expected: "Gives the test from 1986 to 2012 a signal that a trader could have computed. That span now reads revised values."
+    impact: medium
