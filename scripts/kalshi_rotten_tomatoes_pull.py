@@ -142,6 +142,7 @@ def pull(cache: Path, read: kalshi.Get = kalshi.get) -> tuple[int, int]:
         for records in pool.map(markets, names):
             found |= {record["ticker"]: record for record in records}
             listing.step()
+        # The cutoff moves, so each pull reads it. A market closed before it needs one tier.
         cutoff = datetime.fromisoformat(
             read(f"{kalshi.URL}/historical/cutoff")["trades_created_ts"]
         )
