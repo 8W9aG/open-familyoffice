@@ -1,0 +1,46 @@
+{
+  "id": "draw-0102144143",
+  "drawn_at": "2027-01-02T14:41:43.002910+00:00",
+  "seed": 2910,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "RAMP",
+      "AX",
+      "LGF",
+      "EPIQ",
+      "QUNR"
+    ],
+    "datasets": [
+      "alpha-vantage",
+      "spinco-prices-av",
+      "alpha-vantage-listing-fees",
+      "sec-insiders",
+      "spinco-prices"
+    ],
+    "signals": [
+      "dukascopy",
+      "alpha-vantage-earnings",
+      "tennis-data",
+      "land-registry-prices",
+      "sec-insider-owners"
+    ],
+    "ideas": [
+      "AAPL (data_through 2026-12-24): **Pair `AAPL` with orthogonal defensive or macro hedges in low-turnover monthly switches.** Because `AAPL` has 0.015 correlation to `GLD`, \u22120.011 to `AGG`, and an 81.80% historical max drawdown, monthly dual-momentum rotation between `AAPL` and `GLD`, `TLT`, `SPY`, or `SCHD` may cut drawdown sharply. Source: section 4 correlations and `docs/literature/time-series-momentum.md`. Refuted if net Sharpe and drawdown do not improve over equal-weighted buy-and-hold after costs and tax. `data_through: 2026-12-24`.",
+      "AAPL (data_through 2026-12-24): **Combine `AAPL` with semiconductor supply-chain leaders in a monthly relative-strength switch.** Apple's hardware margins depend on silicon and memory suppliers (`NVDA`, `AVGO`, `TSM`, `MU`), creating cyclical leadership shifts between the brand integrator and its upstream suppliers. Source: `docs/literature/economic-links-predictable-returns.md` (Cohen and Frazzini, 2008) and section 5 supply-chain drivers. Refuted if monthly rotation does not beat 1/N after costs and tax or fails StepM. `data_through: 2026-12-24`.",
+      "AAPL (data_through 2026-12-24): **Drop planned Rule 10b5-1 sales from the S&P 100 insider signal.** Rank S&P 100 members quarterly by unplanned insider sales over the past 90 days as a share of market cap from `sec-insiders`, holding the lowest third. Source: `insider-net-buyers` (rejected) and section 5 showing planned 10b5-1 sales dominate `AAPL` Form 4 filings. Refuted if it fails to beat both 1/N and `insider-net-buyers` after costs. `data_through: 2026-12-24`.",
+      "AAPL (data_through 2026-12-24): **Test the Frazzini-Lamont expected earnings-announcement-month calendar once the store ingests multi-decade release dates.** Hold S&P 100 members expected to report earnings in the upcoming calendar month, weighted by historical announcement volume. Source: `docs/literature/earnings-announcement-premium.md` (Frazzini and Lamont, 2007, `#1365`). Refuted if net Sharpe after transaction costs fails to beat 1/N. `data_through: 2026-12-24`.",
+      "ABBV (data_through 2026-12-09): **Short after an earlier results filing.** `ABBV` files an Item 2.02 about four weeks before its results, and other members may do the same. For `ABBV`, nine of the ten sessions after such a filing were falls (section 4). Rule: a member may file an Item 2.02 after the close in the first ten days of the month after a quarter ends. Then hold it short for the next session against the 1/N of the members. Source: the [event studies](../literature/event-studies.md) review, and the `ABBV` events of section 4, which the project observed. Count the events of one day as one. Refuted if the mean return of the short is not positive after costs and borrow fees, or if it fails StepM. `data_through: 2026-12-09`."
+    ]
+  },
+  "need": 0.25,
+  "branch": "experiment/draw-0102144143"
+}
