@@ -90,6 +90,28 @@ def test_a_false_value_after_the_first_bar_takes_the_first_one():
     assert (price.tolist(), nav.tolist()) == ([1.0, 1.1], [1.0, 1.0])
 
 
+def test_a_persistent_premium_outside_widest_keeps_its_true_value():
+    day, edge = fund_reads.DAY, float(np.exp(fund_reads.WIDEST))
+    # Price climbs to a 100%+ premium while NAV moves smoothly; both bars outside WIDEST count.
+    # Start NAV at 10.0 (not 1.0) so v / prev and v * prev differ.
+    stamps = [0.0, day, 2 * day]
+    price, nav = fund_reads.matched(stamps, [10.0, 20.0, 25.0], stamps, [10.0, 11.0, 11.5])
+    assert (price.tolist(), nav.tolist()) == ([10.0, 20.0, 25.0], [10.0, 11.0, 11.5])
+    # Exact step boundaries (+WIDEST and -WIDEST) count; anything past them or non-positive doesn't.
+    _, nav_up = fund_reads.matched([0.0, day], [1.0, 10.0], [0.0, day], [1.0, edge])
+    assert nav_up.tolist() == pytest.approx([1.0, edge])
+    _, nav_dn = fund_reads.matched([0.0, day], [1.0, 10.0], [0.0, day], [1.0, 1 / edge])
+    assert nav_dn.tolist() == pytest.approx([1.0, 1 / edge])
+    _, nav_drop = fund_reads.matched([0.0, day], [1.0, 1.0], [0.0, day], [1.0, 0.2])
+    assert nav_drop.tolist() == [1.0, 1.0]
+    _, nav_zero = fund_reads.matched([0.0, day], [1.0, 2.0], [0.0, day], [1.0, 0.0])
+    assert nav_zero.tolist() == [1.0, 1.0]
+    _, nav_neg = fund_reads.matched([0.0, day], [1.0, 2.0], [0.0, day], [1.0, -1.0])
+    assert nav_neg.tolist() == [1.0, 1.0]
+    _, nav_nan = fund_reads.matched([0.0, day], [1.0, 2.0], [0.0, day], [1.0, float("nan")])
+    assert nav_nan.tolist() == [1.0, 1.0]
+
+
 def test_the_bars_before_the_first_true_value_are_left_out():
     feed = Feed({"A": bars([10, 10, 10])}, {"A": bars([30, 11], days=[1, 2])})
     assert read({"nav": {"field": "value"}}, "A", feed) == 11

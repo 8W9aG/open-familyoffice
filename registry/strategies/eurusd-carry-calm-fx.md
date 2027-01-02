@@ -6,7 +6,7 @@ Draw `draw-1203092617`: a revise draw of `eurusd-carry` for a monthly strategy i
 
 - **Claim:** EURUSD's carry pays in calm currency markets, so holding it only then beats bills and `eurusd-carry`.
 - **Rule:** Each month, hold EURUSD on the side of the higher 3-month rate while its 21-day volatility is below its 252-day median, else bills.
-- **Result:** Sharpe +0.17 against EURUSD's -0.16 from 2005 to 2026, with a drawdown of 20% against 39%; rejected.
+- **Result:** Sharpe +0.12 against EURUSD's -0.17 from 2005 to 2026, with a drawdown of 25% against 39%; rejected.
 
 ## The claim
 
@@ -86,5 +86,19 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Maximum drawdown | -20.1% | -20.2% |
 | Costs, of capital | 2.9% | 3.2% |
 | Deflated Sharpe ratio | 0.496 | 0.493 |
+
+The verdict does not change.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The old run read a stale rate where ALFRED kept no vintage: until 2018 for the euro, for months in 2013 and 2014 for the other currencies, and in 2022 and 2023 for the franc. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.64% | +2.36% |
+| Sharpe ratio, net | +0.170 | +0.120 |
+| Maximum drawdown | −20.2% | −25.3% |
+| Deflated Sharpe ratio | 0.493 | 0.497 |
 
 The verdict does not change.

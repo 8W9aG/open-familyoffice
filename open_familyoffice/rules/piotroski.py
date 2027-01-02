@@ -12,14 +12,17 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime
 
+from open_familyoffice.data.filings import stale_facts
 from open_familyoffice.data.markets.actions import CLOSE
-from open_familyoffice.store.store import KNOWN, Bar
+from open_familyoffice.store.store import Bar
 
 # Annual flows and balances read from sec-xbrl (#589, #811).
 XBRL_FIELDS = (
     "net_income", "assets", "operating_cash_flow", "long_term_debt", "current_assets",
     "current_liabilities", "shares_outstanding", "shares_diluted", "revenue", "cogs", "equity",
 )  # fmt: skip
+# The fields that book_to_market_as_of reads.
+BOOK_FIELDS = ("equity", "shares_outstanding", "shares_diluted")
 DEFAULT_BM_QUANTILE = 0.80  # top book-to-market quintile, cut on the prior year's distribution
 DEFAULT_HIGH_SCORE = 8  # Piotroski (2000) high F-score threshold (8-9)
 DEFAULT_LOW_SCORE = 1  # Piotroski (2000) low F-score threshold (0-1)
@@ -248,7 +251,9 @@ def _balances_for(
     Returns:
         ``(a_t, a_1, a_2, debt_t, debt_prev, ca_t, ca_prev, cl_t, cl_prev)`` or None.
     """
-    assets = _by_date(by_field.get("assets", ()))
+    assets = _by_date(by_field.get(stale_facts.CLOCK, ()))
+    if stale_facts.stale(d_t, max(assets, default=None)):
+        return None
     d_prev2 = _prior_year_date(sorted(assets), d_prev)
     if d_prev2 is None:
         return None
@@ -341,28 +346,6 @@ def bar_ts(bar: Bar) -> float:
     return datetime.fromisoformat(bar.time).timestamp()
 
 
-def _xbrl_as_of(bars: Sequence[Bar], cutoff_ts: float) -> tuple[date, float] | None:
-    """Latest ``sec-xbrl`` bar known at or before ``cutoff_ts``.
-
-    Args:
-        bars: Stored ``sec-xbrl`` bars visible at ``now``.
-        cutoff_ts: Point-in-time cutoff in POSIX seconds.
-
-    Returns:
-        ``(period_end_date, value)`` of the newest filing known by ``cutoff_ts``, or None.
-    """
-    best: tuple[date, float] | None = None
-    for bar in bars:
-        if "value" not in bar.values:
-            continue
-        known_ts = float(bar.values.get(KNOWN, bar_ts(bar)))
-        if known_ts <= cutoff_ts:
-            day = date.fromisoformat(bar.time[:10])
-            if best is None or day >= best[0]:
-                best = (day, float(bar.values["value"]))
-    return best
-
-
 def book_to_market_as_of(
     equity_bars: Sequence[Bar],
     shares_bars: Sequence[Bar],
@@ -373,10 +356,11 @@ def book_to_market_as_of(
     """Positive book-to-market ratio as known at ``cutoff`` (no look-ahead).
 
     Args:
-        equity_bars: ``sec-xbrl`` stockholders' equity bars known at ``now``.
-        shares_bars: ``sec-xbrl`` ``shares_outstanding`` bars known at ``now``.
-        diluted_bars: ``sec-xbrl`` ``shares_diluted`` bars known at ``now``.
-        price_bars: Price bars known at ``now``.
+        equity_bars: ``sec-xbrl`` stockholders' equity bars as known at ``cutoff``. Bars
+            known today lack a period that was restated since (#5155).
+        shares_bars: ``sec-xbrl`` ``shares_outstanding`` bars as known at ``cutoff``.
+        diluted_bars: ``sec-xbrl`` ``shares_diluted`` bars as known at ``cutoff``.
+        price_bars: Price bars known at the evaluation. Those after ``cutoff`` don't count.
         cutoff: Point-in-time timestamp (typically one year before evaluation).
 
     Returns:
@@ -384,13 +368,13 @@ def book_to_market_as_of(
         the closes' share basis (``strategies.Data.filed``, #2311).
     """
     cutoff_ts = cutoff.timestamp()
-    eq = _xbrl_as_of(equity_bars, cutoff_ts)
-    if eq is None or eq[1] <= 0.0:
+    equity = _latest(equity_bars)
+    if equity is None or equity <= 0.0:
         return None
-    sh = _xbrl_as_of(shares_bars, cutoff_ts)
-    if sh is None or sh[1] <= 0.0:
-        sh = _xbrl_as_of(diluted_bars, cutoff_ts)
-    if sh is None or sh[1] <= 0.0:
+    shares = _latest(shares_bars)
+    if shares is None or shares <= 0.0:
+        shares = _latest(diluted_bars)
+    if shares is None or shares <= 0.0:
         return None
     px: float | None = None
     for bar in price_bars:
@@ -399,7 +383,7 @@ def book_to_market_as_of(
     if px is None:
         return None
     # Data.filed has put the share count on the closes' share basis (#2311).
-    return eq[1] / (px * sh[1])
+    return equity / (px * shares)
 
 
 def quantile(values: Sequence[float], q: float) -> float | None:

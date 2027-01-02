@@ -1,10 +1,11 @@
 """The hourly tick, end to end, on a small registry with fake fetchers and fake strategies."""
 
-# Reads data: units
+# Reads data: units, registry/corrections/equity-totals.json
 
 import json
 import re
 import signal
+import socket
 import time
 from datetime import UTC, datetime, timedelta
 
@@ -333,12 +334,21 @@ def test_main_runs_a_tick_on_the_projects_registry_and_prints_it(tmp_path, capsy
     def offline(symbol, horizon, last, **rooted):  # a rooted dataset's fetcher gets the root too
         raise FetchSkipped("offline in this test")
 
+    looked_up = []  # a pull logs its error and the tick goes on, so record each host here
+
+    def no_network(host, *_args, **_kwargs):
+        looked_up.append(host)
+        raise OSError("no network in this test")
+
+    monkeypatch.setattr(socket, "getaddrinfo", no_network)
     for dataset in list(tick.FETCHERS):  # no network, whatever keys the environment holds
         monkeypatch.setitem(tick.FETCHERS, dataset, offline)
     monkeypatch.setattr(tick.snapshots, "pull", lambda *_: {})  # no order books either (#2648)
     monkeypatch.setattr(tick.binance, "pull", lambda *_: {})  # nor Binance's files (#4696)
+    monkeypatch.setattr(tick.season_files, "pull", lambda *_: {})  # nor football seasons (#2612)
     monkeypatch.delenv(odds_api.KEY, raising=False)
     report = tick.main(tmp_path, T0)
+    assert looked_up == []
     out = capsys.readouterr().out
     keyless = sorted(key for key in report.pulls if key.startswith("the-odds-api/")
                      and key.endswith("/events"))  # fmt: skip

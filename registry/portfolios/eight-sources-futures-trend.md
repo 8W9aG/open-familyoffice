@@ -6,7 +6,7 @@ Draw `draw-1229202117`: a revise draw for a daily portfolio in the futures marke
 
 - **Claim:** The eight-source pool has a higher monthly Sharpe ratio when its futures member can leave a falling market.
 - **Rule:** Hold the eight sources sized from the past, with a daily 50/200-day trend in six financial futures as the futures member.
-- **Result:** Sharpe +1.45 from 1990 to 2026, level with its parent's, with a maximum drawdown of 7.3%; candidate.
+- **Result:** Sharpe +1.45 from 1990 to 2026, level with its parent's, with a maximum drawdown of 7.2%; candidate.
 
 ## What this revises
 

@@ -6,7 +6,7 @@ Draw `draw-1215190933`: a revise draw for a weekly strategy in the currency mark
 
 - **Claim:** When the dollar rises and gold falls, a short basket of the dollar index's currencies earns more per unit of risk than the euro alone.
 - **Rule:** Each week, hold GLD, but short five dollar-index currencies equally when the index is at or above its 126-day mean and GLD is at or below its own.
-- **Result:** Sharpe +0.55 against GLD's +0.53 from 2005 to 2026, with a drawdown of 47% against 46%; candidate.
+- **Result:** Sharpe +0.54 against GLD's +0.53 from 2005 to 2026, with a drawdown of 47% against 46%; candidate.
 
 ## What failed in `gold-dollar-trend-long-dollar`
 

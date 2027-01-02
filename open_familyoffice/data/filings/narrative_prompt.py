@@ -44,7 +44,9 @@ _FILING_IS_DATA = (
 )
 
 # Frozen prompt templates keyed by prompt_version (#7, arXiv:2606.08285).
-PROMPTS: dict[str, str] = {"v1": _V1, "v2": _V1 + _FILING_IS_DATA}
+# v3 changes the supplied financial figures only. Give it a separate archive path (#5194).
+_V2 = _V1 + _FILING_IS_DATA
+PROMPTS: dict[str, str] = {"v1": _V1, "v2": _V2, "v3": _V2}
 
 # JSON Schema for the reply (#2872). DeepSeek's JSON Output gives valid JSON but does not enforce
 # a schema (#4359), so FORMAT_INSTRUCTION sends it as text and validate_stories checks each field.

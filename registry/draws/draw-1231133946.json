@@ -1,0 +1,46 @@
+{
+  "id": "draw-1231133946",
+  "drawn_at": "2026-12-31T13:39:46.950005+00:00",
+  "seed": 950005,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "B1",
+      "F1",
+      "SC2",
+      "T1",
+      "SC1"
+    ],
+    "datasets": [
+      "afl-tables",
+      "espn-tennis",
+      "football-data",
+      "kalshi-matches"
+    ],
+    "signals": [
+      "kalshi",
+      "sec-insider-owners",
+      "congress-trades",
+      "polymarket-wallet-makers",
+      "sec-13f-filers"
+    ],
+    "ideas": [
+      "ATP (data_through 2026-12-13): **Fade the longshot over five sets.** A longer match gives the better player more time, and",
+      "ATP (data_through 2026-12-13): **The women's Grand Slams as the control.** The first idea can't tell the length of the match",
+      "ATP (data_through 2026-12-13): **A surface rating against the close.** Rate each player on each surface from past results",
+      "ATP (data_through 2026-12-13): **The rested opponent at an early price.** `atp-deep-run-fade` bets at the sharpest price of the",
+      "D1 (data_through 2026-05-16): **The ghost-game home share, out of sample.** The home share in 2024/25 (38.6%) was below"
+    ]
+  },
+  "need": 1.0,
+  "branch": "experiment/draw-1231133946"
+}

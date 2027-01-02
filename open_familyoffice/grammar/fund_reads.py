@@ -6,8 +6,9 @@ Yahoo keeps it as a daily series with the same dates and the same delay as the p
 bar takes the value of its own day. The feed shows only what was known at the reading, and it
 shows a day's price and value together.
 
-A bar with no value of its own day takes the last one before it. So does a bar whose value is
-too far from its price (:data:`WIDEST`), because that is a false value and not a discount.
+A bar with no value of its own day takes the last one before it. A value outside :data:`WIDEST`
+also does if it jumped by more than :data:`WIDEST` from the last true value (#5105). That catches
+a false spike while keeping a persistent premium or discount.
 
 The store divides some prices before an ex-rights day (:mod:`store.rights_values`, #5012). The net
 asset value doesn't fall on that day, so the gap reads the price as it traded.
@@ -31,7 +32,7 @@ if TYPE_CHECKING:  # the context imports this module when it reads, so its type 
 DATASET = "yahoo-finance"
 CLOSE = "Close"
 FIELDS = ("value", "gap")  # the value itself, or the log of the price over it
-WIDEST = 0.5  # the widest log gap that counts as a discount or a premium
+WIDEST = 0.5  # the widest log gap or single-bar value jump that counts (#4585, #5105)
 DAY = 86_400  # seconds
 
 
@@ -73,13 +74,18 @@ def matched(
     at = np.searchsorted(midnights, np.asarray(stamps), side="right") - 1
     near = np.where(at >= 0, value[at], math.nan)
     with np.errstate(divide="ignore", invalid="ignore"):  # a false value can be 0 or missing
-        true = np.abs(np.log(price / near)) <= WIDEST
-    if not true.any():
+        in_band = np.abs(np.log(price / near)) <= WIDEST
+    if not in_band.any():
         return empty, empty
-    start = int(np.argmax(true))  # the first true value
-    # From there, each bar points to the newest bar, up to itself, with a true value.
-    last = np.maximum.accumulate(np.where(true, np.arange(len(price)), 0))
-    return price[start:], near[last[start:]]
+    start = int(np.argmax(in_band))  # the first true value
+    # A positive value outside WIDEST still counts if it stayed within WIDEST of the last true
+    # value (#5105).
+    out = near[start:]
+    for i in np.flatnonzero(~in_band[start:]):
+        v, prev = float(out[i]), float(out[i - 1])
+        if not (v > 0 and abs(math.log(v / prev)) <= WIDEST):
+            out[i] = prev
+    return price[start:], out
 
 
 def on_bars(ctx: Context, field: str) -> list[float]:

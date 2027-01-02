@@ -1,13 +1,13 @@
 {
   "portfolio": "kalshi-daily-fade-maker-yield-pool",
-  "fingerprint": "15f582b171846ddca0a0b485c0708db55878f0ec465403b9239f8718e50ccab7",
+  "fingerprint": "b8106d6b138652df7e971ecae9c96641a761a8f703fd1fd7b0c7b2a0ed650f9b",
   "context": "ba90f178a352adf83ebaf9e54da7b7112ed0d363fb13af1cc9849e6873c1e388",
-  "protocol": 15,
+  "protocol": 18,
   "run": "2026-12-24T00:10:35.172445+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-24T00:00:00+00:00",
   "periods": 2002,
-  "verdict": "paper trade",
+  "verdict": "candidate",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -38,6 +38,11 @@
       "name": "position",
       "passed": true,
       "reason": "it placed 704 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
+    },
+    {
+      "name": "member selection",
+      "passed": false,
+      "reason": "only 0 period(s) end after the choice on 2026-12-24, so it can't be paper traded on the results that chose its members (#4253)"
     },
     {
       "name": "risk-free rate",

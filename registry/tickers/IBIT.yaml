@@ -1,0 +1,13 @@
+name: iShares Bitcoin Trust ETF
+market: crypto
+venue: Nasdaq
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: IBIT
+spread:
+  bps: 4
+  since: 2024-01-11
+  source: https://www.ishares.com/us/products/333011/ishares-bitcoin-trust-etf
+  checked: 2026-12-31

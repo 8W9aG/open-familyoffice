@@ -6,7 +6,7 @@ A revision of `time-series-momentum-long-capped-trend`, from draw-1216093716 (a 
 
 - **Claim:** Timing seven major currency pairs on their one-year excess return, spot move plus carry, lets the capped long-only trend rule beat bills.
 - **Rule:** Each month, hold each of seven major pairs long if its 252-day return plus its mean carry is positive, weighted by inverse volatility, capped at a third, else bills.
-- **Result:** Return +1.0% a year against bills' +1.8% from 2003 to 2026, with a Sharpe ratio of −0.11 and a drawdown of 25%; rejected.
+- **Result:** Return +1.0% a year against bills' +1.8% from 2003 to 2026, with a Sharpe ratio of −0.10 and a drawdown of 25%; rejected.
 
 ## What failed in `time-series-momentum-long-capped-trend`
 

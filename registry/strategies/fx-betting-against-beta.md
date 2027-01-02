@@ -4,7 +4,7 @@
 
 - **Claim:** Low-beta G10 currencies earn more for their risk than high-beta ones.
 - **Rule:** Each quarter, hold the three lowest-beta currencies long and the three highest short, by beta rank, with each side at the same beta.
-- **Result:** +1.2% a year against bills' +1.5% a year from 2007 to 2026, with a Sharpe of -0.13 and a drawdown of 10.9%; rejected.
+- **Result:** +1.2% a year against bills' +1.5% a year from 2007 to 2026, with a Sharpe of -0.12 and a drawdown of 10.9%; rejected.
 
 ## The claim
 

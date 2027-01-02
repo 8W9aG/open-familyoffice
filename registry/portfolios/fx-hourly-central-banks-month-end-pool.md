@@ -8,7 +8,7 @@ The draw suggested `eurusd-real-value-band`, `hyg-financial-conditions-easing` a
 
 - **Claim:** Three event-timed currency rules sharing one pool earn more over bills than any one of them, because their events rarely coincide.
 - **Rule:** Give the whole book to `eurusd-post-ecb-drift-buffered`, `fomc-eurusd-dollar-short` or `month-end-fix-gbp-spy-hour` when it asks, split pro rata when two ask, else hold bills.
-- **Result:** Sharpe +0.65 against buy and hold's -0.18 from 2003 to 2026, with a drawdown of 9% against 50%; candidate.
+- **Result:** Sharpe +0.64 against buy and hold's -0.18 from 2003 to 2026, with a drawdown of 9% against 50%; candidate.
 
 ## The claim
 

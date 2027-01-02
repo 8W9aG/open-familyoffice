@@ -6,7 +6,7 @@ Draw `draw-1216221447`: a revise draw for a weekly strategy in the fx market. It
 
 - **Claim:** In FOMC weeks, the three highest-rate currencies against the dollar earn more than bills, with their carry and after costs.
 - **Rule:** In weeks with a scheduled FOMC statement from Tuesday to Thursday, hold the three of seven dollar pairs with the highest carry, long the foreign currency, else bills.
-- **Result:** Sharpe -0.18 and +0.9% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 14%; rejected.
+- **Result:** Sharpe -0.20 and +0.8% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 14%; rejected.
 
 ## The claim
 

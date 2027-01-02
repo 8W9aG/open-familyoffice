@@ -1,0 +1,22 @@
+name: BOTZ and VGIT Treasury risk parity
+description: "Monthly trend-filtered inverse-volatility risk-parity sleeve pairing Global X Robotics & Artificial Intelligence ETF (BOTZ) and Vanguard Intermediate-Term Treasury ETF (VGIT), grounded in Asness, Frazzini and Pedersen (2012), Graetz and Michaels (2018), and docs/tickers/BOTZ.md. Balancing cyclical robotics equities against intermediate US Treasuries tests whether sovereign duration alone cushions thematic equity drawdowns while holding market beta low. Each month it holds each qualifying ticker whose trailing 126-day return is positive, weighted inversely by trailing 63-day volatility and scaled to an 8% annualized volatility target, holding three-month Treasury bills otherwise. The benchmark is 1/N of BOTZ and VGIT bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [BOTZ, VGIT]
+parameters:
+  trend_window: 126
+  vol_window: 63
+  target_vol: 0.08
+  zero: 0.0
+rule:
+  score: price
+  when: return(price, trend_window) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Asness, Frazzini and Pedersen (2012); Graetz and Michaels (2018)
+  sample_end: 2010
+  published: 2012

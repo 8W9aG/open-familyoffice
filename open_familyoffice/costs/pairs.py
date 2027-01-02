@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -50,3 +51,27 @@ def rates(path: Path, value: Any, pair: bool) -> Rates | None:
         return None
     f = read_fields(path, value, {"base", "quote"}, set())
     return Rates(str(f["base"]), str(f["quote"]))
+
+
+def real_exchange_rate(path: Path, fields: Mapping[str, Any], pair: bool) -> str | None:
+    """A currency pair's optional ``real_exchange_rate``: its base currency's real rate (#5079).
+
+    Args:
+        path: The ticker's file, for the error.
+        fields: The ticker's fields.
+        pair: Whether the ticker is a tradable ticker in :data:`FX`.
+
+    Returns:
+        The id of the ticker whose series is the base currency's real effective exchange rate,
+        or None when the pair names none. ``units.load`` checks that the id is a ticker.
+
+    Raises:
+        RegistryError: A ticker that isn't a tradable pair has the field, or it isn't text.
+    """
+    if "real_exchange_rate" not in fields:
+        return None
+    named = fields["real_exchange_rate"]
+    if not pair or not isinstance(named, str):
+        raise RegistryError(f"{path}: real_exchange_rate names one ticker, "
+                            f"and only a tradable ticker in {FX} has it")  # fmt: skip
+    return named

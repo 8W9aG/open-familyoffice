@@ -1,0 +1,15 @@
+{
+  "id": "draw-1231111440",
+  "drawn_at": "2026-12-31T11:14:40.833073+00:00",
+  "seed": 833073,
+  "kind": "research",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "",
+  "unit": "ESSA",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "need": null,
+  "branch": "experiment/draw-1231111440"
+}

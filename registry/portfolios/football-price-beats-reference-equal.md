@@ -6,7 +6,7 @@ Draw `draw-1211093412`: a revise draw for `football-three-rules-equal`, a portfo
 
 - **Claim:** Two football rules that bet when the best price beats a consensus or Pinnacle price give a Sharpe ratio over cash above 0 with equal weights.
 - **Rule:** Hold `football-odds-dispersion-all-divisions` and `football-favourites-pinnacle-value-all-divisions` at half of the bankroll each, rebalanced each day.
-- **Result:** Sharpe +0.54 and +7.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 33%; paper trade.
+- **Result:** Sharpe +0.54 and +7.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 33%; candidate.
 
 ## What failed, and what this revision changes
 
@@ -113,3 +113,5 @@ None. Kaunitz, Zhong and Kreiner (2017) are reviewed in `docs/literature/beating
 ## Note, 2026-12-15: protocol version 12
 
 From 2026-12-15 (#3123), the verdict's position check judges a discrete event run on its bets or filled orders, not on its mean gross exposure. One bet or filled order passes it. The DSR, StepM and the excess check still read the run's excess over the bills. A portfolio of only betting or contract sleeves is judged the same way. On the rerun, the portfolio placed 10,246 bets, with a mean gross exposure of 0.81%. Its returns are the same as before. The position check was its only failed check, so the verdict moves from "rejected" to "paper trade". #3173 is its paper.
+
+**Note, 2026-12-31 (#5044): the verdict is now "candidate".** The members were chosen with their records known. The spec now says so with `chosen_by_results: 2026-12-11`. The verdict can't be above candidate until returns after that day pass the checks on their own. No other check changed, and the returns are the same.

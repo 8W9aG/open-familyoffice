@@ -4,7 +4,7 @@
 
 - **Claim:** EFA earns more for its risk unless euro-area money-market rates rose over the last six months.
 - **Rule:** Each week, hold EFA unless the euro area's three-month interbank rate is above its value six months before, else bills.
-- **Result:** Sharpe +0.40 against EFA's +0.32 from 2001 to 2026, with a drawdown of 34% against 61%; rejected.
+- **Result:** Sharpe +0.41 against EFA's +0.32 from 2001 to 2026, with a drawdown of 34% against 61%; rejected.
 
 ## The claim
 
@@ -71,3 +71,17 @@ The rule was in EFA for 40% of the time, with a beta of 0.40 to it. Its costs to
 ## Literature issues
 
 None. The thesis cites no paper, only the dependency graph's build as of 2020-01-01, and no web source was read in this unattended run.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The rule now holds EFA from 2014-07 to 2017-11, where the stale rate kept it in bills. In 2014 to 2017 it returns +8.8% against EFA's +15.7%, where it returned +1.3%. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +5.76% | +6.22% |
+| Sharpe ratio, net | +0.399 | +0.407 |
+| Maximum drawdown | −33.9% | −33.9% |
+| Deflated Sharpe ratio | 0.385 | 0.385 |
+
+The verdict does not change.

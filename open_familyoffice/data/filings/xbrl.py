@@ -13,91 +13,14 @@ US-dollar values are read. A proxy statement's values are not read (:data:`PROXY
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Mapping
 from datetime import date
 from typing import Any
 
-# Each field has the us-gaap concepts that carry it, in order of preference. Its flag is True
-# for a flow over a period, such as revenue, and False for a balance at one date.
-FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
-    "revenue": (
-        ("Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet"),
-        True,
-    ),  # fmt: skip
-    "current_assets": (("AssetsCurrent",), False),
-    "current_liabilities": (("LiabilitiesCurrent",), False),
-    "long_term_debt": (("LongTermDebtNoncurrent", "LongTermDebt"), False),
-    "equity": (
-        (
-            "StockholdersEquity",
-            "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
-        ),
-        False,
-    ),  # fmt: skip
-    "eps_diluted": (("EarningsPerShareDiluted", "EarningsPerShareBasic"), True),
-    # Many payers, such as Coca-Cola, tag only the dividends paid for the year, not those declared.
-    "dividends_per_share": (
-        ("CommonStockDividendsPerShareDeclared", "CommonStockDividendsPerShareCashPaid"),
-        True,
-    ),  # fmt: skip
-    # The quality score's inputs (#589), and the magic formula's net fixed assets (#518).
-    "assets": (("Assets",), False),
-    # The first cost that a filing tags, which can be a part of it: gross_profit has the whole.
-    "cogs": (("CostOfGoodsAndServicesSold", "CostOfRevenue", "CostOfGoodsSold"), True),
-    "net_income": (("NetIncomeLoss", "ProfitLoss"), True),
-    "depreciation": (
-        (
-            "DepreciationDepletionAndAmortization",
-            "DepreciationAndAmortization",
-            "DepreciationAmortizationAndAccretionNet",
-            "Depreciation",
-        ),
-        True,
-    ),  # fmt: skip
-    "operating_cash_flow": (
-        (
-            "NetCashProvidedByUsedInOperatingActivities",
-            "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
-        ),
-        True,
-    ),  # fmt: skip
-    "capex": (
-        ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"),
-        True,
-    ),  # fmt: skip
-    # Cash and short-term investments is their sum: few filers tag the total (#589).
-    "short_term_investments": (("ShortTermInvestments", "MarketableSecuritiesCurrent"), False),
-    "cash": (("CashAndCashEquivalentsAtCarryingValue",), False),
-    "short_term_debt": (("DebtCurrent", "ShortTermBorrowings"), False),
-    "taxes_payable": (("TaxesPayableCurrent", "AccruedIncomeTaxesCurrent"), False),
-    "liabilities": (("Liabilities",), False),
-    "retained_earnings": (("RetainedEarningsAccumulatedDeficit",), False),
-    "operating_income": (("OperatingIncomeLoss",), True),
-    "pretax_income": (
-        (
-            "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
-            "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
-        ),
-        True,
-    ),  # fmt: skip
-    "preferred_stock": (("PreferredStockValue",), False),
-    "minority_interest": (("MinorityInterest",), False),
-    "shares_outstanding": (("dei:EntityCommonStockSharesOutstanding",), False),
-    "shares_diluted": (
-        (
-            "WeightedAverageNumberOfDilutedSharesOutstanding",
-            "WeightedAverageNumberOfSharesOutstandingBasic",
-        ),
-        True,
-    ),  # fmt: skip
-    "net_fixed_assets": (("PropertyPlantAndEquipmentNet",), False),
-    # Pay in shares, a non-cash charge (#2398). The cash-flow statement's add-back comes first,
-    # because the accruals score reads that statement. The expense is the fallback.
-    "share_based_compensation": (
-        ("ShareBasedCompensation", "AllocatedShareBasedCompensationExpense"),
-        True,
-    ),  # fmt: skip
-}
+from open_familyoffice.data.filings.xbrl_fields import FIELDS as FIELDS
+from open_familyoffice.data.filings.xbrl_fields import STAND_INS, SUM
+
 UNITS = ("USD", "USD/shares", "shares")  # the units read: dollars, per share, and shares
 YEAR = (350, 380)  # the days of a period that counts as a fiscal year, for a flow
 QUARTER = (80, 100)  # the days of a period that counts as a quarter (#565)
@@ -113,9 +36,9 @@ ADDITIVE = ("revenue_q", "dividends_per_share_q")
 # and multiplies a share count by r. A filed value has only the splits before its filing.
 PER_SHARE = ("eps_diluted", "dividends_per_share", "eps_diluted_q", "dividends_per_share_q")
 SHARE_COUNTS = ("shares_outstanding", "shares_diluted")
-# A share count below this is not a count of shares, so it is left out (#2532). Some filers tag
+# Leave out small counts by default (#2532). Some filers tag
 # the count in thousands or millions, such as McDonald's 721.9 for 2024. Others give a
-# placeholder of 0, 100 or 1,000. No S&P 100 company has fewer shares.
+# placeholder of 0, 100 or 1,000. See share_floor for the verified exception.
 MIN_SHARES = 1e6
 # The ends of the form types of a proxy or information statement, such as DEF 14A, DEFA14A,
 # PRE 14A and DEF 14C (#2695). Their pay-versus-performance table tags net income for five
@@ -136,6 +59,7 @@ CLASS_SEP = ":"  # separates the CIK from the share class, as in "1403161:A.eps_
 # Each longer period with the shorter one, of the same start, that a quarter is the rest of.
 STEPS = ((HALF, QUARTER), (NINE, HALF), (YEAR, NINE))
 Flow = tuple[str, str, str, float]  # a fact's start, end, filing date and value
+Values = dict[tuple[str, str], float]  # one concept's values, by period end and filing date
 
 
 def symbol(
@@ -302,22 +226,104 @@ def first_and_restated(rows: list[tuple[str, str, float]]) -> list[tuple[str, st
     return kept
 
 
-def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tuple[str, str, float]]:
+def _values(
+    document: Mapping[str, Any], concept: str, flow: bool, since: str, least: float
+) -> Values:
+    """One concept's annual flows, or its balances, by period end and filing date.
+
+    Args:
+        document: The company-facts file.
+        concept: The concept's name, or a sum of names with :data:`SUM` between them.
+        flow: Whether to read flows of a year (:data:`YEAR`), or else balances.
+        since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
+        least: The least value to read.
+
+    Returns:
+        ``{(period end, filing date): value}``. The first fact of a period and filing wins. A
+        sum has a value only for a period and filing with every part.
+    """
+    if SUM in concept:
+        parts = [_values(document, name, flow, since, least) for name in concept.split(SUM)]
+        both = set.intersection(*map(set, parts))
+        return {key: sum(part[key] for part in parts) for key in both}
+    found: Values = {}
+    units = _units(document, concept)
+    for unit in UNITS:
+        for fact in units.get(unit, []):
+            if flow != ("start" in fact) or not _counts(fact, since):
+                continue  # a flow needs a period, a balance a single date
+            if flow and not lasts(fact["start"], fact["end"], YEAR):
+                continue
+            value = float(fact["val"])
+            if value >= least:
+                found.setdefault((fact["end"], fact["filed"]), value)
+    return found
+
+
+def _stand_ins(read: Iterable[Values]) -> Values:
+    """The values of a field whose later concepts only stand in for the better ones (#2782).
+
+    A later concept's value counts when both of these hold:
+
+    - Its period ends after each period that a better concept gives in the same filing.
+    - No better concept gave that period in the same filing or an earlier one.
+
+    So a wider total never restates a period's own value. A better concept that comes later
+    does restate a stand-in.
+
+    Args:
+        read: Each concept's values, by period end and filing date, in order of preference.
+
+    Returns:
+        The values that count, by period end and filing date.
+    """
+    found: Values = {}
+    for values in read:
+        newest: dict[str, str] = {}  # each filing's newest period end, of a better concept
+        first: dict[str, str] = {}  # each period end's first filing, of a better concept
+        for end, filed in found:
+            newest[filed] = max(end, newest.get(filed, end))
+            first[end] = min(filed, first.get(end, filed))
+        found |= {
+            (end, filed): value
+            for (end, filed), value in values.items()
+            # A period that a better concept gives in the same filing fails both tests. So an equal
+            # end in one, or an equal filing in the other, changes nothing.
+            if end > newest.get(filed, "")  # pragma: no mutate, equivalent
+            and (end not in first or filed < first[end])  # pragma: no mutate, equivalent
+        }
+    return found
+
+
+def share_floor(issuer: str | None, field: str) -> float:
+    """Keep Berkshire Class A counts in the hundreds of thousands (#5154).
+
+    Args:
+        issuer: CIK with optional class, or None for the default floor.
+        field: The share field.
+
+    Returns:
+        The smallest count to keep.
+    """
+    if issuer == "1067983:A" and field == COVER_COUNT:
+        return 100_000
+    return MIN_SHARES
+
+
+def facts(
+    document: Mapping[str, Any], field: str, since: str = "", *, issuer: str | None = None
+) -> list[tuple[str, str, float]]:
     """One field's values from a company-facts file, each with the date it was filed.
 
-    A flow is kept only for a period of a year (:data:`YEAR`), so quarterly and
-    year-to-date values don't mix in. A balance is a value at one date. Where two of a
-    field's concepts give a value for the same period end and filing, the first concept in
-    :data:`FIELDS` wins. A later filing that repeats a period's value unchanged, as each
-    10-K repeats last year's, is left out. So each value after a period's first is a
-    restatement. A share count below :data:`MIN_SHARES` is left out (#2532), and so is a
-    proxy statement's fact (:data:`PROXY_FORMS`, #2695). So is a fact that isn't
-    :func:`reported` (#4805).
+    Keep annual flows and balances. Prefer the first concept in :data:`FIELDS` for each
+    period and filing unless :data:`STAND_INS` is stricter. Skip repeats, counts below
+    :func:`share_floor` (#2532), proxies (#2695) and facts that fail :func:`reported` (#4805).
 
     Args:
         document: The parsed JSON of ``data.sec.gov/api/xbrl/companyfacts/CIK##########.json``.
         field: A key of :data:`FIELDS`.
         since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
+        issuer: CIK with optional class, for the share floor.
 
     Returns:
         ``(period end, filing date, value)`` for each first value and each restatement,
@@ -329,28 +335,16 @@ def facts(document: Mapping[str, Any], field: str, since: str = "") -> list[tupl
     if field not in FIELDS:
         raise ValueError(f"unknown field {field!r}: one of {', '.join(FIELDS)}")
     concepts, flow = FIELDS[field]
-    found: dict[tuple[str, str], float] = {}
-    for concept in concepts:
-        units = _units(document, concept)
-        for unit in UNITS:
-            for fact in units.get(unit, []):
-                if flow != ("start" in fact) or not _counts(fact, since):
-                    continue  # a flow needs a period, a balance a single date
-                if flow:
-                    days = (
-                        date.fromisoformat(fact["end"]) - date.fromisoformat(fact["start"])
-                    ).days
-                    if not YEAR[0] <= days <= YEAR[1]:
-                        continue
-                value = float(fact["val"])
-                if field in SHARE_COUNTS and value < MIN_SHARES:
-                    continue
-                found.setdefault((fact["end"], fact["filed"]), value)
+    least = share_floor(issuer, field) if field in SHARE_COUNTS else -math.inf
+    read = [_values(document, concept, flow, since, least) for concept in concepts]
+    plain = STAND_INS[field] if field in STAND_INS else len(read)
+    first = {key: value for values in reversed(read[:plain]) for key, value in values.items()}
+    found = _stand_ins([first, *read[plain:]])
     return first_and_restated([(end, filed, value) for (end, filed), value in found.items()])
 
 
 def series(
-    document: Mapping[str, Any], field: str, since: str = ""
+    document: Mapping[str, Any], field: str, since: str = "", *, issuer: str | None = None
 ) -> list[tuple[str, str, float]]:
     """A field's values, by the reader of its kind.
 
@@ -364,6 +358,7 @@ def series(
         document: The company-facts file.
         field: One of :data:`NAMES`.
         since: The first filing date to read, YYYY-MM-DD, or "" for every filing.
+        issuer: CIK with optional class, for the share floor.
 
     Returns:
         ``(period end, filing date, value)``, sorted.
@@ -372,8 +367,9 @@ def series(
         from open_familyoffice.data.filings import gross_profit  # it imports this module
 
         return gross_profit.years(document, field, since)
-    read = quarters if field in QUARTERLY else facts
-    return read(document, field, since)
+    if field in QUARTERLY:
+        return quarters(document, field, since)
+    return facts(document, field, since, issuer=issuer)
 
 
 def quarters(

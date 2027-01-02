@@ -1,5 +1,7 @@
 """Tests for class-dimensioned SEC XBRL facts and fallback concepts (#4565, #2723)."""
 
+# Reads data: registry/corrections/equity-totals.json
+
 from __future__ import annotations
 
 import json

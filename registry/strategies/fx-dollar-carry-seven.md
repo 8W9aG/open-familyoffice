@@ -6,7 +6,7 @@ Draw `draw-1211050225`: a revise draw for a quarterly strategy in the fx market.
 
 - **Claim:** The dollar's premium against the whole basket of the signal's currencies follows the average foreign rate less the US rate.
 - **Rule:** Each quarter, hold seven developed currencies all long against the dollar when their average 3-month rate is above the US rate, else all short.
-- **Result:** Sharpe +0.05 against the seven pairs' buy and hold's +0.01 from 2002 to 2026, with a drawdown of 30% against 30%; rejected.
+- **Result:** Sharpe +0.12 against the seven pairs' buy and hold's +0.01 from 2002 to 2026, with a drawdown of 24% against 30%; rejected.
 
 ## The claim
 
@@ -87,5 +87,19 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Maximum drawdown | -30.1% | -30.1% |
 | Costs, of capital | 2.2% | 2.3% |
 | Deflated Sharpe ratio | 0.537 | 0.536 |
+
+The verdict does not change.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The old run read a stale rate where ALFRED kept no vintage: until 2018 for the euro, for months in 2013 and 2014 for the other currencies, and in 2022 and 2023 for the franc. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.91% | +2.39% |
+| Sharpe ratio, net | +0.054 | +0.118 |
+| Maximum drawdown | −30.1% | −23.7% |
+| Deflated Sharpe ratio | 0.536 | 0.649 |
 
 The verdict does not change.

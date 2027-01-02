@@ -48,7 +48,7 @@ sources:
 - **Revenue by group in 2025:** intermodal 25%, agriculture, forest and consumer products 21%, chemicals 18%, metals and construction 14%, coal 12% and automotive 10%. Merchandise, the four non-coal, non-intermodal groups, was 63%. It moved 2.3 million merchandise carloads, 4.1 million intermodal units and 78.0 million tons of coal.
 - **Fuel:** about 95% of revenue is under contracts with fuel surcharges. Fuel surcharge revenue was $468 million in the third quarter of 2026, against $208 million a year before (the 10-Q).
 - **Results** (`sec-xbrl`): revenue was $12.12 billion in 2024 and $12.18 billion in 2025. Operating income was $4.07 billion and $4.36 billion. Diluted earnings per share were $11.57 in 2024 and $12.75 in 2025, and $2.43, $3.26 and $3.37 in the first three quarters of 2026. The operating ratio was 64.2% in 2025 and 67.4% in the third quarter of 2026 (the 10-K and the 10-Q).
-- **Balance sheet** (`sec-xbrl`): total assets were $45.95 billion and equity $16.73 billion at 2026-09-30, with cash of $1.60 billion. The 10-K gives a debt-to-total-capitalization ratio of 52.4% at 2025-12-31. Our `long_term_debt` series stops in 2018 (section 3).
+- **Balance sheet** (`sec-xbrl`): total assets were $45.95 billion and equity $16.73 billion at 2026-09-30, with cash of $1.60 billion. The 10-K gives a debt-to-total-capitalization ratio of 52.4% at 2025-12-31. Long-term debt was $15.96 billion at 2026-09-30, without the part due within a year.
 - **Spending** (`sec-xbrl`): capital spending was $2.38 billion in 2024 and $2.20 billion in 2025.
 - **People:** 19,300 employees at the end of 2025. About 80% of the railroad's employees are covered by collective bargaining agreements.
 
@@ -115,7 +115,7 @@ The price source is `yahoo-finance`, symbol `NSC`: 11,223 daily bars from 1982-0
 | --- | --- | --- |
 | `yahoo-finance` | Daily bars, adjusted for splits and dividends | No quotes |
 | `sec-edgar` | 8-K Item 2.02 events | Only from 2021-04-28, and no Item 1.01 or 5.02 |
-| `sec-xbrl` | Fundamentals as filed | `long_term_debt` stops in 2018 (below) |
+| `sec-xbrl` | Fundamentals as filed | `long_term_debt` changed its tag in 2018 (below) |
 | `sec-text` | Measures of 99 10-K and 10-Q filings from 2002 | Full text kept on the Volume (below) |
 | `sec-insiders` | Daily sums of insiders' Form 4 trades | No names, so no person's history |
 | `index-history` | S&P 100 membership | A member from 2008-12-02 to 2016-06-15 in our copy |
@@ -123,7 +123,7 @@ The price source is `yahoo-finance`, symbol `NSC`: 11,223 daily bars from 1982-0
 
 - **Results releases.** `sec-edgar` holds 24 Item 2.02 8-Ks, from 2021-04-28 to 2026-10-22. All but two were accepted before the open, between 12:02 and 13:06 UTC. The two after the close are 2024-07-25 (20:05 UTC) and 2025-10-23 (20:15 UTC). An extra 2.02 event on 2024-04-09 falls between two quarters' releases, and this report read no text on it. Our copy has no 2.02 event before 2021, so a results-day rule sees no `NSC` results from 2011 to 2020.
 - **Filing text.** The Volume's `filings/702165` holds the text of the 10-Ks and 10-Qs to the 10-Q accepted 2026-10-22. So this report read the filings of 2026. The tables of the filings are dropped as numbers (`open_familyoffice/data/filings/filings.py`), so revenue by group and the reconciliations come from `sec-xbrl` or the text only.
-- **Long-term debt that stops.** `long_term_debt` has values from 2009-12-31 to 2018-03-31, and none after. The last value is $10.24 billion. `assets`, `liabilities` and `equity` go on to 2026-09-30. A rule that reads the field for `NSC` reads the 2018 value. #2986 reports this fault.
+- **Long-term debt changed its tag.** From 2018-06-30, Norfolk Southern files its debt under a tag that also covers leases. `long_term_debt` stopped at 2018-03-31, at $10.24 billion, until #2986 added that tag. It now goes on to 2026-09-30, at $15.96 billion.
 - **Quarterly earnings.** `eps_diluted_q` has no value for the fourth quarter of 2025. The year's $12.75, less the first three quarters, gives $2.87 for it.
 - **Index membership.** `index-history` holds two records for `NSC`: a member from 2008-12-02, and not a member from 2016-06-15. This report did not check the dates against the index provider.
 - **News.** `registry/datasets/gdelt.yaml` gives no alias for `NSC`, so `gdelt` counts an article when an organisation in it, cleaned, equals "norfolk southern". The match is sure, but it misses articles that name only the railroad's subsidiary or "Norfolk Southern Railway". The series starts in 2023, a month before the derailment.
@@ -135,7 +135,6 @@ The price source is `yahoo-finance`, symbol `NSC`: 11,223 daily bars from 1982-0
 
 - **8-K Items 1.01 and 5.02** (EDGAR, free, high): the dates of material agreements, such as the merger, and of each change of officer.
 - **8-K Item 2.02 before 2021** (EDGAR, free, high): the results days from 2011 to 2020.
-- **Long-term debt under the company's tag** (EDGAR XBRL, free, high): the debt after 2018 (#2986).
 - **Weekly rail traffic** (the Association of American Railroads' weekly carloads, free, medium): volumes by group a week after the fact, before each quarter's results.
 - **The STB's docket** (STB filings, free, medium): the dates of each step of the merger review.
 - **Names on Form 4** (`sec-insiders`' source files, free, medium): to tell one director's trades from another's.
@@ -273,7 +272,7 @@ Papers with open issues and no review yet:
 | `sp100-weekly-reversal` | 2008 | −45.3% | −3.71 | none | **rejected** |
 
 - **The results-day rules** (`pead-sp100-sue`, `pead-sp100-next-announcement`) read `8-K 2.02`, which for `NSC` starts on 2021-04-28 (section 3). In the years when `NSC` was a member in our copy, 2008 to 2016, these rules saw no results day for it.
-- **Rules that read debt:** the Graham, Piotroski and Greenwald rules read `long_term_debt`, which stops in 2018 for `NSC` (#2986). Our copy has `NSC` as a member only to 2016-06-15, before the fault starts. So the fault reaches these rules only if the membership record is wrong.
+- **Rules that read debt:** the Graham, Piotroski and Greenwald rules read `long_term_debt`, which had stopped in 2018 for `NSC` (#2986). Our copy has `NSC` as a member only to 2016-06-15, before the change of tag.
 - **The emotion rules** read `gdelt` from 2023. The derailment made 2023Q1 the busiest quarter by far (section 7), but `NSC` was not an S&P 100 member then in our copy.
 - **A target in a pending deal.** Since July 2025, `NSC` moves with `UNP` (section 4). A rule on momentum, accruals or insiders' trades reads it as a company of its own. But its price now carries little news of its own.
 
@@ -305,7 +304,6 @@ Known events from 2026-12-12 to the end of 2027Q1 (2027-03-31):
 - **Results for the fourth quarter of 2026:** this report found no announced date. The last three such 8-Ks came on 2024-01-26, 2025-01-29 and 2026-01-29, each before the open (`sec-edgar`). So the next may come in late January 2027, and the session would be the same day.
 - **The 10-K for 2026:** the 10-Ks for 2024 and 2025 were accepted on 2025-02-10 and 2026-02-09 (`sec-text`).
 - **Union Pacific's results:** `UNP`'s own results move `NSC` through the deal (section 4). This report read no `UNP` filing for their date.
-- **Data:** the stop in `long_term_debt` is #2986.
 
 **Company risk.** If the merger closes, `NSC` stops trading and each share becomes one `UNP` share and $88.82. A strategy that holds it then holds `UNP` and cash, which the harness does not model. If the deal fails, the stock may fall to a price set by its own business, with no link to `UNP`.
 

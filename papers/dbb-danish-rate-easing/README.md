@@ -288,3 +288,7 @@ The study reads `backtests/dbb-danish-rate-easing.json` plus the four rejected s
 ### 2026-12-27
 
 **DBB now pays its quoted spread from 2024 (#4485).** The backtest charged DBB a spread estimated from its daily ranges, which is mostly volatility. From 2024-01-01 it now pays 5 basis points, Invesco's 30-day median on 2026-12-24. Before 2024 the estimate stays. In the backtest's rerun as of the same time, the net Sharpe ratio is 0.419, not 0.417, the total cost is 25.5% of capital, not 26.6%, and the verdict is still "candidate". The run behind this paper is older than the harness's price impact (#3492), so the rerun also holds that and other later changes. The other figures in this paper keep the runs that they came from.
+
+### 2027-01-01
+
+**The Danish rate no longer has holes in 2014 and 2026 (#2764).** ALFRED kept no vintage of the rate for January to August 2014, nor for February to June 2026. So the rule read a rate that was months old. The store now dates each of these values by the series' usual lag, which is an estimate. The rule then holds bills, not DBB, from March to November 2014 (trade 5 in the appendix), and holds DBB in April 2026. In the backtest's rerun as of the same time, the net Sharpe ratio is 0.409, not 0.419, the return a year is +6.57%, not +6.73%, and the largest loss is 36.7%, not 32.4%. From 2020-01-01, the Sharpe ratio is 1.06, not 1.02. The verdict is still "candidate". The other figures in this paper keep the runs that they came from.

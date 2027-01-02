@@ -58,6 +58,8 @@ Nothing that the rule uses. Section 4 of `docs/tickers/GLD.md` reports no usable
 
 The four members are unchanged from the parent draw, so no new member selection was done. The change from `shrunk_min_variance` to `shared_pool` with `cap: 0.25` was motivated by the parent's published result showing that the football sleeve carried the edge while fixed-sum weights cut it to 0.34. This is a second trial in the same family.
 
+The spec does not set `chosen_by_results` (#5044). All four members were taken as drawn in the parent, and three of the four were rejected alone. Only the weighting changed.
+
 ## The result expected, and what refutes it
 
 Expected: with the football sleeve running near 1.0x (excess return about +7.2% a year, volatility about 8.2%) and each price sleeve capped at 0.25x (combined excess return near +0.3% a year, combined volatility near 3.4%, near-zero correlation with football), the portfolio should earn about +9% a year against bills' +1.9% with volatility near 9%, a Sharpe ratio over bills near +0.80, a maximum drawdown near 15% to 20%, a deflated Sharpe ratio above 0.95, and a verdict of `paper trade`.

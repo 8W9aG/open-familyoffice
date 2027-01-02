@@ -6,7 +6,7 @@ Draw `draw-1202234709`: a revise draw for a quarterly strategy in the equities m
 
 - **Claim:** Holding the S&P 100 stocks that pass the most of Graham's defensive tests beats the universe.
 - **Rule:** Each quarter, hold the ten members that pass the most of seven tests, in equal shares, with ties broken by earnings yield.
-- **Result:** Sharpe +0.78 against buy-and-hold's +0.94 from 2016 to 2026, with a drawdown of 32% against 36%; rejected.
+- **Result:** Sharpe +0.75 against buy-and-hold's +0.94 from 2016 to 2026, with a drawdown of 34% against 36%; rejected.
 
 ## What failed before
 
@@ -49,6 +49,8 @@ Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. The perio
 
 ## The result
 
+**Note, 2027-01-01 (#5136): rerun without the values that a company stopped filing, still rejected.** The rule input `filed` gives no value once a field is more than 456 days older than the company's newest balance sheet. Most of the change is F, whose long-term debt ended in 2020. The debt test passed on that old number. At the same date, the Sharpe ratio is +0.752, against +0.706 before. The return a year is +14.6%, against +13.9%, and the largest fall is 34.4%, against 34.1%. The DSR is 0.881, against 0.853. The numbers below are from the earlier runs.
+
 **Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 1.1% of the starting capital, against 14.6% before. The Sharpe ratio is +0.63, against +0.60, and the return a year is 13.8%, against 13.1%. Buy-and-hold has a Sharpe ratio of +0.82. The DSR is 0.922 over 4 trials, against 0.912. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
 `uv run python scripts/backtest.py graham-defensive-count`, from 2016-04-04 to 2026-12-01 (2,727 periods): **`candidate`**. The deflated Sharpe ratio is 0.995 over the family's 2 trials, against the level of 0.95.
@@ -83,3 +85,5 @@ None opened. Both sources are already reviewed: `docs/literature/intelligent-inv
 **Note, 2026-12-09 (#2300, #2306, #2311): rerun on a fuller dividend series, still rejected.** `sec-xbrl` now also reads dividends paid per share, so companies such as KO and JNJ have a dividend record. The rerun counts the family's 4 trials. It gives +13.1% a year, a Sharpe ratio of +0.60 against 1/N's +0.61, and a DSR of 0.912. The numbers above are from earlier runs. The P/E test and the tie-break also have a look-ahead: the close is adjusted for later splits, and the EPS as filed isn't. So the result is too good by an unknown amount.
 
 **Note, 2026-12-09 (#2311): rerun with no split look-ahead, still rejected.** `Data.filed` now puts each filed EPS and share count on the basis of the close, so a price over a filed EPS reads no later split. The rerun gives +15.1% a year and a Sharpe ratio of +0.68 against 1/N's +0.67, with a DSR of 0.848. The run before the fix gave +13.8%, +0.63 and 0.922. So the look-ahead did not help this unit. The DSR is lower because the family's trials have a higher Sharpe variance.
+
+**Note, 2027-01-01 (#5132): rerun with the debt of companies that changed their tag, still rejected.** The debt test compares long-term debt with net current assets, and `sec-xbrl` had lost the debt of 40 companies, or kept a value of years ago. The return goes from +15.5% to +13.9% a year, the Sharpe ratio from +0.78 to +0.71 against 1/N's +0.75, and the DSR from 0.887 to 0.853.

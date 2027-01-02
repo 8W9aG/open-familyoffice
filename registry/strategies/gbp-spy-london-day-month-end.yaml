@@ -1,0 +1,26 @@
+name: The pound over the London day before the month-end fix, on the sign of SPY's month
+description: "A revision of month-end-fix-gbp-spy-hour, which held the pound for the one hour before the month-end London fix and was rejected, in part because it held almost nothing. On the month's last weekday this holds GBPUSD from 08:00 to 16:00 London time: long when SPY is up for the month to the day before, and short when it is down. It holds bills at all other times. The claim is that currency desks trade ahead of the equity hedgers' order at the fix from the start of the London day. The side is read once, before the entry, and a buffer of 10% keeps the position as it was opened, so it has two fills a month, as its parent has. The entry hour was not tuned. The side and the pair were picked with hindsight. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars are Dukascopy's from 2003."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: usd-european-fix-reversal
+tickers: [GBPUSD]
+reads: [SPY]
+parameters:
+  zero: 0
+  month: 1
+  last: 1
+  from: 7
+  to: 8
+  hold: 8
+  buffer: 0.10
+rule:
+  score: difference(sum(month_end(weekdays) <= $last and clock(Europe/London) >= $from and clock(Europe/London) < $to and ticker(SPY) > period_first(ticker(SPY), month), hold), sum(month_end(weekdays) <= $last and clock(Europe/London) >= $from and clock(Europe/London) < $to and ticker(SPY) < period_first(ticker(SPY), month), hold))
+  when: sum(month_end(weekdays) <= $last and clock(Europe/London) >= $from and clock(Europe/London) < $to, hold) > $zero
+  sizing:
+    weights: equal
+    side: sign
+    buffer: buffer
+source:
+  cite: "Serfaty (2026) and the hindsight look of month-end-fix-equity-hedge-hour (#4768)"
+  sample_end: 2026-12-28

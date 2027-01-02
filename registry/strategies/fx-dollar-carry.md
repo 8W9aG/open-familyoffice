@@ -6,7 +6,7 @@ Draw `draw-1203003540`: an explore draw for a quarterly strategy in the fx marke
 
 - **Claim:** The dollar earns a premium that changes with the gap between the average foreign short rate and the US short rate.
 - **Rule:** Each quarter, hold EURUSD, GBPUSD, AUDUSD and NZDUSD all long when the average foreign 3-month rate is above the US rate, else all short.
-- **Result:** Sharpe -0.04 against the four pairs' buy and hold's +0.05 from 2003 to 2026, with a drawdown of 34% against 29%; rejected.
+- **Result:** Sharpe +0.01 against the four pairs' buy and hold's +0.04 from 2003 to 2026, with a drawdown of 34% against 29%; rejected.
 
 ## The claim
 
@@ -80,5 +80,19 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Maximum drawdown | -33.6% | -33.6% |
 | Costs, of capital | 1.5% | 1.5% |
 | Deflated Sharpe ratio | 0.381 | 0.380 |
+
+The verdict does not change.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The old run read a stale rate where ALFRED kept no vintage: until 2018 for the euro, for months in 2013 and 2014 for the other currencies, and in 2022 and 2023 for the franc. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.00% | +1.46% |
+| Sharpe ratio, net | −0.044 | +0.007 |
+| Maximum drawdown | −33.6% | −33.6% |
+| Deflated Sharpe ratio | 0.380 | 0.464 |
 
 The verdict does not change.

@@ -6,7 +6,7 @@ Issue #4859. This portfolio revises [`fourteen-sources-past-risk`](fourteen-sour
 
 - **Claim:** A pool that serves its dearest member first has a higher monthly Sharpe ratio from 2018 than its parent's 1.67.
 - **Rule:** Hold the parent's fourteen strategies at the parent's sizes, and give capital to the closed-end fund rule before the others.
-- **Result:** Sharpe +1.43 from 1980 to 2026, with a drawdown of 3.2%. From 2018 the monthly ratio is 1.75, against the parent's 1.67; paper trade.
+- **Result:** Sharpe +1.43 from 1980 to 2026, with a drawdown of 3.2%. From 2018 the monthly ratio is 1.75, against the parent's 1.67; candidate.
 
 ## The claim
 
@@ -65,3 +65,13 @@ It has the limits of its parent. One member needs Pinnacle's prices, whose recor
 ## The rerun of 2026-12-31
 
 The harness ran the portfolio again after a correction to the data of two members (#5012). They are `closed-end-fund-discounts-within-type` and `rights-offering-funds-short`. The returns of the other members are the same as before. The verdict is the same. The monthly Sharpe ratio from 2018 went from 1.754 to 1.753, and no other ratio moved by more than 0.002. The tables above are from the first run.
+
+A further rerun on the same day followed fixes to `RCS` and `PCM` data and persistent premiums in `fund_reads.matched` (#5105), affecting `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.753 to 1.727 from 2018, from 1.456 to 1.439 from July 2021, and from 1.731 to 1.743 from 2023.
+
+A second rerun followed the `RCS`/`PCM` data fixes and the `fund_reads` persistent-premium change (#5105), which touch `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.753 to 1.727 from 2018, from 1.456 to 1.439 from July 2021, and from 1.731 to 1.743 from 2023.
+
+On 2027-01-01 the harness ran the portfolio again after undoing Yahoo's ex-rights close divisions in `nav(gap)` (#5028), affecting `closed-end-fund-discounts-within-type`. The verdict is the same. The monthly Sharpe ratio went from 1.727 to 1.706 from 2018, from 1.439 to 1.432 from July 2021, and from 1.743 to 1.733 from 2023.
+
+On 2027-01-02 the harness ran the portfolio again after the rule input `filed` stopped reading values that a company no longer files (#5136), affecting `gross-profitability-sp100`. The verdict is the same. The monthly Sharpe ratio went from 1.706 to 1.697 from 2018, from 1.432 to 1.415 from July 2021, and from 1.733 to 1.698 from 2023.
+
+**Note, 2027-01-02 (#5044): the verdict is now "candidate".** The members are the parent's, chosen with their records known. The spec now says so with `chosen_by_results: 2026-12-29`. The verdict can't be above candidate until returns after that day pass the checks on their own. No other check changed, and the returns are the same.

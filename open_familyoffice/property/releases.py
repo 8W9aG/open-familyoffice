@@ -52,6 +52,7 @@ EDITION = re.compile(r"/(\d{1,2}[a-z]+\d{4})[^/]*$")  # the date in an edition's
 # What scripts/property_pull.py wrote there.
 SOLD, COUNTS, PATHS = "sales.parquet", "counts.json", "paths.npz"
 PAIRS = "pairs.parquet"  # a temporary file of the fit
+LATE = 45  # days: a release comes on the 20th working day of a month, so within about 35 days
 LAG = 4  # the months until about all the sales of a month are registered
 MEMORY = "8GB"  # the most that a query over all the sales may hold
 Get = Callable[[str], Any]
@@ -216,11 +217,12 @@ def _fit(root: Path, months: int) -> np.ndarray[Any, np.dtype[np.float64]]:
     return np.array([fit.levels for fit in (*cells, every)])
 
 
-def homes(root: Path, get: Get) -> list[Bar]:
+def homes(root: Path, now: datetime, get: Get) -> list[Bar]:
     """Keep the register's newest release, and make the bars that it adds.
 
     Args:
         root: The store's root.
+        now: The time of the pull.
         get: How to open a page.
 
     Returns:
@@ -228,12 +230,17 @@ def homes(root: Path, get: Get) -> list[Bar]:
 
     Raises:
         ValueError: The release has no usable sale. It isn't kept, so the next pull reads it again.
+            Or the newest release is more than :data:`LATE` days old, so the address may have
+            an old copy (#4616).
     """
     import duckdb
 
     last = _last(root, HOMES)
     with get(CHANGES) as response:
         day = parsedate_to_datetime(response.headers["Last-Modified"]).date()
+    if (now.date() - day).days > LATE:
+        raise ValueError(f"the register's newest release is of {day}, more than {LATE} days ago: "
+                         f"check that {CHANGES} is still the current file")  # fmt: skip
     if day not in kept(root, REGISTER):
         file = _folder(root, REGISTER, day) / "changes.csv"
         note = files.download(CHANGES, file, get)
@@ -387,7 +394,7 @@ def pull(root: Path, now: datetime, get: Get = files.opened) -> tuple[dict[str, 
         Each series' status (:func:`tick.pull`), and the series with no passing pull for two
         days (:func:`pull_holes.stale`).
     """
-    work = {HOMES: partial(homes, root, get), RENTS: partial(rents, root, get),
+    work = {HOMES: partial(homes, root, now, get), RENTS: partial(rents, root, get),
             RATE: partial(rate, root, now, get)}  # fmt: skip
 
     def fetcher(make: Callable[[], list[Bar]]) -> Fetcher:

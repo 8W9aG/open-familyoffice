@@ -298,5 +298,5 @@ def test_each_registered_coin_is_one_of_the_largest_or_a_smaller_one():
     reg = units.load()
     coins = {t for t, i in reg.tickers.items() if i.market == units.CRYPTO and i.tradable}
     rest = sorted(t for t in coins - LARGEST if not smaller_coin(reg, t))
-    assert coins > LARGEST and rest == ["BITO"]  # a fund that holds bitcoin futures
+    assert coins > LARGEST and rest == ["BITO", "IBIT"]  # funds that hold bitcoin futures or spot
     assert smaller_coin(reg, "FIL-USD") and not smaller_coin(reg, "SPY")

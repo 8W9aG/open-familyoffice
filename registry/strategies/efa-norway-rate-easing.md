@@ -4,7 +4,7 @@
 
 - **Claim:** EFA earns more for its risk unless Norway's money-market rates rose over the last six months.
 - **Rule:** Each quarter, hold EFA unless Norway's three-month interbank rate is above its value six months before, else bills.
-- **Result:** Sharpe +0.50 against EFA's +0.34 from 2001 to 2026, with a drawdown of 31% against 61%; rejected.
+- **Result:** Sharpe +0.55 against EFA's +0.34 from 2001 to 2026, with a drawdown of 31% against 61%; rejected.
 
 ## The claim
 
@@ -70,3 +70,17 @@ The rule was in EFA for 52% of the time, with a beta of 0.38 to it. Its costs to
 ## Literature issues
 
 None. The thesis cites no paper, only the dependency graph's build as of 2020-01-01, and no web source was read in this unattended run.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The old run read a stale rate where ALFRED kept no vintage: until 2018 for the euro, for months in 2013 and 2014 for the other currencies, and in 2022 and 2023 for the franc. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +7.23% | +7.74% |
+| Sharpe ratio, net | +0.504 | +0.547 |
+| Maximum drawdown | −30.7% | −30.7% |
+| Deflated Sharpe ratio | 0.949 | 0.949 |
+
+The verdict does not change.

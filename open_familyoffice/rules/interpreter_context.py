@@ -17,10 +17,11 @@ from typing import Any
 import numpy as np
 
 from open_familyoffice.costs import fxcarry
+from open_familyoffice.data.filings import stale_facts
 from open_familyoffice.data.macro import wikipedia as wikipedia
-from open_familyoffice.data.macro.cot import DATASET as COT_DATASET
 from open_familyoffice.data.markets.actions import DIVIDEND, total_index
 from open_familyoffice.data.markets.fetchers import BACKFILL
+from open_familyoffice.grammar import own_series
 from open_familyoffice.overnight import reads as nights
 from open_familyoffice.rules import cup_reads, dcf_reads, emotion_reads, greenwald, pair_reads
 from open_familyoffice.rules.bartime import acting, currency_pair, hours, month_days, weekend
@@ -37,7 +38,7 @@ VOLUMES = ("traded", "quote")  # what volume counts: the units traded, or their 
 BAR_INPUTS = ("price", "volume", "clock", *MONTH_DAYS, "insider", "copied", "followed", "views",
               "carry", "since", "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm", "nav",
               "traded", *nights.INPUTS)  # fmt: skip
-INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
+INPUTS = (*own_series.OPS, "filed", "text", "earnings", "greenwald", "narrative", "piotroski",
           "member", *(op for op in BAR_INPUTS if op not in EVENT_WINDOWS))  # fmt: skip
 # Seconds after its time, the day's end, that a views bar with no known release is public.
 VIEWS_LATE = BACKFILL[wikipedia.DATASET].total_seconds()
@@ -83,7 +84,7 @@ def clock_of(n: Node, seen: dict[int, tuple[Node, str]]) -> str:
     args = args or {}
     if op in BAR_INPUTS or op in PERIODS:  # a block reads the dates of the ticker's bars
         out = BARS
-    elif op in ("series", "cot"):
+    elif op in own_series.OPS:
         out = OWN
     else:
         # Any other node takes its clock from its children, in the fields that hold nodes.
@@ -307,10 +308,10 @@ class Context:
         """
         if op == "ticker":  # another ticker's close, on this ticker's bars (#1188)
             return pair_reads.aligned(self, args["id"])
-        if op == "cot":  # the ticker's own CFTC COT report, read as a series
-            args = {"dataset": COT_DATASET, "symbol": f"{args['report']}.{self.ticker}",
-                    "field": args["field"]}  # fmt: skip
-            op = "series"
+        if op in own_series.OPS:  # the ticker's own series, such as its CFTC COT report
+            if (own := own_series.fields(self.data, op, args, self.ticker)) is None:
+                return [], 0
+            op, args = "series", own
         if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski",
                   "regime", "calm", "copied", "followed", "nav", "traded",
                   *nights.INPUTS):  # fmt: skip
@@ -355,21 +356,19 @@ class Context:
         if op in _EXTRA_FIELDS:  # ticker's own extra series
             name, fld = _EXTRA_FIELDS[op]
             bars: Sequence[Any] = getattr(self.data, op)(self.ticker, args[name])
+            if op == "filed":  # a field that the company gave up has no value (#5136)
+                bars = stale_facts.current(bars, self.data.filed(self.ticker, stale_facts.CLOCK))
             return bars, lambda bs: [float(b.values[fld]) for b in bs if fld in b.values]
         if op == "clock":
             zone = key[2]
-            return (
-                self.data.ticker(self.ticker),
-                lambda bs: [hours(b.time, zone) for b in bs if CLOSE in b.values],
-            )
+            return (self.data.ticker(self.ticker),
+                    lambda bs: [hours(b.time, zone) for b in bs if CLOSE in b.values])  # fmt: skip
         if op in MONTH_DAYS:
             weekdays, end = key[3] == "weekdays", op == "month_end"
             pair = currency_pair(self.data, self.ticker)
-            return (
-                self.data.ticker(self.ticker),
-                lambda bs: [month_days(b.time, weekdays=weekdays, end=end, pair=pair)
-                            for b in bs if CLOSE in b.values],
-            )  # fmt: skip
+            return (self.data.ticker(self.ticker),
+                    lambda bs: [month_days(b.time, weekdays=weekdays, end=end, pair=pair)
+                                for b in bs if CLOSE in b.values])  # fmt: skip
         if op == "volume":
             return self.data.ticker(self.ticker), lambda bs: _volumes(bs, key[2] == "quote")
         if op == "price":
@@ -495,6 +494,6 @@ def _clocked(n: Node, op: str, ctx: Context, back: int) -> tuple[Context, int]:
     clock = clock_of(n, ctx.clocks)
     if not ctx.on_bars:
         return (replace(ctx, on_bars=True), back) if clock == BARS else (ctx, back)
-    if clock == OWN and op not in ("series", "cot"):  # pragma: no mutate, equivalent: shortcut
+    if clock == OWN and op not in own_series.OPS:  # pragma: no mutate, equivalent: shortcut
         return replace(ctx, on_bars=False, asof=ctx.cutoff(back) if back else None), 0
     return ctx, back

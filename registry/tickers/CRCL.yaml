@@ -1,16 +1,19 @@
-name: "Circle Internet Group Inc - Class A"
+name: "Circle Internet Group"
 market: equities
 venue: NYSE
 regulated: true
 currency: USD
+# U.S. domestic NYSE issuer (CIK 1876042; IPO on 2025-06-05 at $31/share);
+# issuer of the USD Coin (USDC) and Euro Coin (EURC) regulated stablecoins,
+# operator of Circle Payments Network and the Arc layer-one blockchain.
 sources:
-  - dataset: alpha-vantage-prices
-    symbol: "CRCL"
-  - dataset: alpha-vantage-listing-fees
-    symbol: "CRCL"
-# Fitted to the SEC's spreads of 2013 (scripts/listing_spreads.py).
-spread:
-  bps: 4.01
-  since: 2025-06-04
-  source: https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security
-  checked: 2026-12-30
+  - dataset: yahoo-finance
+    symbol: CRCL
+  - dataset: sec-edgar
+    symbol: "1876042"
+  - dataset: sec-xbrl
+    symbol: "1876042"
+  - dataset: sec-insiders
+    symbol: "1876042"
+wikipedia: "Circle_(company)"
+aliases: ["circle internet", "circle internet group", "usdc"]

@@ -64,4 +64,6 @@ The test: `uv run python scripts/backtest.py biotech-insider-net-buyers --verbos
 - **Costs & exposure:** Costs 43.9% of capital; turnover 1.1% a rebalance; mean gross exposure 19.8%; time in market 46.7%; capital efficiency +16.1%; DSR 0.80 (1 trial); beta to benchmark 0.27; beta to market 0.20; exposure-matched null $p = 0.498$.
 - **After the source (Cohen, Malloy & Pomorski, 2012, split at 2007-12-31):** Over 4,772 post-sample periods, net Sharpe was +0.28 against the benchmark's +0.81 (mean excess −0.057% a period).
 
+**Offerings and private trades (#5101).** Of the 1,225 purchases that the rule can read, 31 were in an offering or private. Without them, its condition on insiders changes in 72 of the 208 weeks that it was open for `KOD`, 60 of 373 for `OCUL`, 50 of 302 for `EYPT` and 25 of 212 for `REGN`. The rule was not run again without them, because it is rejected. [Private trades in Form 4 purchases](../../docs/analyses/insider-private-trades.md) has the counts.
+
 **What the result means.** Aggregate net insider buying (`buys > sells`) with a 200-day trend gate is too sparse (19.8% average exposure) and fails to clear statistical significance in biopharma equities, refuting this specification. By contrast, isolating 10%+ specialist-owner activity in `biotech-ten-pct-owner-buyers` delivers substantially stronger exposure-matched performance.

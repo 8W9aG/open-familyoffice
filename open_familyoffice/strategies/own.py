@@ -11,7 +11,13 @@ from datetime import timedelta
 
 from open_familyoffice.costs import fxcarry
 from open_familyoffice.data.filings import earnings as pead
-from open_familyoffice.data.filings import filings, narrative, rights_offerings, xbrl
+from open_familyoffice.data.filings import (
+    filings,
+    narrative,
+    rights_offerings,
+    stale_facts,
+    xbrl,
+)
 from open_familyoffice.data.macro import (
     cot,
     gdelt,
@@ -21,7 +27,7 @@ from open_familyoffice.data.markets import cups
 from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.data.markets.options import listing_fees
 from open_familyoffice.evaluation import conditions
-from open_familyoffice.grammar import fund_reads, listings
+from open_familyoffice.grammar import fund_reads, listings, own_series
 from open_familyoffice.rules import dcf, greenwald, piotroski
 from open_familyoffice.rules.spec import (
     EARNINGS,
@@ -171,6 +177,8 @@ def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
         found += fxcarry.sources(registry, strategy.tickers)
     if reports := sorted(cot.reports_in(strategy.rule)):
         found += cot.sources(strategy.tickers, reports)
+    if uses(strategy.rule, own_series.REAL):  # each pair's real effective exchange rate (#5079)
+        found += own_series.sources(registry, strategy.tickers)
     if uses(strategy.rule, "regime") or uses(strategy.rule, "calm"):  # the factors (#1532)
         found += [s for s in conditions.FACTORS if s not in strategy.datasets]
     return found
@@ -218,7 +226,9 @@ def _xbrl_sources(
 def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     """The series that a rule reads from its tickers' own sources: filings and memberships.
 
-    These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
+    These are each ``sec-xbrl`` field of each ticker (#828), with the company's assets, which
+    show whether a field is stale (:func:`stale_facts.current`). They are also each index
+    membership (#865),
     and each ticker's ``sec-insiders`` series (#908). With ``copied``, they are also each
     ticker's ``sec-insider-owners`` series (#3385). With ``followed``, they are also each
     ticker's ``sec-13f-filers`` series (#3391), or its ``sec-13f-filer-sizes`` series with
@@ -229,6 +239,7 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     ``international-results`` series of each ticker's team (#1912). With ``carry``, they are
     also the two short rates of each currency pair (:func:`fxcarry.sources`, #1415). With
     ``cot``, they are each ticker's CFTC Commitments of Traders reports (:func:`cot.sources`).
+    With ``real_exchange_rate``, they are each pair's series of that name (#5079).
     With ``regime`` or ``calm``, they are also :data:`conditions.FACTORS` that the strategy
     doesn't list in its datasets (#1532).
 
@@ -239,8 +250,10 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     Returns:
         The series, by ticker and then field.
     """
+    named_fields = filed_fields(strategy.rule)
     fields = sorted(
-        filed_fields(strategy.rule)
+        named_fields
+        | ({stale_facts.CLOCK} if named_fields else set())
         | (set(greenwald.XBRL_FIELDS) if uses(strategy.rule, "greenwald") else set())
         | (set(dcf.XBRL_FIELDS) if uses(strategy.rule, "narrative") else set())
         | (set(piotroski.XBRL_FIELDS) if uses(strategy.rule, "piotroski") else set())

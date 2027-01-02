@@ -6,7 +6,7 @@ Draw `draw-1202051512`: an explore draw for a monthly strategy in the fx market.
 
 - **Claim:** The currency with the higher short-term rate earns more than the rate gap costs, so a carry rule beats bills.
 - **Rule:** At the start of each month, hold EURUSD long if the euro area's 3-month rate is above the US's, else short.
-- **Result:** Sharpe -0.02 against EURUSD's -0.09 from 2003 to 2026, with a drawdown of 39% against 39%; rejected.
+- **Result:** Sharpe +0.11 against EURUSD's -0.09 from 2003 to 2026, with a drawdown of 29% against 39%; rejected.
 
 ## The claim
 
@@ -76,5 +76,19 @@ Yahoo's daily bars of a currency pair have no high or low after 2010-08-03, so t
 | Maximum drawdown | -39.0% | -39.0% |
 | Costs, of capital | 1.4% | 1.5% |
 | Deflated Sharpe ratio | 0.176 | 0.177 |
+
+The verdict does not change.
+
+## Rerun with no hole in the interbank rates (2027-01-01, #2764)
+
+ALFRED kept no vintage of the OECD's interbank rates for months at a time. The store now dates each value in such a hole by the series' usual lag, which is an estimate. The old run read the euro's rate for December 2013 until January 2018. So it stayed long the euro until March 2016. The new one sells the euro from November 2014, when the euro's rate as known fell below the dollar's. In 2014 to 2017 the rule returns −3.6%, where it returned −27.2%. The Sharpe ratio is now above zero. It is still too small to tell from luck. Both runs end on the same bar.
+
+| | Before | After |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.18% | +2.42% |
+| Sharpe ratio, net | −0.024 | +0.113 |
+| Maximum drawdown | −39.0% | −29.3% |
+| Deflated Sharpe ratio | 0.177 | 0.473 |
 
 The verdict does not change.

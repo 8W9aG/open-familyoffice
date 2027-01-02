@@ -120,7 +120,8 @@ def test_own_filed_includes_all_greenwald_xbrl_fields():
     )
     sources = strategies.filed(reg, unit)
     symbols = {s.symbol for s in sources}
-    expected = {f"100.{fld}" for fld in (*greenwald.XBRL_FIELDS, "revenue")}
+    # The assets date filed(revenue), and the estimate itself doesn't read them (#5136).
+    expected = {f"100.{fld}" for fld in (*greenwald.XBRL_FIELDS, "revenue", "assets")}
     assert symbols == expected
     assert len(sources) == len(expected)  # no duplicates
 
