@@ -60,10 +60,12 @@ def records(
             continue
         played.update((m.home, m.away))
         margin = m.home_goals - m.away_goals
-        if 0 < abs(margin) <= close_max:
-            won, lost = (m.home, m.away) if margin > 0 else (m.away, m.home)
-            net[won] += 1
-            net[lost] -= 1
+        if 0 < margin <= close_max:
+            net[m.home] += 1
+            net[m.away] -= 1
+        elif 0 < -margin <= close_max:
+            net[m.home] -= 1
+            net[m.away] += 1
     return {team: net[team] for team, n in played.items() if n >= least}
 
 
@@ -81,9 +83,9 @@ def side(match: betting.Match, net: Mapping[str, int], min_gap: int) -> int | No
     if match.home not in net or match.away not in net:
         return None
     gap = net[match.home] - net[match.away]
-    if abs(gap) < min_gap:
-        return None
-    return AWAY if gap > 0 else HOME
+    if gap >= min_gap:
+        return AWAY
+    return HOME if gap <= -min_gap else None
 
 
 def step(
