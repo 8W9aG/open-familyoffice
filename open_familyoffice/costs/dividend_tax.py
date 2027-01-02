@@ -115,8 +115,9 @@ def for_side(dividends: Mapping[str, Mapping[datetime, float]], weights: Mapping
     Returns:
         The dividends. Those of a short are before the tax.
     """
-    return {t: {x: d / kept[t] for x, d in ds.items()} if weights.get(t, 0.0) < 0 and t in kept
-            else ds for t, ds in dividends.items()}  # fmt: skip
+    short = {t for t, w in weights.items() if w < 0}
+    return {t: {x: d / kept[t] for x, d in ds.items()} if t in short and t in kept else ds
+            for t, ds in dividends.items()}  # fmt: skip
 
 
 def gross_and_withheld(d: Dividend, regime: str) -> tuple[float, float]:

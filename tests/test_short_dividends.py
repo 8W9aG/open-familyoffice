@@ -5,10 +5,13 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from open_familyoffice import units
 from open_familyoffice.costs import dividend_tax
-from open_familyoffice.evaluation.harness import Market, simulate
+from open_familyoffice.data.markets import paydates
+from open_familyoffice.evaluation import harness, market_setup
+from open_familyoffice.evaluation.harness import Market, Settings, evaluate, simulate
 from open_familyoffice.evaluation.market_setup import withheld
-from tests.test_harness import FREE
+from tests.test_harness import AT, FREE, T0, _hold, _line, _registry, _walk
 
 DAYS = [datetime(2024, 2, 1, 21, tzinfo=UTC) + timedelta(days=i) for i in range(4)]
 SOURCES = {"A": "US", "B": ""}
@@ -63,3 +66,22 @@ def test_a_short_owes_the_whole_of_a_dividend_that_is_paid_later():
     run = simulate(m, lambda _n, _w: {"A": -1.0}, FREE, 1000.0)
     assert run.returns[0] == pytest.approx(-0.10)
     assert run.returns[1] == pytest.approx(0.0)
+
+
+def test_an_evaluation_s_market_has_the_kept_shares_and_the_pay_lags(monkeypatch):
+    reg, s = _registry(["AAA"])
+    alpha = units.Source(paydates.DATASET, "AAA")
+    ticker = replace(reg.tickers["AAA"], sources=(*reg.tickers["AAA"].sources, alpha))
+    data = units.Dataset(paydates.DATASET, "AV", "D", "p", "https://example.org/", "free",
+                         ("daily",), "free", "none")  # fmt: skip
+    reg = replace(reg, tickers={"AAA": ticker}, datasets=reg.datasets | {paydates.DATASET: data})
+    records = {units.Source("prices", "AAA"): _walk(60, seed=1),
+               alpha: [_line(10, {"Dividend": 0.5, "Pay lag": 20.0})]}  # fmt: skip
+    monkeypatch.setattr(market_setup, "source_of", lambda _t: "US")
+    seen = []
+    real = harness.simulate
+    monkeypatch.setattr(harness, "simulate",
+                        lambda m, *a, **k: seen.append(m) or real(m, *a, **k))  # fmt: skip
+    evaluate(reg, records, s, _hold, AT, Settings(FREE))
+    assert seen[0].kept == {"AAA": pytest.approx(0.85)}
+    assert seen[0].pay_lags == {"AAA": {(T0 + timedelta(days=10)).date(): 20.0}}
