@@ -16,7 +16,7 @@ The SEC's quarterly lists of all public filings, from 2001 to 2026. We kept 4,15
 
 ## Do bursts come before events?
 
-A burst is a month with five or more holes. It must also have three times the company's own mean of the past year, and three times the normal number for that month's forms. We counted companies with no such event in the past six months. The comparison months have the same number of public filings. The t-statistic compares each company with itself, with month effects, and uses the size of the excess, not only bursts.
+A burst is a month with five or more holes. It must also have three times the company's own mean of the past year. And it must have three times the normal number for that month's forms. We counted companies with no such event in the past six months. The comparison months have the same number of public filings. The t-statistic compares each company with itself, with month effects, and uses the size of the excess, not only bursts.
 
 | Event in the next three months | After a burst | Equally busy months | t within a company |
 |---|---|---|---|
