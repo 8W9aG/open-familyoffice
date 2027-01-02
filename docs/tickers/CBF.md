@@ -81,7 +81,7 @@ Nobody runs `CBF` now. Its directors and officers left their posts on 2017-11-30
 - **Christopher G. Marshall, chief financial officer.** Marshall was there from the founding in 2009.
   - Marshall was chief financial officer of Fifth Third Bancorp from 2006 to 2008, and then advised Blackstone. From May to October 2009 Marshall was chief restructuring officer at GMAC.
   - Marshall bought 5,683 shares from 2012-11-28 to 2012-12-03, at an average of $17.09, and sold none on the market. Marshall held 361,817 shares directly at the end.
-- **R. Bruce Singletary, chief credit officer.** Singletary was chief risk officer from 2009 to 2013. Singletary spent 32 years at Bank of America and the banks before it, and ran credit for the region that Taylor led from 1993 to 1998. The filings show no trade on the market.
+- **R. Bruce Singletary, chief credit officer.** Singletary was chief risk officer from 2009 to 2013. Singletary spent 32 years at Bank of America and the banks before it. From 1993 to 1998 Singletary ran credit for the region that Taylor led. The filings show no trade on the market.
 - **Kenneth A. Posner, chief of strategic planning and investor relations.** Posner was an equity analyst at Morgan Stanley from 1995 to 2008, and then a consultant to Fortress on weak banks. Posner bought 15,000 shares from 2013 to 2015, at an average of $23.02, and sold none on the market.
 
 **One team from one bank.** Taylor, Marshall and Singletary all came from Bank of America, and so did two directors, Marc D. Oken and William A. Hodges. The same person was chairman and chief executive, and the company had no lead independent director.
@@ -195,7 +195,7 @@ The deal value is $7.90 plus 1.75 times First Horizon's close on that day. The c
 | Session | Event | Return | Less SPY |
 | --- | --- | ---: | ---: |
 | 2016-10-26 | It completes the purchase of CommunityOne: 8-K, 13:25, during the session | +1.54% | +1.74% |
-| 2017-03-15 | Bloomberg reports that it explores a sale; the hour is not in our sources | +6.85% | +5.98% |
+| 2017-03-15 | Bloomberg reports that it explores a sale (our sources do not give the hour) | +6.85% | +5.98% |
 | 2017-05-04 | The deal with First Horizon, signed on 2017-05-03 and announced on this day | −5.35% | −5.47% |
 | 2017-07-21 | Second-quarter results: 8-K, 2017-07-20 16:33, after the close | −0.65% | −0.56% |
 | 2017-09-07 | Holders approve the deal: 8-K, 16:44, after the close | −2.19% | −2.18% |
