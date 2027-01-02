@@ -125,3 +125,5 @@ I measured the following after the test, so none of it is a test of the thesis:
 ## Literature issues opened
 
 None. The sources above are reviewed in `docs/literature/`. Detzel and others (2021), the source of `fil-btc-trend-gate`, has the open issue #1064.
+
+Each unit with the verdict "paper trade" gets a paper. #5281 holds this one's.
