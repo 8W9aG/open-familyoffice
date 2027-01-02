@@ -1,1 +1,0 @@
-- Added the `BTC-USD` deep dive: three Bitcoin literature reviews (`bitcoin-risks-and-returns`, `crypto-trading-and-arbitrage`, `bitcoin-tether-manipulation`), the quarterly report `docs/tickers/BTC-USD.md`, ten high-Sharpe low-beta `btc-*` strategies with backtests, and the post-test deep-dive post `posts/btc-zero-equity-beta-hard-asset-engines/README.md`.
