@@ -185,6 +185,28 @@ def check(bills: Sequence[float], missing: tuple[int, int] = (0, 0)) -> Check:
     return Check("risk-free rate", bool(bills) and not interior, f"{WARNING} (#461): {reason}")
 
 
+def interest(funded: Mapping[str, float], owed: float, rate: float) -> float:
+    """What the bill rate adds to one period's return, as a share of capital (#5183).
+
+    Only the account's own cash earns interest: 1 less the long weights. The cash from a short
+    sale earns none. The broker pays interest on it only to an account of more than USD 100,000,
+    and not on the first USD 100,000 of that cash. We judge each run on USD 100,000. The source
+    is https://www.interactivebrokers.co.uk/en/accounts/fees/interestPaid_Example2.php, as a
+    search extract gave it on 2027-01-02. Weights that sum above 1 borrow the rest at the rate.
+
+    Args:
+        funded: The weights that post capital, short ones below 0.
+        owed: The dividends gone ex and not yet paid, as a share of capital. They earn nothing.
+        rate: The period's bill return.
+
+    Returns:
+        The interest earned, or below 0 the interest paid.
+    """
+    net = 1 - sum(funded.values()) - owed
+    own = 1 - sum(max(w, 0.0) for w in funded.values()) - owed
+    return rate * (net if net < 0 else max(own, 0.0))
+
+
 def financing(target: Mapping[str, float], length: float, model: CostModel,
               borrow: Mapping[str, float] | None = None) -> float:  # fmt: skip
     """One period's cost of financing the weights, as a share of capital (#554).

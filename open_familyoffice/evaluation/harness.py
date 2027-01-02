@@ -130,24 +130,24 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
              max_gross: float = 1.0) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
 
-    The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the share is
-    negative, and the borrowing pays it. A currency pair (``m.carry``) is a forward: its weight is
-    not in Σw, and it earns w times its carry (#1081). A future (``m.multipliers``) also posts no
-    capital: its weight is not in Σw, and it pays no margin spread or borrow fee (#1129). Each fill
-    of a pair pays the fee of the venue ``costs.FX_VENUE`` (#1189). A ticker in ``m.fees`` pays its
-    own venue's fee (#1347), and each other fill pays ``model``'s fee. With a ``horizon``, the
-    policy acts at the first time of each of its periods only, as the tick does (``schedule.due``,
-    #835). With ``maker`` true, each rebalance rests at the bar's close and fills only when the
-    next bar trades strictly through that limit (#439). The rest of a fill that the volume cap cut
-    trades at the next bar. A bar of volume 0 in a ticker that reports volume cuts the whole fill
-    (#2646). The rest trades at the next bar, until the policy sets a new weight for the ticker. A
-    policy that returns the drifted weight, as buy and hold does, keeps it (#1414). A purchase uses
-    only the cash that the bar's filled sales and the idle share give, up to ``max_gross``. The
-    rest of it waits for the sales that the cap cut (:func:`fills.afford`, #4243). A period that
-    leaves no capital ruins the run: its return is −100%, and the run holds nothing after it
-    (#1069). Each fill pays the square-root law's impact with the constant ``y`` (:mod:`impact`,
-    #699). A futures roll pays it too, as two more fills in the day's order (#3492). A held
-    options index pays its monthly roll's cost (``m.replications``, #3925).
+    The cash that isn't in a long position earns the bill rate (``m.cash``), and a short sale's cash
+    earns none (#5183). Weights that sum above 1 borrow at that rate. A currency pair (``m.carry``)
+    is a forward: its weight is not in Σw, and it earns w times its carry (#1081). A future
+    (``m.multipliers``) also posts no capital: its weight is not in Σw, and it pays no margin spread
+    or borrow fee (#1129). Each fill of a pair pays the fee of the venue ``costs.FX_VENUE`` (#1189).
+    A ticker in ``m.fees`` pays its own venue's fee (#1347), and each other fill pays ``model``'s
+    fee. With a ``horizon``, the policy acts at the first time of each of its periods only, as the
+    tick does (``schedule.due``, #835). With ``maker`` true, each rebalance rests at the bar's close
+    and fills only when the next bar trades strictly through that limit (#439). The rest of a fill
+    that the volume cap cut trades at the next bar. A bar of volume 0 in a ticker that reports
+    volume cuts the whole fill (#2646). The rest trades at the next bar, until the policy sets a new
+    weight for the ticker. A policy that returns the drifted weight, as buy and hold does, keeps it
+    (#1414). A purchase uses only the cash that the bar's filled sales and the idle share give, up
+    to ``max_gross``. The rest of it waits for the sales that the cap cut (:func:`fills.afford`,
+    #4243). A period that leaves no capital ruins the run: its return is −100%, and the run holds
+    nothing after it (#1069). Each fill pays the square-root law's impact with the constant ``y``
+    (:mod:`impact`, #699). A futures roll pays it too, as two more fills in the day's order (#3492).
+    A held options index pays its monthly roll's cost (``m.replications``, #3925).
 
     Args:
         m: The market.
@@ -262,7 +262,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                  for t in target if t in bar_divs}  # cash comes on their pay date  # fmt: skip
         # Pairs and futures post no capital, so only funded holdings use cash (#1081, #1129).
         funded = {t: w for t, w in target.items() if t not in m.carry and t not in m.multipliers}
-        idle = 1 - sum(funded.values()) - sum(share for _, share in owed)  # a receivable earns 0
+        waiting = sum(share for _, share in owed)  # a receivable earns nothing
         owed += [(pay, target[t] * d / m.closes[t][start]) for t, ds in later.items()
                  for pay, d in ds]  # fmt: skip
         if bar_divs:
@@ -270,7 +270,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                                           target, capital - cost, start, end)  # fmt: skip
         bills.append(m.cash.get(end, 0.0))
         invested = sum(w * (moves[t] + m.carry.get(t, {}).get(end, 0.0)) for t, w in target.items())
-        gross = invested + idle * bills[-1]
+        gross = invested + cash.interest(funded, waiting, bills[-1])
         lent = offer_fees.fees(m.borrow, m.loans, start)  # dear while an issuer sells rights
         fee = cash.financing(funded, cash.days(start, end), model, lent) * capital
         after = (capital - cost) * (1 + gross) - fee
