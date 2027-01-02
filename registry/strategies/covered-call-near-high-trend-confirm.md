@@ -2,6 +2,12 @@
 
 Draw `draw-0101224305`: a revise draw for a daily strategy in the options market. It revises `covered-call-near-high-level-beta` (trial 4 in the `covered-call-near-high` family). I commit this thesis before any test.
 
+## In brief
+
+- **Claim:** Requiring `SPY` to also be below its 200-day average before leaving `CBOE-BXM` beats both `CBOE-BXM` and `covered-call-near-high-level-beta` after tax.
+- **Rule:** Hold `CBOE-BXM` unless `SPY` is both more than 10% below its 252-day high and below its 200-day average; otherwise hold 62% `SPY` and bills.
+- **Result:** Sharpe +0.45 against `CBOE-BXM`'s +0.42 from 2002 to 2026, with a drawdown of 35% against 40%; candidate.
+
 ## The claim
 
 Hold the S&P 500 covered call (`CBOE-BXM`) whenever `SPY` is within 10% of its 252-day high **or** at or above its 200-day simple moving average. Step out of the call into 62% `SPY` and 38% Treasury bills only when `SPY` is both more than 10% below its 252-day high **and** below its 200-day simple moving average. Requiring trend confirmation keeps the parent's crash protection while returning to `CBOE-BXM` earlier during slow recoveries and skipping shallow pullbacks inside an uptrend, earning a higher net Sharpe ratio than both `CBOE-BXM` and `covered-call-near-high-level-beta` after costs and UK tax.
@@ -67,3 +73,56 @@ Neither `CBOE-BXM` nor `SPY` has a ticker report in `docs/tickers/`, and `regist
 - The net Sharpe ratio is at or below `covered-call-near-high-level-beta`'s Sharpe ratio on the same sample.
 - The monthly Sharpe ratio after costs and UK tax does not beat `CBOE-BXM` (`excess after costs and tax` fails).
 - On the days where this rule returns to `CBOE-BXM` while the parent stays in 62% `SPY` (still >10% below the 252-day high, but at or above the 200-day average), `CBOE-BXM` returns no more on average than 62% `SPY`, each over bills.
+
+## The test
+
+`uv run python scripts/backtest.py covered-call-near-high-trend-confirm --family`, on 2027-01-01 UTC. It ran once on `6,233` daily bars from `2002-03-26` to `2026-12-31`, with each ticker's spread, `CBOE-BXM`'s monthly roll cost, and UK tax. The deflated Sharpe ratio counts four trials: this rule and the three earlier members of `family: covered-call-near-high`. Rerun of all three earlier members updated their records to `2026-12-31` (`6,233` periods) and 4 trials; no sibling verdict changed (all four remain `candidate`, with DSRs `0.962`, `0.981`, `0.983`, and `0.980`). Nothing in the rule changed after the thesis.
+
+## The result
+
+**Verdict: `candidate`, and the thesis is refuted.** Three of the four pre-committed refutation conditions came true. The `candidate` verdict rests only on the deflated Sharpe ratio (`0.980` against `0.95` over 4 trials), which tests whether the rule beats Treasury bills, not whether the switch improves on `CBOE-BXM`. Every check on value added over `CBOE-BXM` failed:
+
+- **Excess after costs and tax:** monthly Sharpe ratio over bills trails `CBOE-BXM` by `-0.0250` (one-sided `p = 0.8082` over `298` months; mean excess `-0.000054` a period), slightly worse than the parent's `-0.0238` (`p = 0.7953`).
+- **StepM:** does not reject zero alpha at a 10% family-wise error rate.
+- **Shared pool (`pool candidate`):** does not qualify (`null p = 0.106` against `0.05`; in-market PSR `0.987`).
+
+Returns net of costs and before UK tax (`2002-03-26` to `2026-12-31`, `6,233` periods):
+
+| Metric | This rule | Parent (`level-beta`) | `CBOE-BXM` |
+| --- | --- | --- | --- |
+| Total return | +338.1% | +341.9% | +311.6% |
+| Return a year | +6.1% | +6.2% | +5.9% |
+| Volatility | 12.2% | 12.2% | 13.7% |
+| Sharpe ratio | +0.45 (+0.4496) | +0.45 (+0.4516) | +0.42 (+0.4171) |
+| Sortino ratio | +0.62 | +0.63 | +0.56 |
+| Max drawdown | −35.3% | −35.3% | −40.3% |
+| Days in `CBOE-BXM` | 5,151 (82.6%) | 4,986 (80.0%) | 6,233 (100%) |
+| Switches | 112 | 99 | 0 |
+| Total costs | 15.4% | 14.9% | — |
+
+The rule's Fama–French five-factor plus momentum alpha is `-1.19%` a year (standard error `0.74%`), virtually identical to the parent's `-1.17%` (SE `0.72%`).
+
+| Refutation test fixed in the thesis | Result |
+| --- | --- |
+| Net Sharpe ratio above `CBOE-BXM` | Yes (`+0.4496` vs `+0.4171`) |
+| Net Sharpe ratio above parent (`level-beta`) | **No** (`+0.4496` vs `+0.4516`) |
+| Monthly Sharpe after costs and tax beats `CBOE-BXM` | **No** (`-0.0250`, `p = 0.8082`) |
+| `CBOE-BXM` beats 62% `SPY` on differing days | **No** (`-1.46%`/yr, SE `7.55%`/yr) |
+
+**Why the trend filter missed.** This rule and `covered-call-near-high-level-beta` differed on `165` trading days (days when `SPY` was more than 10% below its 252-day high yet at or above its 200-day average). On those 165 days, holding `CBOE-BXM` earned `+8.92%`/yr over bills (cumulative `+5.84%`) versus `+10.38%`/yr (cumulative `+6.80%`) for the parent's 62% `SPY` and 38% bills, a gap of `-1.46%`/yr (cumulative `-0.96%`). Returning earlier to `CBOE-BXM` helped in `2023` (`45` days, `+1.27` pts), `2022` (`3` days, `+0.88` pts), and `2018` (`1` day, `+0.52` pts), but gave back more in `2020` (`6` days, `-1.92` pts — capping the sharp recovery right after `SPY` crossed its 200-day average), `2003` (`31` days, `-1.24` pts), `2002` (`2` days, `-0.26` pts), and `2009` (`77` days, `-0.20` pts).
+
+**More switches, not fewer.** Contrary to expectation, adding the 200-day average raised switches from `99` to `112` because `SPY` whipsawed across its 200-day average during deep drawdowns, lifting total costs from `14.9%` to `15.4%` and leaving the after-tax drag slightly worse.
+
+**After the source (`Israelov and Nielsen, 2015`, `sample_end: 2014-12-31`).** The `after the source` check passes: across `3,017` periods after `2014-12-31`, Sharpe is `+0.85` against `CBOE-BXM`'s `+0.75` (mean excess `+0.004%` a period), whereas before `2014-12-31` (`3,216` periods) it trailed at `+0.42` against `+0.44` (mean excess `-0.004%` a period). As with the parent, 2020 drives the post-2014 lead.
+
+## What it did without
+
+- **Actual option chains and daily deltas.** `CBOE-BXM` is a copied index rule, and `62%` is Israelov and Nielsen's full-sample average beta rather than a daily Black–Scholes or smile-adjusted hedge.
+- **Tax-deferred switching.** Under UK capital gains tax, selling `CBOE-BXM` after multi-year advances realizes accumulated gains that buy-and-hold `CBOE-BXM` defers indefinitely.
+- **Many independent bear-market recoveries.** Only `165` days in 25 years fell in the recovery window where the two rules differed, concentrated in 2003, 2009, and 2023.
+
+No new dataset is added under `wanted`: the bottleneck is the small number of bear-market recoveries and realized tax on switches, not missing data.
+
+## Literature issues opened
+
+None. Israelov and Nielsen (2015) is reviewed in `docs/literature/covered-calls-uncovered.md`, and Faber (2007) is already tracked in literature issue `#1185`.
