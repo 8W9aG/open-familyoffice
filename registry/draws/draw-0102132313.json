@@ -1,0 +1,27 @@
+{
+  "id": "draw-0102132313",
+  "drawn_at": "2027-01-02T13:23:13.521021+00:00",
+  "seed": 521021,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "crypto-baa-turn",
+      "fil-btc-trend-gate",
+      "time-series-momentum-long-nofut-sized",
+      "tsm-aapl-foundry-integrator-switch"
+    ],
+    "weighting": [
+      "shared_pool"
+    ]
+  },
+  "need": null,
+  "branch": "experiment/draw-0102132313"
+}

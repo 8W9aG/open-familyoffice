@@ -1,0 +1,17 @@
+name: A multi-asset trend rule, two crypto gates and a chip-stock switch, sized from their past risk, daily
+description: "The four strategies that draw-0102132313 suggested, in one shared pool: time-series-momentum-long-nofut-sized (the 12-month trend of nine ETFs and currency pairs, monthly), tsm-aapl-foundry-integrator-switch (the stronger of TSM and AAPL in an uptrend, monthly), crypto-baa-turn (BTC-USD and ETH-USD unless the Baa spread is high and widening, weekly) and fil-btc-trend-gate (FIL-USD while bitcoin is above its 50-day mean, daily). Each asset class has a target volatility of 2.5% a year over its members' own volatility so far, and the two crypto rules split theirs. Capital that a member doesn't use stays in bills. The claim is that the pool has a higher Sharpe ratio over bills than each member alone. AAPL, TSM and the coins are survivors, which flatters the result. It is prelive: it trades nothing until promoted."
+status: prelive
+weighting: shared_pool
+strategies:
+  - strategy: time-series-momentum-long-nofut-sized
+  - strategy: tsm-aapl-foundry-integrator-switch
+  - strategy: crypto-baa-turn
+  - strategy: fil-btc-trend-gate
+pool:
+  budget: 1
+  risks:  # 2.5% a year for each of three asset classes; the two crypto rules split theirs
+    time-series-momentum-long-nofut-sized: 0.025
+    tsm-aapl-foundry-integrator-switch: 0.025
+    crypto-baa-turn: 0.0125
+    fil-btc-trend-gate: 0.0125
+  warm_up: 365
