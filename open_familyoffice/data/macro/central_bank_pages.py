@@ -350,7 +350,7 @@ def rba_decisions(page: str, year: int) -> list[date]:
 def rba_listed(get: Get, today: date, scheduled: Iterable[date]) -> list[date]:
     """The days of the decisions on every year's list of the RBA, from 2008.
 
-    The RBA adds a year's list with the year's first decision, so from 1 January to that day
+    The RBA adds a year's list with the year's first decision. From 1 January to that day,
     the newest list answers HTTP 404. That is not an error while no decision is due.
 
     Args:
@@ -359,11 +359,8 @@ def rba_listed(get: Get, today: date, scheduled: Iterable[date]) -> list[date]:
         scheduled: The days on the board's schedule (:func:`rba_schedule`).
 
     Returns:
-        The days.
-
-    Raises:
-        urllib.error.HTTPError: A page can't be read. An absent list of this year raises too,
-            once a scheduled decision of this year is past.
+        The days. Once a scheduled decision of this year is past, an absent list of this year
+        is an error. That error, and any other from ``get``, goes up to the caller.
     """
     due = any(day.year == today.year and day < today for day in scheduled)
     out: list[date] = []
