@@ -414,6 +414,35 @@ def test_a_polymarket_series_records_each_market_and_returns_its_membership(tmp_
     assert any(f"condition={UP16}" in url for url in asked)
 
 
+def test_a_failed_proposal_lookup_records_no_market_and_the_next_pull_asks_again(tmp_path):
+    """A payout bar with no proposed bar would stop each later pull from asking (#5220)."""
+    read, _ = _poly_reader()
+    store, asked = Store(tmp_path), []
+
+    def pull(fails):
+        def lookup(found):
+            asked.append(found is not None)  # only UP15 has a resolution
+            if fails(found):
+                raise RuntimeError("no result")
+            return datetime(2025, 3, 15, tzinfo=UTC) if found else None
+
+        return polymarket.fetch("series:btc-up-or-down-daily", DAILY, None, read,
+                                root=tmp_path, lookup=lookup)  # fmt: skip
+
+    def fields(market):
+        return {name for b in store.bars(Source("polymarket", market)) for name in b.values}
+
+    with pytest.raises(RuntimeError, match="no result"):
+        pull(lambda found: found is not None)
+    assert asked == [True] and fields(UP15) == set()
+    with pytest.raises(RuntimeError, match="no result"):
+        pull(lambda found: found is None)
+    assert {"proposed", "payout"} <= fields(UP15) and fields(UP16) == set()
+    asked.clear()
+    pull(lambda found: False)
+    assert asked == [False] and fields(UP16) == {"rules"}  # UP15 is settled, so not read again
+
+
 def test_a_polymarket_series_reads_an_open_market_from_its_last_bar(tmp_path, monkeypatch):
     seen = {}
 
