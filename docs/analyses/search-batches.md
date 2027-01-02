@@ -212,3 +212,21 @@ The closed-end fund rule still loses money on the cheaper plan: −0.86 to 2017 
 - **Data.** `CHEV`, `UBNK` and `ACFC` stay out, as before.
 
 **Bars.** The ratio of monthly returns is corrected for three months of autocorrelation, since old prices make the risk look small. It must be 0.5 or more from 2010 to 2017 with a t-statistic of 2.5, and 0.5 or more from 2018. Then the portfolio of 13 members must rise.
+
+### Result: idea 4 of batch 3 fails gate 4
+
+The run was on 2027-01-03, once. It has 142 banks with prices and room for 132 of them. The prices end on 2026-12-03 with those of `KRE`.
+
+| Measure | 2010 to 2017 | From 2018 | From 2023 |
+|---|---|---|---|
+| Ratio of monthly returns | +1.18 | +0.30 | +0.81 |
+| **Ratio, corrected for old prices** | **+0.96** | **+0.28** | +0.74 |
+| t-statistic | 2.7 | 0.8 | 1.5 |
+| Gain a year on the rule's money | 6.2% | 2.2% | 5.0% |
+| Ratio with no bills charged, corrected | +0.97 | +0.51 | +1.15 |
+
+- **It passes gate 3 and fails gate 4.** Less than a third of the ratio is left from 2018, and the bar was 0.5.
+- **Thin trading wasn't the problem.** The mean order of USD 1,500 was 99.5% filled. A spread twice as wide changes the ratio by 0.05.
+- **The interest was.** TH2 held shares and didn't pay for the cash. That is 1.9% a year from 2018, close to half of its gain.
+- **The hedge is still small.** The mean beta is 0.26. With a beta of 1 for each bank, the ratio is −0.24 from 2018. So part of the gain is pay for the risk of banks in general.
+- **Other tests of this study can have the same fault.** A test by hand that holds shares and doesn't charge the bills shows too high a ratio. Those rules failed already, so no decision changes.

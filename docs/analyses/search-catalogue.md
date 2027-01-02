@@ -46,7 +46,7 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Companies sold short while they call in their warrants | +0.60, but t of 1.5 over all years; +0.34 with a borrow fee of 50% | `warrant-redemptions.md` |
 | Options bought before earnings | -2.21 | `exotic-tests.md` |
 | Savings banks after they list, first year | -0.03 | `exotic-tests.md` |
-| Savings banks after three years | +0.74, but the banks hardly trade | `exotic-tests.md` |
+| Savings banks after three years | +0.28 with the interest on the cash and a hedge for old prices; +0.74 before | `exotic-tests.md`, `search-batches.md` |
 | Parent against listed subsidiary, wide gap | +0.34 | `exotic-tests.md` |
 | Parent against listed subsidiary, closing event | -0.02 | `exotic-tests.md` |
 | Companies that hold crypto, against their coins | -0.97 from September 2024 | `exotic-tests.md` |
@@ -126,6 +126,8 @@ This page lists each idea of the search from 27 December 2026, with its result a
 | Add new listings sold short | 1.75 to 1.85 in the harness; in use | #4865 |
 | Charge true fees at USD 100,000 | About 0.7 for the fifteen members; an estimate | `portfolio-at-true-size.md` |
 | Drop the closed-end fund rule, which loses money at its true size | About 1.3; an estimate, for the harness to confirm | `portfolio-at-true-size.md` |
+| The broker's Tiered fee plan | Lifts the portfolio of 14 members from 1.32 to 1.35; an estimate | `search-batches.md` |
+| One share of each company that rounds up after a reverse split | Not tested: the broker doesn't support it | `search-batches.md` |
 | Five property funds, added on 30 December | +0.25 on paper; chosen from 472 after the fact, so not added | `closed-end-fund-discounts.md` |
 | One basket of 37 ideas that failed alone, weighted on past returns | +0.16; lowers the portfolio | `basket-of-tried-ideas.md` |
 

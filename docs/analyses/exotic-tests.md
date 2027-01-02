@@ -72,6 +72,7 @@ The list has 211 banks, and 159 of them have prices at the time.
 | TH2, only banks that trade USD 50,000 a day | +0.35 | 1.0 | +0.58 | +0.64 | 6 |
 | TH2, only banks that trade USD 200,000 a day | +0.38 | 1.1 | +0.93 | +0.10 | 3 |
 
+- **Corrected on 2027-01-03:** TH2 didn't charge the interest on the cash in its shares. With that and a better hedge, it has +0.28 from 2018 (`search-batches.md`).
 - **TH2 misses the t-statistic of 2.6,** and a check that came after the result takes away most of it.
 - **The check:** the price of the middle bank doesn't change on a fifth of the days. Such prices are old, so the risk looks too small and the trade may not be possible at them. The last two rows keep only banks with a median trade of that size, and no more than 30% of days without a change.
 - **One repair of the data:** the prices of CHEV, UBNK and ACFC jump by more than 40% and come back. They are left out. TH2 from 2018 is the same without them.
