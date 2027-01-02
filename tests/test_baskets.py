@@ -1,7 +1,8 @@
 """Baskets: their files, the strategies that name them, and the project's own ones (#3327)."""
 
-# Reads data: units
+# Reads data: units, docs/analyses/new-listings-successors.md
 
+import re
 from datetime import date
 from pathlib import Path
 
@@ -140,3 +141,13 @@ def test_every_basket_is_used_and_is_a_file():
     files = {p.stem for p in Path(units.REGISTRY, baskets.FOLDER).iterdir()}
     assert files == set(reg.baskets)
     assert [b.id for b in reg.baskets.values() if not b.strategies] == []
+
+
+def test_no_old_company_is_in_the_basket_of_new_listings():
+    page = Path("docs/analyses/new-listings-successors.md").read_text()
+    old = set(re.findall(r"^\| `([^`]+)` \|", page, re.MULTILINE))
+    members = set(load().baskets["new-listings"].members)
+    assert len(old) == 72 and {"HPR", "HAR", "VIAV", "UA"} <= old
+    assert old & members == set()
+    # A spin-off, a new listing and the two hedges stay.
+    assert {"PYPL", "TSLA", "IWM", "QQQ"} <= members

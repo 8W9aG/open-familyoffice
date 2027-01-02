@@ -4,7 +4,7 @@
 
 - **Claim:** the price of a new stock falls from about day 100 to day 200 after its listing.
 - **Rule:** it sells such a stock short at day 100 and buys it back at day 200, with a long hedge in IWM and QQQ.
-- **Result:** 4.9% a year against bills' 2.6% from 1992 to 2026, with a drawdown of 33.5%, and no positions before October 2009; candidate.
+- **Result:** 4.6% a year against bills' 2.1% from 1999 to 2026, with a drawdown of 31.3%, and no positions before October 2009; candidate.
 
 ## The claim
 
@@ -24,7 +24,7 @@ The end of the lock-up, near day 180, is not the cause. The study sold on a cont
 
 ## The rule
 
-- **Units:** the 832 companies in the basket [`new-listings`](../baskets/new-listings.yaml). Each had options near day 100.
+- **Units:** the 760 companies in the basket [`new-listings`](../baskets/new-listings.yaml). Each had options near day 100.
 - **Limits, at the session before the entry:** a price of USD 5 or more as it traded, a mean of USD 2 million a day over 20 sessions, and a volatility of 25% a year or more over 60 sessions. The fee to borrow is 20% a year or less.
 - **Entry:** sell short at the close of the first session on or after day 100 from the listing.
 - **Exit:** buy back at the close of the first weekday on or after day 200.
@@ -55,6 +55,21 @@ The verdict is **candidate**. The deflated Sharpe ratio passes. The return over 
 
 - **The thesis is at its limit.** The t from 2010 is 1.9, just under two standard errors. The study expected +0.94 from 2018.
 - **The costs decided the first verdict.** A cost of 80 bp a trade came from a method that suits stocks with no known spread. The fitted spreads have a median of 19 bp, so one trade costs about half of that.
+
+## The rerun of 2027-01-02
+
+72 of the basket's 832 stocks were not new companies, so they left it ([#5221](https://github.com/8W9aG/open-familyoffice/issues/5221)). One was `HPR`, which was Bill Barrett with a new symbol. The [test for who leaves](../../docs/analyses/new-listings-successors.md) was written before the rerun. The rule didn't change, and the verdict is still candidate. The tables above are from the first run.
+
+| Monthly, over the bills | From 2010 | t | From 2018 | t | From July 2021 | From 2023 |
+| --- | --- | --- | --- | --- | --- | --- |
+| With the 72 old companies | +0.46 | 1.9 | +0.66 | 2.0 | +0.37 | +0.27 |
+| Without them | +0.42 | 1.7 | +0.61 | 1.8 | +0.36 | +0.24 |
+
+- **The thesis asks for two standard errors, and the rule is further from them.** The t is 1.7 from 2010 and 1.8 from 2018.
+- **The deflated Sharpe ratio is near its limit.** It went from 0.970 to 0.956, and the check needs 0.95.
+- **The largest loss is smaller:** 31.3%, from 33.5%.
+
+Both rows charge a short the whole of each dividend (#5170). The record now starts in March 1999, with the prices of `QQQ`. It started in June 1992 before, with the old prices of `LIN`, which left. The rule holds nothing in those years, so the return a year over the whole record can't be compared with the old one.
 
 ## What weakens it
 

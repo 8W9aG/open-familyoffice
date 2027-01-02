@@ -72,7 +72,7 @@ Before the bid, a clinic's expected demand for procedures shaped its incentive t
 
 ## 6. What the project knows
 
-No earlier draw names CYNO. Through `new-listings`, both `new-listings-short` and `new-listings-short-drift` include it in their universe. Both current records say candidate. The former restores position weights and the latter lets them drift to reduce trading costs. The portfolio `fifteen-sources-new-listings` uses the latter and is a candidate, though its monthly Sharpe of 1.85 from 2018 missed its target of 2.0. Basket membership establishes neither a CYNO trade nor its contribution. The apparent listing date undermines the age screen even if no order filled.
+No earlier draw names CYNO. No strategy trades it now. Until 2027-01-02, `new-listings-short` and `new-listings-short-drift` included it through the basket `new-listings`. It left the basket because its shares were listed in 2005, and not in 2016 (#5221). Both records say candidate. The former restores position weights and the latter lets them drift to reduce trading costs. The portfolio `fifteen-sources-new-listings` uses the latter and is a candidate, though its monthly Sharpe of 1.85 from 2018 missed its target of 2.0. Basket membership establishes neither a CYNO trade nor its contribution. The apparent listing date undermines the age screen even if no order filled.
 
 ## 7. This quarter
 
