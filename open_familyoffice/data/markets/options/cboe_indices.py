@@ -33,7 +33,7 @@ MAX = 5 * 1024 * 1024  # the most bytes that a file may have: the longest has 23
 # The first true daily row of a series with bad rows before it. PUT has 7 rows from 1991 to 2004,
 # then one each day. CLL falls 19.8% on its day here and stays there, while BXM moves 0.2%. Its
 # put bounds its loss. So the rows before are on another basis. VVIX has 150 rows in 2006, with
-# gaps of weeks and values that can't be true, such as 15.71 on 2006-03-15. Then it has one each day.
+# gaps of weeks and values that can't be true, such as 15.71 on 2006-03-15. Then it is daily.
 FIRST = {"PUT": date(2007, 1, 3), "CLL": date(2009, 10, 16), "VVIX": date(2007, 1, 3)}
 # Rows that are false. CLL falls 5.4% on this day, where the S&P 500 falls 0.8%. It gains 12.4%
 # on the next, where the S&P 500 gains 4.6%. A collar moves less than the stocks that it holds.
