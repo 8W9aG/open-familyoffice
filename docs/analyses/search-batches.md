@@ -173,3 +173,42 @@ Kalshi's middle price was a better forecast than our model. Its mean squared err
 
 Part of the cash is also paid after the last trading day, and our prices don't show it.
 
+
+### Idea 3: one share of each company that rounds up after a reverse split
+
+**Stopped at entry.** Some companies turn a part of a share into a whole share when they join their shares. A holder of one share then gains the new price, which has a median of about USD 4. All 395 events of 2025 would pay USD 2,047 at most. But Interactive Brokers says that it doesn't support such rounding for its customers. The brokers' trade association also asks the exchanges to end it.
+
+### A check of the fees: the broker's other plan
+
+Interactive Brokers also has a Tiered plan: USD 0.0035 a share and at least USD 0.35 an order, plus the fees of the exchange. We add USD 0.0032 a share for those fees. The method is that of `portfolio-at-true-size.md`.
+
+| Portfolio | Fixed plan, from 2018 | Tiered plan, from 2018 | Tiered, from 2023 |
+|---|---|---|---|
+| 15 members | 0.70 | 1.11 | 0.64 |
+| 14 members, no closed-end fund rule | 1.32 | 1.35 | 1.30 |
+| 13 members, also no futures | 1.34 | 1.37 | 1.31 |
+
+The closed-end fund rule still loses money on the cheaper plan: −0.86 to 2017 and −0.26 from 2018.
+
+### Idea 4: savings banks after three years, at the size of a small account
+
+| Field | Answer |
+|---|---|
+| What stops large funds | The middle bank trades so little that only an order of some thousand dollars fits |
+| Payer | Owners who sell before a takeover becomes possible |
+| Reason | A rule stops most takeovers for three years after a bank converts |
+| Sign | The date of the prospectus, from the SEC's search |
+| Gap | `exotic-tests.md` has the rule as TH2: +1.34 to 2017 and +0.74 from 2018. It was left because the banks hardly trade |
+
+**This isn't a blind test.** The result of TH2 is known for all years. The events, dates and holding time don't change. The test only repairs its costs and its hedge, and asks if a small account can hold it.
+
+**The repairs, written before the run.**
+
+- **Bills.** TH2 didn't charge the interest that the cash would have earned. Now each dollar in a bank pays the bill rate, and the short sale of `KRE` earns none.
+- **Hedge.** An old price makes a bank look calm, so its beta is too low. The beta is now from weekly returns over the 104 weeks before the purchase, with the same week and the week before of `KRE`, added together. It is 0.7 with under 52 weeks, and it is between 0 and 1.5.
+- **Size.** The account is USD 100,000. The rule has USD 30,000 of it, and each bank has USD 1,500. At most 20 are open, and a bank that comes when 20 are open is left out.
+- **Orders.** An order takes at most 10% of the shares that trade on the day, at the close. It goes on for up to 60 sessions. The same limit holds for the sale.
+- **Costs.** Half of the spread is the fitted one, and at least 0.75%. Each order pays USD 1 or 1%. `KRE` costs 0.02% a trade and a borrow fee of 1% a year.
+- **Data.** `CHEV`, `UBNK` and `ACFC` stay out, as before.
+
+**Bars.** The ratio of monthly returns is corrected for three months of autocorrelation, since old prices make the risk look small. It must be 0.5 or more from 2010 to 2017 with a t-statistic of 2.5, and 0.5 or more from 2018. Then the portfolio of 13 members must rise.
