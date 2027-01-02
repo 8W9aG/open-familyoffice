@@ -42,6 +42,7 @@ from open_familyoffice.evaluation.benchmarks import benchmark_tickers
 from open_familyoffice.evaluation.betas import MARKET
 from open_familyoffice.overnight import split
 from open_familyoffice.rules import spec
+from open_familyoffice.rules.feed import Lazy
 from open_familyoffice.rules.interpreter import interpret
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.sizing.passive import Hold
@@ -213,6 +214,8 @@ class Data:
     def earnings(self, ticker: str, field: str) -> list[Bar]:
         """Seasonal EPS change or SUE at each Item 2.02 earnings release (#915).
 
+        Each one is as known at its own time, so a later restatement doesn't change it (#5189).
+
         Args:
             ticker: The ticker's id.
             field: One of ``earnings.FIELDS`` (``change`` or ``sue``).
@@ -221,14 +224,21 @@ class Data:
             The release bars, each with ``value``, in time order, or none.
         """
         releases = _series_of(self.series, EDGAR, _parts(self.registry, ticker, EDGAR))
-        eps = _series_of(self.series, XBRL, _xbrl_symbols(self.registry, ticker, pead.EPS_FIELD))
+        symbols = _xbrl_symbols(self.registry, ticker, pead.EPS_FIELD)
+        eps = _series_of(self.series, XBRL, symbols)
         if not releases or not eps:
             return []
         # Basis.at reuses one list across days and rebuilds it on revisions, so check identity+len.
         cached = self._earnings.get(ticker)
         if (cached is None or cached[0] is not releases or cached[1] != len(releases)
                 or cached[2] is not eps or cached[3] != len(eps)):  # fmt: skip
-            bars = pead.release_bars(releases, eps)
+            # A map of plain lists, as a study builds, has one vintage of each quarter.
+            vintages = (
+                [b for s in symbols for b in self.series.vintages(Source(XBRL, s))]
+                if isinstance(self.series, Lazy)
+                else eps
+            )
+            bars = pead.release_bars(releases, vintages)
             by_field = {
                 name: [Bar(b.time, {"value": b.values[name]}) for b in bars if name in b.values]
                 for name in pead.FIELDS

@@ -365,6 +365,26 @@ class Lazy(Mapping[Any, list[Bar]]):
         lines = self._records
         return Lazy(lines, t, lambda *a: [*self._read(*a)], self._delays, events=self._events)
 
+    def vintages(self, src: Any) -> list[Bar]:
+        """Every vintage of ``src`` that is public at ``now``, not only the newest (#5189).
+
+        A reader that dates an event in the past needs each value as it was known then, and
+        ``self[src]`` has only the newest one.
+
+        Args:
+            src: The source key.
+
+        Returns:
+            One bar for each stored line, in the order that the lines became public. Its
+            :data:`KNOWN` is when its line became public. None when ``src`` isn't available.
+        """
+        lines = known_times(list(self._records.get(src, ())), self._delays.get(src.dataset))
+        cutoff = self._now.timestamp()
+        seen = [(at, line) for at, line in lines
+                if at <= cutoff and datetime.fromisoformat(line["time"]) <= self._now]  # fmt: skip
+        seen.sort(key=lambda item: item[0])  # a stable sort: of two at one time, the later wins
+        return [Bar(line["time"], {**line["values"], KNOWN: at}) for at, line in seen]
+
     def __iter__(self) -> Iterator[Any]:
         """Yield each available source without reading its lines.
 

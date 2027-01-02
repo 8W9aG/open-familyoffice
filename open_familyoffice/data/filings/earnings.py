@@ -6,9 +6,10 @@ weekend, moves the next weekday's close. The rule doesn't know exchange holidays
 release before a holiday points at the holiday's date.
 
 At each release, :func:`release_bars` pairs the release with the company's ``eps_diluted_q``
-filings from ``sec-xbrl`` as known then (#565). The seasonal random-walk change is this quarter
-minus the same quarter a year before. Dividing by the standard deviation of the prior
-:data:`SUE_WINDOW` seasonal changes gives SUE (Bernard & Thomas, 1989).
+filings from ``sec-xbrl`` as known then (#565), before any later restatement (#5189). The
+seasonal random-walk change is this quarter minus the same quarter a year before. Dividing by
+the standard deviation of the prior :data:`SUE_WINDOW` seasonal changes gives SUE (Bernard &
+Thomas, 1989).
 """
 
 from __future__ import annotations
@@ -33,6 +34,9 @@ YEAR_DAYS = (350, 380)  # days between matching quarters across calendar and 52/
 # The most days from a quarter's end to its release: the longest time the SEC gives a 10-K. The
 # quarter before the one reported ends 90 days or more before the release (#4916).
 MAX_REPORT_LAG = 90
+# The most days between two period ends that companies file for one quarter (#5189). A 52/53-week
+# company's quarter to 2016-05-01 is filed a year later as the quarter to 2016-04-30.
+SAME_QUARTER = 14
 
 
 def first_close(accepted: datetime) -> float:
@@ -157,6 +161,44 @@ def stamped(bars: Sequence[Bar]) -> list[tuple[str, float]]:
     return [(b.time, datetime.fromisoformat(b.time).timestamp()) for b in bars]
 
 
+def _known(bar: Bar) -> float:
+    """When a bar became public, in seconds since 1970, or 0 when it doesn't say.
+
+    Args:
+        bar: The bar.
+
+    Returns:
+        Its :data:`KNOWN`.
+    """
+    return bar.values.get(KNOWN, 0.0)
+
+
+def _quarters(eps_bars: Sequence[Bar]) -> dict[date, list[tuple[float, Bar]]]:
+    """Each quarter's vintages, under the period end that was filed first (#5189).
+
+    A later filing can give a quarter another period end, :data:`SAME_QUARTER` days or fewer
+    away. That is a restatement of the quarter, and not a new one.
+
+    Args:
+        eps_bars: Every vintage of each quarter, as :func:`release_bars` takes them.
+
+    Returns:
+        Each quarter's end, in time order, with when each vintage became public and its bar.
+        The vintages are in the order that they became public, and each bar has the quarter's
+        end as its time.
+    """
+    found: dict[date, list[tuple[float, Bar]]] = {}
+    for bar in sorted(eps_bars, key=_known):
+        if "value" not in bar.values:
+            continue
+        day = date.fromisoformat(bar.time[:10])
+        end = min(found, key=lambda d: abs((day - d).days), default=day)
+        if abs((day - end).days) > SAME_QUARTER:
+            end = day
+        found.setdefault(end, []).append((_known(bar), Bar(end.isoformat(), bar.values)))
+    return dict(sorted(found.items()))
+
+
 def release_bars(
     edgar_bars: Sequence[Bar], eps_bars: Sequence[Bar], window: int = SUE_WINDOW
 ) -> list[Bar]:
@@ -167,9 +209,15 @@ def release_bars(
     close timestamp. Otherwise it uses the filing's ``KNOWN`` time so no signal leaks ahead.
     A release whose quarter isn't filed yet has no bar: an older quarter never stands in (#4916).
 
+    A company can restate a quarter later, such as last year's EPS in the next 10-Q. A quarter
+    is known from its first vintage, and each bar uses each quarter's newest vintage at the
+    bar's own time. So a restatement changes no bar from before it (#5189).
+
     Args:
         edgar_bars: ``sec-edgar`` bars visible at ``now``.
-        eps_bars: ``sec-xbrl/<cik>.eps_diluted_q`` bars visible at ``now``.
+        eps_bars: Every vintage of ``sec-xbrl/<cik>.eps_diluted_q`` visible at ``now``
+            (``feed.Lazy.vintages``). Of two vintages known at one time, the later in the list
+            is the newer.
         window: Prior seasonal changes for the SUE denominator.
 
     Returns:
@@ -179,11 +227,7 @@ def release_bars(
         (b for b in edgar_bars if RELEASE_ITEM in b.values and RELEASE_CLOSE in b.values),
         key=lambda b: b.values[RELEASE_CLOSE],
     )
-    parsed = sorted(
-        (date.fromisoformat(b.time[:10]), b.values.get(KNOWN, 0.0), b)
-        for b in eps_bars
-        if "value" in b.values
-    )
+    vintages = _quarters(eps_bars)
     used: set[date] = set()
     out: list[Bar] = []
     # Pair each Item 2.02 release with its matching quarter using only filings known then.
@@ -191,15 +235,16 @@ def release_bars(
         accept_day = date.fromisoformat(rel.time[:10])
         react_ts = rel.values[RELEASE_CLOSE]
         fresh = [
-            item
-            for item in parsed
-            if 0 < (accept_day - item[0]).days <= MAX_REPORT_LAG and item[0] not in used
+            day
+            for day in vintages
+            if 0 < (accept_day - day).days <= MAX_REPORT_LAG and day not in used
         ]
         if not fresh:
             continue
-        q_day, q_known, _ = fresh[-1]
-        at = max(react_ts, q_known)
-        known_eps = [bar for d, k, bar in parsed if d <= q_day and k <= at]
+        q_day = fresh[-1]
+        at = max(react_ts, vintages[q_day][0][0])
+        then = ([b for k, b in vintages[d] if k <= at] for d in vintages if d <= q_day)
+        known_eps = [seen[-1] for seen in then if seen]
         vals = surprise(known_eps, window)
         if vals is not None:
             used.add(q_day)
