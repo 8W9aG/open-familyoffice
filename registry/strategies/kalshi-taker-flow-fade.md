@@ -1,6 +1,6 @@
 # Fade a week of one-sided taker buying in Kalshi's Fed, CPI and payrolls markets
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1203125427`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any test. The existing Kalshi units read a price's level (`kalshi-macro-favourites`, `kalshi-fed-far-favourites`) or its change (`kalshi-momentum`). This unit reads who traded: the takers' side of each trade, which Kalshi's API records. Polymarket's daily Bitcoin markets, the other suggestion, are claimed by an open draw (#1665), and the replay reads only Kalshi.
 
@@ -68,7 +68,7 @@ After a week of no buying, the yes side earned, as the thesis said. After a week
 
 ## What it had to do without
 
-- Trades alone, not the order book. 2,109 of 2,490 orders found no later taker trade on their side within a day. This rule buys the side that takers were not buying, so that side's taker trades are rare by design. A maker order at the quote would fill far more often, and it would not pay the taker's fee.
+- Trades alone, not the order book. The replay recorded 381 fills from 2,490 requests. The other 2,109 requests could include skipped repeats. This rule buys the side that takers were not buying, so that side's taker trades are rare by design. A maker order at the quote would fill far more often, and it would not pay the taker's fee.
 - No trader data. Kalshi's API marks the taker's side, but not who traded. So the rule can't tell one large trader from many small ones. The paper's claim is about takers as a group.
 - No consensus forecasts, which could tell whether a week of yes buying on payrolls followed news.
 - A short sample with no crisis, and few Fed positions.

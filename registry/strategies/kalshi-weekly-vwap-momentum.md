@@ -1,6 +1,6 @@
 # Follow a week's large move in Kalshi's Fed, CPI and payrolls markets, read from each week's volume-weighted price
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1204073748`: a revise draw for a monthly strategy in the prediction markets market. It revises `kalshi-momentum`, as a new trial in its family. This thesis was written before any test.
 
@@ -18,7 +18,7 @@ Draw `draw-1204073748`: a revise draw for a monthly strategy in the prediction m
 
 - Its result was Sharpe +0.07 and +4.0% a year against bills' +3.7%, rejected. Its positions earned +1.0% on each dollar staked, about the fee's cost of the edge.
 - CPI moves continued (+25.2% on each dollar), but payrolls (−17.8%) and Fed (−51.5%) moves reversed. The write-up's reading was that many payrolls and Fed moves were noise in thin trading, and it named "a move read from the last trades, which may be one small trade" as a thing the unit did without.
-- 1,008 of 1,296 orders found no later taker trade on their side within a day.
+- The replay recorded 288 fills from 1,296 requests. The other 1,008 requests could include skipped repeats.
 
 This revision changes only how the move is read. It keeps all three series, the 30-day window, the 15c move, the 85c cap and the 2% stake. It doesn't choose CPI alone, because that choice would be fitted to the earlier result.
 

@@ -1,6 +1,6 @@
 # Follow a week's large price move in Kalshi's Fed, CPI and payrolls markets
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1203120245`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any test. The existing Kalshi units buy favourites by their price level (`kalshi-macro-favourites`, `kalshi-fed-far-favourites`). This unit reads the change in a price instead, so it tests a different claim on the same contracts.
 
@@ -61,7 +61,7 @@ On CPI, the move was followed by more: both sides earned, falls (+43.1%) more th
 
 ## What it had to do without
 
-- Trades alone, not the order book. A move is read from the last trades, which may be one small trade, and 1,008 of 1,296 orders found no later taker trade on their side within a day.
+- Trades alone, not the order book. A move is read from the last trades, which may be one small trade. The replay recorded 288 fills from 1,296 requests. The other 1,008 requests could include skipped repeats.
 - No news. The rule can't tell a move on news, such as a CPI nowcast update, from a move on one trader's order. The model's underreaction is to information, so the test mixes the two.
 - A short sample with no crisis, and few Fed positions.
 

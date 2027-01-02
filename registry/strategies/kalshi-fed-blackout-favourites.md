@@ -1,6 +1,6 @@
 # Buy the favourite side of Kalshi's Fed decision markets from the start of the FOMC blackout
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1203223214`: a revise draw for a weekly strategy in the prediction markets market, of `kalshi-fed-final-week-favourites`. This thesis was written before any test. This unit is the third trial of the family `kalshi-fed-final-week-favourites`, after the parent and `kalshi-fed-final-week-maker`.
 
@@ -84,7 +84,7 @@ The parent and `kalshi-fed-final-week-maker` keep their verdicts, rejected. With
 
 ## What it had to do without
 
-- **No order book.** A taker order fills only at later trades in which another taker bought the same side. 658 of 706 orders found none. A quoted ask in the blackout would probably fill most of them, at a price that may be worse than the last trade.
+- **No order book.** A taker order fills only at later trades in which another taker bought the same side. The replay recorded 48 fills from 706 requests. The other 658 requests could include skipped repeats. A quoted ask in the blackout would probably fill most of them, at a price that may be worse than the last trade.
 - **No independent view of the decision.** The rule reads the favourite from Kalshi's own price.
 - **No calendar of the blackout.** The window is 11 days before each market's close, which is the blackout's start for a meeting on a Tuesday and a Wednesday. A one-day meeting or an unscheduled one starts its blackout on another day.
 - **A short sample.** About five years of FOMC meetings, eight a year, with a few thresholds each.

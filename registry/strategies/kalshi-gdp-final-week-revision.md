@@ -1,6 +1,6 @@
 # Follow the last week's GDPNow revision in Kalshi's GDP markets in their final week
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1210123039`: an explore draw for a weekly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series already have three weekly units, and the CPI markets have five rules that read CPI news. No weekly unit trades `KALSHI-GDP`, a suggested ticker. So this unit trades it, in the last week before each advance GDP release. This thesis is committed before any code is written and before any backtest is run.
 
@@ -17,7 +17,7 @@ In the last seven days before the BEA's advance estimate of a quarter's real GDP
 ## The mechanism
 
 - **The final revisions are the best information.** GDPNow sums the monthly data that the BEA itself uses. The data of the last weeks before the release, such as the advance report on goods trade and inventories, enter the BEA's estimate almost one for one, and GDPNow's error is smallest just before the release (Higgins, 2014). A revision in that week is new information about the number that the market settles on.
-- **A thin market underreacts.** Ottaviani and Sørensen (2015) show that the price of a binary market underreacts to news when traders have different beliefs and each can stake only a bounded amount. Wolfers and Zitzewitz (2004) find that a prediction market follows news with a lag behind deeper markets (`docs/literature/prediction-markets-survey.md`). Kalshi's GDP markets are thin: `kalshi-gdp-nowcast` found no later taker trade for 3,020 of 3,138 orders.
+- **A thin market underreacts.** Ottaviani and Sørensen (2015) show that the price of a binary market underreacts to news when traders have different beliefs and each can stake only a bounded amount. Wolfers and Zitzewitz (2004) find that a prediction market follows news with a lag behind deeper markets (`docs/literature/prediction-markets-survey.md`). The 3,138 requests from `kalshi-gdp-nowcast` include repeats, so they cannot establish market depth.
 - **Who loses:** the makers whose resting quotes are not updated after a revision, and the traders who hold on to the nowcast of a week earlier or to the last print.
 
 What is new here, against the other Kalshi GDP units: `kalshi-gdp-nowcast` read the level of GDPNow against the threshold, over the last 90 days, and lost where the market disagreed with the nowcast. This unit reads only the change in GDPNow over a week, only in the final week, and doesn't ask how far the nowcast is from the threshold. A revision is news that the price can lag. A level is a forecast that the market can rightly doubt. `kalshi-cpi-nowcast-momentum` and `kalshi-cpi-nowcast-gap` read the Cleveland Fed's nowcast in the CPI markets, and needed a 15c move in the price first. This rule needs no move in the price.
@@ -91,7 +91,7 @@ Fees were 1.48% of the starting capital. The whole span is after the source's pu
 
 ## What it had to do without
 
-- **The order book.** The replay fills only at later taker trades on the same side, so 83 of the 113 orders found no fill. With quotes, more orders would fill, and the exposure might pass the harness's least.
+- **The order book.** The replay fills only at later taker trades on the same side. The replay recorded 30 fills from 113 requests. The other 83 requests could include skipped repeats. With quotes, more orders would fill, and the exposure might pass the harness's least.
 - **GDPNow's own daily path.** The rule reads the nowcast from ALFRED's vintages, each known from the day after its release, so a revision on the day before the advance estimate can come too late for the rule.
 - **The trade data themselves.** The rule reads the trade report only through GDPNow. The Census Bureau's advance report on goods trade and inventories would let the rule act on the day of the report.
 

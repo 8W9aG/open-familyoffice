@@ -1,6 +1,6 @@
 # Follow a week's large move in Kalshi's CPI markets when retail gasoline moved the same way
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1204125924`: a revise draw for a monthly strategy in the prediction markets market, on `kalshi-momentum`. This thesis was written before any test. It is a new trial in the `kalshi-momentum` family.
 
@@ -68,7 +68,7 @@ The filter dropped 34 of 153 positions, and the positions that it kept earned mo
 ## What it had to do without
 
 - The nowcast itself. Gasoline is one input of the Cleveland Fed's nowcast. The nowcast also reads oil prices and earlier CPI readings, and it is the news that traders read. Its daily vintages would make a better filter.
-- Trades alone, not the order book. 379 of 502 orders found no later taker trade on their side within a day.
+- Trades alone, not the order book. The replay recorded 123 fills from 502 requests. The other 379 requests could include skipped repeats.
 - A short sample with no crisis, and 119 positions.
 
 ## Literature

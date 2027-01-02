@@ -1,6 +1,6 @@
 # Fade a week of one-sided taker buying in Kalshi's macro markets only when it leaves the other side the favourite
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1212223311`: a revise draw for a monthly strategy in the prediction markets market, on `kalshi-taker-flow-fade`. This thesis was written before any test. It is a new trial in the family `kalshi-taker-flow-fade`, which also holds `polymarket-btc-monthly-taker-flow-fade` and `kalshi-taker-flow-fade-maker`.
 
@@ -80,7 +80,7 @@ The no side on payrolls lost again, as in the first test, and the maker's test s
 
 ## What it had to do without
 
-- Trades alone, not the order book. A taker's order fills only at later trades in which a taker bought the same side, and this rule buys the side that takers were not buying. 743 of 953 orders found no fill. With the best ask, each order could fill at the decision, and the exposure could pass the position check.
+- Trades alone, not the order book. A taker's order fills only at later trades in which a taker bought the same side, and this rule buys the side that takers were not buying. The replay recorded 210 fills from 953 requests. The other 743 requests could include skipped repeats. With the best ask, each order could fill at the decision, and the exposure could pass the position check.
 - No trader data, so the rule can't tell one large trader from many small ones.
 - No consensus forecasts, which could tell whether a week of one-sided buying followed news.
 - A short sample with no crisis, and few Fed positions.

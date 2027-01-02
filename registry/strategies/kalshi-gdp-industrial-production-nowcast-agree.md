@@ -1,6 +1,6 @@
 # Buy the side of Kalshi's GDP markets that industrial production favours, when GDPNow agrees
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1217174554`: a revise draw for a quarterly strategy in the prediction markets market, on `kalshi-gdp-industrial-production`. This unit is a new trial in that unit's family (`family: kalshi-gdp-industrial-production`). The earlier unit's result stays published. This thesis is committed before any code is written and before any backtest is run.
 
@@ -84,7 +84,7 @@ The breakdown below comes from the same rule and the same fills, read again with
 
 ## What the unit had to do without
 
-- **Fills at the quotes.** The replay fills an order only at a later taker trade on its side. 310 of 338 orders found none.
+- **Fills at the quotes.** The replay fills an order only at a later taker trade on its side. The replay recorded 28 fills from 338 requests. The other 310 requests could include skipped repeats.
 - **Net exports and inventories as data.** GDPNow stands in for them. In 2022 it missed them too.
 - **Few quarters.** Kalshi's GDP markets start in 2021. The filter leaves 9 quarters, and none on the no side.
 

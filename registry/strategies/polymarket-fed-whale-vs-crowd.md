@@ -1,6 +1,6 @@
 # Follow large-dollar wallets against the crowd in Polymarket's far Fed markets
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-0102041514`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggested ticker, `POLYMARKET-US-ELECTIONS`, holds only price snapshots with no size or side (`open_familyoffice/data/markets/polymarket_prices.py`), so the contract replay cannot fill orders on it. This unit takes the draw's second suggested ticker, `POLYMARKET-FED` (which only two units have used), and the suggested dataset `polymarket-wallets`, which records the taker's wallet on each trade.
 

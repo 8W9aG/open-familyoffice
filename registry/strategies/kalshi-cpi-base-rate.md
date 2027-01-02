@@ -1,6 +1,6 @@
 # Buy the side of Kalshi's CPI markets that the last year of CPI favours
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1213013215`: an explore draw for a monthly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, has prices with no size or side, so the contract replay can't fill it (`open_familyoffice/data/markets/polymarket_prices.py`). The two Polymarket Bitcoin series name no strike in their ids, so a rule can't compare their prices with Bitcoin's. `KALSHI-GDP` is quarterly. This unit uses the draw's last suggestion, `KALSHI-CPI`, with the CPI itself (FRED's `CPIAUCSL`) as the signal. This thesis was committed before any code was written or any test was run. No price or payout of a CPI market was read first. The write-ups of `kalshi-payrolls-base-rate`, the same rule on payrolls, and `kalshi-cpi-nowcast-value`, which compares the same markets with the Cleveland Fed's nowcast, were read for their summaries only.
 
@@ -90,7 +90,7 @@ Refuted if the mean excess over bills is at or below 0 after fees, or if the har
 
 ## What the unit had to do without
 
-- **An order book.** Orders fill only at later trades: 2,643 of 2,847 orders found no later taker trade on their side.
+- **An order book.** Orders fill only at later trades. The replay recorded 204 fills from 2,847 requests. The other 2,643 requests could include skipped repeats.
 - **A forecast that knows of the month.** The base rate reads only past changes. A rule that starts from the base rate and moves toward the nowcast by their measured weights would test Kahneman's rule in full, not only its first step.
 - **A long sample.** The markets start in 2021, and the test has 63 settled releases. One release is about one independent bet.
 

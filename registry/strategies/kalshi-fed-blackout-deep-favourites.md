@@ -1,6 +1,6 @@
 # Buy the favourite side of Kalshi's Fed decision markets in the blackout, up to 99c
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 ## In brief
 
@@ -81,7 +81,7 @@ The family's other trials keep their verdicts, rejected. With 4 trials, the defl
 
 ## What it had to do without
 
-- **No order book.** A taker order fills only at later trades in which another taker bought the same side. 4,472 of 4,572 orders found none. A quoted ask would probably fill most of them, at a price that may be worse than the last trade.
+- **No order book.** A taker order fills only at later trades in which another taker bought the same side. The replay recorded 100 fills from 4,572 requests. The other 4,472 requests could include skipped repeats. A quoted ask would probably fill most of them, at a price that may be worse than the last trade.
 - **No independent view of the decision.** The rule reads the favourite from Kalshi's own price.
 - **No calendar of the blackout.** The window is 11 days before each market's close, which is the blackout's start for a meeting on a Tuesday and a Wednesday.
 - **A short sample.** About five years of FOMC meetings, eight a year, with two losses in all, so the edge's size rests on few events.

@@ -1,6 +1,6 @@
 # Buy the favourite side of Kalshi's Fed decision markets in the week before the decision
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1203181404`: an explore draw for a weekly strategy in the prediction markets market. This thesis was written before any test. The draw suggested Polymarket's daily Bitcoin markets first. The contract replay doesn't read Polymarket yet (#1752), so this draw uses Kalshi's Fed series, which the replay reads. The strategy decides once a day, but it buys each market at most once, in the market's last week, and holds it for at most that week.
 
@@ -68,7 +68,7 @@ The rule gave 420 orders, and 43 of them filled at later taker trades. A market 
 
 ## What it had to do without
 
-- **No order book.** An order fills only at later trades in which a taker bought the same side. 377 of 420 orders found no such trade. A quoted ask would fill more often, at a price that may be worse.
+- **No order book.** An order fills only at later trades in which a taker bought the same side. The replay recorded 43 fills from 420 requests. The other 377 requests could include skipped repeats. A quoted ask would fill more often, at a price that may be worse.
 - **Taker fills only.** The paper's makers earned more than its takers. `kalshi-fed-favourites-maker` bid as a maker further from the decision and lost. A maker version in the last week needs the order book to know when its limit would fill.
 - **No independent view of the decision.** The rule reads the favourite from Kalshi's own price. Fed funds futures give the market's view from a far deeper market. With them, the rule could buy only where Kalshi's price is below the futures' probability.
 - **A short sample.** About five years of FOMC meetings, eight a year, with a few thresholds each.

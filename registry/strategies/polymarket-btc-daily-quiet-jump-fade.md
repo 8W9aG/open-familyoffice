@@ -1,6 +1,6 @@
 # Fade a jump in Polymarket's daily Bitcoin market when Bitcoin itself didn't move
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1217001645`: an explore draw for an hourly strategy in the prediction markets market. This thesis was written before any test. It is a new unit, not a revision. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, which has prices with no size or side, so the contract replay can't fill it. The Polymarket Bitcoin monthly markets name no strike in their stored data, so a touch-price rule can't be tested yet. This unit uses `POLYMARKET-BTC-DAILY`, the draw's third suggestion, with Coinbase's hourly Bitcoin bars as the signal. Before this thesis, only the summaries of these units were read: `polymarket-btc-daily-quiet-flow-fade` (Sharpe +1.00, rejected), `polymarket-btc-daily-fair-value` and its revision (both rejected), `polymarket-btc-daily-final-hours-favourites` (rejected), `kalshi-hourly-jump-fade` (rejected) and `kalshi-jump-fade-maker` (rejected). No price or payout of a daily market was read for this unit.
 
@@ -96,7 +96,7 @@ Against `polymarket-btc-daily-quiet-flow-fade`, which fades the takers' flow wit
 
 ## What it did without
 
-- **No order book.** A side is bought at later taker trades on that side within the hour, and 461 of 863 orders found none. After a jump, the side that fell is the one that takers were selling, so many orders didn't fill. A fill at the quote at the decision could change the result either way.
+- **No order book.** A side is bought at later taker trades on that side within the hour. The replay recorded 402 fills from 863 requests. The other 461 requests could include skipped repeats. After a jump, the side that fell is the one that takers were selling, so many orders didn't fill. A fill at the quote at the decision could change the result either way.
 - **Coinbase, not the resolution source.** The quiet filter reads Coinbase's BTC-USD hourly closes, and the markets resolve on Binance's BTC/USDT. A move inside the hour that came back by the close isn't seen.
 - **A short sample.** The daily series starts in March 2025, so the test has 631 days and no crisis window.
 

@@ -1,6 +1,6 @@
 # Bid for the favourite side of Kalshi's Fed decision markets in the week before the decision, as a maker
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1203211932`: a revise draw of `kalshi-fed-final-week-favourites`, for a weekly strategy in the prediction markets market. This thesis was written before any test. The unit is a new trial in the family of `kalshi-fed-final-week-favourites`, which has no `family` of its own, so the spec names `family: kalshi-fed-final-week-favourites`.
 
@@ -18,7 +18,7 @@ In the week before an FOMC decision, the outcome that Kalshi's Fed markets favou
 
 `kalshi-fed-final-week-favourites` bought the same favourites as a taker. Its favourites won 40 of 42 times, and earned +1.1% on each dollar staked after the fee. But the harness rejected it, for two reasons:
 
-- **Too few fills.** A taker order fills only at later trades in which another taker bought the same side. 377 of 420 orders found none.
+- **Too few fills.** A taker order fills only at later trades in which another taker bought the same side. The replay recorded 43 fills from 420 requests. The other 377 requests could include skipped repeats.
 - **Too little exposure.** With 2% of the bankroll for each market and few fills, the mean gross exposure was 0.17%, under the harness's least of 1%. So the bankroll earned mostly the bill rate.
 
 This revision changes the two things that failed, and nothing else:

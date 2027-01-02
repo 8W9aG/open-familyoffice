@@ -1,6 +1,6 @@
 # Buy the favourite of Polymarket's daily Bitcoin market in its last three hours
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1210125548`: an explore draw for an hourly strategy in the prediction markets market. Its first suggestion, `POLYMARKET-US-ELECTIONS`, comes from the `polymarket-prices` dataset. That dataset has prices but no trades, so the contract replay can't fill an order on it. So this unit takes `POLYMARKET-BTC-DAILY`, whose markets have trades and last a day, which fits an hourly decision. This thesis was written before any test. I read no prices or outcomes of the markets in the last three hours before I wrote it.
 

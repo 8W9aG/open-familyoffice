@@ -1,12 +1,12 @@
 # Bid as a maker for a day for the Kalshi Fed, CPI or payrolls side that fell 10c or more in an hour
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1208185118`: a revise draw for an hourly strategy in the prediction markets market. It revises `kalshi-hourly-jump-fade` as the second trial in its family. This thesis was written before any test.
 
 `kalshi-hourly-jump-fade` bought the side that fell 10c or more in an hour, as a taker, within the next hour. Its positions earned +1.3% on each dollar staked, but the bankroll earned only the bill rate, and the unit was rejected. Its write-up gives three failures, and this revision addresses each one:
 
-1. **It looked for the wrong counterparty.** A taker's fill needs a later trade in which another taker bought the same side. After a jump, takers are selling that side. So 897 of 1,074 orders found no fill. This revision rests a bid, which those sellers can fill.
+1. **It looked for the wrong counterparty.** A taker's fill needs a later trade in which another taker bought the same side. After a jump, takers are selling that side. The replay recorded 177 fills from 1,074 requests. The other 897 requests could include skipped repeats. This revision rests a bid, which those sellers can fill.
 2. **An order lived for one hour, and its stake was 2%.** The mean gross exposure was 0.47%, under the harness's least of 1%. This revision leaves the bid on the book for 24 hours and stakes 5%, the two values that `kalshi-quiet-dip-maker` fixed for the same two failures.
 3. **One small trade could make the jump.** The replay fills a bid only at a later trade below its limit. So a fill here needs a second trader to sell below the jump's price, and a lone print that nobody follows buys nothing.
 

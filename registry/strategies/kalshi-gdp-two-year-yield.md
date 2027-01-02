@@ -1,6 +1,6 @@
 # Buy the side of Kalshi's GDP markets that the 2-year Treasury yield's move in the quarter favours
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1217114729`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series settle in a day or a month, not a quarter. Each idea in section 8 of `docs/tickers/KALSHI-FED.md` already has a unit (`kalshi-fed-hike-follow`, `kalshi-fed-doubt-bill-lead`, `kalshi-fed-post-decision-follow`). So this unit trades `KALSHI-GDP`, the draw's other quarterly contract series. Its signal is the 2-year Treasury yield (FRED's `DGS2`), which no Kalshi GDP unit reads yet. This thesis is committed before any code is written and before any backtest is run.
 
@@ -17,7 +17,7 @@ When the 2-year Treasury yield rose 0.25 points or more in a quarter, as far as 
 ## The mechanism
 
 - **The bond market's running forecast.** The 2-year yield is the market's expected path of the policy rate over two years. It rises on news of strong demand and falls on news of weakness, each day, from a market much deeper than Kalshi's.
-- **A thin market can lag a deep one.** Wolfers and Zitzewitz (2004) find that a prediction market responded to news with a lag relative to deeper markets (`docs/literature/prediction-markets-survey.md`). Kalshi's GDP markets are thin: `kalshi-gdp-stock-quarter` found no later taker trade for 3,235 of its 3,340 orders.
+- **A thin market can lag a deep one.** Wolfers and Zitzewitz (2004) find that a prediction market responded to news with a lag relative to deeper markets (`docs/literature/prediction-markets-survey.md`). The 3,340 requests from `kalshi-gdp-stock-quarter` include repeats, so they cannot establish market depth.
 - **The same signal worked on another release.** `kalshi-payrolls-two-year-yield`, which reads the yield's move over 28 days for Kalshi's payrolls markets, has the verdict `paper trade`. This unit asks if the yield carries news about output, not only about jobs.
 - **Who loses:** Kalshi GDP traders who price a quarter from the last print or a survey, and who don't take in the bond market's move.
 
@@ -74,7 +74,7 @@ The breakdown below comes from the same rule and the same fills, read again with
 
 ## What the unit had to do without
 
-- **Fills at the quotes.** The replay fills an order only at a later taker trade on its side. 3,582 of 3,698 orders found none.
+- **Fills at the quotes.** The replay fills an order only at a later taker trade on its side. The replay recorded 116 fills from 3,698 requests. The other 3,582 requests could include skipped repeats.
 - **A split of the yield's move.** The 2-year yield moves on growth, inflation and the Fed's reaction. The rule can't tell which, and the quarters that lost were those where the move was not about demand.
 - **Few quarters.** Kalshi's GDP markets start in 2021, so the test has 18 events with a settled position. Each quarter's positions win or lose together.
 

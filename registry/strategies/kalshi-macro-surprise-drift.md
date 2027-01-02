@@ -1,6 +1,6 @@
 # Buy the side of Kalshi's next CPI and payrolls markets that the last release's surprise favours
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 Draw `draw-1224021638`: an explore draw for a monthly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The suggested Polymarket Bitcoin series have many strategies already. The idea of a touch price from Bitcoin's volatility needs each market's strike, which the `polymarket` dataset doesn't store. The ideas from the `KALSHI-FED` report have units already. So this unit reads one of the draw's suggested signals, `release-forecasts`, which no strategy reads yet: the surprise of each CPI and payrolls release against the forecast that Kalshi's own prices implied. It trades the two monthly series, `KALSHI-CPI` and `KALSHI-PAYROLLS`. The run is unattended, so no web source was read.
 

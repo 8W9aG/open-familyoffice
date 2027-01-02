@@ -1,6 +1,6 @@
 ## In brief
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 - **Claim:** Gaps where a higher threshold costs more than a lower one in Kalshi's ladders pay more than bills and fees.
 - **Rule:** In a ladder's last 92 days, on a gap of 5c or more, buy yes on the lower threshold and no on the higher, 2% each, and hold.
@@ -62,7 +62,7 @@ Most legs were in the CPI (91) and payrolls (55) ladders, and 20 in the Fed's. T
 
 ## What it had to do without
 
-- Trades alone, not the order book. A gap between two last trades is not a gap between two asks. With the best bid and ask of each market, the rule could see whether a gap was there to take, and buy both legs at the quotes at the same time. 774 of 940 orders found no later taker trade on their side within a day.
+- Trades alone, not the order book. A gap between two last trades is not a gap between two asks. With the best bid and ask of each market, the rule could see whether a gap was there to take, and buy both legs at the quotes at the same time. The replay recorded 166 fills from 940 requests. The other 774 requests could include skipped repeats.
 - No atomic order across two markets. Kalshi fills each leg in its own book. So a pair is only an arbitrage when both legs fill, which here was 36 pairs in 130.
 - A short sample with no crisis.
 

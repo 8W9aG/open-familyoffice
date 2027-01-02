@@ -1,6 +1,6 @@
 # Fade a quiet day's large move in Kalshi's Fed, CPI and payrolls markets, read from each day's volume-weighted price
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 ## In brief
 
@@ -94,7 +94,7 @@ The larger stake did not lift the exposure. The fill is capped by the size of la
 
 ## What it had to do without
 
-- No historical order book. The fill is read from trades, and 49 of 134 orders found no later taker trade on their side within the day. The thin fills keep the exposure under 1% whatever the stake.
+- No historical order book. The fill is read from trades. The replay recorded 85 fills from 134 requests. The other 49 requests could include skipped repeats. The thin fills keep the exposure under 1% whatever the stake.
 - Only scheduled releases. News that no calendar gives, such as a Fed speech or a PPI print that moves CPI markets, still passes as a quiet day. PPI and the other releases in `macro-calendar` were left out, to fix the rule before the test.
 - FRED gives a release's day only. The calendar assumes 08:30 ET, so a release at another time on that day still falls in the two days, and counts.
 - The source studied a betting exchange, not Kalshi, and the page that could be read states neither its sample period nor the horizon of the overreaction.

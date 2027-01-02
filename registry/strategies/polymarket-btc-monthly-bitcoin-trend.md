@@ -1,6 +1,6 @@
 Draw `draw-1219074830`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any code or any test. It is a new unit, not a revision. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The second, `POLYMARKET-BTC-DAILY-WALLETS`, holds markets that last a day, which don't fit a monthly horizon. So this unit trades the third, `POLYMARKET-BTC-MONTHLY`, with Coinbase's daily closes of Bitcoin (`coinbase-exchange`, `BTC-USD`) as the signal.
 
-**Correction (#5007).** The old replay counted buy requests even when it skipped a repeat on a market it had bought or an order still on the book. The gap between requests and fills cannot tell us how often a trade was missing. Exposure depends on the number of markets bought, the size of each purchase and the time held.
+**Correction (#5007).** The old count includes all buy requests. The replay skips repeats while a bid rests or after it buys a market. Disregard any estimate of missing trades below based on the gap between requests and fills. Exposure depends on purchase size, time held and how many markets the rule bought.
 
 ## In brief
 
@@ -78,7 +78,7 @@ The thesis did not hold. Of the 167 positions, 164 had settled. Their side won 4
 ## What the unit did without
 
 - **Each market's strike and direction.** The rule infers the direction from at least 5 daily price changes. So it can't trade a strike in its first days, when the trend has the most time to act.
-- **An order book.** The replay fills an order only at later taker trades on the same side, and 789 of 956 orders found none. Those that fill are on the side that other takers were buying.
+- **An order book.** The replay fills an order only at later taker trades on the same side. The replay recorded 167 fills from 956 requests. The other 789 requests could include skipped repeats. Those that fill are on the side that other takers were buying.
 - **A long sample.** It has 27 months, and Bitcoin had only a few long trends in them.
 
 ## Datasets that would help
